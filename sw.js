@@ -1,7 +1,7 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v35-no-guest';
+const VERSION = 'velvet-v36-cache-purge';
 const SHELL = VERSION + '-shell';
-const RUNTIME = 'velvet-runtime'; // вне версии: картинки не сносятся при обновлении
+const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
 // hero/texture/локации/модели подтянутся lazy в runtime-кэш при первом показе
 // (cache-first ниже), а не тормозят установку и обновление у всех игроков.
@@ -20,20 +20,26 @@ self.addEventListener('install', (event) => {
           if (!res || !res.ok) throw new Error('precache ' + u);
           return cache.put(u, res);
         }))))
-      // No skipWaiting on install: update waits until the player accepts it outside chat/meeting.
+      .then(() => self.skipWaiting()) // авто-обновление: новый SW активируется сразу, без ожидания
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
+      // Авто-чистка: удаляем ВСЕ старые кэши, остаются только текущие shell+runtime.
       .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({type:'window',includeUncontrolled:true}))
+      .then((cs) => cs.forEach((c) => c.postMessage({type:'VELVET_SW_ACTIVATED',version:VERSION})))
   );
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'GET_VERSION' && event.source) event.source.postMessage({type:'VELVET_SW_VERSION',version:VERSION});
+  if (event.data.type === 'PURGE_CACHES') event.waitUntil(caches.keys().then((keys)=>Promise.all(keys.filter((k)=>k!==SHELL&&k!==RUNTIME).map((k)=>caches.delete(k)))));
 });
 
 self.addEventListener('fetch', (event) => {

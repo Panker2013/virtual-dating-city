@@ -202,22 +202,39 @@
 
   /* ---------- service worker + update prompt ---------- */
   if ('serviceWorker' in navigator) {
+    // Авто-чистка/обновление: новый SW берёт контроль -> один авто-reload без лупа,
+    // чтобы все изменения проявлялись сразу. Черновик/экран сохраняются.
+    var hadController = !!navigator.serviceWorker.controller;
+    var autoReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || autoReloaded) return;
+      try {
+        var last = +sessionStorage.getItem('velvet-auto-update-reload-at') || 0;
+        if (Date.now() - last < 15000) return; // защита от лупа перезагрузок
+        sessionStorage.setItem('velvet-auto-update-reload-at', String(Date.now()));
+      } catch (e) {}
+      autoReloaded = true;
+      try { if (window.velvetSaveUpdateRestore) window.velvetSaveUpdateRestore(); } catch (e) {}
+      location.reload();
+    });
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
+        reg.update().catch(function () {}); // проверка версии при каждом запуске
         registration = reg;
         window.velvetSWRegistration = reg;
-        if (reg.waiting && navigator.serviceWorker.controller && window.velvetShowUpdate) {
-          window.velvetWaitingWorker = reg.waiting;
-          window.velvetShowUpdate({ ready: true });
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          reg.waiting.postMessage({ type: 'SKIP_WAITING' }); // авто-активация, reload по controllerchange
         }
         var lastUpdateCheck = Date.now();
         function checkUpdate() {
-          if (document.hidden || Date.now() - lastUpdateCheck < 30 * 60 * 1000) return;
+          if (document.hidden || Date.now() - lastUpdateCheck < 5 * 60 * 1000) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {});
         }
-        setInterval(checkUpdate, 30 * 60 * 1000);
+        setInterval(checkUpdate, 5 * 60 * 1000);
         document.addEventListener('visibilitychange', checkUpdate);
+        window.addEventListener('focus', checkUpdate);
+        window.addEventListener('online', checkUpdate);
         if ('Notification' in window && Notification.permission === 'granted') subscribePush();
         reg.addEventListener('updatefound', function () {
           var worker = reg.installing;
