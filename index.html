@@ -1,14 +1,29 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VELVET — виртуальный город знакомств</title>
+<meta name="description" content="VELVET — виртуальный город знакомств. Сначала совместная история в игре, только после неё открываются контакты и встреча в настоящей жизни.">
+<meta name="theme-color" content="#07080d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VELVET">
+<meta name="application-name" content="VELVET">
+<meta property="og:title" content="VELVET — виртуальный город знакомств">
+<meta property="og:description" content="Сначала совместная история в игре. Только после неё и взаимного согласия — контакты и встреча в настоящей жизни.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="icons/icon-512.png">
 <style>
 :root{--graphite:#07080d;--velvet:#3b1030;--velvet2:#5c1747;--champagne:#e8c87a;--cyan:#39e6ff;--text:#fff8ea;--muted:#cfc4ae;--glass:rgba(16,14,24,.78);--line:rgba(232,200,122,.45)}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 600px at 80% -10%,rgba(92,23,71,.55),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(57,230,255,.14),transparent 55%),var(--graphite);color:var(--text);font-family:Manrope,Inter,system-ui,sans-serif}
-#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(700px 500px at 50% 35%,rgba(92,23,71,.8),transparent 65%),#05060a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .7s}
-#splash.hide{opacity:0;pointer-events:none}#splash img{width:min(84vw,440px);height:auto;background:transparent;filter:drop-shadow(0 0 34px rgba(57,230,255,.45)) drop-shadow(0 18px 44px rgba(232,200,122,.28));transform-origin:50% 55%;will-change:transform;animation:heartbeat 1.55s ease-in-out infinite}@keyframes heartbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.075)}24%{transform:scale(1.015)}36%{transform:scale(1.055)}52%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){#splash img{animation:none}.bar i{animation:none}}
+#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(900px 640px at 50% 30%,rgba(148,38,104,.95),rgba(92,23,71,.55) 55%,transparent 78%),radial-gradient(700px 500px at 50% 88%,rgba(57,230,255,.16),transparent 65%),linear-gradient(180deg,#4a123c 0%,#360d2e 52%,#24081f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .7s}
+#splash.hide{opacity:0;pointer-events:none}#splash img{width:min(97vw,560px);height:auto;background:transparent;-webkit-mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 60%,transparent 97%);mask-image:radial-gradient(ellipse 74% 74% at 50% 50%,#000 60%,transparent 97%);filter:drop-shadow(0 0 34px rgba(57,230,255,.45)) drop-shadow(0 18px 44px rgba(232,200,122,.28));transform-origin:50% 55%;will-change:transform;animation:heartbeat 1.55s ease-in-out infinite}@keyframes heartbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.075)}24%{transform:scale(1.015)}36%{transform:scale(1.055)}52%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){#splash img{animation:none}.bar i{animation:none}}
 .logoWord{font-family:Georgia,serif;letter-spacing:.42em;font-size:clamp(30px,8vw,54px);padding-left:.42em;color:var(--champagne)}
 .tag{color:var(--muted);letter-spacing:.18em;text-transform:uppercase;font-size:12px}.bar{width:min(70vw,320px);height:3px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--cyan),var(--champagne));animation:load 1.6s ease-in-out infinite}@keyframes load{50%{transform:translateX(160%)}}
 header{position:sticky;top:0;z-index:20;background:rgba(7,8,13,.88);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
-header img{width:52px;height:42px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(57,230,255,.5))}header b{font-family:Georgia,serif;letter-spacing:.34em;font-size:20px;color:var(--champagne)}header span{margin-left:auto;color:#bffcff;border:1px solid rgba(57,230,255,.55);border-radius:999px;padding:7px 12px;font-weight:700}
+header img{width:66px;height:50px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(57,230,255,.5))}header b{font-family:Georgia,serif;letter-spacing:.34em;font-size:20px;color:var(--champagne)}header span{margin-left:auto;color:#bffcff;border:1px solid rgba(57,230,255,.55);border-radius:999px;padding:7px 12px;font-weight:700}
 .hero{min-height:62vh;background:linear-gradient(180deg,rgba(7,8,13,.05) 30%,rgba(7,8,13,.92)),url('assets/velvet-hero.webp') center 18%/cover;padding:26px 18px;display:flex;flex-direction:column;justify-content:flex-end}
 .pill{align-self:flex-start;border:1px solid rgba(57,230,255,.65);background:rgba(7,8,13,.55);border-radius:999px;padding:8px 14px;color:#d9fbff;letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:800}
 h1{font-family:Georgia,serif;letter-spacing:.16em;font-size:clamp(38px,10vw,76px);line-height:1;margin:14px 0 8px;color:var(--champagne)}
@@ -183,4 +198,4 @@ function buy(item,price){if(price>0&&state.coins<price){document.getElementById(
 function note(t){document.getElementById('notice').textContent=t}
 renderMyModel();save();if(state.profile)showCity();loadRemote();
 setTimeout(()=>document.getElementById('splash').classList.add('hide'),2600);
-</script></body></html>
+</script><script src="pwa.js" defer></script></body></html>
