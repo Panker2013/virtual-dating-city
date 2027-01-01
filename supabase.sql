@@ -68,3 +68,55 @@ begin
     execute format('create policy anon_all on public.%I for all to anon using (true) with check (true)', t);
   end loop;
 end $$;
+
+-- ============================================================
+-- VELVET Auth (free tier): email/password accounts,
+-- exactly ONE character per account, guest progress merges in.
+-- Idempotent: safe to re-run in Supabase SQL Editor.
+-- Dashboard setup (free): Authentication -> Providers -> Email ON;
+-- Authentication -> URL Configuration -> Site URL =
+-- https://virtual-dating-city.vercel.app (add it to Redirect URLs too).
+-- "Confirm email" may stay ON: the app handles the email link.
+-- ============================================================
+
+alter table public.profiles      add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.app_state     add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.relationships add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.messages      add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.inventory     add column if not exists user_id uuid references auth.users(id) on delete cascade;
+alter table public.transactions  add column if not exists user_id uuid references auth.users(id) on delete cascade;
+
+-- ONE character per account, enforced by the database itself.
+create unique index if not exists profiles_one_character_per_account
+  on public.profiles(user_id) where user_id is not null;
+create unique index if not exists app_state_one_state_per_account
+  on public.app_state(user_id) where user_id is not null;
+
+-- Replace wide-open prototype policies with owner-scoped ones.
+do $$
+declare t text;
+begin
+  foreach t in array array['profiles','relationships','messages','inventory','transactions','app_state'] loop
+    execute format('drop policy if exists anon_all on public.%I', t);
+    execute format('drop policy if exists owner_all on public.%I', t);
+    execute format('create policy owner_all on public.%I for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid())', t);
+  end loop;
+end $$;
+
+-- Guest demo state only: anonymous rows must have no owner.
+drop policy if exists guest_state on public.app_state;
+create policy guest_state on public.app_state
+  for all to anon
+  using (user_id is null)
+  with check (user_id is null);
+
+-- Keep updated_at fresh on the account character.
+create or replace function public.velvet_touch_updated_at()
+returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end $$;
+drop trigger if exists profiles_touch on public.profiles;
+create trigger profiles_touch before update on public.profiles
+  for each row execute function public.velvet_touch_updated_at();
+drop trigger if exists app_state_touch on public.app_state;
+create trigger app_state_touch before update on public.app_state
+  for each row execute function public.velvet_touch_updated_at();

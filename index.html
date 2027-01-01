@@ -133,13 +133,35 @@ button.act:disabled{opacity:.42;cursor:default}
 .cipher{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.35em;font-size:32px;color:var(--cyan);text-align:center;padding:18px;border:1px dashed rgba(232,200,122,.6);border-radius:19px;background:rgba(57,230,255,.04)}
 footer{color:var(--muted);text-align:center;padding:28px 18px calc(48px + env(safe-area-inset-bottom));font-size:13px;line-height:1.65}
 @media (max-width:480px){.wrap{padding:6px 12px 84px}.glass{padding:21px 16px;border-radius:23px}h2{font-size:24px}.card{gap:13px;padding:14px}.personModel{width:118px;height:186px}.profileModel{width:158px;height:248px}.modelStage{min-height:440px}.hero{min-height:58vh;min-height:58dvh;padding:24px 18px 30px}header b{font-size:20px;letter-spacing:.3em}}
+
+.authCard{overflow:hidden}.authCard::after{content:"";position:absolute;inset:0;background:radial-gradient(520px 260px at 85% 0%,rgba(57,230,255,.13),transparent 62%),radial-gradient(520px 300px at 0% 100%,rgba(122,31,77,.32),transparent 65%);pointer-events:none}
+.authCard>*{position:relative;z-index:1}.authTabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}.authTabs button{padding:13px 6px}
+.authStatus{border:1px solid var(--line-soft);border-radius:16px;padding:14px 16px;margin-top:16px;line-height:1.55;background:rgba(255,255,255,.025)}
+.authStatus.ok{border-color:rgba(57,230,255,.55);color:#d9fbff}.authStatus.err{border-color:rgba(255,107,107,.65);color:#ffd7d7}
+.accountBar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.accountBar .who{min-width:0;flex:1}.accountBar .who b{color:#f0d9a0;overflow-wrap:anywhere}
+.badge{display:inline-block;border:1px solid rgba(57,230,255,.5);color:#d9fbff;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.passWrap{position:relative}.passWrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--champagne);font-size:20px;cursor:pointer;padding:8px}
+.passWrap input{padding-right:52px}.authLinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.authLinks button{flex:1}
+header .acct{margin-left:0;background:transparent;border:1px solid var(--line);color:var(--champagne);border-radius:999px;padding:8px 13px;font-weight:900;cursor:pointer;font-family:inherit;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:480px){header .acct{max-width:92px;padding:7px 9px}header b{letter-spacing:.22em}}
 </style></head><body>
 <div id="splash"><img src="assets/velvet-emblem.webp" alt="VELVET"><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div></div>
-<header><img src="assets/velvet-emblem.webp" alt=""><b>VELVET</b><span id="coins">◆ 600</span><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация">🔇</button></header>
+<header><img src="assets/velvet-emblem.webp" alt=""><b>VELVET</b><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="document.getElementById('authBox').scrollIntoView({behavior:'smooth'})">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация">🔇</button></header>
 <section class="hero"><span class="pill">● Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()">⚡ Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p></section>
 <main class="wrap">
-<section class="glass"><h2>Создание персонажа</h2><small>Как в реальной жизни: внешность, характер, профессия, город, языки, образ жизни и увлечения. По ним ИИ считает совместимость.</small>
+<section class="glass authCard" id="authBox"><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Гостевой прогресс, трофеи и XP при регистрации объединяются с аккаунтом и не теряются.</small>
+<div id="authGuest">
+<div class="authTabs"><button class="chip on" id="tabLogin" onclick="authTab('login')">Вход</button><button class="chip" id="tabRegister" onclick="authTab('register')">Регистрация</button><button class="chip" id="tabReset" onclick="authTab('reset')">Пароль</button></div>
+<label>Email</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+<div id="authPassWrap"><label>Пароль</label><div class="passWrap"><input id="authPass" type="password" autocomplete="current-password" placeholder="Минимум 6 символов"><button type="button" onclick="togglePass()" aria-label="Показать пароль">👁</button></div></div>
+<button class="cta" id="authSubmit" onclick="authSubmit()">Войти в аккаунт</button>
+<div class="authLinks"><button class="act" onclick="authTab('register')">Создать аккаунт</button><button class="act" onclick="authTab('reset')">Забыли пароль?</button></div>
+</div>
+<div id="authUser" hidden><div class="accountBar"><div class="who"><span class="badge">✓ Вы вошли</span><br><b id="authWho"></b><br><small id="authCharInfo"></small></div><button class="act" onclick="authLogout()">Выйти</button></div></div>
+<div class="authStatus" id="authStatus">Гостевой режим доступен сразу. Зарегистрируйтесь, чтобы персонаж и прогресс сохранялись за вашим аккаунтом на любом устройстве.</div>
+</section>
+<section class="glass" id="createBox"><h2 id="createTitle">Создание персонажа</h2><p id="oneCharNote"><small>После регистрации персонаж закрепляется за аккаунтом: создать второго нельзя, этого можно редактировать.</small></p><small>Как в реальной жизни: внешность, характер, профессия, город, языки, образ жизни и увлечения. По ним ИИ считает совместимость.</small>
 <div class="modelStage" aria-label="Ваша виртуальная модель"><div id="myModel"></div><div class="modelName"><b id="modelName">Ваш персонаж</b><br><small id="modelDesc">Модель меняется от каждого выбора: пол, кожа, причёска, волосы, одежда и телосложение.</small></div></div>
 <label>Имя</label><input id="name" placeholder="Ваше имя" maxlength="40">
 <div class="row"><div><label>Пол</label><select id="gender"><option>Мужчина</option><option>Женщина</option></select></div>
@@ -162,7 +184,7 @@ footer{color:var(--muted);text-align:center;padding:28px 18px calc(48px + env(sa
 <div class="row"><div><label>Питомцы</label><select id="pets"><option>Нет</option><option>Кот</option><option>Собака</option><option>Кот и собака</option><option>Хочу питомца</option></select></div>
 <div><label>Что ищете</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option><option>Пока не знаю</option></select></div></div>
 <label>О себе</label><textarea id="about" rows="3" placeholder="Пара слов о себе…"></textarea>
-<button class="cta" onclick="enterCity()">Войти в VELVET</button></section>
+<button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <section class="glass" id="rpBox"><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
@@ -222,7 +244,7 @@ const CHAPTERS=[
 {title:'Глава 1 · Первая встреча у фонтана',text:'Вы встречаетесь в парке VELVET. Что делаете?',choices:[['Предложить прогулку вокруг фонтана',18],['Сразу позвать в кафе',12],['Спросить про любимый вечер',20]]},
 {title:'Глава 2 · Неожиданность',text:'В городе гаснет свет, остаются только фонари и музыка. Ваши действия?',choices:[['Остаться и продолжить разговор',22],['Вместе найти уютное кафе',18],['Посмеяться и устроить танец',20]]},
 {title:'Глава 3 · Выбор',text:'История подходит к финалу. Что важнее всего?',choices:[['Честно сказать о чувствах',25],['Предложить ещё одну встречу в городе',18],['Спросить, готова ли пара к реальной встрече',22]]}];
-let state=JSON.parse(localStorage.getItem('velvet-state')||'null')||{coins:600,profile:null,rel:{},inventory:[]};
+let state=(()=>{try{const a=JSON.parse(localStorage.getItem('velvet-auth')||'null');const k=a&&a.user?'velvet-state-'+a.user.id:'velvet-state';return JSON.parse(localStorage.getItem(k)||localStorage.getItem('velvet-state')||'null')}catch(e){return null}})()||{coins:600,profile:null,rel:{},inventory:[]};
 let current=null;
 const deviceId=localStorage.getItem('velvet-device')||(()=>{const id=crypto.randomUUID();localStorage.setItem('velvet-device',id);return id})();
 
@@ -247,8 +269,19 @@ function renderMyModel(){const o=currentLook();document.getElementById('myModel'
 document.querySelectorAll('[data-color]').forEach(box=>{const key=box.dataset.color;COLORS[key].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw'+(look[key]===c?' on':'');b.style.background=c;b.title=c;b.onclick=()=>{look[key]=c;box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));renderMyModel()};box.appendChild(b)})});
 ['name','gender','age','height','body','hair','style'].forEach(id=>document.getElementById(id).addEventListener('input',renderMyModel));
 
-function save(){try{migrate()}catch(e){}localStorage.setItem('velvet-state',JSON.stringify(state));try{renderRP()}catch(e){}document.getElementById('coins').textContent='◆ '+state.coins;sync()}
-async function sync(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;try{await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+window.SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({device_id:deviceId,state,updated_at:new Date().toISOString()})})}catch(e){}}
+let authSession=JSON.parse(localStorage.getItem('velvet-auth')||'null');
+let authMode='login';
+function authUser(){return authSession&&authSession.user?authSession.user:null}
+function stateKey(){const u=authUser();return u?'velvet-state-'+u.id:'velvet-state'}
+function save(){try{migrate()}catch(e){}localStorage.setItem(stateKey(),JSON.stringify(state));try{renderRP()}catch(e){}document.getElementById('coins').textContent='◆ '+state.coins;sync()}
+function authHeaders(extra){const t=authSession&&authSession.access_token;return{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+(t||window.SUPABASE_ANON_KEY),...(extra||{})}}
+async function sync(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;const u=authUser();const row={device_id:u?'user:'+u.id:deviceId,state,updated_at:new Date().toISOString()};if(u)row.user_id=u.id;
+ try{let r=await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)});
+  if(!r.ok&&u){delete row.user_id;await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)})}
+  if(u&&state.profile&&state.profile.ownerId===u.id)syncProfileRow(u);
+ }catch(e){}}
+async function syncProfileRow(u){try{const p=state.profile;const row={user_id:u.id,device_id:'user:'+u.id,name:p.name||'Гость',gender:p.gender,age:p.age,height:p.height,body:p.body,skin:p.skin,hair_style:p.hair,hair_color:p.hairColor,outfit_color:p.outfit,style:p.style,profession:p.profession,city:p.city,district:p.district,languages:p.languages||[],lifestyle:p.lifestyle||[],sport:p.sport||[],traits:p.traits||[],interests:p.interests||[],pets:p.pets,goal:p.goal,about:p.about,coins:state.coins,updated_at:new Date().toISOString()};
+ await fetch(window.SUPABASE_URL+'/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)})}catch(e){}}
 function mergeStates(local,remote){
  // Гость + досье / локальное + сервер: трофеи, XP, отношения и инвентарь никогда не теряются.
  const out=JSON.parse(JSON.stringify(remote||{}));const loc=JSON.parse(JSON.stringify(local||{}));
@@ -270,14 +303,24 @@ function mergeStates(local,remote){
   veilWarnings:Math.max(a.veilWarnings||0,b.veilWarnings||0),
   stats:Object.fromEntries(['chats','gifts','dates','chapters','jobs','events','buys'].map(k=>[k,Math.max((a.stats||{})[k]||0,(b.stats||{})[k]||0)]))};
  return out}
-async function loadRemote(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;try{const r=await fetch(window.SUPABASE_URL+'/rest/v1/app_state?device_id=eq.'+deviceId+'&select=state',{headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+window.SUPABASE_ANON_KEY}});const j=await r.json();if(j&&j[0]&&j[0].state){state=mergeStates(state,j[0].state);save();if(state.profile)showCity()}}catch(e){}}
+async function loadRemote(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;const u=authUser();const key=u?'user:'+u.id:deviceId;
+ try{const r=await fetch(window.SUPABASE_URL+'/rest/v1/app_state?device_id=eq.'+encodeURIComponent(key)+'&select=state',{headers:authHeaders()});const j=await r.json();
+  if(j&&j[0]&&j[0].state){const remote=j[0].state;
+   // Персонаж другого аккаунта никогда не подмешивается в текущий.
+   if(u&&remote.profile&&remote.profile.ownerId&&remote.profile.ownerId!==u.id)delete remote.profile;
+   if(u&&state.profile&&state.profile.ownerId&&state.profile.ownerId!==u.id){state=remote}
+   else state=mergeStates(state,remote);
+   if(u&&state.profile&&!state.profile.ownerId)state.profile.ownerId=u.id;
+   save();fillFormFromProfile();renderAuth();if(state.profile)showCity()}}catch(e){}}
 document.querySelectorAll('[data-multi]').forEach(box=>{const key=box.dataset.multi,max=+box.dataset.max||99;OPTIONS[key].forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=v;b.onclick=()=>{if(!b.classList.contains('on')&&box.querySelectorAll('.on').length>=max)return;b.classList.toggle('on')};box.appendChild(b)})});
 function picked(k){return[...document.querySelectorAll('[data-multi="'+k+'"] .on')].map(x=>x.textContent)}
 function val(id){return document.getElementById(id).value.trim()}
-function enterCity(){migrate();const guestBefore=state.profile;const kept={trophies:(state.rp.trophies||[]).length,level:state.rp.level,xp:state.rp.xp,coins:state.coins};
- state.profile={...(guestBefore||{}),name:val('name')||'Гость',gender:val('gender'),age:+val('age'),height:+val('height'),body:val('body'),hair:val('hair'),style:val('style'),profession:val('profession'),city:val('city'),district:val('district'),languages:picked('languages'),lifestyle:picked('lifestyle'),traits:picked('traits'),interests:picked('interests'),sport:picked('sport'),taste:picked('taste'),pets:val('pets'),goal:val('goal'),about:val('about'),...look,guestMerged:!!guestBefore,mergedAt:Date.now()};
+function enterCity(){migrate();const u=authUser();
+ if(u&&state.profile&&state.profile.ownerId&&state.profile.ownerId!==u.id){authMsg('Этот персонаж принадлежит другому аккаунту. Войдите в него или выйдите, чтобы создать своего.','err');document.getElementById('authBox').scrollIntoView({behavior:'smooth'});return}
+ const guestBefore=state.profile;const kept={trophies:(state.rp.trophies||[]).length,level:state.rp.level,xp:state.rp.xp,coins:state.coins};
+ state.profile={...(guestBefore||{}),name:val('name')||'Гость',gender:val('gender'),age:+val('age'),height:+val('height'),body:val('body'),hair:val('hair'),style:val('style'),profession:val('profession'),city:val('city'),district:val('district'),languages:picked('languages'),lifestyle:picked('lifestyle'),traits:picked('traits'),interests:picked('interests'),sport:picked('sport'),taste:picked('taste'),pets:val('pets'),goal:val('goal'),about:val('about'),...look,guestMerged:!!guestBefore,mergedAt:Date.now(),ownerId:u?u.id:(guestBefore&&guestBefore.ownerId)||null,characterId:(guestBefore&&guestBefore.characterId)||crypto.randomUUID(),createdAt:(guestBefore&&guestBefore.createdAt)||Date.now()};
  // merge гостя в досье: RP, трофеи, XP, монеты и отношения не сбрасываются
- state.coins=Math.max(state.coins,kept.coins);save();showCity();
+ state.coins=Math.max(state.coins,kept.coins);save();renderAuth();showCity();
  if(guestBefore)document.getElementById('hello').textContent+=' Досье объединено с гостевым входом: трофеев '+kept.trophies+', уровень '+kept.level+', XP '+kept.xp+' — всё сохранено.';
  document.getElementById('cityBox').scrollIntoView({behavior:'smooth'})}
 function quickEnter(){if(!state.profile)enterCity();else showCity();const here=NPCS.filter(n=>(LOCS[curLoc]||[]).includes(n.id));const best=(here.length?here:NPCS).slice().sort((a,b)=>compat(b)-compat(a))[0];openPerson(best.id);note('Первая встреча: '+best.name+', совместимость '+compat(best)+'%. Начните с главы истории или свидания.')}
@@ -548,9 +591,112 @@ function miniPick(pts){migrate();miniScore+=pts;miniRound++;if(current){const r=
  if(miniRound>=MINI.length&&miniScore>=5){state.coins+=60;pushPulse('City Pulse: пара идеально поймала настроение на свидании +60◆')}
  save();renderMini();renderStory()}
 
-migrate();renderRP();renderGemini();renderMyModel();renderFx();
+
+/* ===== VELVET Auth: Supabase email/password, 1 character per account ===== */
+function authMsg(t,kind){const e=document.getElementById('authStatus');if(e){e.textContent=t;e.className='authStatus '+(kind||'')}}
+function authTab(m){authMode=m;['login','register','reset'].forEach(x=>{const b=document.getElementById('tab'+x[0].toUpperCase()+x.slice(1));if(b)b.classList.toggle('on',x===m)});
+ document.getElementById('authPassWrap').style.display=m==='reset'?'none':'';
+ document.getElementById('authPass').autocomplete=m==='register'?'new-password':'current-password';
+ document.getElementById('authSubmit').textContent=m==='login'?'Войти в аккаунт':m==='register'?'Зарегистрироваться':'Отправить ссылку восстановления';
+ authMsg(m==='login'?'Введите email и пароль вашего аккаунта VELVET.':m==='register'?'Создайте аккаунт: один персонаж будет закреплён за ним навсегда, гостевой прогресс объединится.':'Укажите email — отправим ссылку для нового пароля.')}
+function togglePass(){const i=document.getElementById('authPass');i.type=i.type==='password'?'text':'password'}
+function authReady(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY){authMsg('Сервер аккаунтов ещё не подключён в config.js. Гостевой режим работает, регистрация заработает после подключения Supabase.','err');return false}return true}
+async function authFetch(path,body,method){const r=await fetch(window.SUPABASE_URL+path,{method:method||'POST',headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+((authSession&&authSession.access_token)||window.SUPABASE_ANON_KEY),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Ошибка сервера '+r.status));
+ return j}
+function setSession(j){if(!j||!j.access_token)return false;
+ authSession={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)*1000),user:j.user||(authSession&&authSession.user)};
+ localStorage.setItem('velvet-auth',JSON.stringify(authSession));return true}
+async function refreshSession(){if(!authSession||!authSession.refresh_token)return false;
+ try{const j=await authFetch('/auth/v1/token?grant_type=refresh_token',{refresh_token:authSession.refresh_token});return setSession(j)}
+ catch(e){authSession=null;localStorage.removeItem('velvet-auth');return false}}
+async function ensureSession(){if(!authSession)return false;
+ if(authSession.expires_at&&Date.now()>authSession.expires_at-60000)return refreshSession();
+ if(!authSession.user){try{authSession.user=await authFetch('/auth/v1/user',null,'GET');localStorage.setItem('velvet-auth',JSON.stringify(authSession))}catch(e){return refreshSession()}}
+ return true}
+async function bindAccount(mergeGuest){
+ const u=authUser();if(!u)return;
+ const cached=JSON.parse(localStorage.getItem('velvet-state-'+u.id)||'null');
+ const localOwner=state.profile&&state.profile.ownerId;
+ if(cached&&localOwner&&localOwner!==u.id){state=cached}
+ else if(cached&&!state.profile){state=mergeStates(state,cached)}
+ // Гость без владельца объединяется в аккаунт без потери прогресса.
+ if(state.profile&&!state.profile.ownerId){state.profile.ownerId=u.id;state.profile.characterId=state.profile.characterId||crypto.randomUUID()}
+ if(state.profile&&state.profile.ownerId!==u.id&&!cached){state={coins:600,profile:null,rel:{},inventory:[]}}
+ migrate();save();fillFormFromProfile();renderAuth();await loadRemote();renderAuth();
+ if(state.profile)showCity();
+}
+async function authSubmit(){
+ if(!authReady())return;
+ const email=val('authEmail').toLowerCase(),pass=document.getElementById('authPass').value;
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authMsg('Проверьте email: нужен адрес вида you@example.com.','err');return}
+ if(authMode!=='reset'&&pass.length<6){authMsg('Пароль должен быть минимум 6 символов.','err');return}
+ const btn=document.getElementById('authSubmit');btn.disabled=true;authMsg('VELVET проверяет данные…');
+ try{
+  if(authMode==='reset'){
+   await authFetch('/auth/v1/recover',{email,redirect_to:location.origin+location.pathname});
+   authMsg('Ссылка восстановления отправлена на '+email+'. Откройте письмо и задайте новый пароль.','ok');
+  }else if(authMode==='register'){
+   const j=await authFetch('/auth/v1/signup',{email,password:pass,options:{email_redirect_to:location.origin+location.pathname}});
+   if(setSession(j)){await bindAccount(true);authMsg('Аккаунт создан. Ваш единственный персонаж закреплён за '+email+', гостевой прогресс сохранён.','ok')}
+   else authMsg('Аккаунт создан. Подтвердите email по письму на '+email+', затем войдите — персонаж и прогресс объединятся.','ok');
+  }else{
+   const j=await authFetch('/auth/v1/token?grant_type=password',{email,password:pass});
+   if(!setSession(j))throw new Error('Сервер не вернул сессию');
+   await bindAccount(true);
+   authMsg('С возвращением в VELVET, '+email+'. Ваш персонаж и прогресс на месте.','ok');
+  }
+ }catch(e){authMsg('Не получилось: '+e.message,'err')}
+ btn.disabled=false;renderAuth();
+}
+async function authLogout(){
+ const u=authUser();
+ try{if(authSession)await authFetch('/auth/v1/logout',{})}catch(e){}
+ if(u)localStorage.setItem('velvet-state-'+u.id,JSON.stringify(state));
+ authSession=null;localStorage.removeItem('velvet-auth');
+ state={coins:600,profile:null,rel:{},inventory:[]};localStorage.removeItem('velvet-guest-backup');
+ migrate();save();fillFormFromProfile();renderAuth();
+ authMsg('Вы вышли из аккаунта. Персонаж сохранён за аккаунтом и вернётся при входе.','ok');
+}
+function fillFormFromProfile(){const p=state.profile;if(!p)return;
+ const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==undefined&&v!==null)e.value=v};
+ set('name',p.name==='Гость'?'':p.name);set('gender',p.gender);set('age',p.age);set('height',p.height);set('body',p.body);set('hair',p.hair);set('style',p.style);
+ set('profession',p.profession);set('city',p.city);set('district',p.district);set('pets',p.pets);set('goal',p.goal);set('about',p.about);
+ if(p.skin)look.skin=p.skin;if(p.hairColor)look.hairColor=p.hairColor;if(p.outfit)look.outfit=p.outfit;
+ document.querySelectorAll('[data-color]').forEach(box=>{const key=box.dataset.color;[...box.children].forEach((b,i)=>b.classList.toggle('on',COLORS[key][i]===look[key]))});
+ ['languages','lifestyle','traits','interests','sport','taste'].forEach(k=>{const vals=p[k]||[];document.querySelectorAll('[data-multi="'+k+'"] .chip').forEach(b=>b.classList.toggle('on',vals.includes(b.textContent)))});
+ renderMyModel();
+}
+function renderAuth(){const u=authUser();
+ const g=document.getElementById('authGuest'),a=document.getElementById('authUser'),btn=document.getElementById('acctBtn');
+ if(g)g.hidden=!!u;if(a)a.hidden=!u;
+ if(btn)btn.textContent=u?(state.profile?state.profile.name:u.email.split('@')[0]):'Войти';
+ if(u){document.getElementById('authWho').textContent=u.email;
+  document.getElementById('authCharInfo').textContent=state.profile&&state.profile.ownerId===u.id?'Ваш единственный персонаж: '+state.profile.name+' · редактирование ниже, второго создать нельзя.':'Персонаж ещё не создан: создайте его ниже — он будет единственным на аккаунте.'}
+ const has=!!(u&&state.profile&&state.profile.ownerId===u.id);
+ document.getElementById('createTitle').textContent=has?'Ваш персонаж · редактирование':'Создание персонажа';
+ document.getElementById('enterBtn').textContent=has?'Сохранить персонажа':'Создать персонажа и войти';
+ document.getElementById('oneCharNote').innerHTML=has?'<small>✦ Один аккаунт — один персонаж. Это ваш персонаж: меняйте внешность и анкету, прогресс и история сохранятся.</small>':'<small>После регистрации персонаж закрепляется за аккаунтом: создать второго нельзя, этого можно редактировать.</small>';
+}
+async function initAuth(){
+ // Токены из писем подтверждения / восстановления Supabase (#access_token=...)
+ if(location.hash&&location.hash.includes('access_token=')){
+  const h=new URLSearchParams(location.hash.slice(1));
+  const j={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600};
+  history.replaceState(null,'',location.pathname+location.search);
+  if(setSession(j)&&await ensureSession()){await bindAccount(true);
+   authMsg(h.get('type')==='recovery'?'Вы вошли по ссылке восстановления. Задайте новый пароль через «Пароль», если нужно, и продолжайте в VELVET.':'Email подтверждён. Добро пожаловать в VELVET!','ok');renderAuth();return}
+ }
+ if(await ensureSession()){await bindAccount(false)}
+ else{if(state.profile&&state.profile.ownerId){state={coins:600,profile:null,rel:{},inventory:[]};migrate()}renderAuth();loadRemote()}
+}
+document.getElementById('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')authSubmit()});
+document.getElementById('authEmail').addEventListener('keydown',e=>{if(e.key==='Enter')authSubmit()});
+
+migrate();renderRP();renderGemini();renderMyModel();renderFx();renderAuth();fillFormFromProfile();
 try{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
-document.querySelectorAll('.glass').forEach(el=>io.observe(el))}catch(e){document.querySelectorAll('.glass').forEach(el=>el.classList.add('in'))}save();if(state.profile)showCity();loadRemote();
+document.querySelectorAll('.glass').forEach(el=>io.observe(el))}catch(e){document.querySelectorAll('.glass').forEach(el=>el.classList.add('in'))}if(!authUser()&&!(state.profile&&state.profile.ownerId))localStorage.setItem('velvet-guest-backup',JSON.stringify(state));save();if(state.profile)showCity();initAuth();
 const hideSplash=()=>document.getElementById('splash').classList.add('hide');
 setTimeout(hideSplash,1100);
 document.getElementById('splash').addEventListener('pointerdown',hideSplash,{once:true});
