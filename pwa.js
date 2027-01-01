@@ -12,6 +12,9 @@
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  // «На экран Домой» умеют не только Safari, но и Chrome/Firefox/Edge на
+  // iOS (через их меню «Поделиться»); in-app webview — нет, им не обещаем.
+  var isIOSInstallable = isIOS && (isSafari || /CriOS|FxiOS|EdgiOS/.test(ua));
 
   /* ---------- styles ---------- */
   var css = document.createElement('style');
@@ -107,7 +110,7 @@
   banner.setAttribute('role', 'dialog');
   banner.setAttribute('aria-label', 'Установить приложение VELVET');banner.setAttribute('aria-hidden','true');banner.inert=true;
   banner.innerHTML =
-    '<div class="row"><img src="/icons/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async">' +
+    '<div class="row"><img src="/icons/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/assets/velvet-emblem-v2.webp\'">' +
     '<div><b>VELVET</b><p>Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.</p></div></div>' +
     '<div class="btns"><button class="primary" id="velvetInstallBtn">Установить приложение</button>' +
     '<button id="velvetNotifyBtn">Включить уведомления</button>' +
@@ -122,7 +125,7 @@
   iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
   iosSheet.innerHTML =
     '<div class="sheet"><h3>VELVET НА IPHONE</h3><ol>' +
-    '<li>Нажмите кнопку <b>«Поделиться»</b> внизу Safari (квадрат со стрелкой ↑).</li>' +
+    '<li>Нажмите кнопку <b>«Поделиться»</b> в браузере (квадрат со стрелкой ↑).</li>' +
     '<li>Прокрутите вниз и выберите <b>«На экран „Домой“»</b>.</li>' +
     '<li>Нажмите <b>«Добавить»</b> — иконка VELVET появится на домашнем экране.</li>' +
     '<li>Откройте VELVET с иконки и включите уведомления колокольчиком вверху.</li></ol>' +
@@ -138,7 +141,7 @@
   var bannerTries = 0;
   function showBanner() {
     if (isStandalone || dismissedRecently()) return;
-    if (!deferredPrompt && !(isIOS && isSafari)) return;
+    if (!deferredPrompt && !isIOSInstallable) return;
     // Не поверх входа/анкеты: баннер только когда персонаж уже в городе.
     if (!document.body.classList.contains('hasProfile')) {
       if (bannerTries++ < 60) setTimeout(showBanner, 5000);
@@ -184,7 +187,7 @@
     hideBanner(true);
     notify('VELVET установлен ✦', 'Город теперь на вашем домашнем экране. История ждёт.');
   });
-  if (isIOS && isSafari) showBanner();
+  if (isIOSInstallable) showBanner();
   // Персонаж может появиться сильно позже загрузки (регистрация/анкета):
   // ретраи showBanner конечны, поэтому появление hasProfile ловим наблюдателем.
   if (!isStandalone && window.MutationObserver) {
@@ -460,6 +463,12 @@
           if (e.persisted) { syncViewportHeight(); checkUpdate(true); }
         });
         if ('Notification' in window && Notification.permission === 'granted') subscribePush();
+        // Установленное приложение: просим persistent storage, чтобы браузер
+        // под давлением места не снёс shell-кэш и данные города (офлайн и
+        // быстрый старт живут именно в нём). Отказ/нет API — молча дальше.
+        if (isStandalone && navigator.storage && navigator.storage.persist) {
+          try { var _pp = navigator.storage.persist(); if (_pp && _pp.catch) _pp.catch(function () {}); } catch (e) {}
+        }
         // Hero/salon намеренно вне precache (лёгкая установка), но после
         // авто-чистки runtime первый офлайн-экран встречал SVG-заглушку.
         // Догреваем в runtime на idle: не блокирует старт, не жрёт трафик

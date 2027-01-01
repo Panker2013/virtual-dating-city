@@ -1,9 +1,9 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// COORDINATOR (v1.48): bump to 'velvet-v52-max' TOGETHER with APP_VERSION/
+// COORDINATOR (v1.49): bump to 'velvet-v53-max' TOGETHER with APP_VERSION/
 // APP_BUILD in index.html at merge — not alone here, or version sync tests and
 // the in-app build label diverge. Any sw.js byte change already triggers the
-// update check; the bump is what purges v51 runtime assets on activate.
-const VERSION = 'velvet-v52-max';
+// update check; the bump is what purges v52 runtime assets on activate.
+const VERSION = 'velvet-v53-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -74,21 +74,30 @@ const shellBodyOk = (res) => {
   return len === null || len === undefined || len === '' || +len >= 4096;
 };
 
+// Один precache-файл: cache:'reload' — мимо HTTP-кэша, иначе заменённый
+// в том же имени ассет/иконка не дойдёт до вернувшихся игроков.
+const precacheOne = (cache, u) => fetch(u, { cache: 'reload' }).then((res) => {
+  // Битый/пустой/404 ответ не кэшируем и честно бросаем: вызывающий решает,
+  // фатально это (index) или пропуск (всё остальное, включая иконки).
+  if (!res || !res.ok || !typeOkFor(u, res) || (u === '/index.html' && !shellBodyOk(res)))
+    throw new Error('precache ' + u);
+  return cache.put(u, unredirect(res));
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL)
-      // cache:'reload' — мимо HTTP-кэша (/assets/ живёт 7 дней), иначе новый hero не дойдёт до вернувшихся игроков.
-      // Устойчивый precache: обязателен только /index.html (оболочка офлайна);
-      // остальные — best-effort: один упавший ассет не должен отменять весь
-      // SW и оставлять игроков без офлайна/обновлений до следующего релиза.
-      .then((cache) => Promise.all(PRECACHE.map((u) =>
-        fetch(u, { cache: 'reload' }).then((res) => {
-          // Битый/пустой ответ не кэшируем: для index это отменяет install
-          // (старый SW продолжит отдавать живой город), остальные — пропуск.
-          if (!res || !res.ok || !typeOkFor(u, res) || (u === '/index.html' && !shellBodyOk(res)))
-            throw new Error('precache ' + u);
-          return cache.put(u, unredirect(res));
-        }).catch((err) => { if (u === '/index.html') throw err; }))))
+      // Оболочка первой и единственная обязательная: её 800КБ не конкурируют
+      // с двумя десятками мелких файлов, а упавший index отменяет install
+      // (старый SW продолжит отдавать живой город).
+      .then((cache) => precacheOne(cache, '/index.html')
+        // Остальное — best-effort параллельно: один упавший ассет не должен
+        // отменять весь SW и оставлять игроков без офлайна/обновлений.
+        // Иконки могут ещё не быть задеплоены (порядок деплоя: код раньше
+        // icons/) — их 404 здесь пропуск, а не провал установки; runtime
+        // подтянет их SWR-ом, как только появятся на домене.
+        .then(() => Promise.all(PRECACHE.filter((u) => u !== '/index.html')
+          .map((u) => precacheOne(cache, u).catch(() => {})))))
       // БЕЗ skipWaiting на install: обновление ждёт в waiting, пока игрок
       // сам не нажмёт «Обновить сейчас» (SKIP_WAITING ниже) или не закроет
       // все вкладки. Иначе новый SW активировался и чистил кэши прямо
@@ -281,14 +290,17 @@ self.addEventListener('fetch', (event) => {
           }).catch(() => {});
           try { event.waitUntil(putP); } catch (e) { /* put уже запущен */ }
         }
-        if (cached && (!res || !res.ok || !typeOk)) { lastReval.delete(url.pathname); return cached; }
+        // Неудачная ревалидация (в т.ч. иконка ещё не задеплоена, 404) НЕ
+        // сбрасывает lastReval: иначе каждый рендер дёргал бы сеть заново
+        // вместо одной попытки в REVAL_MS; кэш при этом отдаётся как был.
+        if (cached && (!res || !res.ok || !typeOk)) return cached;
         if (!cached && res && (!res.ok || !typeOk) &&
             (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')))
           return imagePlaceholder();
         return res;
-      }).catch(() => { lastReval.delete(url.pathname); return cached || (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')
+      }).catch(() => cached || (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')
         ? imagePlaceholder()
-        : new Response('', { status: 504 })); });
+        : new Response('', { status: 504 })));
       // SWR-ревалидация под waitUntil: при отдаче из кэша сеть иначе
       // обрывается остановкой SW и кэш никогда не обновляется.
       if (cached) event.waitUntil(network.catch(() => {}));

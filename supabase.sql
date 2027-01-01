@@ -3831,3 +3831,214 @@ alter default privileges in schema public
   revoke all on tables from anon, authenticated;
 alter default privileges in schema public
   revoke execute on functions from public, anon, authenticated;
+
+-- =====================================================================
+-- VELVET v1.49 проход C (логика/безопасность/сервер): ЗАГОТОВКА,
+-- НЕ применено автоматически и НЕ применено на прод этим проходом.
+-- Идемпотентно, применяется ПОВЕРХ всего файла выше целиком.
+--
+-- ПОРЯДОК ПРИМЕНЕНИЯ (координатор, вручную):
+--   0. НЕ применять файл частично: ранние разделы создают anon_all/
+--      guest_state, закрываемые только поздними разделами и финальным
+--      sweep. Частичное применение = открытый anon. Только целиком.
+--   1. Staging: весь файл одним запуском, проверки тестовым аккаунтом:
+--      anon select = отказ; чужая строка = пусто; bag +999 при
+--      отсутствующем old bagLedger = отказ; exchanged без обоих
+--      cipher-флагов = отказ; rel с чужим ключом = отказ; журнал с
+--      дробной суммой = отказ; первый INSERT с bag суммарно >200 =
+--      отказ; повторный claim/spend/grant/gift/chapter тем же ключом =
+--      replay без второго начисления/продвижения.
+--   2. Прод: бэкап, тихое время, тот же весь файл целиком. Live-клиент
+--      пишет только app_state+profiles в формах migrate() (rel-ключи —
+--      только 14 NPC, суммы журнала целые, bag суммарно <<200) — новые
+--      guard-ы ниже легитимный sync не режут (см. preflight).
+--   3. RPC экономики НЕ открывать: execute остаётся отозван у
+--      public/anon/authenticated. Открытие — только отдельным релизом
+--      вместе с переключением клиента на RPC и сидингом кошельков
+--      service-role из app_state.coins, иначе claim/grant без
+--      доказательства прохождения печатают монеты. Главный остаток:
+--      применить этот SQL в Supabase + переключить клиент на RPC.
+-- Preflight перед продом (вручную, не DDL):
+--   select device_id from public.app_state
+--    where jsonb_typeof(state->'rel') = 'object'
+--      and exists (select 1 from jsonb_object_keys(state->'rel') k
+--                   where k not in ('masha','noa','david','sofia','yael',
+--                     'itay','lena','alex','omar','boris','tali',
+--                     'camille','ron','nadia'));
+--   select device_id from public.app_state
+--    where jsonb_typeof(state->'transactions') = 'array'
+--      and exists (select 1 from jsonb_array_elements(state->'transactions') tx
+--                   where jsonb_typeof(tx->'amount') = 'number'
+--                     and (tx->>'amount')::numeric <>
+--                         trunc((tx->>'amount')::numeric));
+--   -- строки-нарушители почистить service-role, иначе guard отклонит
+--   -- их следующий sync (клиент migrate() такие формы не пишет).
+-- =====================================================================
+
+-- --- 1. Delta-guard дополнение 3 (отдельный триггер, v3/delta2 не
+-- переписываем): дыры, которые delta2 пропускал.
+--  a) bag рос без покупки, если old bagLedger отсутствовал или был не
+--     объектом: delta2 требовал jsonb_typeof(old bagLedger)='object',
+--     и снимок без журнала (legacy/прямой PostgREST) давал bag=999.
+--     Здесь old bought при отсутствии журнала = 0, рост bag обязан
+--     покрываться ростом bought в том же sync.
+--  b) переход в exchanged без обоих cipher-подтверждений: delta v3
+--     проверял старые главы и новое доверие, delta2 — ревность/блок,
+--     но cipherYou/cipherPartner на переходе не проверял никто.
+--     Супер-логика: 3 главы + доверие 60/70 + ОБА подтверждения.
+--  c) rel-ключи вне whitelist 14 NPC: клиент migrate() их удаляет, а
+--     сервер принимал rel.evil с chapter/trust/exchanged.
+--  d) журнал: дробные/огромные суммы и claimIds без капа длины
+--     (extras2 проверял только тип/дубли id).
+--  e) первый INSERT: coins капался 10000, а bag суммарно и inventory
+--     не капались (bag.roses=999 на рождении аккаунта). Кап щедрый
+--     (200 суммарно), гостевой прогресс легитимного клиента не режется;
+--     upsert-конфликт существующей строки пропускаем, как delta v3.
+create or replace function public.velvet_guard_app_state_delta3()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  item text; old_q numeric; new_q numeric; old_b numeric; new_b numeric;
+  rel_key text; rel_new jsonb; rel_old jsonb; bag_total numeric;
+begin
+  if auth.uid() is null then
+    return new; -- service-role: сидинг/миграции
+  end if;
+  -- c) rel-ключи только 14 NPC (INSERT и UPDATE).
+  if jsonb_typeof(new.state->'rel') = 'object' and exists (
+    select 1 from jsonb_object_keys(new.state->'rel') as k
+     where k not in ('masha','noa','david','sofia','yael','itay','lena',
+                     'alex','omar','boris','tali','camille','ron','nadia')
+  ) then
+    raise exception 'rel key not in npc whitelist';
+  end if;
+  -- d) журнал: суммы целые и в капе кошелька; claimIds не раздувается.
+  if jsonb_typeof(new.state->'transactions') = 'array' and exists (
+    select 1 from jsonb_array_elements(new.state->'transactions') as tx
+     where jsonb_typeof(tx) = 'object'
+       and jsonb_typeof(tx->'amount') = 'number'
+       and ((tx->>'amount')::numeric <> trunc((tx->>'amount')::numeric)
+            or abs((tx->>'amount')::numeric) > 999999)
+  ) then
+    raise exception 'ledger amount out of bounds';
+  end if;
+  if jsonb_typeof(new.state->'claimIds') = 'array'
+     and jsonb_array_length(new.state->'claimIds') > 1000 then
+    raise exception 'claimIds too large';
+  end if;
+  if tg_op = 'INSERT' then
+    if new.user_id is not null and exists (
+      select 1 from public.app_state s where s.user_id = new.user_id) then
+      return new; -- upsert-конфликт: дальше BEFORE UPDATE
+    end if;
+    -- e) первый снимок не рождается с полным складом подарков.
+    select coalesce(sum(case when jsonb_typeof(v) = 'number'
+                             then (v #>> '{}')::numeric else 0 end), 0)
+      into bag_total
+      from jsonb_each(case when jsonb_typeof(new.state->'bag') = 'object'
+                           then new.state->'bag' else '{}'::jsonb end) as b(k, v);
+    if bag_total > 200 then
+      raise exception 'initial bag too large';
+    end if;
+    return new;
+  end if;
+  -- a) bag не растёт без роста bought, даже если old журнала не было.
+  if jsonb_typeof(new.state->'bag') = 'object' then
+    foreach item in array array['coffee','roses','chocolate','knafeh','perfume','jewelry'] loop
+      old_q := coalesce(case when jsonb_typeof(old.state->'bag'->item) = 'number'
+                             then (old.state->'bag'->>item)::numeric end, 0);
+      new_q := coalesce(case when jsonb_typeof(new.state->'bag'->item) = 'number'
+                             then (new.state->'bag'->>item)::numeric end, 0);
+      old_b := coalesce(case when jsonb_typeof(old.state->'bagLedger'->item->'bought') = 'number'
+                             then (old.state->'bagLedger'->item->>'bought')::numeric end, 0);
+      new_b := coalesce(case when jsonb_typeof(new.state->'bagLedger'->item->'bought') = 'number'
+                             then (new.state->'bagLedger'->item->>'bought')::numeric end, 0);
+      if new_q - old_q > greatest(0, new_b - old_b) then
+        raise exception 'bag increase without purchase';
+      end if;
+    end loop;
+  end if;
+  -- b) exchanged только при обоих подтверждениях церемонии.
+  for rel_key, rel_new in
+    select key, value from jsonb_each(
+      case when jsonb_typeof(new.state->'rel') = 'object'
+           then new.state->'rel' else '{}'::jsonb end) loop
+    if jsonb_typeof(rel_new) <> 'object' then continue; end if;
+    rel_old := case when jsonb_typeof(old.state->'rel'->rel_key) = 'object'
+                    then old.state->'rel'->rel_key else '{}'::jsonb end;
+    if coalesce(case when jsonb_typeof(rel_new->'exchanged') = 'boolean'
+                     then (rel_new->>'exchanged')::boolean end, false)
+       and not coalesce(case when jsonb_typeof(rel_old->'exchanged') = 'boolean'
+                             then (rel_old->>'exchanged')::boolean end, false)
+       and not (coalesce(case when jsonb_typeof(rel_new->'cipherYou') = 'boolean'
+                              then (rel_new->>'cipherYou')::boolean end, false)
+                and coalesce(case when jsonb_typeof(rel_new->'cipherPartner') = 'boolean'
+                                  then (rel_new->>'cipherPartner')::boolean end, false)) then
+      raise exception 'contacts exchanged without mutual cipher';
+    end if;
+  end loop;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state_delta3()
+  from public, anon, authenticated;
+drop trigger if exists app_state_delta3_guard on public.app_state;
+create trigger app_state_delta3_guard before insert or update on public.app_state
+  for each row execute function public.velvet_guard_app_state_delta3();
+
+-- --- 2. Финальный sweep v1.49: anon закрыт полностью, RPC закрыты
+-- клиентским ролям, authenticated — ровно клиентский минимум.
+-- Повтор sweep v1.48, чтобы функции этого раздела и любые ручные
+-- правки в Dashboard не оставили дыр. Гостевого режима нет.
+do $$
+declare p record;
+begin
+  for p in
+    select policyname, tablename from pg_policies
+     where schemaname = 'public'
+       and tablename in ('profiles','relationships','messages','inventory',
+                         'transactions','app_state','velvet_wallets',
+                         'velvet_ledger','velvet_claims','velvet_bag',
+                         'velvet_trust_caps')
+       and ('anon' = any(roles) or 'public' = any(roles))
+  loop
+    execute format('drop policy if exists %I on public.%I', p.policyname, p.tablename);
+  end loop;
+end $$;
+alter table public.profiles enable row level security;
+alter table public.relationships enable row level security;
+alter table public.messages enable row level security;
+alter table public.inventory enable row level security;
+alter table public.transactions enable row level security;
+alter table public.app_state enable row level security;
+alter table public.velvet_wallets enable row level security;
+alter table public.velvet_ledger enable row level security;
+alter table public.velvet_claims enable row level security;
+alter table public.velvet_bag enable row level security;
+alter table public.velvet_trust_caps enable row level security;
+revoke all on public.app_state, public.profiles,
+  public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  from anon, authenticated;
+grant select, insert, update on public.app_state to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  to authenticated;
+do $$
+declare f record;
+begin
+  for f in
+    select format('%I.%I(%s)', n.nspname, p.proname,
+                  pg_get_function_identity_arguments(p.oid)) as sig
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname like 'velvet\_%'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+alter default privileges in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges in schema public
+  revoke execute on functions from public, anon, authenticated;
