@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v29-pwa-full';
+const VERSION = 'velvet-v33-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-runtime'; // вне версии: картинки не сносятся при обновлении
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.

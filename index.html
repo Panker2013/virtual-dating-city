@@ -39,6 +39,9 @@ body{margin:0;color:var(--text);font-family:Manrope,Inter,system-ui,-apple-syste
 .storyChoice{transition:transform .25s,border-color .25s}
 .storyChoice:hover{transform:translateX(6px)}
 .progress i{position:relative;overflow:hidden}
+.weatherSyncBtn{flex:none;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(42,14,36,.45);color:var(--champagne);font:inherit;font-weight:800;cursor:pointer}
+html[data-daypart="day"] body{background:radial-gradient(1000px 560px at 85% -8%,rgba(232,200,122,.20),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(57,230,255,.13),transparent 58%),linear-gradient(180deg,#0d0f1a,#080a12 40%,#06070c)}
+html[data-daypart="dawn"] body,html[data-daypart="dusk"] body{background:radial-gradient(1000px 560px at 85% -8%,rgba(201,98,45,.26),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(92,23,71,.34),transparent 58%),linear-gradient(180deg,#100a14,#08070f 40%,#05060a)}
 .weatherBar{display:flex;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:17px;padding:13px 16px;margin:14px 0;background:linear-gradient(160deg,rgba(57,230,255,.08),rgba(42,14,36,.28))}
 .weatherIcon{font-size:30px;animation:floaty 3.4s ease-in-out infinite}
 @keyframes floaty{50%{transform:translateY(-5px)}}
@@ -138,7 +141,7 @@ footer{color:var(--muted);text-align:center;padding:28px 18px calc(48px + env(sa
 @media (max-width:480px){.wrap{padding:6px 12px 84px}.glass{padding:21px 16px;border-radius:23px}h2{font-size:24px}.card{gap:13px;padding:14px}.personModel{width:118px;height:186px}.profileModel{width:158px;height:248px}.modelStage{min-height:440px}.hero{min-height:58vh;min-height:58dvh;padding:24px 18px 30px}header b{font-size:20px;letter-spacing:.3em}}
 
 .authCard{overflow:hidden}.authCard::after{content:"";position:absolute;inset:0;background:radial-gradient(520px 260px at 85% 0%,rgba(57,230,255,.13),transparent 62%),radial-gradient(520px 300px at 0% 100%,rgba(122,31,77,.32),transparent 65%);pointer-events:none}
-.authCard>*{position:relative;z-index:1}.authTabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}.authTabs button{padding:13px 6px}
+.authCard>*{position:relative;z-index:1}.authTabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}.authTabs button{padding:13px 6px}.authLinks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.authLinks.single{grid-template-columns:1fr}#authSubmit:disabled{opacity:.55;filter:saturate(.6);cursor:wait}
 .authStatus{border:1px solid var(--line-soft);border-radius:16px;padding:14px 16px;margin-top:16px;line-height:1.55;background:rgba(255,255,255,.025)}
 .authStatus.ok{border-color:rgba(57,230,255,.55);color:#d9fbff}.authStatus.err{border-color:rgba(255,107,107,.65);color:#ffd7d7}
 .accountBar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.accountBar .who{min-width:0;flex:1}.accountBar .who b{color:#f0d9a0;overflow-wrap:anywhere}
@@ -938,7 +941,39 @@ main.wrap{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--s
  header img{width:30px;height:30px}.velvetNav button{min-height:48px}
  #splash img{width:min(26vh,150px)}main.wrap{max-width:920px;padding-top:10px}
 }
-</style></head><body class="noNav">
+
+#coins,header .acct{justify-self:end}
+/* ===== v1.28 ВЫСОТЫ: шапка не овальная, навигация компактная, низ не обрезан ===== */
+:root{--headH:calc(56px + var(--sat));--navH:calc(62px + var(--sab))}
+header{height:var(--headH);padding-top:var(--sat);padding-bottom:0;gap:6px}
+header img{width:32px;height:32px;border-radius:10px}
+header b{font-size:16px;letter-spacing:.16em;line-height:1}
+#versionPill{height:30px;min-height:30px;padding:0 8px;border-radius:9px;font-size:10px;letter-spacing:.04em}
+#coins,header .acct{height:38px;min-height:38px;border-radius:12px;padding:0 10px;font-size:13.5px}
+header .acct{max-width:92px}
+header .fxBtn,header .velvetBell{width:40px!important;height:40px!important;border-radius:12px!important}
+#clockPill{font-size:12px}
+.velvetNav{bottom:0;height:var(--navH);width:min(860px,100%);border-radius:20px 20px 0 0;
+ padding:6px calc(6px + var(--sar)) calc(6px + var(--sab)) calc(6px + var(--sal));gap:2px}
+.velvetNav button{min-height:48px;height:100%;padding:4px 1px;border-radius:14px;font-size:10px;gap:2px;line-height:1.1}
+.velvetNav button span{font-size:10px;line-height:1.1}
+.velvetNav .icNav{width:19px;height:19px}
+main.wrap{padding-bottom:calc(var(--navH) + 16px)}body.hasMini main.wrap{padding-bottom:calc(var(--navH) + 96px)}body.hasMini.chatMode main.wrap{padding-bottom:calc(100px + var(--sab))}
+body.noNav main.wrap,body.chatMode main.wrap{padding-bottom:calc(20px + var(--sab))}
+#miniPlayer{bottom:calc(var(--navH) + 8px)}
+@media(max-width:400px){header b{font-size:15px;letter-spacing:.1em}header img{width:30px;height:30px}
+ #coins,header .acct{height:37px;min-height:37px;padding:0 8px;font-size:13px}header .acct{max-width:76px}
+ header .fxBtn,header .velvetBell{width:38px!important;height:38px!important}}
+@media(max-width:360px){header b{font-size:14px;letter-spacing:.06em}#coins{padding:0 7px;font-size:12.5px}
+ header .acct{max-width:66px;padding:0 7px;font-size:12.5px}.velvetNav button{font-size:9.5px}}
+@media(orientation:landscape) and (max-height:500px){
+ :root{--headH:calc(50px + var(--sat));--navH:calc(56px + var(--sab))}
+ header img{width:28px;height:28px}#coins,header .acct{height:36px;min-height:36px}
+ header .fxBtn,header .velvetBell{width:36px!important;height:36px!important}
+ .velvetNav button{min-height:44px}}
+.updateBtns{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,#0c0d15 30%);padding:14px 0 4px}
+@media(max-width:400px){.weatherBar{flex-wrap:wrap}.weatherSyncBtn{width:100%}}
+</style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)</script></head><body class="noNav">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
 <symbol id="i-food" viewBox="0 0 24 24"><path d="M4 17h16M5.5 17a6.5 6.5 0 0 1 13 0M12 10.5V8M9.5 8h5M3 20.5h18"/></symbol>
@@ -991,18 +1026,18 @@ main.wrap{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--s
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.25.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.25.0</button><span id="clockPill" aria-label="Время в Иерусалиме"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.29.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.29.0</button><span id="clockPill" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()"><svg class="ic icCta" aria-hidden="true"><use href="#i-bolt"></use></svg>Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p>
 <div class="heroNav"><button onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Создать персонажа</button><button onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button></div></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Гостевой прогресс, трофеи и XP при регистрации объединяются с аккаунтом и не теряются.</small>
 <div id="authGuest">
-<div class="authTabs"><button class="chip on" id="tabLogin" onclick="authTab('login')">Вход</button><button class="chip" id="tabRegister" onclick="authTab('register')">Регистрация</button><button class="chip" id="tabReset" onclick="authTab('reset')">Пароль</button></div>
-<label>Email</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+<div class="authTabs" role="tablist" aria-label="Вход, регистрация и сброс пароля"><button class="chip on" id="tabLogin" role="tab" aria-selected="true" onclick="authTab('login')">Вход</button><button class="chip" id="tabRegister" role="tab" aria-selected="false" onclick="authTab('register')">Регистрация</button><button class="chip" id="tabReset" role="tab" aria-selected="false" onclick="authTab('reset')">Сброс пароля</button></div>
+<div id="authEmailWrap"><label>Email</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
 <div id="authPassWrap"><label>Пароль</label><div class="passWrap"><input id="authPass" type="password" autocomplete="current-password" placeholder="Минимум 6 символов"><button type="button" id="passEyeBtn" onclick="togglePass()" aria-label="Показать пароль"><svg class="ic " aria-hidden="true"><use href="#i-eye"></use></svg></button></div></div>
 <button class="cta" id="authSubmit" onclick="authSubmit()">Войти в аккаунт</button>
-<div class="authLinks"><button class="act" onclick="authTab('register')">Создать аккаунт</button><button class="act" onclick="authTab('reset')">Забыли пароль?</button></div>
+<div class="authLinks" id="authLinks"></div>
 </div>
 <div id="authUser" hidden><div class="accountBar"><div class="who"><span class="badge">✓ Вы вошли</span><br><b id="authWho"></b><br><small id="authCharInfo"></small></div><button class="act" onclick="showSection('character')">Мой персонаж</button><button class="act" onclick="authLogout()">Выйти</button></div></div>
 <div class="authStatus" id="authStatus" aria-live="polite">Гостевой режим доступен сразу. Зарегистрируйтесь, чтобы персонаж и прогресс сохранялись за вашим аккаунтом на любом устройстве.</div>
@@ -1032,7 +1067,7 @@ main.wrap{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--s
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')">✦ Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')">♨ Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')">☾ Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.25.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.29.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -1065,7 +1100,7 @@ main.wrap{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--s
 <h2 style="margin-top:20px">Совместная история</h2><small>Три главы вместе. Без пройденной истории контакты и реальная встреча не открываются — никак.</small>
 <div class="progress"><i id="storyBar"></i></div><div id="story"></div>
 <label>Чат</label><div id="chat" role="log" aria-live="polite" dir="auto"></div>
-<div class="chatRow"><input id="msg" dir="auto" autocomplete="off" enterkeyhint="send" placeholder="Напишите сообщение… / כתבו הודעה…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" onclick="sendMsg()">Отправить</button></div>
+<div class="chatRow"><input id="msg" maxlength="500" dir="auto" autocomplete="off" enterkeyhint="send" placeholder="Напишите сообщение… / כתבו הודעה…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" onclick="sendMsg()">Отправить</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="gift()">Подарок · 40 ◆</button><button class="act" onclick="aiReport()">ИИ-анализ · 80 ◆</button><button class="act" id="contactBtn" onclick="exchange()" disabled>Контакты закрыты</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="dateAct('Прогулка')">Свидание: прогулка · 15 энергии</button><button class="act" onclick="dateAct('Кафе')">Свидание: кафе · 30◆</button><button class="act" onclick="dateAct('Комплимент')">Комплимент</button></div>
 <label>Мини-игра свидания · «Поймай настроение»</label><div id="miniGame"></div>
@@ -1086,7 +1121,7 @@ main.wrap{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--s
 <div id="miniPlayer" hidden></div>
 <nav class="velvetNav navOff" id="velvetNav" aria-label="Секции VELVET" aria-hidden="true">
 <button data-nav="city" onclick="showSection('city')"><svg class="ic icNav" aria-hidden="true"><use href="#i-city"></use></svg><span>Город</span></button>
-<button data-nav="restaurants" onclick="showSection('restaurants')"><svg class="ic icNav" aria-hidden="true"><use href="#i-food"></use></svg><span>Рестораны</span></button>
+<button data-nav="restaurants" onclick="showSection('restaurants')"><svg class="ic icNav" aria-hidden="true"><use href="#i-food"></use></svg><span>Еда</span></button>
 <button data-nav="bars" onclick="showSection('bars')"><svg class="ic icNav" aria-hidden="true"><use href="#i-bar"></use></svg><span>Бары</span></button>
 <button data-nav="music" onclick="showSection('music')"><svg class="ic icNav" aria-hidden="true"><use href="#i-music"></use></svg><span>Музыка</span></button>
 <button data-nav="meetings" onclick="showSection('meetings')"><span class="navBadge" id="meetBadge" hidden></span><svg class="ic icNav" aria-hidden="true"><use href="#i-heart"></use></svg><span>Встречи</span></button>
@@ -1198,9 +1233,9 @@ function trustDayOf(r){const d=today();if(!r.trustDay||typeof r.trustDay!=='obje
 // Неизвестный источник доверия = 0 (fail-closed): новый источник обязан явно попасть в TRUST_CAPS.
 function trustRoom(r,source){const cap=TRUST_CAPS[source];if(cap===undefined)return 0;return Math.max(0,cap-(trustDayOf(r)[source]||0))}
 function addTrust(r,amount,source){amount=clampN(amount,-100,100,0);if(amount<=0){r.trust=clampN((r.trust||0)+amount,0,100,0);return amount}
- const allowed=Math.min(amount,trustRoom(r,source));const before=clampN(r.trust,0,100,0);
+ const td0=trustDayOf(r);const allowed=Math.min(amount,trustRoom(r,source),Math.max(0,35-(td0._total||0)));const before=clampN(r.trust,0,100,0);
  r.trust=clampN(before+allowed,0,100,0);const real=r.trust-before;
- const td=trustDayOf(r);td[source]=(td[source]||0)+real;return real}
+ const td=trustDayOf(r);td[source]=(td[source]||0)+real;td._total=(td._total||0)+real;return real}
 // ===== VELVET ECONOMY LEDGER: все монеты только через grant/spend, идемпотентно =====
 // Баланс выводится из журнала транзакций: правка state.coins в localStorage
 // самовосстанавливается в migrate(), а merge двух снимков объединяет журнал
@@ -1455,18 +1490,18 @@ function compatWhy(n){if(!state.profile)return 'Создайте персона�
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())why.push('один город: '+n.city);
  return (why.length?'Почему '+compat(n)+'%: '+why.join(' · ')+'.':'Совместимость '+compat(n)+'%: миры разные — история покажет, станет ли это искрой.')+' '+compatBreakdown(n)}
 function renderLocTabs(){document.getElementById('locTabs').innerHTML=Object.keys(LOCATIONS).map(k=>`<button class="chip tab ${k===curLoc?'on':''}" data-loc="${k}" onclick="setLoc('${k}')">${k}</button>`).join('')}
-function renderLocPanel(){const L=LOCATIONS[curLoc];document.getElementById('locPanel').innerHTML=`<div class="locHero"><img src="${L.img}" alt="${L.place}" width="896" height="672" loading="lazy" decoding="async"><div class="shade"></div><div class="locInfo"><span class="hebrew" dir="rtl">${L.he}</span><h3>${L.place}</h3><small>${L.desc}<br><b>${L.vibe}</b></small></div></div><div class="menu locMenu">${L.menu.map((m,i)=>`<button class="act" onclick="locAct(${i})">${m[0]}<br><span class="price">${m[1]?m[1]+' ₪':'Бесплатно'}</span></button>`).join('')}</div><p><small id="locNote"></small></p>`}
+function renderLocPanel(){const L=LOCATIONS[curLoc];document.getElementById('locPanel').innerHTML=`<div class="locHero"><img src="${L.img}" alt="${L.place}" width="896" height="672" loading="lazy" decoding="async"><div class="shade"></div><div class="locInfo"><span class="hebrew" dir="rtl">${L.he}</span><h3>${L.place}</h3><small>${L.desc}<br><b>${L.vibe}</b></small></div></div><div class="menu locMenu">${L.menu.map((m,i)=>`<button class="act" onclick="locAct(${i})">${m[0]}<br><span class="price">${m[1]?m[1]+' ◆':'Бесплатно'}</span></button>`).join('')}</div><p><small id="locNote"></small></p>`}
 
 function locAct(i){migrate();const L=LOCATIONS[curLoc];if(!L)return;const m=L.menu[i];if(!m)return;
  const rule=weatherRule(curLoc);const price=Math.max(0,Math.round(m[1]*(1-rule.discount)));
- if(price>state.coins){document.getElementById('locNote').textContent='Не хватает монет: нужно '+price+' ₪.';return}
+ if(price>state.coins){document.getElementById('locNote').textContent='Не хватает монет: нужно '+price+' ◆.';return}
  // Анти-фарм: XP/доверие/настроение локации — один раз в день на локацию, покупка еды доступна всегда.
  const rewarded=state.rp.locRewardDate[curLoc]!==today();
  if(!spendCoins(price,m[0]+' · '+L.place))return;
  if(rewarded){state.rp.locRewardDate[curLoc]=today();
   state.rp.mood=Math.min(100,state.rp.mood+(m[2]==='food'?12:9));state.rp.rep=Math.min(999,state.rp.rep+(m[2]==='vip'?8:2));xp(m[2]==='vip'?40:16);
   if(current&&!boundaryOf(rel(current.id)).intimateBlocked){const r=rel(current.id);addTrust(r,6+rule.trust,'loc');remember(current.id,{loc:curLoc,kind:m[0]});r.chat.push('Вы вместе: '+m[0]+' · '+L.place+'. Атмосфера сближает.');renderChat();renderStory()}}
- document.getElementById('locNote').textContent='✓ '+m[0]+(price?' · -'+price+' ₪':'')+(rule.discount?' · погода: скидка '+Math.round(rule.discount*100)+'%':'')+(rewarded?' · настроение выросло, опыт +'+(m[2]==='vip'?40:16):' · впечатления этой локации сегодня уже засчитаны — XP и доверие завтра');save();renderRP()}
+ document.getElementById('locNote').textContent='✓ '+m[0]+(price?' · -'+price+' ◆':'')+(rule.discount?' · погода: скидка '+Math.round(rule.discount*100)+'%':'')+(rewarded?' · настроение выросло, опыт +'+(m[2]==='vip'?40:16):' · впечатления этой локации сегодня уже засчитаны — XP и доверие завтра');save();renderRP()}
 
 function showCity(){migrate();if(!state.profile)return;const gate=document.getElementById('cityGate');if(gate)gate.hidden=true;
  state.rp.visited=state.rp.visited||{};const isNewLoc=!state.rp.visited[curLoc];state.rp.visited[curLoc]=true;
@@ -1505,10 +1540,12 @@ function renderStory(){if(!current)return;const r=boundaryOf(rel(current.id));
 function choose(i){if(!current)return note('Сначала откройте человека в городе.');if(guardBlocked())return;migrate();
  const r=rel(current.id);
  if(r.chapter>=3)return note('История уже завершена: все 3 главы пройдены.');
+ if(r.lastChapterDate===today())return note('Следующая глава — завтра: совместная история должна дышать, а не проходиться спамом за вечер.');
+ if(Date.now()-(r.lastChapterTap||0)<700)return;r.lastChapterTap=Date.now();
  const chIdx=r.chapter;const ch=CHAPTERS[chIdx];const choice=rpChoicesFor(r).find(c=>c.i===i);if(!ch||!choice)return;
  if(!needEnergy(8))return note('Не хватает энергии для главы истории (8 энергии). Отдохните дома.');
  const voice=chapterVoice(current.id,chIdx);
- addTrust(r,choice.trust,'story');r.jealousy=Math.min(100,(r.jealousy||0)+choice.jealousy);r.chapter++;
+ addTrust(r,choice.trust,'story');r.lastChapterDate=today();r.jealousy=Math.min(100,(r.jealousy||0)+choice.jealousy);r.chapter++;
  state.rp.stats.chapters++;dailyProg('chapter');xp(35);fx('chapter');
  r.memory=r.memory||{};r.memory.choices=[...(Array.isArray(r.memory.choices)?r.memory.choices:[]),choice.label].slice(-3);r.memory.lastChoice=choice.label;r.memory.lastSeenAt=Date.now();
  rpRecordChoice(r,chIdx,choice);
@@ -1617,7 +1654,7 @@ function intimateWarning(t){const r=boundaryOf(rel(current.id));migrate();
 function inputClear(){const i=document.getElementById('msg');if(i)i.value=''}
 
 
-function sendMsg(){const input=document.getElementById('msg');const t=input.value.trim();if(!t||!current)return;
+let lastSendAt=0;function sendMsg(){const input=document.getElementById('msg');const t=input.value.trim().slice(0,500);if(!t||!current)return;if(Date.now()-lastSendAt<800)return note('✦ Не так быстро: дайте партнёру ответить.');lastSendAt=Date.now();
  const partner=current;const r=boundaryOf(rel(partner.id));
  if(r.intimateBlocked){note('⊘ Чат заблокирован: '+partner.name+' дал(а) предупреждения 3/3 и закрыл(а) отношения.');input.value='';renderBoundary();return}
  const tLeft=boundaryTimeoutLeft(r);
@@ -1626,7 +1663,7 @@ function sendMsg(){const input=document.getElementById('msg');const t=input.valu
  // Супер-логика: контакты блокируются, пока НЕ exchanged. unlocked = только право начать церемонию.
  // exchanged терминально и проверяется первым: упавшее доверие контакты не закрывает.
  if(!r.exchanged){
-  const recent=r.chat.filter(m=>typeof m==='string'&&m.startsWith('Вы: ')).slice(-12).map(m=>m.slice(4));
+  const recent=r.chat.filter(m=>typeof m==='string'&&m.startsWith('Вы: ')).slice(-30).map(m=>m.slice(4));
   const shortDigits=[...recent,t].filter(m=>m.replace(/\s/g,'').length<=5).join(' ').replace(/\D/g,'');
   if(looksLikeContact(t)||looksLikeContact([...recent,t].join(' '))||shortDigits.length>=7){
    migrate();state.rp.veilWarnings=(state.rp.veilWarnings||0)+1;input.value='';
@@ -1639,7 +1676,7 @@ function sendMsg(){const input=document.getElementById('msg');const t=input.valu
  const msgId=(crypto.randomUUID?crypto.randomUUID():'m'+Date.now()+Math.random());
  typingFor={partnerId:partner.id,msgId};
  save();renderChat();renderStory();
- setTimeout(()=>{const rr=rel(partner.id);
+ setTimeout(()=>{const rr=rel(partner.id);if(boundaryOf(rr).intimateBlocked){if(typingFor&&typingFor.msgId===msgId)typingFor=null;return}
   rr.chat.push(partner.name+': '+npcReply(partner,t));
   if(typingFor&&typingFor.msgId===msgId)typingFor=null;
   fx('msg');save();
@@ -1852,7 +1889,95 @@ const WEATHERS=[
 let jerusalemFmt=null;
 function jerusalemParts(d=new Date()){if(!jerusalemFmt)jerusalemFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});const parts=jerusalemFmt.formatToParts(d);
  const o={};parts.forEach(x=>o[x.type]=x.value);return{date:o.year+'-'+o.month+'-'+o.day,day:+o.day,hour:+o.hour%24,minute:+o.minute||0,second:+o.second||0}}
-function weatherNow(){const j=jerusalemParts();return WEATHERS[(j.day*3+Math.floor(j.hour/4))%WEATHERS.length]}
+
+/* ===== Синхронизация с клиентом: локальное время/таймзона + реальная погода Open-Meteo (бесплатно, без ключа) ===== */
+const CITY_COORDS={'тель-авив':[32.0853,34.7818,'Тель-Авив'],'tel aviv':[32.0853,34.7818,'Тель-Авив'],'תל אביב':[32.0853,34.7818,'Тель-Авив'],
+'иерусалим':[31.7683,35.2137,'Иерусалим'],'jerusalem':[31.7683,35.2137,'Иерусалим'],'ירושלים':[31.7683,35.2137,'Иерусалим'],
+'холон':[32.0114,34.7748,'Холон'],'holon':[32.0114,34.7748,'Холон'],'חולון':[32.0114,34.7748,'Холон'],
+'яффо':[32.0546,34.7516,'Яффо'],'haifa':[32.794,34.9896,'Хайфа'],'хайфа':[32.794,34.9896,'Хайфа'],'חיפה':[32.794,34.9896,'Хайфа'],
+'ришон-ле-цион':[31.973,34.7925,'Ришон-ле-Цион'],'ראשון לציון':[31.973,34.7925,'Ришон-ле-Цион'],
+'петах-тиква':[32.0871,34.8875,'Петах-Тиква'],'ашдод':[31.8044,34.6553,'Ашдод'],'нетания':[32.3215,34.8532,'Нетания'],
+'беэр-шева':[31.2518,34.7913,'Беэр-Шева'],'рамат-ган':[32.0684,34.8248,'Рамат-Ган'],'герцлия':[32.1663,34.8433,'Герцлия'],
+'эйлат':[29.5577,34.9519,'Эйлат'],'ашкелон':[31.6688,34.5743,'Ашкелон'],'бат-ям':[32.023,34.7503,'Бат-Ям']};
+let clientWeather=null,clientWeatherAt=0,clientWeatherBusy=false;
+function clientTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem'}catch(e){return 'Asia/Jerusalem'}}
+function clientPlaceLabel(){if(clientWeather&&clientWeather.place)return clientWeather.place;
+ const c=state&&state.profile&&state.profile.city;if(c)return c;
+ const tz=clientTz();if(tz==='Asia/Jerusalem')return 'Иерусалим';
+ return tz.split('/').pop().replace(/_/g,' ')}
+function daypartNow(d=new Date()){const h=d.getHours();
+ return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
+function applyDaypart(){try{document.documentElement.dataset.daypart=
+ (clientWeather&&typeof clientWeather.isDay==='boolean')?(clientWeather.isDay?(daypartNow()==='dawn'||daypartNow()==='dusk'?daypartNow():'day'):'night'):daypartNow()}catch(e){}}
+function weatherDescRu(code,isDay){
+ if(code===0)return isDay?'Ясно':'Ясная ночь';
+ if(code===1||code===2)return 'Малооблачно';
+ if(code===3)return 'Пасмурно';
+ if(code===45||code===48)return 'Туман';
+ if(code>=51&&code<=57)return 'Морось';
+ if((code>=61&&code<=67)||(code>=80&&code<=82))return 'Дождь';
+ if(code>=71&&code<=77||code===85||code===86)return 'Снег';
+ if(code>=95)return 'Гроза';
+ return 'Погода города'}
+function realWeatherEntry(){
+ if(!clientWeather)return null;const c=clientWeather;
+ const pick=name=>{const w=WEATHERS.find(x=>x.name===name);return w?{...w,temp:Math.round(c.temp)}:null};
+ if((c.code>=51&&c.code<=67)||(c.code>=80&&c.code<=82)||c.code>=95)return pick('Лёгкий дождь');
+ if(c.code===45||c.code===48)return pick('Туман с моря');
+ if(c.temp>=32)return pick('Хамсин');
+ if(!c.isDay)return pick('Ясная ночь');
+ const h=new Date().getHours();if(h>=17&&h<20)return pick('Золотой закат');
+ return pick('Морской бриз')}
+async function fetchWeatherAt(lat,lon,place,source){
+ if(clientWeatherBusy)return;clientWeatherBusy=true;
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3)
+   +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&timezone=auto';
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  const to=ctl?setTimeout(()=>ctl.abort(),6000):null;
+  const r=await fetch(url,ctl?{signal:ctl.signal}:undefined);if(to)clearTimeout(to);
+  if(!r.ok)throw new Error('weather '+r.status);
+  const j=await r.json(),cur=j&&j.current;if(!cur)throw new Error('weather empty');
+  clientWeather={temp:cur.temperature_2m,feels:cur.apparent_temperature,humidity:cur.relative_humidity_2m,
+   wind:cur.wind_speed_10m,code:cur.weather_code,isDay:cur.is_day===1,place,source,tz:j.timezone||clientTz()};
+  clientWeatherAt=Date.now();
+  try{localStorage.setItem('velvet-weather',JSON.stringify({at:clientWeatherAt,w:clientWeather,
+   lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100}))}catch(e){}
+  applyDaypart();try{renderWeather()}catch(e){}try{renderClock(true)}catch(e){}
+ }catch(e){/* fallback: игровая погода по часу, без шума */}
+ clientWeatherBusy=false;
+}
+async function syncClientWeather(force){
+ const now=Date.now();
+ if(!force&&clientWeather&&now-clientWeatherAt<30*60*1000)return;
+ if(!force&&!clientWeather){try{const c=JSON.parse(localStorage.getItem('velvet-weather')||'null');
+   if(c&&c.w&&now-c.at<30*60*1000){clientWeather=c.w;clientWeatherAt=c.at;applyDaypart();
+    if(c.lat!=null){fetchWeatherAt(c.lat,c.lon,c.w.place,c.w.source);return}return}}catch(e){}}
+ // 1) геолокация, только если разрешение уже выдано (без внезапного промпта)
+ try{if(navigator.permissions&&navigator.geolocation){
+   const st=await navigator.permissions.query({name:'geolocation'});
+   if(st.state==='granted'){navigator.geolocation.getCurrentPosition(
+     pos=>fetchWeatherAt(pos.coords.latitude,pos.coords.longitude,'Рядом с вами','geo'),
+     ()=>syncWeatherFallback(),{timeout:6000,maximumAge:30*60*1000});return}}}catch(e){}
+ syncWeatherFallback();
+}
+async function syncWeatherFallback(){
+ const city=state&&state.profile&&state.profile.city;
+ const key=city?String(city).trim().toLowerCase():'';
+ if(key&&CITY_COORDS[key]){const c=CITY_COORDS[key];fetchWeatherAt(c[0],c[1],c[2],'profile');return}
+ if(key){ // бесплатный геокодинг Open-Meteo по городу профиля
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(city));
+   const j=await r.json(),g=j&&j.results&&j.results[0];
+   if(g){fetchWeatherAt(g.latitude,g.longitude,g.name||city,'profile');return}}catch(e){}}
+ const c=CITY_COORDS['тель-авив'];fetchWeatherAt(c[0],c[1],c[2],'fallback');
+}
+function requestMyWeather(){
+ if(!navigator.geolocation){syncWeatherFallback();return}
+ navigator.geolocation.getCurrentPosition(
+  pos=>fetchWeatherAt(pos.coords.latitude,pos.coords.longitude,'Рядом с вами','geo'),
+  ()=>{syncWeatherFallback()},{timeout:8000,maximumAge:10*60*1000});
+}
+function weatherNow(){const real=realWeatherEntry();if(real)return real;const j=jerusalemParts();return WEATHERS[(j.day*3+Math.floor(j.hour/4))%WEATHERS.length]}
 function weatherRule(loc){const w=weatherNow();const indoor=['Кафе','Ресторан','Кино'].includes(loc);const outdoor=['Набережная','Парк','Крыша-лаунж'].includes(loc);
  let rule={trust:w.bonus[loc]||0,energyDelta:0,discount:0,text:''};
  if(w.name==='Лёгкий дождь'){rule.energyDelta=outdoor?5:0;rule.discount=indoor?.15:0;rule.text=indoor?'Дождь: уютные места −15% и доверие растёт быстрее.':'Дождь: прогулка дороже по энергии (+5 энергии).'}
@@ -1864,8 +1989,21 @@ function weatherRule(loc){const w=weatherNow();const indoor=['Кафе','Рес�
  return rule}
 function renderWeather(){const w=weatherNow(),e=document.getElementById('weatherBox');if(!e)return;
  const b=w.bonus[curLoc]||0;
- const rule=weatherRule(curLoc);const j=jerusalemParts();e.innerHTML=`<div class="weatherBar"><span class="weatherIcon">${ICON(w.icon,'icWeather')}</span><div><b>${w.name} · ${w.temp}°C · Иерусалим ${String(j.hour).padStart(2,'0')}:00</b><br><small>${w.text} <b style="color:var(--champagne)">${rule.text}</b>${b?` Свидание здесь: доверие ${b>0?'+':''}${b}.`:''}</small></div></div>`}
-
+ const rule=weatherRule(curLoc);
+ const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+ const part={dawn:'рассвет',day:'день',dusk:'закат',night:'ночь'}[daypartNow(now)];
+ const place=clientPlaceLabel();
+ let head,detail;
+ if(clientWeather){const c=clientWeather;
+  head=weatherDescRu(c.code,c.isDay)+' · '+Math.round(c.temp)+'°C · '+place+' '+hh+':'+mm;
+  detail='Ощущается как '+Math.round(c.feels)+'°C · ветер '+Math.round(c.wind)+' км/ч · влажность '+Math.round(c.humidity)+'% · у вас '+part+'. '+w.text+' ';
+ }else{
+  head=w.name+' · '+w.temp+'°C · '+place+' '+hh+':'+mm;
+  detail='У вас '+part+'. '+w.text+' ';
+ }
+ const srcBtn=(!clientWeather||clientWeather.source!=='geo')
+  ?'<button class="weatherSyncBtn" onclick="requestMyWeather()" aria-label="Погода по моей геолокации">Моя погода</button>':'';
+ e.innerHTML=`<div class="weatherBar"><span class="weatherIcon">${ICON(w.icon,'icWeather')}</span><div style="flex:1;min-width:0"><b>${esc(head)}</b><br><small>${esc(detail)}<b style="color:var(--champagne)">${rule.text}</b>${b?` Свидание здесь: доверие ${b>0?'+':''}${b}.`:''}</small></div>${srcBtn}</div>`}
 // ===== VELVET NPC: живые характеры =====
 const PERSONA={
  masha:{greet:'Привет! Я как раз смотрела на фонтан и думала, кого бы сюда позвать. Ты вовремя ✨',mood:'вдохновлена городом',lines:['Обожаю, когда вечер сам складывается в историю.','Ты замечаешь детали — это редкость.','Давай как-нибудь поснимаем закат на набережной?']},
@@ -2282,7 +2420,7 @@ function migrate(){
  rp.questsDone=(rp.questsDone&&typeof rp.questsDone==='object')?rp.questsDone:{};
  Object.keys(rp.questsDone).forEach(k=>{if(!['q0','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].includes(k))delete rp.questsDone[k];else rp.questsDone[k]=!!rp.questsDone[k]});
  if(!rp.dayLimits||typeof rp.dayLimits!=='object'||rp.dayLimits.date!==today())rp.dayLimits={date:today(),jobs:0,restAt:0};
- rp.dayLimits.jobs=clampInt(rp.dayLimits.jobs,0,99,0);rp.dayLimits.restAt=clampN(rp.dayLimits.restAt,0,9e15,0);
+ rp.dayLimits.jobs=clampInt(rp.dayLimits.jobs,0,99,0);rp.dayLimits.events=Array.isArray(rp.dayLimits.events)?rp.dayLimits.events.filter(x=>Number.isInteger(x)&&x>=0&&x<50).slice(0,3):[];rp.dayLimits.restAt=clampN(rp.dayLimits.restAt,0,9e15,0);
  // Регенерация энергии по timestamp: +1 энергии за 5 минут, максимум 100.
  const now=Date.now();
  if(!Number.isFinite(Number(rp.energyAt))||rp.energyAt<=0||rp.energyAt>now)rp.energyAt=now;
@@ -2383,7 +2521,7 @@ function migrate(){
   if(r.sealedInvitation&&typeof r.sealedInvitation==='object'&&!Array.isArray(r.sealedInvitation)&&/^\d{4}-\d{2}-\d{2}$/.test(String(r.sealedInvitation.forDate||'')))r.sealedInvitation={forDate:String(r.sealedInvitation.forDate),loc:String(r.sealedInvitation.loc||'').slice(0,60),kind:String(r.sealedInvitation.kind||'').slice(0,40),from:String(r.sealedInvitation.from||'').slice(0,40),opened:!!r.sealedInvitation.opened,createdAt:clampN(r.sealedInvitation.createdAt,0,9e15,0),text:String(r.sealedInvitation.text||'').slice(0,300)};else r.sealedInvitation=null;
   if(r.trustDay&&typeof r.trustDay==='object'&&!Array.isArray(r.trustDay)){
    const td={date:typeof r.trustDay.date==='string'?r.trustDay.date.slice(0,10):''};
-   Object.keys(TRUST_CAPS).forEach(k=>{if(r.trustDay[k]!==undefined)td[k]=clampInt(r.trustDay[k],0,999,0)});
+   Object.keys(TRUST_CAPS).forEach(k=>{if(r.trustDay[k]!==undefined)td[k]=clampInt(r.trustDay[k],0,999,0)});td._total=clampInt(r.trustDay._total,0,999,Object.keys(TRUST_CAPS).reduce((a,k)=>a+(td[k]||0),0));
    r.trustDay=td}
   else r.trustDay=null;
   if(r.mini&&typeof r.mini==='object'){r.mini.round=clampInt(r.mini.round,0,3,0);r.mini.score=clampInt(r.mini.score,0,6,0)}
@@ -2409,13 +2547,13 @@ function doJob(i){migrate();const j=JOBS[i];if(!j)return;
   if(left>0)return rpNote('Отдых ещё восстанавливает силы: следующий через '+Math.ceil(left/60000)+' мин. Энергия также растёт сама: +1 энергии за 5 минут.');
   state.rp.dayLimits.restAt=Date.now();state.rp.energy=Math.min(100,state.rp.energy-j[1]);if(state.rp.energy>=100)state.rp.energyAt=Date.now()}
  else{
-  if(j[2]>0&&state.rp.dayLimits.jobs>=MAX_SHIFTS)return rpNote('Дневной лимит смен: '+MAX_SHIFTS+' оплачиваемые смены в день. Завтра — новые.');
+  if(state.rp.dayLimits.jobs>=MAX_SHIFTS)return rpNote('Дневной лимит дел: '+MAX_SHIFTS+' смены/тренировки в день. Завтра — новые.');
   if(!needEnergy(j[1]))return;
-  if(j[2]>0)state.rp.dayLimits.jobs++}
- if(j[2]>0)grantCoins(j[2],'Работа: '+j[0]);state.rp.mood=Math.min(100,state.rp.mood+3);state.rp.stats.jobs++;dailyProg('job');xp(j[3]);
+  state.rp.dayLimits.jobs++}
+ if(j[2]>0)grantCoins(j[2],'Работа: '+j[0]);state.rp.mood=Math.min(100,state.rp.mood+3);state.rp.stats.jobs++;if(j[1]>0){dailyProg('job');xp(j[3])}
  rpNote(j[0]+': +'+j[2]+'◆, +'+j[3]+'XP. Энергия '+state.rp.energy+' / 100');save();renderRP()}
 function rpRestLeft(){return Math.max(0,(state.rp.dayLimits.restAt||0)+30*60*1000-Date.now())}
-function doEvent(i){migrate();const e=EVENTS[i];if(!e||!needEnergy(e[2]))return;state.rp.mood=Math.min(100,state.rp.mood+12);state.rp.rep+=3;state.rp.stats.events++;dailyProg('event');xp(e[3]);pushPulse('City Pulse: событие «'+e[0]+'» собрало группу города');rpNote(e[0]+': '+(e[4]||'настроение и репутация выросли, группа познакомилась.')+' Настроение и репутация выросли.');save();renderRP()}
+function doEvent(i){migrate();const e=EVENTS[i];if(!e)return;const dl=state.rp.dayLimits;dl.events=Array.isArray(dl.events)?dl.events:[];if(dl.events.includes(i))return rpNote('Это событие сегодня уже было. Завтра город соберётся снова.');if(dl.events.length>=3)return rpNote('Дневной лимит событий: 3 в день. Завтра — новые встречи.');if(!needEnergy(e[2]))return;dl.events.push(i);state.rp.mood=Math.min(100,state.rp.mood+12);state.rp.rep=Math.min(999,(state.rp.rep||0)+3);state.rp.stats.events++;dailyProg('event');xp(e[3]);pushPulse('City Pulse: событие «'+e[0]+'» собрало группу города');rpNote(e[0]+': '+(e[4]||'настроение и репутация выросли, группа познакомилась.')+' Настроение и репутация выросли.');save();renderRP()}
 
 function claimDaily(k){migrate();const d=DAILY.find(x=>x[0]===k);if(!d)return;
  if(state.rp.daily.done[k])return;
@@ -2742,7 +2880,7 @@ async function toggleMusic(zone){migrate();ensureMusic();
  await musicStartAudio();renderMusic()}
 function setMusicVolume(v){const m=ensureMusic();m.volume=clampN(v,0,1,.8);
  if(musicRuntime.master&&musicRuntime.ctx)musicRuntime.master.gain.setTargetAtTime(m.volume*.9,musicRuntime.ctx.currentTime,.03);
- if(musicRuntime.audioEl)musicRuntime.audioEl.volume=m.volume;save()}
+ if(musicRuntime.audioEl)musicRuntime.audioEl.volume=m.volume;try{safeSet(stateKey(),JSON.stringify(state))}catch(e){}scheduleSync()}
 function musicOrderRow(e,i,zone){const mine=e.by===musicMe();
  const when=e.status==='playing'?'играет · осталось '+musicFmt((e.endsAt-Date.now())/1000):'в очереди · №'+(i+1);
  return `<div class="musicOrder ${e.status==='playing'?'now':''}"><span class="musicNum">${e.status==='playing'?'▶':i+1}</span>
@@ -2782,10 +2920,10 @@ function renderMusic(){const box=document.getElementById('musicBox');if(!box)ret
   </article>`).join('')}</div>
  <p><small>Баланс: ◆ ${state.coins}. Заказ встаёт в конец списка зоны: бар, ресторан, салон и город играют каждый свою очередь. Трек доигрывает до конца всегда; пропуск — только платно (${MUSIC_SKIP_FEE}◆) и только владельцем заказа.</small></p>`;
  renderMiniPlayer()}
-function renderMiniPlayer(){const el=document.getElementById('miniPlayer');if(!el)return;
+function renderMiniPlayer(){const el=document.getElementById('miniPlayer');if(!el)return;document.body.classList.toggle('hasMini',!el.hidden);
  const m=state.music;const z=m&&m.zones&&m.zones[musicRuntime.zone];const cur=z&&z.current;
- if(!musicRuntime.playing||!cur){el.hidden=true;el.innerHTML='';return}
- el.hidden=false;
+ if(!musicRuntime.playing||!cur){el.hidden=true;el.innerHTML='';document.body.classList.remove('hasMini');return}
+ el.hidden=false;document.body.classList.add('hasMini');
  el.innerHTML=`<span class="miniDisc" aria-hidden="true">${ICON('music','icMiniDisc')}</span><span class="miniMain"><b>${esc(cur.title)}</b><br><small>${esc(musicZoneLabel(musicRuntime.zone))} · заказал(а) ${esc(cur.byName)} · осталось ${musicFmt((cur.endsAt-Date.now())/1000)}</small></span>
  <button class="act" onclick="showSection('music')">Очередь</button>
  <button class="act" onclick="toggleMusic('${musicRuntime.zone}')" aria-label="Пауза">${ICON('pause')}</button>`}
@@ -2884,7 +3022,7 @@ function venueCard(v){const people=v.people.map(id=>NPCS.find(n=>n.id===id)).fil
  return `<article class="venueCard"><div class="vimg"><img src="${v.img}" alt="${v.name}" width="896" height="672" loading="lazy" decoding="async"><div class="vtop"><span class="hebrew" dir="rtl">${v.he}</span><h3>${v.name}</h3><small>${v.place}</small></div></div>
  <div class="vbody"><div class="venueMeta">${v.meta.map(m=>'<span>'+m+'</span>').join('')}</div><small>${v.desc}</small>
  <div class="mechanic"><span class="mechIc">${ICON(v.kind==='restaurant'?'flame':'moon','icSm')}</span><small>${v.kind==='restaurant'?'<b>Механика ресторана · Chef’s Table:</b> заказ даёт сытость и спокойный разговор — доверие +5, настроение +10, репутация +2. Ужин открывает тёплую реплику партнёра.':'<b>Механика бара · Velvet Hour:</b> напиток даёт искру и ночной вайб — доверие +7, настроение +14, энергия −4. Бар усиливает тонкие намёки, но границы строже.'}</small></div>
- ${regularLine(v)}<div class="venueMenu">${v.menu.map(m=>`<button onclick="venueOrder('${v.name.replace(/'/g,'')}','${m[0]}',${m[1]})">${m[0]} · <b>${m[1]?m[1]+' ₪':'бесплатно'}</b></button>`).join('')}</div>
+ ${regularLine(v)}<div class="venueMenu">${v.menu.map(m=>`<button onclick="venueOrder('${v.name.replace(/'/g,'')}','${m[0]}',${m[1]})">${m[0]} · <b>${m[1]?m[1]+' ◆':'бесплатно'}</b></button>`).join('')}</div>
  <div class="venuePeople">Здесь сейчас: ${people.map(n=>n.name+' · '+compat(n)+'%').join(' · ')}</div>
  <div class="venueBtns"><button class="act" ${best?'':'disabled'} onclick="venueMeet('${v.loc}','${best?best.id:''}')">${best?'♥ Встретиться здесь':'Все здесь заблокировали отношения'}</button><button class="act" onclick="goVenue('${v.loc}')">✦ Открыть локацию</button></div></div></article>`}
 let venuesSig='';
@@ -2933,8 +3071,8 @@ function venueOrder(place,item,price){if(!ensureProfile())return;migrate();
  let catalogPrice=menuItem[1];let discountNote='';
  const useDiscount=reg.visits>=3&&catalogPrice>0&&reg.discountDate!==today();
  if(useDiscount){catalogPrice-=Math.max(1,Math.round(catalogPrice*.1));discountNote=' · столик постоянного гостя −10%'}
- if(catalogPrice>state.coins){venueNotes('Не хватает монет: '+item+' стоит '+catalogPrice+' ₪.');return}
- if(!spendCoins(catalogPrice,item+' · '+place)){venueNotes('Не хватает монет: '+item+' стоит '+catalogPrice+' ₪.');return}
+ if(catalogPrice>state.coins){venueNotes('Не хватает монет: '+item+' стоит '+catalogPrice+' ◆.');return}
+ if(!spendCoins(catalogPrice,item+' · '+place)){venueNotes('Не хватает монет: '+item+' стоит '+catalogPrice+' ◆.');return}
  if(useDiscount)reg.discountDate=today(); // скидка сгорает только после успешной оплаты
  const farm=state.venueFarm;const rewarded=(farm.counts[place]||0)<FARM_CAPS.venue&&(farm.kind[venue.kind]||0)<FARM_CAPS.kind&&farm.total<FARM_CAPS.total;
  let rewardNote='';
@@ -2950,7 +3088,7 @@ function venueOrder(place,item,price){if(!ensureProfile())return;migrate();
  const personId=current&&!boundaryOf(rel(current.id)).intimateBlocked?current.id:(venue.people.find(id=>!boundaryOf(rel(id)).intimateBlocked)||'');
  if(rewarded&&current&&!boundaryOf(rel(current.id)).intimateBlocked){const r=rel(current.id);addTrust(r,isBar?7:5,'venue');r.chat.push(isBar?'☾ Velvet Hour: '+item+' · '+place+'. Ночь, искра и тонкие намёки.':'♨ Chef’s Table: '+item+' · '+place+'. Тёплый ужин и спокойный разговор сближают.');renderChat();renderStory()}
  const ritualNote=rewarded?ritualStep(venue.kind,place,personId):'';
- venueNotes('✓ '+item+' · '+place+(catalogPrice?' · -'+catalogPrice+' ₪':'')+discountNote+rewardNote+memoryNote+ritualNote);
+ venueNotes('✓ '+item+' · '+place+(catalogPrice?' · -'+catalogPrice+' ◆':'')+discountNote+rewardNote+memoryNote+ritualNote);
  venuesSig='';save();renderRP();renderVenues();renderRitual()}
 
 
@@ -3191,7 +3329,7 @@ function renderMeetings(){migrate();checkMeetingsDue();archiveColdTables();ensur
  const list=document.getElementById('plannedMeetings');
  if(list){const sealed=NPCS.filter(n=>rel(n.id).sealedInvitation).map(n=>{const inv=rel(n.id).sealedInvitation;return `<div class="meetCard"><span>${ICON('mail','icSm')}<b>Sealed Invitation · ${esc(n.name)}</b><br><small>${esc(inv.forDate)} · ${esc(inv.loc)} · ${inv.opened?'открыто':'запечатано до завтра'}</small></span><button class="act" onclick="openPerson('${n.id}')">Открыть историю</button></div>`}).join('');
   const cold=(state.meetings||[]).filter(m=>m.status==='cold'&&!m.rebookedTo).slice().reverse().map(m=>{const n=NPCS.find(x=>x.id===m.personId);return `<div class="coldCard"><span class="kicker">${ICON('flame','icSm')}Cold Table · мягко, без упрёков</span><h3>${esc(n?n.name:'Встреча')} · ${esc(m.place)}</h3><small>Столик остыл (${esc(m.dueDate)} · ${esc(m.time)}), но история не закончилась. Перебронь на завтра в то же время — в 1 тап, без штрафов.</small><div class="venueBtns" style="margin-top:12px"><button class="act" onclick="rebookCold('${esc(m.id)}')">✦ Перебронировать на завтра</button><button class="act" onclick="openPerson('${esc(m.personId)}')">История</button></div></div>`}).join('');
-  const mine=(state.meetings||[]).filter(m=>m.status!=='отменена'&&m.status!=='cold').slice().reverse().map(m=>{const n=NPCS.find(x=>x.id===m.personId);const phase=m.status==='назначена'?meetingPhase(m):'';return `<div class="meetCard"><span>♥ <b>${esc(n?n.name:'Встреча')} · ${esc(m.place)}</b><br><small>${esc(m.dueDate)} · ${esc(m.time)} · внутри VELVET · статус: ${esc(m.status||'назначена')}${phase==='late'?' · вы немного опоздали — столик ещё ваш (45 минут)':phase==='soon'?' · столик уже ждёт':''}</small></span><span><button class="act" onclick="openPerson('${esc(m.personId)}')">История</button>${m.status==='назначена'?` <button class="act" onclick="downloadMeetingICS('${esc(m.id)}')">${ICON('calendar','icSm')}В календарь</button> <button class="act" onclick="arriveMeeting('${esc(m.id)}')">${phase==='late'?'Я пришёл':'Я на месте'}</button> <button class="act" onclick="cancelMeeting('${esc(m.id)}')">Отменить</button>`:''}</span></div>`}).join('');
+  const activeIds=new Set(activeMeetings().map(m=>m.id));const mine=(state.meetings||[]).filter(m=>m.status!=='отменена'&&m.status!=='cold'&&!activeIds.has(m.id)).slice().reverse().map(m=>{const n=NPCS.find(x=>x.id===m.personId);const phase=m.status==='назначена'?meetingPhase(m):'';return `<div class="meetCard"><span>♥ <b>${esc(n?n.name:'Встреча')} · ${esc(m.place)}</b><br><small>${esc(m.dueDate)} · ${esc(m.time)} · внутри VELVET · статус: ${esc(m.status||'назначена')}${phase==='late'?' · вы немного опоздали — столик ещё ваш (45 минут)':phase==='soon'?' · столик уже ждёт':''}</small></span><span><button class="act" onclick="openPerson('${esc(m.personId)}')">История</button>${m.status==='назначена'?` <button class="act" onclick="downloadMeetingICS('${esc(m.id)}')">${ICON('calendar','icSm')}В календарь</button> <button class="act" onclick="arriveMeeting('${esc(m.id)}')">${phase==='late'?'Я пришёл':'Я на месте'}</button> <button class="act" onclick="cancelMeeting('${esc(m.id)}')">Отменить</button>`:''}</span></div>`}).join('');
   const active=activeMeetings().slice().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));
   const hero=active.length?active.map(m=>{const n=NPCS.find(x=>x.id===m.personId);return `<div class="rendezvousCard"><span class="kicker">✦ Активное приглашение${m.kind==='rendezvous'?' · Tomorrow’s Rendezvous':''}</span><h3>${esc(n?n.name:'Встреча')} · ${esc(m.place)}</h3><small>${esc(m.dueDate)} · ${esc(m.time)} · статус: подтверждено внутри VELVET. Вечер не пустой — история уже ждёт.</small><div class="venueBtns" style="margin-top:12px"><button class="act" onclick="openPerson('${esc(m.personId)}')">♥ Открыть историю</button><button class="act" onclick="downloadMeetingICS('${esc(m.id)}')">${ICON('calendar','icSm')}В календарь .ics</button><button class="act" onclick="arriveMeeting('${esc(m.id)}')">♥ Я на месте</button><button class="act" onclick="cancelMeeting('${esc(m.id)}')">Отменить бронь</button></div></div>`}).join('')
    :`<div class="rendezvousCard"><span class="kicker">✦ Tomorrow’s Rendezvous</span><h3>Завтра · 20:00 · Иерусалим</h3><small>Активных броней нет, но приглашение уже готово. Один тап — и вечер забронирован с самым совместимым открытым человеком.</small><div class="venueBtns" style="margin-top:12px"><button class="act" onclick="acceptRendezvous()">♥ Подтвердить завтра 20:00</button></div></div>`;
@@ -3257,16 +3395,86 @@ function renderSections(name){
 
 /* ===== VELVET Auth: Supabase email/password, 1 character per account ===== */
 function authMsg(t,kind){const e=document.getElementById('authStatus');if(e){e.textContent=t;e.className='authStatus '+(kind||'')}}
-function authTab(m){authMode=m;['login','register','reset'].forEach(x=>{const b=document.getElementById('tab'+x[0].toUpperCase()+x.slice(1));if(b)b.classList.toggle('on',x===m)});
+/* --- Русские человеческие ошибки Supabase Auth + живой обратный отсчёт --- */
+let authBusy=false,authNeedConfirm=false,authCooldownTimer=null;
+function pluralSec(n){const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'секунду':(a>=2&&a<=4&&(b<12||b>14)?'секунды':'секунд'))}
+function authCooldownKey(mode){return (mode==='register'||mode==='reset')?'send':'login'}
+function authCooldownLeft(mode){try{const v=JSON.parse(localStorage.getItem('velvet-auth-cooldown')||'{}');const until=v[authCooldownKey(mode||authMode)]||0;return Math.max(0,Math.ceil((until-Date.now())/1000))}catch(e){return 0}}
+function authSubmitLabel(){return authMode==='login'?'Войти в аккаунт':authMode==='register'?'Зарегистрироваться':authMode==='newpass'?'Сохранить новый пароль':'Отправить ссылку восстановления'}
+function authRefreshButton(){
+ const btn=document.getElementById('authSubmit');if(!btn)return;
+ const left=authCooldownLeft();
+ if(authBusy){btn.disabled=true;btn.textContent='VELVET проверяет…';return}
+ if(left>0){btn.disabled=true;btn.textContent='Подождите '+pluralSec(left);return}
+ btn.disabled=false;btn.textContent=authSubmitLabel();
+}
+function authStartCooldown(sec,baseText,kind){
+ sec=Math.max(1,Math.min(3600,Math.round(sec)||60));
+ try{const v=JSON.parse(localStorage.getItem('velvet-auth-cooldown')||'{}');v[authCooldownKey(authMode)]=Date.now()+sec*1000;localStorage.setItem('velvet-auth-cooldown',JSON.stringify(v))}catch(e){}
+ if(authCooldownTimer)clearInterval(authCooldownTimer);
+ const tick=()=>{const left=authCooldownLeft();
+  if(left<=0){clearInterval(authCooldownTimer);authCooldownTimer=null;authRefreshButton();authMsg('Можно попробовать снова.','ok');return}
+  authMsg(baseText+' Повторить можно через '+pluralSec(left)+'.',kind||'err');authRefreshButton()};
+ tick();authCooldownTimer=setInterval(tick,500);
+}
+function authErrorRu(e){
+ const raw=String((e&&e.message)||e||''),code=String((e&&e.code)||''),status=(e&&e.status)||0;
+ const low=(raw+' '+code).toLowerCase();
+ const secMatch=low.match(/after (\d+) seconds?/);
+ if(status===429||code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||low.includes('for security purposes')||low.includes('rate limit')||low.includes('too many requests'))
+  return{text:'Слишком много попыток подряд — сервер просит подождать, чтобы защитить аккаунт.',retryAfter:secMatch?parseInt(secMatch[1],10):60};
+ if(code==='invalid_credentials'||low.includes('invalid login credentials'))
+  return{text:'Неверный email или пароль. Проверьте пароль — или восстановите его во вкладке «Сброс пароля».'};
+ if(code==='email_not_confirmed'||low.includes('email not confirmed'))
+  return{text:'Email ещё не подтверждён. Откройте письмо от VELVET и перейдите по ссылке — или отправьте письмо ещё раз кнопкой ниже.',needConfirm:true};
+ if(code==='user_already_exists'||code==='email_exists'||low.includes('already registered')||low.includes('already exists'))
+  return{text:'Аккаунт с этим email уже есть. Войдите во вкладке «Вход» или восстановите пароль.',exists:true};
+ if(code==='same_password'||low.includes('same as the old')||low.includes('different from the old'))
+  return{text:'Новый пароль совпадает со старым. Придумайте другой.'};
+ if(code==='weak_password'||low.includes('password should be')||low.includes('password is too weak')||low.includes('at least 6'))
+  return{text:'Пароль слишком простой: минимум 6 символов, лучше длиннее и с цифрами.'};
+ if(low.includes('invalid email')||code==='email_address_invalid'||low.includes('unable to validate email'))
+  return{text:'Проверьте email: нужен настоящий адрес вида you@example.com.'};
+ if(code==='signup_disabled'||low.includes('signups not allowed')||low.includes('signup is disabled'))
+  return{text:'Регистрация временно закрыта. Гостевой режим работает — загляните позже.'};
+ if(code==='captcha_failed'||low.includes('captcha'))
+  return{text:'Проверка безопасности не пройдена. Обновите страницу и попробуйте ещё раз.'};
+ if(code==='otp_expired'||low.includes('token has expired')||low.includes('link is invalid')||low.includes('expired'))
+  return{text:'Ссылка из письма устарела или уже использована. Запросите новую во вкладке «Сброс пароля».'};
+ if(status===401||status===403||low.includes('invalid refresh token')||low.includes('session')&&low.includes('expired')||low.includes('jwt'))
+  return{text:'Сессия истекла. Войдите ещё раз — персонаж и прогресс на месте.'};
+ if(low.includes('failed to fetch')||low.includes('network')||low.includes('load failed'))
+  return{text:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'};
+ if(status>=500)
+  return{text:'Сервер VELVET временно недоступен. Подождите минуту и попробуйте ещё раз.',retryAfter:60};
+ return{text:'Не получилось. Проверьте данные и попробуйте ещё раз.'};
+}
+function authRenderLinks(){
+ const box=document.getElementById('authLinks');if(!box)return;
+ let links=[];
+ if(authMode==='login'){links=[['Нет аккаунта? Создать','register'],['Забыли пароль?','reset']];
+  if(authNeedConfirm)links=[['Отправить письмо подтверждения ещё раз','resend'],['Забыли пароль?','reset']]}
+ else if(authMode==='register'){links=[['Уже есть аккаунт? Войти','login']]}
+ else if(authMode==='reset'){links=[['Вспомнили пароль? Войти','login'],['Нет аккаунта? Создать','register']]}
+ else if(authMode==='newpass'){links=[['Отмена — вернуться ко входу','login']]}
+ box.className='authLinks'+(links.length===1?' single':'');
+ box.innerHTML=links.map(l=>l[1]==='resend'
+  ?'<button class="act" onclick="authResend()">'+l[0]+'</button>'
+  :'<button class="act" onclick="authTab(\''+l[1]+'\')">'+l[0]+'</button>').join('');
+}
+function authTab(m){authMode=m;['login','register','reset'].forEach(x=>{const b=document.getElementById('tab'+x[0].toUpperCase()+x.slice(1));if(b){b.classList.toggle('on',x===m);b.setAttribute('aria-selected',x===m?'true':'false')}});
+ const ew=document.getElementById('authEmailWrap');if(ew)ew.style.display=m==='newpass'?'none':'';
  document.getElementById('authPassWrap').style.display=m==='reset'?'none':'';
- document.getElementById('authPass').autocomplete=m==='register'?'new-password':'current-password';
- document.getElementById('authSubmit').textContent=m==='login'?'Войти в аккаунт':m==='register'?'Зарегистрироваться':'Отправить ссылку восстановления';
- authMsg(m==='login'?'Введите email и пароль вашего аккаунта VELVET.':m==='register'?'Создайте аккаунт: один персонаж будет закреплён за ним навсегда, гостевой прогресс объединится.':'Укажите email — отправим ссылку для нового пароля.')}
+ document.getElementById('authPass').autocomplete=(m==='register'||m==='newpass')?'new-password':'current-password';
+ document.getElementById('authPass').placeholder=m==='newpass'?'Новый пароль, минимум 6 символов':'Минимум 6 символов';
+ authRenderLinks();authRefreshButton();
+ if(authCooldownLeft()>0&&!authBusy){authStartCooldown(authCooldownLeft(),'Сервер просит подождать, чтобы защитить аккаунт.');return}
+ authMsg(m==='login'?'Введите email и пароль вашего аккаунта VELVET.':m==='register'?'Создайте аккаунт: один персонаж будет закреплён за ним навсегда, гостевой прогресс объединится.':m==='newpass'?'Вы вошли по ссылке восстановления. Задайте новый пароль — и город снова ваш.':'Укажите email — отправим ссылку для нового пароля.')}
 function togglePass(){const i=document.getElementById('authPass');i.type=i.type==='password'?'text':'password';const b=document.getElementById('passEyeBtn');if(b){const show=i.type==='text';b.innerHTML=ICON(show?'eye-off':'eye');b.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль')}}
-function authReady(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY){authMsg('Сервер аккаунтов ещё не подключён в config.js. Гостевой режим работает, регистрация заработает после подключения Supabase.','err');return false}return true}
+function authReady(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY){authMsg('Регистрация временно недоступна. Гостевой режим работает — город открыт.','err');return false}return true}
 async function authFetch(path,body,method){const r=await fetch(window.SUPABASE_URL+path,{method:method||'POST',headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+((authSession&&authSession.access_token)||window.SUPABASE_ANON_KEY),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  let j=null;try{j=await r.json()}catch(e){}
- if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Ошибка сервера '+r.status));
+ if(!r.ok){const err=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Ошибка сервера '+r.status));err.status=r.status;err.code=(j&&(j.code||j.error_code))||'';throw err}
  return j}
 function setSession(j){if(!j||!j.access_token)return false;
  authSession={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+((j.expires_in||3600)*1000),user:j.user||(authSession&&authSession.user)};
@@ -3290,28 +3498,56 @@ async function bindAccount(mergeGuest){
  migrate();save();fillFormFromProfile();renderAuth();await loadRemote();renderAuth();
  if(state.profile)showCity();
 }
+async function authResend(){
+ if(authBusy||authCooldownLeft()>0)return;
+ if(!authReady())return;
+ const email=val('authEmail').toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authMsg('Проверьте email: нужен адрес вида you@example.com.','err');return}
+ authBusy=true;authRefreshButton();
+ try{await authFetch('/auth/v1/resend',{type:'signup',email,options:{email_redirect_to:location.origin+location.pathname}});
+  authBusy=false;authNeedConfirm=false;authRenderLinks();
+  authStartCooldown(60,'Письмо подтверждения отправлено на '+email+'. Проверьте почту и папку «Спам».','ok');
+ }catch(e){authBusy=false;const r=authErrorRu(e);
+  if(r.retryAfter)authStartCooldown(r.retryAfter,r.text);else{authMsg(r.text,'err');authRefreshButton()}}
+}
 async function authSubmit(){
+ if(authBusy)return;
+ const left=authCooldownLeft();
+ if(left>0){authStartCooldown(left,'Сервер просит подождать, чтобы защитить аккаунт.');return}
  if(!authReady())return;
  const email=val('authEmail').toLowerCase(),pass=document.getElementById('authPass').value;
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authMsg('Проверьте email: нужен адрес вида you@example.com.','err');return}
+ if(authMode!=='newpass'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authMsg('Проверьте email: нужен адрес вида you@example.com.','err');return}
  if(authMode!=='reset'&&pass.length<6){authMsg('Пароль должен быть минимум 6 символов.','err');return}
- const btn=document.getElementById('authSubmit');btn.disabled=true;authMsg('VELVET проверяет данные…');
+ authBusy=true;authRefreshButton();authMsg('VELVET проверяет данные…');
  try{
-  if(authMode==='reset'){
+  if(authMode==='newpass'){
+   await authFetch('/auth/v1/user',{password:pass},'PUT');
+   authBusy=false;await bindAccount(true);authTab('login');
+   authMsg('Пароль обновлён. Добро пожаловать обратно в VELVET!','ok');
+  }else if(authMode==='reset'){
    await authFetch('/auth/v1/recover',{email,redirect_to:location.origin+location.pathname});
-   authMsg('Ссылка восстановления отправлена на '+email+'. Откройте письмо и задайте новый пароль.','ok');
+   authBusy=false;
+   authStartCooldown(60,'Если аккаунт с адресом '+email+' есть, ссылка восстановления уже летит на почту. Проверьте и папку «Спам».','ok');
   }else if(authMode==='register'){
    const j=await authFetch('/auth/v1/signup',{email,password:pass,options:{email_redirect_to:location.origin+location.pathname}});
+   authBusy=false;
    if(setSession(j)){await bindAccount(true);authMsg('Аккаунт создан. Ваш единственный персонаж закреплён за '+email+', гостевой прогресс сохранён.','ok')}
-   else authMsg('Аккаунт создан. Подтвердите email по письму на '+email+', затем войдите — персонаж и прогресс объединятся.','ok');
+   else if(j&&j.user&&Array.isArray(j.user.identities)&&j.user.identities.length===0){
+    authTab('login');authMsg('Аккаунт с этим email уже есть. Войдите — или восстановите пароль, если забыли его.','err')}
+   else{authNeedConfirm=true;
+    authStartCooldown(60,'Аккаунт создан. Подтвердите email по письму на '+email+' (загляните и в «Спам»), затем войдите — персонаж и гостевой прогресс объединятся и не потеряются.','ok')}
   }else{
    const j=await authFetch('/auth/v1/token?grant_type=password',{email,password:pass});
    if(!setSession(j))throw new Error('Сервер не вернул сессию');
-   await bindAccount(true);
+   authBusy=false;authNeedConfirm=false;await bindAccount(true);
    authMsg('С возвращением в VELVET, '+email+'. Ваш персонаж и прогресс на месте.','ok');
   }
- }catch(e){authMsg('Не получилось: '+e.message,'err')}
- btn.disabled=false;renderAuth();
+ }catch(e){authBusy=false;const r=authErrorRu(e);
+  if(r.needConfirm){authNeedConfirm=true;authRenderLinks()}
+  if(r.exists)authTab('login');
+  if(r.retryAfter)authStartCooldown(r.retryAfter,r.text);
+  else{authMsg(r.text,'err');authRefreshButton()}}
+ renderAuth();
 }
 async function authLogout(){
  const u=authUser();
@@ -3331,7 +3567,7 @@ function fillFormFromProfile(){const p=state.profile;if(!p)return;
  ['languages','lifestyle','traits','interests','sport','taste'].forEach(k=>{const vals=p[k]||[];document.querySelectorAll('[data-multi="'+k+'"] .chip').forEach(b=>b.classList.toggle('on',vals.includes(b.textContent)))});
  renderMyModel();
 }
-function renderAuth(){const u=authUser();
+function renderAuth(){authRenderLinks();authRefreshButton();const u=authUser();
  const g=document.getElementById('authGuest'),a=document.getElementById('authUser'),btn=document.getElementById('acctBtn');
  if(g)g.hidden=!!u;if(a)a.hidden=!u;
  if(btn)btn.textContent=u?(state.profile?state.profile.name:u.email.split('@')[0]):'Войти';
@@ -3350,7 +3586,8 @@ async function initAuth(){
   const j={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600};
   history.replaceState(null,'',location.pathname+location.search);
   if(setSession(j)&&await ensureSession()){await bindAccount(true);
-   authMsg(h.get('type')==='recovery'?'Вы вошли по ссылке восстановления. Задайте новый пароль через «Пароль», если нужно, и продолжайте в VELVET.':'Email подтверждён. Добро пожаловать в VELVET!','ok');renderAuth();return}
+   if(h.get('type')==='recovery'){showSection('auth',false);authTab('newpass');renderAuth();return}
+   authMsg('Email подтверждён. Добро пожаловать в VELVET!','ok');renderAuth();return}
  }
  if(await ensureSession()){await bindAccount(false)}
  else{if(state.profile&&state.profile.ownerId){state={coins:600,profile:null,rel:{},inventory:[]};migrate()}renderAuth();loadRemote()}
@@ -3377,21 +3614,26 @@ const fix=()=>{const b=hdr.querySelector('.velvetBell');if(b&&!b.dataset.svg){b.
 if(fix())return;const mo=new MutationObserver(()=>{if(fix())mo.disconnect()});
 mo.observe(hdr,{childList:true});setTimeout(()=>mo.disconnect(),8000)})();
 
-/* ===== v15: живые часы Иерусалима + погода по часу ===== */
-let clockFmt=null;let clockShown='';
-function renderClock(){
+/* ===== Живые часы клиента: локальное время/таймзона + погода ===== */
+let clockShown='';
+function renderClock(force){
  const e=document.getElementById('clockPill');if(!e)return;
- try{if(!clockFmt)clockFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
-  const t=clockFmt.format(new Date());if(t===clockShown)return;clockShown=t;
-  e.innerHTML='Иерусалим <b>'+t+'</b>';}catch(err){e.textContent=''}
+ try{const now=new Date();
+  const t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const temp=clientWeather?' · '+Math.round(clientWeather.temp)+'°':'';
+  const key=clientPlaceLabel()+t+temp;if(!force&&key===clockShown)return;clockShown=key;
+  e.innerHTML=esc(clientPlaceLabel())+' <b>'+t+'</b>'+temp;
+  e.title=clientTz()}catch(err){e.textContent=''}
 }
 let lastWeatherHour=-1;
 function liveTick(){
  if(document.hidden)return;
- renderClock();navBadgeUpdate();
- const h=jerusalemParts().hour;
+ applyDaypart();renderClock();navBadgeUpdate();
+ const h=new Date().getHours();
  if(h!==lastWeatherHour){lastWeatherHour=h;try{renderWeather()}catch(e){}}
+ if(Date.now()-clientWeatherAt>30*60*1000)syncClientWeather();
 }
+applyDaypart();syncClientWeather();
 renderClock();setInterval(liveTick,30000);
 let salonWasLive=null;
 setInterval(()=>{if(document.hidden||curSection!=='meetings')return;const el=document.getElementById('salonCountdown');if(!el)return;
@@ -3401,8 +3643,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.25.0';const APP_BUILD='velvet-v29-pwa-full';
+const APP_VERSION='1.29.0';const APP_BUILD='velvet-v33-max';
 const CHANGELOG=[
+ '✦ VELVET 1.29.0 · максимум везде: шапка без растянутых пилюль, встречи без дублей, плеер не перекрывает кнопки, обновление с кнопками на виду.',
+ '✦ VELVET 1.28.0 · правильные высоты: шапка ровная и не овальная, нижняя навигация компактная, контент скроллится до конца и ничего не обрезано.',
+ '✦ VELVET 1.27.0 · время и погода — ваши: город живёт по вашему местному времени и реальной погоде рядом с вами, день и ночь настоящие.',
+ '✦ VELVET 1.26.0 · вход по-человечески: все ошибки аккаунта на русском, живой обратный отсчёт при лимите попыток, без дублей кнопок.',
+ '♥ Регистрация, подтверждение почты и сброс пароля доведены до конца: ссылка восстановления сразу открывает форму нового пароля, гостевой прогресс объединяется с аккаунтом.',
  '✦ VELVET 1.25.0 · полный экран: PWA на весь экран на всех телефонах, Dynamic Island и чёлка не перекрывают шапку, навигация над home indicator, landscape и планшеты.',
  '☾ Установленное приложение открывается на весь экран со своим splash; на узких и широких экранах ничего не налезает и не выпирает.',
  '☾ Нижняя панель видна только с персонажем на городских экранах — на входе, в анкете и в чате её нет.',
@@ -3472,7 +3719,7 @@ function renderVersion(){const pill=document.getElementById('versionPill');
  const sv=document.getElementById('splashVersion');if(sv)sv.textContent='VELVET v'+APP_VERSION;
  const vl=document.getElementById('versionLine');if(vl)vl.textContent='Версия '+APP_VERSION+' · сборка '+APP_BUILD;
  const cl=document.getElementById('changeList');if(cl)cl.innerHTML=CHANGELOG.map(x=>'<li>'+esc(x)+'</li>').join('');
- const uc=document.getElementById('updateChanges');if(uc)uc.innerHTML=CHANGELOG.map(x=>'<li>'+esc(x)+'</li>').join('');
+ const uc=document.getElementById('updateChanges');if(uc)uc.innerHTML=CHANGELOG.slice(0,6).map(x=>'<li>'+esc(x)+'</li>').join('');
  const ut=document.getElementById('updateTitle');if(ut)ut.textContent='VELVET v'+APP_VERSION}
 function velvetShowUpdate(opts,force){opts=opts||{};if(opts.ready&&window.velvetWaitingWorker)velvetWaitingWorker=window.velvetWaitingWorker;
  if(!force&&velvetUpdateBusy())return velvetDeferUpdate(opts);
@@ -3529,5 +3776,5 @@ setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.25.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.29.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="pwa.js" defer></script></body></html>
