@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v33-max';
+const VERSION = 'velvet-v35-no-guest';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-runtime'; // вне версии: картинки не сносятся при обновлении
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -15,7 +15,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL)
       // cache:'reload' — мимо HTTP-кэша (/assets/ живёт 7 дней), иначе новый hero не дойдёт до вернувшихся игроков.
-      .then((cache) => Promise.allSettled(PRECACHE.map((u) =>
+      .then((cache) => Promise.all(PRECACHE.map((u) =>
         fetch(u, { cache: 'reload' }).then((res) => {
           if (!res || !res.ok) throw new Error('precache ' + u);
           return cache.put(u, res);
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     // Network-first pages, offline fallback to cached shell.
     event.respondWith(
-      Promise.race([fetch(request), new Promise((_,rej)=>setTimeout(()=>rej(new Error('nav timeout')),3000))])
+      Promise.race([fetch(request), new Promise((_,rej)=>setTimeout(()=>rej(new Error('nav timeout')),1200))])
         .then((res) => {
           if (res && res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
             const copy = res.clone();
@@ -68,14 +68,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cached) => {
       if (cached && cacheFirst && !url.pathname.startsWith('/assets/')) return cached; // assets: SWR, заменённая картинка дойдёт без бампа
-      const network = fetch(request).then((res) => {
+      const network = fetch(request,{cache:'no-cache'}).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(PRECACHE.includes(url.pathname)?SHELL:RUNTIME).then(async (c) => {
             await c.put(url.pathname, copy);
             const keys = await c.keys();
             // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
-            await Promise.all(keys.slice(0, Math.max(0, keys.length - RUNTIME_MAX)).map((k) => c.delete(k)));
+            if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-60).map((k)=>c.delete(k)));
           }).catch(() => {});
         }
         return res;

@@ -16,11 +16,11 @@
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 120px);overflow-y:auto;z-index:60;' +
+    '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 120px);overflow-y:auto;z-index:60;' +
     'background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 45%,rgba(42,14,36,.35)),#0b0c14;border:1px solid rgba(232,200,122,.55);' +
     'border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
-    'transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.25,1);max-width:560px;margin:auto}' +
-    '#velvetInstall.show{transform:none}' +
+    'transform:translateY(calc(100% + 120px));visibility:hidden;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .3s,visibility 0s .45s;max-width:560px;margin:auto}' +
+    '#velvetInstall.show{transform:none;visibility:visible;opacity:1;pointer-events:auto;transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .3s}' +
     '#velvetInstall .row{display:flex;gap:14px;align-items:center}' +
     '#velvetInstall .row>*{flex:none}' +
     '#velvetInstall .row>div{flex:1;min-width:0}' +
@@ -62,7 +62,7 @@
   var banner = document.createElement('div');
   banner.id = 'velvetInstall';
   banner.setAttribute('role', 'dialog');
-  banner.setAttribute('aria-label', 'Установить приложение VELVET');
+  banner.setAttribute('aria-label', 'Установить приложение VELVET');banner.setAttribute('aria-hidden','true');banner.inert=true;
   banner.innerHTML =
     '<div class="row"><img src="icons/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async">' +
     '<div><b>VELVET</b><p>Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.</p></div></div>' +
@@ -99,12 +99,12 @@
     }
     setTimeout(function () {
       if (document.body.classList.contains('hasProfile') &&
-          !(window.velvetUpdateBusy && window.velvetUpdateBusy())) banner.classList.add('show');
+          !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
       else if (bannerTries++ < 60) setTimeout(showBanner, 5000);
     }, 2800);
   }
   function hideBanner(remember) {
-    banner.classList.remove('show');
+    banner.classList.remove('show');banner.setAttribute('aria-hidden','true');banner.inert=true;
     if (remember) { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {} }
   }
 
@@ -232,7 +232,7 @@
                 var btn = document.getElementById('velvetInstallBtn');
                 btn.textContent = 'Обновить VELVET';
                 btn.onclick = function () { worker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
-                banner.classList.add('show');
+                (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
               }
               if (window.velvetNotify && !(window.velvetUpdateBusy && window.velvetUpdateBusy())) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».');
             }
