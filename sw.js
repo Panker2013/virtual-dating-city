@@ -1,10 +1,10 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v18-gemini4-update';
+const VERSION = 'velvet-v20-elite';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [
-  '/', '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js',
-  '/assets/velvet-splash-bg.webp', '/assets/velvet-hero.webp', '/assets/velvet-emblem.webp',
+  '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js',
+  '/assets/velvet-splash-bg.webp', '/assets/velvet-hero.webp', '/assets/velvet-emblem-v2.webp', '/assets/velvet-texture.webp',
   '/icons/icon-192.png'
 ];
 
@@ -45,8 +45,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(SHELL).then((c) => c.put('/index.html', copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(SHELL).then((c) => c.put('/index.html', copy));
+          }
           return res;
         })
         .catch(async () => (await caches.match('/index.html')) || caches.match('/offline.html'))
@@ -54,13 +56,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for same-origin static assets (images, icons, pwa.js).
+  // Cache-first for images/icons/fonts (freshness via VERSION bump + precache reload);
+  // stale-while-revalidate for the rest (pwa.js, manifest).
+  const cacheFirst = ['image', 'font'].includes(request.destination) ||
+    url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/');
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
+      if (cached && cacheFirst) return cached;
       const network = fetch(request).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(RUNTIME).then((c) => c.put(request, copy));
+          caches.open(RUNTIME).then((c) => c.put(url.pathname, copy));
         }
         return res;
       }).catch(() => cached);

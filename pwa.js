@@ -49,7 +49,7 @@
   banner.setAttribute('role', 'dialog');
   banner.setAttribute('aria-label', 'Установить приложение VELVET');
   banner.innerHTML =
-    '<div class="row"><img src="icons/icon-192.png" alt="">' +
+    '<div class="row"><img src="icons/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async">' +
     '<div><b>VELVET</b><p>Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.</p></div></div>' +
     '<div class="btns"><button class="primary" id="velvetInstallBtn">Установить приложение</button>' +
     '<button id="velvetNotifyBtn">Включить уведомления</button>' +
@@ -185,11 +185,15 @@
           window.velvetWaitingWorker = reg.waiting;
           window.velvetShowUpdate({ ready: true });
         }
-        setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
-        document.addEventListener('visibilitychange', function () {
-          if (!document.hidden) reg.update().catch(function () {});
-        });
-        if (Notification && Notification.permission === 'granted') subscribePush();
+        var lastUpdateCheck = Date.now();
+        function checkUpdate() {
+          if (document.hidden || Date.now() - lastUpdateCheck < 30 * 60 * 1000) return;
+          lastUpdateCheck = Date.now();
+          reg.update().catch(function () {});
+        }
+        setInterval(checkUpdate, 30 * 60 * 1000);
+        document.addEventListener('visibilitychange', checkUpdate);
+        if ('Notification' in window && Notification.permission === 'granted') subscribePush();
         reg.addEventListener('updatefound', function () {
           var worker = reg.installing;
           if (!worker) return;
