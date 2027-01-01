@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v41-max';
+const VERSION = 'velvet-v42-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -74,7 +74,9 @@ self.addEventListener('fetch', (event) => {
         .then(async (res) => { clearTimeout(timer);
           if (res && res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
             const copy = res.clone();
-            caches.open(SHELL).then((c) => c.put('/index.html', copy));
+            // waitUntil: без него SW могут остановить до записи свежей
+            // оболочки, и офлайн остался бы со старой версией.
+            event.waitUntil(caches.open(SHELL).then((c) => c.put('/index.html', copy)).catch(() => {}));
           }
           // Серверная ошибка оболочки (500/404 при деплое) — не тупик: отдаём
           // кэшированный город, он сам проверит обновление и подтянет свежее.
@@ -111,10 +113,15 @@ self.addEventListener('fetch', (event) => {
       if (cached && url.pathname.startsWith('/assets/')) {
         const last = lastReval.get(url.pathname) || 0;
         if (Date.now() - last < REVAL_MS) return cached;
+        if (lastReval.size > 200) lastReval.clear(); // карта не растёт от чужих путей
         lastReval.set(url.pathname, Date.now());
       }
       const network = fetch(request,{cache:'no-cache'}).then((res) => {
-        if (res && res.status === 200) {
+        // HTML-заглушку (200 вместо картинки при кривом деплое) в кэш не
+        // кладём: иначе битая картинка живёт до следующей ревалидации.
+        const ct = (res && res.headers.get('content-type')) || '';
+        const typeOk = request.destination !== 'image' || ct.startsWith('image/');
+        if (res && res.status === 200 && typeOk) {
           const copy = res.clone();
           const target = PRECACHE.includes(url.pathname) ? SHELL : RUNTIME;
           caches.open(target).then(async (c) => {
@@ -130,6 +137,9 @@ self.addEventListener('fetch', (event) => {
         ? new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#160a14"/><text x="200" y="158" font-family="Georgia,serif" font-size="34" letter-spacing="10" fill="#e8c87a" text-anchor="middle">VELVET</text></svg>',
             { status: 200, headers: { 'Content-Type': 'image/svg+xml' } })
         : new Response('', { status: 504 })));
+      // SWR-ревалидация под waitUntil: при отдаче из кэша сеть иначе
+      // обрывается остановкой SW и кэш никогда не обновляется.
+      if (cached) event.waitUntil(network.catch(() => {}));
       return cached || network;
     })
   );
@@ -151,7 +161,7 @@ self.addEventListener('push', (event) => {
     tag: cap(data.tag, 64, 'velvet'),
     renotify: true,
     vibrate: [80, 40, 80],
-    data: { url: (typeof data.url==='string'&&data.url.startsWith('/')&&!data.url.startsWith('//'))?data.url:'/?source=push' }
+    data: { url: (typeof data.url==='string'&&data.url.startsWith('/')&&!data.url.startsWith('//')&&!data.url.includes('\\'))?data.url:'/?source=push' }
   }));
 });
 

@@ -229,6 +229,28 @@ function wrap(name, fn) {
   w._rpB = true; root[name] = w; return w;
 }
 const el = id => document.getElementById(id);
+/* Ядро рендерит quests/achieve/events/weather через setHtmlIfChanged:
+   одинаковый HTML не пересобирается. Наивный innerHTML += поверх такого
+   блока дублировал недельные задания/достижения/погоду на каждый
+   save()->renderRP(), раздувал DOM и перепарсивал весь блок. appendOnce:
+   маркер+сигнатура — повтор с той же сигнатурой no-op, изменилась —
+   заменяется один узел, парсится только новый фрагмент. */
+function sigOf(str) {
+  let h = 5381; const t = String(str);
+  for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0;
+  return h.toString(36) + '.' + t.length;
+}
+function appendOnce(box, key, html) {
+  if (!box) return;
+  const sig = sigOf(html);
+  const old = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
+  if (old && old.getAttribute('data-sig') === sig) return;
+  if (old && old.remove) old.remove();
+  if (!html) return;
+  const frag = '<span data-rpb="' + key + '" data-sig="' + sig + '" style="display:contents">' + html + '</span>';
+  if (box.insertAdjacentHTML) box.insertAdjacentHTML('beforeend', frag);
+  else box.innerHTML += frag;
+}
 function ownProfile() { try { return ensureProfile(); } catch (e) { return false; } }
 function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
 
@@ -242,7 +264,8 @@ function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
  // ритуал, visited-локации, код plus-one) — тот же второй рубеж.
  'openMorningNote', 'arriveMeeting', 'cancelMeeting', 'rebookCold',
  'acceptRendezvous', 'resetMini', 'copyPlusOne', 'askSkipMusic',
- 'downloadMeetingICS', 'setLoc', 'toggleMusic'].forEach(name => {
+ 'downloadMeetingICS', 'setLoc', 'toggleMusic',
+ 'downloadSalonICS', 'quickMeeting', 'followLead'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
@@ -294,9 +317,9 @@ root.exchange = function () {
   if (box && r && !r.exchanged && (r.cipherYou || r.cipherPartner)) {
     const st = ceremonyState(r, Date.now());
     const left = st.expiresAt ? Math.max(1, Math.round((st.expiresAt - Date.now()) / 3600000)) : 0;
-    box.innerHTML += '<div class="lock" style="margin-top:10px"><small>Подтверждение действует 72 часа' +
+    appendOnce(box, 'cipher-ttl', '<div class="lock" style="margin-top:10px"><small>Подтверждение действует 72 часа' +
       (left ? ' (осталось ~' + left + ' ч)' : '') + '. Передумать можно в любой момент до завершения церемонии.</small>' +
-      (r.cipherYou ? '<div class="row" style="margin-top:8px"><button class="act" onclick="velvetWithdrawCipher()">Отозвать моё подтверждение</button></div>' : '') + '</div>';
+      (r.cipherYou ? '<div class="row" style="margin-top:8px"><button class="act" onclick="velvetWithdrawCipher()">Отозвать моё подтверждение</button></div>' : '') + '</div>');
   }
   return out;
 };
@@ -305,11 +328,21 @@ const confirmGuarded = root.confirmCipher;
 root.confirmCipher = function (who) {
   if (!ownProfile()) return;
   const r = current ? ceremonyPrep(true) : null;
+  const prevYouAt = r ? (r.cipherYouAt || 0) : 0;
+  const prevPartnerAt = r ? (r.cipherPartnerAt || 0) : 0;
+  const prevWithdrawnAt = r ? (r.cipherWithdrawnAt || 0) : 0;
   if (r && !r.exchanged) { // штамп свежести ставим до ядра: оно может завершить церемонию
     if (who === 'you') { r.cipherYouAt = Date.now(); r.cipherWithdrawnAt = 0; }
     if (who === 'partner') r.cipherPartnerAt = Date.now();
   }
-  return confirmGuarded.apply(this, arguments);
+  const out = confirmGuarded.apply(this, arguments);
+  // Ядро отказало (нет доверия/ревность/не unlocked): штамп не продлевает
+  // чужое или несостоявшееся согласие — возвращаем прежние сроки.
+  if (r && !r.exchanged) {
+    if (who === 'you' && !r.cipherYou) { r.cipherYouAt = prevYouAt; r.cipherWithdrawnAt = prevWithdrawnAt; }
+    if (who === 'partner' && !r.cipherPartner) r.cipherPartnerAt = prevPartnerAt;
+  }
+  return out;
 };
 root.confirmCipher._rpB = true;
 
@@ -328,15 +361,15 @@ root.renderStory = function () {
       : st.stage === 'you' ? 'Вы подтвердили. Слово за партнёром — без давления и спешки.'
       : st.stage === 'partner' ? current.name + ' подтвердил(а). Ваше слово — свободно и без спешки.'
       : 'До церемонии осталось: ' + st.reasons.join('; ') + '.';
-    box.innerHTML += '<p><small>✦ <b>Эпилог.</b> ' + esc(epilogueText(end.key, current.name, end.branchCount, r.exchanged)) +
-      '<br><b>Церемония:</b> ' + esc(status) + '</small></p>';
+    appendOnce(box, 'story-extra', '<p><small>✦ <b>Эпилог.</b> ' + esc(epilogueText(end.key, current.name, end.branchCount, r.exchanged)) +
+      '<br><b>Церемония:</b> ' + esc(status) + '</small></p>');
   } else {
     const path = rpPath(r);
     if (path.length) {
       const fmt = at => at ? new Date(at).toLocaleDateString('ru-RU') : '';
-      box.innerHTML += '<p><small>✦ Память пары: ' + path.map(p =>
+      appendOnce(box, 'story-extra', '<p><small>✦ Память пары: ' + path.map(p =>
         'глава ' + (p.ch + 1) + (fmt(p.at) ? ' · ' + fmt(p.at) : '')).join(' → ') +
-        '. Партнёр помнит каждый выбор — следующая сцена зависит от него.</small></p>';
+        '. Партнёр помнит каждый выбор — следующая сцена зависит от него.</small></p>');
     }
   }
   return out;
@@ -532,8 +565,9 @@ if (typeof renderWeatherOrig === 'function' && !renderWeatherOrig._rpB) {
     const sh = shabbatState(j.date, j.hour);
     const stale = (typeof clientWeather !== 'undefined' && clientWeather &&
       Date.now() - ((typeof clientWeatherAt !== 'undefined') ? clientWeatherAt : 0) > 90 * 60 * 1000);
-    if (sh) box.innerHTML += '<small>✦ Шабат шалом: город в тихом ритме, игровой день VELVET считается по Иерусалиму.</small>';
-    else if (stale) box.innerHTML += '<small>Погода давно не обновлялась — город временно живёт по игровой погоде. Нажмите «Моя погода» для синхронизации.</small>';
+    appendOnce(box, 'weather-extra', sh
+      ? '<small>✦ Шабат шалом: город в тихом ритме, игровой день VELVET считается по Иерусалиму.</small>'
+      : stale ? '<small>Погода давно не обновлялась — город временно живёт по игровой погоде. Нажмите «Моя погода» для синхронизации.</small>' : '');
     return out;
   };
   root.renderWeather._rpB = true;
@@ -616,7 +650,7 @@ function renderWeeklyAndAchievements() {
   const w = ensureWeekly();
   const qBox = el('quests');
   if (qBox) {
-    qBox.innerHTML += '<p><small>✦ <b>Неделя ' + esc(w.week) + '</b> · задания обновляются каждый понедельник по игровому дню Иерусалима.</small></p>' +
+    appendOnce(qBox, 'weekly', '<p><small>✦ <b>Неделя ' + esc(w.week) + '</b> · задания обновляются каждый понедельник по игровому дню Иерусалима.</small></p>' +
       weeklyQuests(w.week).map(q => {
         const prog = Math.min(q[4], Math.max(0, (state.rp.stats[q[3]] || 0) - (w.base[q[3]] || 0)));
         const done = w.done[q[0]];
@@ -624,7 +658,7 @@ function renderWeeklyAndAchievements() {
           prog + '/' + q[4] + ' · награда ' + q[5] + '◆</small></span>' +
           '<button class="act" ' + (done || prog < q[4] ? 'disabled' : '') +
           ' onclick="velvetClaimWeekly(\'' + q[0] + '\')">' + (done ? 'Получено' : 'Забрать') + '</button></div>';
-      }).join('');
+      }).join(''));
   }
   const aBox = el('achieve');
   if (aBox) {
@@ -635,8 +669,8 @@ function renderWeeklyAndAchievements() {
       ['Три финала историй', rels.filter(r => r.chapter >= 3).length >= 3],
       ['Весь город · 8 локаций', Object.keys(state.rp.visited || {}).length >= 8],
       ['Неделя в городе · 3 задания', (w.totalDone || 0) >= 3]];
-    aBox.innerHTML += extra.filter(a => a[1]).map(a =>
-      '<span class="chip on" style="display:inline-block;margin:4px">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join('');
+    appendOnce(aBox, 'achieve-extra', extra.filter(a => a[1]).map(a =>
+      '<span class="chip on" style="display:inline-block;margin:4px">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join(''));
   }
   const evBox = el('events');
   if (evBox && evBox.children) {
@@ -644,7 +678,8 @@ function renderWeeklyAndAchievements() {
     const dow = new Date(j.date + 'T12:00:00Z').getUTCDay();
     Array.prototype.forEach.call(evBox.children, (btn, i) => {
       const wnd = eventWindow(i, { hour: new Date().getHours(), dow, weatherName: weatherNow().name });
-      if (wnd.ideal) btn.innerHTML += '<br><small>✦ сейчас идеальное время: ' + esc(wnd.label) + ' · бонус +10XP</small>';
+      appendOnce(btn, 'ideal', wnd.ideal
+        ? '<br><small>✦ сейчас идеальное время: ' + esc(wnd.label) + ' · бонус +10XP</small>' : '');
     });
   }
 }
