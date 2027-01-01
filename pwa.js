@@ -1,0 +1,199 @@
+/* VELVET PWA: install prompt (Android/Chrome + iOS guide), notifications, updates.
+   Push subscription activates automatically if window.VAPID_PUBLIC_KEY is set
+   (e.g. in config.js); without it, local notifications still work fully. */
+(function () {
+  'use strict';
+  var DISMISS_KEY = 'velvet-install-dismissed-at';
+  var deferredPrompt = null;
+  var registration = null;
+
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+
+  /* ---------- styles ---------- */
+  var css = document.createElement('style');
+  css.textContent =
+    '#velvetInstall{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;' +
+    'background:linear-gradient(160deg,rgba(59,16,48,.96),rgba(10,9,18,.97));border:1px solid rgba(232,200,122,.55);' +
+    'border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
+    'transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.25,1);max-width:560px;margin:auto}' +
+    '#velvetInstall.show{transform:none}' +
+    '#velvetInstall .row{display:flex;gap:12px;align-items:center}' +
+    '#velvetInstall img{width:56px;height:56px;border-radius:14px}' +
+    '#velvetInstall b{font-family:Georgia,serif;letter-spacing:.28em;color:#e8c87a}' +
+    '#velvetInstall p{margin:4px 0 0;color:#cfc4ae;font-size:14px;line-height:1.45}' +
+    '#velvetInstall .btns{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}' +
+    '#velvetInstall button{border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(232,200,122,.5);background:rgba(255,255,255,.06);color:#fff8ea}' +
+    '#velvetInstall .primary{background:linear-gradient(90deg,#39e6ff,#e8c87a);color:#14101c;border:0;flex:1}' +
+    '#velvetInstall .ghost{opacity:.75}' +
+    '#velvetIos{position:fixed;inset:0;z-index:61;background:rgba(3,3,7,.82);display:none;align-items:flex-end;justify-content:center}' +
+    '#velvetIos.show{display:flex}' +
+    '#velvetIos .sheet{background:linear-gradient(165deg,#3b1030,#0a0912);border:1px solid rgba(232,200,122,.55);border-bottom:0;' +
+    'border-radius:26px 26px 0 0;padding:24px 22px calc(26px + env(safe-area-inset-bottom));max-width:560px;width:100%;color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif}' +
+    '#velvetIos h3{font-family:Georgia,serif;letter-spacing:.2em;color:#e8c87a;margin:0 0 14px}' +
+    '#velvetIos ol{margin:0;padding-left:22px;line-height:1.9;color:#f2e9d4}' +
+    '#velvetIos button{width:100%;margin-top:18px;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(90deg,#39e6ff,#e8c87a);color:#14101c;cursor:pointer}' +
+    '.velvetBell{margin-left:10px;border:1px solid rgba(232,200,122,.55);background:rgba(255,255,255,.05);color:#e8c87a;' +
+    'border-radius:999px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}' +
+    '.velvetBell.on{background:linear-gradient(90deg,rgba(57,230,255,.35),rgba(232,200,122,.4))}';
+  document.head.appendChild(css);
+
+  /* ---------- install banner ---------- */
+  var banner = document.createElement('div');
+  banner.id = 'velvetInstall';
+  banner.setAttribute('role', 'dialog');
+  banner.setAttribute('aria-label', 'Установить приложение VELVET');
+  banner.innerHTML =
+    '<div class="row"><img src="icons/icon-192.png" alt="">' +
+    '<div><b>VELVET</b><p>Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.</p></div></div>' +
+    '<div class="btns"><button class="primary" id="velvetInstallBtn">Установить приложение</button>' +
+    '<button id="velvetNotifyBtn">Включить уведомления</button>' +
+    '<button class="ghost" id="velvetLaterBtn">Позже</button></div>';
+  document.body.appendChild(banner);
+
+  var iosSheet = document.createElement('div');
+  iosSheet.id = 'velvetIos';
+  iosSheet.innerHTML =
+    '<div class="sheet"><h3>VELVET НА IPHONE</h3><ol>' +
+    '<li>Нажмите кнопку <b>«Поделиться»</b> внизу Safari (квадрат со стрелкой ↑).</li>' +
+    '<li>Прокрутите вниз и выберите <b>«На экран „Домой“»</b>.</li>' +
+    '<li>Нажмите <b>«Добавить»</b> — иконка VELVET появится на домашнем экране.</li>' +
+    '<li>Откройте VELVET с иконки и включите уведомления колокольчиком вверху.</li></ol>' +
+    '<button id="velvetIosClose">Понятно</button></div>';
+  document.body.appendChild(iosSheet);
+
+  function dismissedRecently() {
+    try {
+      var t = +localStorage.getItem(DISMISS_KEY) || 0;
+      return Date.now() - t < 7 * 24 * 3600 * 1000;
+    } catch (e) { return false; }
+  }
+  function showBanner() {
+    if (isStandalone || dismissedRecently()) return;
+    if (!deferredPrompt && !(isIOS && isSafari)) return;
+    setTimeout(function () { banner.classList.add('show'); }, 2800);
+  }
+  function hideBanner(remember) {
+    banner.classList.remove('show');
+    if (remember) { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {} }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    showBanner();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    hideBanner(true);
+    notify('VELVET установлен 💜', 'Город теперь на вашем домашнем экране. История ждёт.');
+  });
+  if (isIOS && isSafari) showBanner();
+
+  document.getElementById('velvetLaterBtn').addEventListener('click', function () { hideBanner(true); });
+  document.getElementById('velvetIosClose').addEventListener('click', function () {
+    iosSheet.classList.remove('show'); hideBanner(true);
+  });
+  iosSheet.addEventListener('click', function (e) { if (e.target === iosSheet) iosSheet.classList.remove('show'); });
+
+  document.getElementById('velvetInstallBtn').addEventListener('click', function () {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (choice) {
+        if (choice.outcome === 'accepted') hideBanner(true); else hideBanner(true);
+        deferredPrompt = null;
+      });
+    } else if (isIOS) {
+      iosSheet.classList.add('show');
+    }
+  });
+
+  /* ---------- notifications ---------- */
+  function notify(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    var opts = { body: body, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'velvet', vibrate: [80, 40, 80] };
+    if (registration && registration.showNotification) registration.showNotification(title, opts);
+    else { try { new Notification(title, opts); } catch (e) {} }
+  }
+  window.velvetNotify = notify;
+
+  function urlBase64ToUint8Array(base64) {
+    var padding = '='.repeat((4 - base64.length % 4) % 4);
+    var raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function subscribePush() {
+    if (!registration || !('PushManager' in window) || !window.VAPID_PUBLIC_KEY) return;
+    registration.pushManager.getSubscription().then(function (sub) {
+      if (sub) return sub;
+      return registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY)
+      });
+    }).then(function (sub) {
+      if (sub) { try { localStorage.setItem('velvet-push-sub', JSON.stringify(sub)); } catch (e) {} }
+    }).catch(function () {});
+  }
+
+  function requestNotifications() {
+    if (!('Notification' in window)) {
+      alert(isIOS
+        ? 'На iPhone уведомления работают в установленном приложении: добавьте VELVET на экран «Домой» и откройте с иконки.'
+        : 'Этот браузер не поддерживает уведомления.');
+      return;
+    }
+    Notification.requestPermission().then(function (perm) {
+      updateBell();
+      if (perm === 'granted') {
+        subscribePush();
+        notify('Уведомления VELVET включены 💜', 'Сообщим о новых главах истории, сообщениях и событиях города.');
+      }
+    });
+  }
+  document.getElementById('velvetNotifyBtn').addEventListener('click', requestNotifications);
+
+  /* Bell in header */
+  var bell = document.createElement('button');
+  bell.className = 'velvetBell';
+  bell.type = 'button';
+  bell.setAttribute('aria-label', 'Уведомления VELVET');
+  bell.textContent = '🔔';
+  bell.addEventListener('click', requestNotifications);
+  function updateBell() {
+    var on = 'Notification' in window && Notification.permission === 'granted';
+    bell.classList.toggle('on', on);
+    bell.title = on ? 'Уведомления включены' : 'Включить уведомления';
+  }
+  var header = document.querySelector('header');
+  if (header) header.appendChild(bell);
+  updateBell();
+
+  /* ---------- service worker + update prompt ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
+        registration = reg;
+        if (Notification && Notification.permission === 'granted') subscribePush();
+        reg.addEventListener('updatefound', function () {
+          var worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', function () {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              var p = banner.querySelector('p');
+              if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Установить приложение», чтобы обновить город.';
+              var btn = document.getElementById('velvetInstallBtn');
+              btn.textContent = 'Обновить VELVET';
+              btn.onclick = function () { worker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
+              banner.classList.add('show');
+            }
+          });
+        });
+      }).catch(function () {});
+    });
+  }
+})();
