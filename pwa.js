@@ -201,7 +201,7 @@
             if (worker.state === 'installed' && navigator.serviceWorker.controller) {
               window.velvetWaitingWorker = worker;
               if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
-              else {
+              else if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) {
                 var p = banner.querySelector('p');
                 if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Обновить VELVET», чтобы обновить город.';
                 var btn = document.getElementById('velvetInstallBtn');
@@ -209,7 +209,7 @@
                 btn.onclick = function () { worker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
                 banner.classList.add('show');
               }
-              if (window.velvetNotify) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».');
+              if (window.velvetNotify && !(window.velvetUpdateBusy && window.velvetUpdateBusy())) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».');
             }
           });
         });

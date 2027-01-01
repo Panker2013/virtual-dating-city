@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v20-elite';
+const VERSION = 'velvet-v21-gemini-neon-5';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [
@@ -17,7 +17,7 @@ self.addEventListener('install', (event) => {
           if (!res || !res.ok) throw new Error('precache ' + u);
           return cache.put(u, res);
         }))))
-      .then(() => self.skipWaiting())
+      // No skipWaiting on install: update waits until the player accepts it outside chat/meeting.
   );
 });
 
