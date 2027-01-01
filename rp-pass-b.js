@@ -332,7 +332,7 @@ root.confirmCipher = function (who) {
   const prevPartnerAt = r ? (r.cipherPartnerAt || 0) : 0;
   const prevWithdrawnAt = r ? (r.cipherWithdrawnAt || 0) : 0;
   if (r && !r.exchanged) { // штамп свежести ставим до ядра: оно может завершить церемонию
-    if (who === 'you') { r.cipherYouAt = Date.now(); r.cipherWithdrawnAt = 0; }
+    if (who === 'you' && !r.cipherYou) { r.cipherYouAt = Date.now(); r.cipherWithdrawnAt = 0; }
     if (who === 'partner') r.cipherPartnerAt = Date.now();
   }
   const out = confirmGuarded.apply(this, arguments);

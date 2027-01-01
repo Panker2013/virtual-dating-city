@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>VELVET — виртуальный город знакомств</title>
 <meta name="description" content="VELVET — виртуальный город знакомств. Сначала совместная история в игре, только после неё открываются контакты и встреча в настоящей жизни.">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1220"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#1a1220"><meta name="format-detection" content="telephone=no"><meta name="msapplication-TileColor" content="#1a1220"><meta name="msapplication-navbutton-color" content="#1a1220">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#160f1e"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#160f1e"><meta name="format-detection" content="telephone=no"><meta name="msapplication-TileColor" content="#160f1e"><meta name="msapplication-navbutton-color" content="#160f1e">
 <link rel="preload" as="image" href="assets/velvet-splash-bg.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/velvet-emblem-v2.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/velvet-texture.webp" fetchpriority="low">
 <link rel="preload" as="script" href="config.js"><link rel="preload" as="script" href="rp-pass-b.js" fetchpriority="low"><link rel="preload" as="script" href="pwa.js" fetchpriority="low">
@@ -1249,6 +1249,37 @@ header .fxBtn,header .velvetBell{background:#2a1c38!important;color:#f0d9a0!impo
 header .velvetBell.on{background:#5c1747!important;color:#fff3d6!important}
 #splash{transition:opacity .35s ease,visibility 0s linear .35s}
 #splash.hide{visibility:hidden}
+
+/* ===== v1.39 HEADER PERFECT (скриншот 22:19: «Тель-Авив 22:19» налезала на
+   «Войти», всё размазано): КОРЕНЬ — вложенные span.clockPlace/.clockTemp
+   наследовали общий header span (пилюля+margin-left:auto+фон), поэтому внутри
+   #clockPill рисовалась вторая пилюля и сдвигала ряд. Финал: жёсткая сетка
+   с фиксированной колонкой каждому элементу, вложенные span сброшены в
+   обычный текст, город/температура скрываются раньше, чем могут налезать,
+   на телефонах только HH:MM, <=360 часы скрыты целиком. Фон сплошной до
+   самого верха (safe-area), ноль blur/градиента/тени/transform — текст резкий. */
+header{display:grid!important;grid-template-columns:auto auto auto minmax(0,1fr) auto auto auto auto!important;align-items:center!important;gap:6px!important;overflow:hidden!important;background:#160f1e!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:0 1px 0 rgba(232,200,122,.4)!important}
+header>*{position:static!important;min-width:0!important;margin:0!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;opacity:1!important;text-shadow:none!important}
+header>img{grid-column:1}header>b{grid-column:2;color:#f6e3ae!important;letter-spacing:.14em!important}
+#versionPill{grid-column:3}
+#clockPill{grid-column:4;justify-self:end;display:inline-flex!important;align-items:center;gap:5px;max-width:100%;overflow:hidden;white-space:nowrap;background:#241631!important;color:#fff3d6!important;border:1px solid rgba(232,200,122,.65)!important;box-shadow:none!important;font-size:13px!important;font-weight:800!important;letter-spacing:.02em!important}
+#clockPill span,#clockPill b{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important;color:inherit!important;font-size:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important;white-space:nowrap}
+#coins{grid-column:5;background:#241631!important;box-shadow:none!important}
+header .acct{grid-column:6;background:#241631!important;box-shadow:none!important;font-weight:800!important}
+header .fxBtn{grid-column:7}header .velvetBell{grid-column:8}
+header .fxBtn,header .velvetBell{background:#241631!important;box-shadow:none!important}
+#versionPill{background:#241631!important;box-shadow:none!important}
+header [hidden]{display:none!important}
+@media(max-width:720px){#clockPill .clockPlace{display:none!important}}
+@media(max-width:600px){#versionPill{display:none!important}#clockPill .clockTemp{display:none!important}}
+@media(min-width:361px) and (max-width:430px){#clockPill{font-size:12.5px!important;padding:0 8px!important}}
+@media(max-width:360px){#clockPill{display:none!important}header>img{display:none!important}header>b{grid-column:1}}
+
+@media(max-width:600px){header{grid-template-columns:auto minmax(0,1fr) auto auto auto auto!important;gap:5px!important}header>img{display:none!important}header>b{grid-column:1;letter-spacing:.08em!important}#clockPill{grid-column:2}#coins{grid-column:3}header .acct{grid-column:4}header .fxBtn{grid-column:5;width:44px!important;height:44px!important}header .velvetBell{grid-column:6;width:44px!important;height:44px!important}}
+@media(max-width:360px){header{grid-template-columns:auto minmax(0,1fr) auto auto auto!important}#coins{grid-column:2}header .acct{grid-column:3}header .fxBtn{grid-column:4}header .velvetBell{grid-column:5}}
+#clockPill .clockPlace{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#clockPill b{flex:none}
+#clockPill:empty{display:none!important}
 </style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)</script></head><body class="noNav">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -1302,8 +1333,8 @@ header .velvetBell.on{background:#5c1747!important;color:#fff3d6!important}
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.38.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.38.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.39.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.39.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Без регистрации город, персонаж и все разделы закрыты.</small>
@@ -1342,7 +1373,7 @@ header .velvetBell.on{background:#5c1747!important;color:#fff3d6!important}
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')">✦ Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')">♨ Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')">☾ Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.38.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.39.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -1967,7 +1998,7 @@ function intimateLevel(t){
  const squeezed=norm.replace(/(.)\1{2,}/g,'$1'); // сеееекс -> секс
  if(INTIMATE_EXPLICIT_RE.some(r=>r.test(norm)||r.test(squeezed)))return 'explicit';
  const compact=norm.replace(/[^a-zа-я\u0590-\u05ff]/g,'');
- if(INTIMATE_COMPACT_STEMS.some(w=>compact.includes(w)))return 'explicit';
+ const compactSafe=compact.replace(/страх|трахе/g,'');if(INTIMATE_COMPACT_STEMS.some(w=>compactSafe.includes(w)))return 'explicit';
  if(compact==='sex'||compact.includes('havesex')||compact.includes('wantsex')||compact.includes('s3x'))return 'explicit';
  if(SUBTLE_HINT_RE.test(norm))return 'subtle';
  return 'ok';
@@ -3006,7 +3037,7 @@ function migrate(){
   if(r.sealedInvitation&&typeof r.sealedInvitation==='object'&&!Array.isArray(r.sealedInvitation)&&/^\d{4}-\d{2}-\d{2}$/.test(String(r.sealedInvitation.forDate||'')))r.sealedInvitation={forDate:String(r.sealedInvitation.forDate),loc:String(r.sealedInvitation.loc||'').slice(0,60),kind:String(r.sealedInvitation.kind||'').slice(0,40),from:String(r.sealedInvitation.from||'').slice(0,40),opened:!!r.sealedInvitation.opened,trustGained:clampInt(r.sealedInvitation.trustGained,0,8,0),createdAt:clampN(r.sealedInvitation.createdAt,0,9e15,0),text:String(r.sealedInvitation.text||'').slice(0,300)};else r.sealedInvitation=null;
   if(r.trustDay&&typeof r.trustDay==='object'&&!Array.isArray(r.trustDay)){
    const td={date:typeof r.trustDay.date==='string'?r.trustDay.date.slice(0,10):''};
-   Object.keys(TRUST_CAPS).forEach(k=>{if(r.trustDay[k]!==undefined)td[k]=clampInt(r.trustDay[k],0,999,0)});td._total=clampInt(r.trustDay._total,0,999,Object.keys(TRUST_CAPS).reduce((a,k)=>a+(td[k]||0),0));
+   Object.keys(TRUST_CAPS).forEach(k=>{if(r.trustDay[k]!==undefined)td[k]=clampInt(r.trustDay[k],0,999,0)});td._total=Math.max(clampInt(r.trustDay._total,0,999,0),Object.keys(TRUST_CAPS).reduce((a,k)=>a+(td[k]||0),0));
    r.trustDay=td}
   else r.trustDay=null;
   if(r.mini&&typeof r.mini==='object'){r.mini.round=clampInt(r.mini.round,0,3,0);r.mini.score=clampInt(r.mini.score,0,6,0)}
@@ -4332,8 +4363,9 @@ window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.38.0';const APP_BUILD='velvet-v42-max';
+const APP_VERSION='1.39.0';const APP_BUILD='velvet-v43-max';
 const CHANGELOG=[
+ '✦ VELVET 1.39.0 · шапка идеально ровная: город и время больше не налезают на «Войти», весь блюр убран, текст резкий, фон до самого верха на всех телефонах.',
  '✦ VELVET 1.38.0 · подтверждение email починено: ссылка из письма работает, кнопка «Я подтвердил — проверить»; шапка чёткая без blur до самого верха; контакты и границы крепче, подарок не сгорает, город быстрее.',
  '✦ VELVET 1.37.0 · максимум до талого: нижняя панель больше не перекрывает вход и чат, время видно в шапке телефона, контакты по цифрам и словам не проходят, подарки и встречи не двоятся, город быстрее и безопаснее, погода и сессия надёжнее.',
  '✦ VELVET 1.36.0 · максимум до талого: чат не блокируется от обычных цифр в истории, бесплатного VIP и тестовых монет больше нет, шапка и навигация ровные на всех экранах, погода не врёт ночью и не устаревает, доверие в истории честное.',
@@ -4470,5 +4502,5 @@ setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.38.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.39.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js"></script><script src="pwa.js" defer></script></body></html>
