@@ -275,7 +275,10 @@
     // старые velvet-* кэши (старый SW мог пересоздать свой уже после purge).
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
-      if (d.type !== 'VELVET_SW_ACTIVATED' || !d.version || !('caches' in window)) return;
+      if ((d.type !== 'VELVET_SW_ACTIVATED' && d.type !== 'VELVET_SW_VERSION') || !d.version || !('caches' in window)) return;
+      // Ждущая новая версия: её precache для старого контроллера — «чужой»
+      // velvet-* кэш. Чистка сейчас снесла бы обновление до активации.
+      if (registration && registration.waiting) return;
       var keep = [d.version + '-shell', d.version + '-runtime'];
       caches.keys().then(function (keys) {
         return Promise.all(keys.filter(function (k) {
@@ -285,16 +288,24 @@
     });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
-        reg.update().catch(function () {}); // проверка версии при каждом запуске
-        // Добить старые кэши при каждом запуске (см. PURGE_CACHES в sw.js).
-        if (navigator.serviceWorker.controller) {
-          try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
-        }
         registration = reg;
         window.velvetSWRegistration = reg;
-        if (reg.waiting && navigator.serviceWorker.controller) {
-          reg.waiting.postMessage({ type: 'SKIP_WAITING' }); // авто-активация, reload по controllerchange
-        }
+        // Проверка версии при каждом запуске. Дальше — только когда update
+        // осел: чистка старых кэшей при ждущей версии снесла бы её precache,
+        // а авто-SKIP_WAITING активировал бы её и чистил кэши посреди
+        // чата/встречи, ломая deferred update.
+        reg.update().catch(function () {}).then(function () {
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            window.velvetWaitingWorker = reg.waiting;
+            if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
+          } else if (navigator.serviceWorker.controller) {
+            // Добить старые кэши при каждом запуске (см. PURGE_CACHES в sw.js).
+            try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
+            // Ответ VELVET_SW_VERSION запускает клиентскую чистку старых
+            // velvet-* кэшей при каждом запуске, не только после активации.
+            try { navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' }); } catch (e) {}
+          }
+        });
         var lastUpdateCheck = Date.now();
         function checkUpdate(force) {
           if (document.hidden || (!force && Date.now() - lastUpdateCheck < 5 * 60 * 1000)) return;

@@ -4,5 +4,6 @@ tests/
 supabase.sql
 README.md
 assets/gen/
+assets/gen/*.json
 assets/music/README.md
 assets/velvet-emblem.webp

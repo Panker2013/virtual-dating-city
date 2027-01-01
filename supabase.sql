@@ -802,8 +802,10 @@ begin
   if r.contacts_exchanged then
     return jsonb_build_object('ok', true, 'replay', true, 'exchanged', true);
   end if;
-  if r.intimate_blocked or r.chapter < 3 or r.trust < 60 then
-    raise exception 'story, trust 60 and mutual cipher required';
+  -- Супер-логика как в клиенте: с предупреждением о границах порог 70, не 60.
+  if r.intimate_blocked or r.intimate_warnings >= 3 or r.chapter < 3
+     or r.trust < (case when r.intimate_warnings > 0 then 70 else 60 end) then
+    raise exception 'story, trust 60/70 and mutual cipher required';
   end if;
   update public.relationships set
     cipher_you = cipher_you or p_who = 'you',
@@ -833,9 +835,10 @@ begin
   if r.contacts_exchanged then
     return jsonb_build_object('ok', true, 'replay', true, 'exchanged', true);
   end if;
-  if r.intimate_blocked or r.chapter < 3 or r.trust < 60
+  if r.intimate_blocked or r.intimate_warnings >= 3 or r.chapter < 3
+     or r.trust < (case when r.intimate_warnings > 0 then 70 else 60 end)
      or not r.cipher_you or not r.cipher_partner then
-    raise exception 'story, trust 60 and mutual cipher required';
+    raise exception 'story, trust 60/70 and mutual cipher required';
   end if;
   update public.relationships
     set contacts_exchanged = true, exchanged_at = now(),
@@ -1667,7 +1670,8 @@ revoke all on public.app_state, public.profiles,
   public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
   from anon, authenticated;
 grant select, insert, update on public.app_state to authenticated;
-grant select, insert, update on public.app_state to anon; -- гость: только своя строка по RLS (user_id is null + device)
+-- anon на app_state НЕ выдаётся: гостевого режима нет (v1.31+), клиент
+-- читает/пишет state только с аккаунтом; финальный revoke — раздел v1.40.
 grant select, insert, update on public.profiles to authenticated;
 grant select on public.relationships, public.messages, public.inventory,
   public.transactions, public.velvet_wallets, public.velvet_ledger,
@@ -1819,3 +1823,68 @@ begin
   return jsonb_build_object('ok', true, 'replay', false, 'balance', w.balance, 'amount', amount);
 end $$;
 revoke execute on function public.velvet_claim(text) from public, anon, authenticated;
+
+-- =====================================================================
+-- VELVET v1.40 проход C (скорость/безопасность/сессия): ЗАГОТОВКА.
+-- НЕ применено автоматически: прогнать вручную в Supabase SQL Editor
+-- (сначала staging), файл идемпотентен и применяется целиком поверх.
+-- Клиент совместим: loadRemote/sync пишут только с аккаунтом, гостевую
+-- строку anon больше не читает и не пишет.
+-- =====================================================================
+
+-- --- 1. Anon полностью закрыт от данных игрока (P0).
+-- Раньше: guest_state policy + grant anon на app_state. Заголовок
+-- x-velvet-device самоподписанный, device_id — не аутентификация:
+-- зная/подобрав device_id, anon читал и перезаписывал чужой гостевой
+-- state через PostgREST. Гостевого режима в клиенте нет с v1.31. ---
+drop policy if exists guest_state on public.app_state;
+drop policy if exists anon_all on public.app_state;
+revoke all on public.app_state, public.profiles,
+  public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  from anon;
+-- Authenticated — ровно то, что делает клиент (upsert своих строк +
+-- чтение служебных таблиц при будущем переключении на RPC).
+grant select, insert, update on public.app_state to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  to authenticated;
+-- Owner-политики переутверждаем явно (если ранние разделы файла на проде
+-- не применялись целиком, финальное состояние всё равно owner-only).
+drop policy if exists owner_all on public.app_state;
+drop policy if exists owner_select on public.app_state;
+drop policy if exists owner_insert on public.app_state;
+drop policy if exists owner_update on public.app_state;
+create policy owner_select on public.app_state
+  for select to authenticated using (user_id = auth.uid());
+create policy owner_insert on public.app_state
+  for insert to authenticated with check (user_id = auth.uid());
+create policy owner_update on public.app_state
+  for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- Delete клиентским ролям запрещён и привилегиями, не только отсутствием
+-- политики (персонаж/прогресс не стираются прямым PostgREST).
+revoke delete on public.app_state, public.profiles from anon, authenticated;
+
+-- --- 2. Индексы под реальные запросы клиента.
+-- loadRemote: device_id=eq.user:<uid> (PK device_id уже есть);
+-- syncProfileRow: on_conflict=user_id (unique profiles_one_character
+-- уже есть). Остаётся админская чистка осиротевших гостевых строк
+-- прототипа (user_id is null) — индекс из v1.37, переутверждаем. ---
+create index if not exists app_state_guest_updated
+  on public.app_state(updated_at) where user_id is null;
+create index if not exists profiles_user_updated
+  on public.profiles(user_id, updated_at) where user_id is not null;
+
+-- --- 3. Проверка перед применением (вручную, не DDL):
+--   select count(*) from public.app_state where user_id is null;
+-- Гостевые строки после закрытия anon клиент не прочитает: если там
+-- есть живые игроки прототипа, сначала мигрировать их в аккаунты
+-- service-role, потом чистить. Подтверждение email — настройка
+-- Dashboard (Authentication -> Providers -> Email -> Confirm email ON):
+-- JWT не несёт надёжного email_confirmed claim для RLS, поэтому
+-- серверный гейт подтверждения делается настройкой Auth, а клиент
+-- дополнительно проверяет isEmailConfirmed после callback.

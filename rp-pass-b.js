@@ -42,7 +42,7 @@ function ceremonyState(r, now) {
    получают штамп «сейчас» (льготный срок), а не сгорают при обновлении. */
 function applyCeremonyExpiry(r, now) {
   now = now || Date.now();
-  const out = { expiredYou: false, expiredPartner: false, legacyStamped: false, withdrawn: false };
+  const out = { expiredYou: false, expiredPartner: false, legacyStamped: false, withdrawn: false, withdrawnPartner: false };
   if (!r || r.exchanged) return out;
   if (r.cipherYou && !r.cipherYouAt) { r.cipherYouAt = now; out.legacyStamped = true; }
   if (r.cipherPartner && !r.cipherPartnerAt) { r.cipherPartnerAt = now; out.legacyStamped = true; }
@@ -50,6 +50,9 @@ function applyCeremonyExpiry(r, now) {
     r.cipherYou = false; r.cipherYouAt = 0; out.withdrawn = true;
   }
   if (r.cipherYou && now - r.cipherYouAt > CIPHER_TTL_MS) { r.cipherYou = false; r.cipherYouAt = 0; out.expiredYou = true; }
+  if (r.cipherPartner && r.cipherPartnerWithdrawnAt && r.cipherPartnerWithdrawnAt >= (r.cipherPartnerAt || 0)) {
+    r.cipherPartner = false; r.cipherPartnerAt = 0; out.withdrawnPartner = true;
+  }
   if (r.cipherPartner && now - r.cipherPartnerAt > CIPHER_TTL_MS) { r.cipherPartner = false; r.cipherPartnerAt = 0; out.expiredPartner = true; }
   return out;
 }
@@ -241,7 +244,9 @@ function sigOf(str) {
   return h.toString(36) + '.' + t.length;
 }
 function appendOnce(box, key, html) {
-  if (!box) return;
+  // Ключ попадает в querySelector и атрибут: только внутренний whitelist,
+  // враждебный ключ не ломает селектор и не выходит в разметку.
+  if (!box || !/^[a-z0-9-]{1,40}$/.test(key || '')) return;
   const sig = sigOf(html);
   const old = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
   if (old && old.getAttribute('data-sig') === sig) return;
@@ -293,7 +298,7 @@ function ceremonyPrep(announce) {
   if (announce && r.cipherPartner && !r.exchanged) {
     const st = ceremonyState(r, Date.now());
     if (st.reasons.length) {
-      r.cipherPartner = false; r.cipherPartnerAt = 0;
+      r.cipherPartner = false; r.cipherPartnerAt = 0; r.cipherPartnerWithdrawnAt = Date.now();
       r.chat.push(current.name + ': Я отзываю своё подтверждение церемонии: ' + st.reasons.join('; ') + '. Без спешки и давления — вернёмся к этому, когда всё будет на месте.');
       save();
     }
@@ -331,16 +336,17 @@ root.confirmCipher = function (who) {
   const prevYouAt = r ? (r.cipherYouAt || 0) : 0;
   const prevPartnerAt = r ? (r.cipherPartnerAt || 0) : 0;
   const prevWithdrawnAt = r ? (r.cipherWithdrawnAt || 0) : 0;
+  const prevPartnerWithdrawnAt = r ? (r.cipherPartnerWithdrawnAt || 0) : 0;
   if (r && !r.exchanged) { // штамп свежести ставим до ядра: оно может завершить церемонию
     if (who === 'you' && !r.cipherYou) { r.cipherYouAt = Date.now(); r.cipherWithdrawnAt = 0; }
-    if (who === 'partner') r.cipherPartnerAt = Date.now();
+    if (who === 'partner' && !r.cipherPartner) { r.cipherPartnerAt = Date.now(); r.cipherPartnerWithdrawnAt = 0; }
   }
   const out = confirmGuarded.apply(this, arguments);
   // Ядро отказало (нет доверия/ревность/не unlocked): штамп не продлевает
   // чужое или несостоявшееся согласие — возвращаем прежние сроки.
   if (r && !r.exchanged) {
     if (who === 'you' && !r.cipherYou) { r.cipherYouAt = prevYouAt; r.cipherWithdrawnAt = prevWithdrawnAt; }
-    if (who === 'partner' && !r.cipherPartner) r.cipherPartnerAt = prevPartnerAt;
+    if (who === 'partner' && !r.cipherPartner) { r.cipherPartnerAt = prevPartnerAt; r.cipherPartnerWithdrawnAt = prevPartnerWithdrawnAt; }
   }
   return out;
 };
@@ -590,6 +596,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         r.cipherYouAt = Math.max(a.cipherYouAt || 0, b.cipherYouAt || 0);
         r.cipherPartnerAt = Math.max(a.cipherPartnerAt || 0, b.cipherPartnerAt || 0);
         r.cipherWithdrawnAt = Math.max(a.cipherWithdrawnAt || 0, b.cipherWithdrawnAt || 0);
+        r.cipherPartnerWithdrawnAt = Math.max(a.cipherPartnerWithdrawnAt || 0, b.cipherPartnerWithdrawnAt || 0);
         if (!r.exchanged) applyCeremonyExpiry(r, Date.now());
         if (a.miniRewardedDate && a.miniRewardedDate === b.miniRewardedDate) {
           r.miniRewardedDate = a.miniRewardedDate;
@@ -609,7 +616,11 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
       if (out.rp && (wA || wB)) {
         if (wA && wB && wA.week === wB.week) {
           const done = Object.assign({}, wA.done, wB.done);
-          out.rp.weekly = Object.assign({}, wA, { done,
+          const base = {};
+          ['chats', 'gifts', 'dates', 'chapters', 'jobs', 'events', 'buys'].forEach(k => {
+            base[k] = Math.min((wA.base || {})[k] || 0, (wB.base || {})[k] || 0);
+          });
+          out.rp.weekly = Object.assign({}, wA, { done, base,
             totalDone: Math.max(wA.totalDone || 0, wB.totalDone || 0) });
         } else out.rp.weekly = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
       }
@@ -634,13 +645,14 @@ root.velvetClaimWeekly = function (id) {
   if (!ownProfile()) return;
   const w = ensureWeekly();
   const q = weeklyQuests(w.week).find(x => x[0] === id);
-  if (!q || w.done[id]) return;
+  if (!q || (w.done[id] && claimSeen('quest-weekly-' + w.week + '-' + id))) return;
   const prog = (state.rp.stats[q[3]] || 0) - (w.base[q[3]] || 0);
   if (prog < q[4]) return rpNote('Недельное задание ещё не выполнено: ' + Math.max(0, prog) + '/' + q[4] + '.');
   const cid = 'quest-weekly-' + w.week + '-' + id;
   const got = grantCoins(q[5], 'Недельное задание: ' + q[1], cid);
   if (!got && !claimSeen(cid)) return rpNote('Кошелёк полон (999999◆): награда не сгорела, заберёте после траты.');
-  w.done[id] = true; w.totalDone = (w.totalDone || 0) + 1;
+  if (!w.done[id]) w.totalDone = (w.totalDone || 0) + 1;
+  w.done[id] = true;
   if (got) xp(30);
   rpNote('Недельное задание выполнено: +' + q[5] + '◆');
   save(); renderRP();

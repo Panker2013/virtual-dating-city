@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v43-max';
+const VERSION = 'velvet-v44-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -12,6 +12,16 @@ const PRECACHE = [
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
 const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
+// Матчим ТОЛЬКО свои кэши: caches.match() ищет по всем кэшам, включая
+// precache ждущей новой версии — старая страница подтягивала бы новые
+// index/pwa.js до активации обновления (смешанная версия в чате).
+const matchOwn = async (request, opts) => {
+  for (const name of [SHELL, RUNTIME]) {
+    const hit = await caches.open(name).then((c) => c.match(request, opts)).catch(() => null);
+    if (hit) return hit;
+  }
+  return null;
+};
 const purgeOldCaches = () => caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => k.startsWith('velvet-') && k !== SHELL && k !== RUNTIME)
     .map((k) => caches.delete(k).catch(() => false))))
@@ -29,7 +39,12 @@ self.addEventListener('install', (event) => {
           if (!res || !res.ok) throw new Error('precache ' + u);
           return cache.put(u, res);
         }).catch((err) => { if (u === '/index.html') throw err; }))))
-      .then(() => self.skipWaiting()) // авто-обновление: новый SW активируется сразу, без ожидания
+      // БЕЗ skipWaiting на install: обновление ждёт в waiting, пока игрок
+      // сам не нажмёт «Обновить сейчас» (SKIP_WAITING ниже) или не закроет
+      // все вкладки. Иначе новый SW активировался и чистил кэши прямо
+      // посреди чата/встречи, а deferred-reload в pwa.js держал старую
+      // страницу поверх уже новых кэшей (смешанные версии ассетов).
+      // Первая установка активируется сама: старого контроллера нет.
   );
 });
 
@@ -49,7 +64,11 @@ self.addEventListener('message', (event) => {
   if (event.data.type === 'GET_VERSION' && event.source) event.source.postMessage({type:'VELVET_SW_VERSION',version:VERSION});
   // Клиент просит чистку при каждом запуске: старый SW мог пересоздать свой
   // runtime-кэш fetch-ом уже после purge в activate — добиваем здесь.
-  if (event.data.type === 'PURGE_CACHES') event.waitUntil(purgeOldCaches());
+  // PURGE от старого контроллера снёс бы precache ждущей новой версии
+  // (для него она «чужой velvet-* кэш») — при waiting чистку не делаем,
+  // её сделает activate новой версии после подтверждения игрока.
+  if (event.data.type === 'PURGE_CACHES' && !(self.registration && self.registration.waiting))
+    event.waitUntil(purgeOldCaches());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -81,31 +100,47 @@ self.addEventListener('fetch', (event) => {
           // Серверная ошибка оболочки (500/404 при деплое) — не тупик: отдаём
           // кэшированный город, он сам проверит обновление и подтянет свежее.
           if (res && !res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
-            const shell = await caches.match('/index.html');
+            const shell = await matchOwn('/index.html');
             if (shell) return shell;
           }
           return res;
         })
         .catch(async () => { clearTimeout(timer);
-          const shell = await caches.match('/index.html');
+          const shell = await matchOwn('/index.html');
           if (shell) return shell;
           // Кэша ещё нет (первый визит), а сеть просто медленная: таймаут
           // оборвал загрузку — повторяем без таймаута, а не показываем
           // офлайн-страницу при живой сети. Офлайн — только если и повтор упал.
           try { return await fetch(request); } catch (e) {
-            return (await caches.match('/offline.html')) ||
+            return (await matchOwn('/offline.html')) ||
               new Response('VELVET: нет сети', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
           } })
     );
     return;
   }
 
+  // Оболочка (pwa.js/rp-pass-b.js/manifest/offline): network-first, как страницы.
+  // SWR отдавал бы старую версию ещё одну загрузку после обновления без бампа
+  // версии — изменения PWA должны проявляться сразу; офлайн — из кэша.
+  if (['/pwa.js','/rp-pass-b.js','/manifest.webmanifest','/offline.html'].includes(url.pathname)) {
+    event.respondWith(
+      fetch(request,{cache:'no-cache'}).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          event.waitUntil(caches.open(SHELL).then((c) => c.put(url.pathname, copy)).catch(() => {}));
+        }
+        return res;
+      }).catch(async () => (await matchOwn(url.pathname)) || new Response('', { status: 504 }))
+    );
+    return;
+  }
+
   // Cache-first for images/icons/fonts (freshness via VERSION bump + precache reload);
-  // stale-while-revalidate for the rest (pwa.js, manifest).
+  // stale-while-revalidate for assets.
   const cacheFirst = ['image', 'font'].includes(request.destination) ||
     url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/');
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => {
+    matchOwn(request, { ignoreSearch: true }).then((cached) => {
       if (cached && cacheFirst && !url.pathname.startsWith('/assets/')) return cached; // assets: SWR, заменённая картинка дойдёт без бампа
       // Скролл по карточкам не должен дёргать сеть на каждую картинку:
       // ассет из кэша ревалидируем максимум раз в REVAL_MS (свежий precache
@@ -147,6 +182,8 @@ self.addEventListener('fetch', (event) => {
 
 /* Web Push: works once a server sends pushes with VAPID keys (see README).
    Payload JSON: {title, body, url, tag} — all optional. */
+const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') &&
+  !u.startsWith('//') && !u.includes('\\') && !/[\u0000-\u0020\u007f]/.test(u)) ? u : '/?source=push';
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
@@ -161,13 +198,13 @@ self.addEventListener('push', (event) => {
     tag: cap(data.tag, 64, 'velvet'),
     renotify: true,
     vibrate: [80, 40, 80],
-    data: { url: (typeof data.url==='string'&&data.url.startsWith('/')&&!data.url.startsWith('//')&&!data.url.includes('\\'))?data.url:'/?source=push' }
+    data: { url: safePushUrl(data.url) }
   }));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || '/';
+  const target = safePushUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
