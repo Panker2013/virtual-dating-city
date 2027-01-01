@@ -1031,6 +1031,72 @@ header .fxBtn,header .velvetBell{width:44px!important;height:44px!important}
  header .fxBtn::after,header .velvetBell::after{content:"";position:absolute;inset:-3px}
  #coins,header .acct{height:38px;min-height:38px}
 }
+/* ===== PASS C (PWA/производительность): финальный слой, одна точка правки =====
+   Программный скролл мгновенный: смена экрана и восстановление позиции после
+   обновления не анимируются smooth-ом (выглядело как лаг); палец скроллит как раньше.
+   scroll-padding: scrollIntoView не прячет цель под шапку/нижнюю навигацию.
+   Тяжёлые карточки вне экрана не рендерятся до подхода (content-visibility). */
+main.wrap{scroll-behavior:auto;scroll-padding-top:14px;scroll-padding-bottom:calc(var(--navH) + 16px)}
+.spotCard,.rendezvousCard,.noteCard,.coldCard,.salonCard,.ritualCard,.passCard{content-visibility:auto;contain-intrinsic-size:auto 220px}
+
+/* ===== PASS B (элит-визуал/лейауты): финальный слой, одна точка правки =====
+   Бренд: глубокий чёрный графит, бархатный фиолетово-бордовый, шампань-золото,
+   циан только акцент (live, совместимость, typing, фокус, обновление).
+   Шапка строго ниже Dynamic Island и впритык по высоте, низ без пустой полосы,
+   320-430 без overlap, tap>=44, равные высоты. Версия и config.js не тронуты. */
+/* фон: v1.31 html,body{background:#06070c} сбил бархатный градиент body в плоский чёрный;
+   html остаётся графитом (overscroll/остров), body снова бархат+графит, daypart поверх */
+html{background:#06070c}
+body{background:radial-gradient(1000px 560px at 85% -8%,rgba(92,23,71,.36),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(122,31,77,.16),transparent 58%),linear-gradient(180deg,#100c16,#0b0910 40%,#090710)}
+html[data-daypart="day"] body{background:radial-gradient(1000px 560px at 85% -8%,rgba(232,200,122,.20),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(196,77,143,.12),transparent 58%),linear-gradient(180deg,#14101c,#0d0a14 40%,#090710)}
+html[data-daypart="dawn"] body,html[data-daypart="dusk"] body{background:radial-gradient(1000px 560px at 85% -8%,rgba(196,77,143,.24),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(92,23,71,.34),transparent 58%),linear-gradient(180deg,#140c18,#0b0910 40%,#090710)}
+/* шапка/навигация: непрозрачный бархатный графит вместо плоского #0b0c14, без blur/текстуры */
+header{background:linear-gradient(180deg,#1a1220,#0e0a14)!important}
+.velvetNav{background:linear-gradient(180deg,#1a1220,#0b0910)!important}
+/* шапка впритык: sat+6 + ряд 44 + 6 + border 1 = 57+sat (было 62+sat, 5px пустоты);
+   landscape: sat+6 + 38 + 6 + 1 = 51+sat */
+:root{--headH:calc(57px + var(--sat))}
+@media(orientation:landscape) and (max-height:500px){:root{--headH:calc(51px + var(--sat))}header .acct{position:relative}header .acct::after{content:"";position:absolute;inset:-3px}}
+/* шапка 401-430: логотип+версия+монеты+длинный аккаунт+звук+колокольчик не влезали
+   (~433px при 430) и сжимали монеты в 1fr-колонку с overflow на аккаунт */
+header{grid-auto-flow:column}
+#coins{overflow:hidden;text-overflow:ellipsis}
+@media(min-width:401px) and (max-width:430px){
+ header{gap:5px;padding-left:calc(10px + var(--sal));padding-right:calc(10px + var(--sar))}
+ header img{width:30px;height:30px}
+ header b{font-size:15px;letter-spacing:.08em}
+ #versionPill{padding:0 7px}
+ #coins{padding:0 8px;font-size:13px}
+ header .acct{max-width:74px;padding:0 9px;font-size:13px}
+}
+/* низ 320-340: ячейка nav была 43.7px (<44 tap) — padding 2px и gap 0 дают 45.1px */
+@media(max-width:340px){.velvetNav{padding-left:calc(2px + var(--sal));padding-right:calc(2px + var(--sar));gap:0}}
+/* панели: бархатные поверхности вместо серых rgba(255,255,255,.02-.05) */
+.profileTabs button,.velvetFold,.archiveBox,.txRow,.ritualStep,.keyMeta span,.venueMeta span,.shopBalance span{background:var(--surface-raised);box-shadow:var(--shadow-raised)}
+.profileTabs button{display:flex;align-items:center;justify-content:center;gap:6px;color:#d8cbb2}
+.profileTabs button.on{background:linear-gradient(160deg,rgba(122,31,77,.65),rgba(42,14,36,.85));color:#fff}
+.glass{box-shadow:var(--shadow-panel),inset 0 0 0 1px rgba(232,200,122,.05),inset 0 -34px 64px rgba(92,23,71,.14)}
+/* циан вне акцентов -> шампань/бархат: live-пилюля, холодная карточка, шёпот */
+.pill{border-color:rgba(232,200,122,.55);color:#f6ead0;font-size:12px;letter-spacing:.14em;display:inline-flex;align-items:center;gap:2px;min-height:36px}
+.coldCard{border-color:rgba(232,200,122,.38);background:linear-gradient(150deg,rgba(92,23,71,.42),rgba(16,12,22,.88));box-shadow:inset 3px 0 0 rgba(57,230,255,.55),inset 0 1px 0 rgba(255,244,214,.10)}
+.whisperLine{color:#e8b7d4}
+/* пустые заметки не дают пустую полосу внизу секции; заполненная — бархатная плашка */
+p:has(>small:empty){display:none}
+.venueNote:not(:empty){display:block;border:1px solid var(--line-soft);border-radius:16px;padding:12px 14px;background:linear-gradient(160deg,rgba(232,200,122,.08),rgba(92,23,71,.28));color:#f0e4c8;line-height:1.55}
+/* равные высоты: вкладки/чипсы в ряд, метры прижаты вниз, контролы форм по низу,
+   обратный отсчёт салона одной строкой из 4 равных ячеек, достижения ровными рядами */
+.tabs .chip,.shopTabs .chip,.musicTabs .chip,.authTabs .chip{height:100%}
+.stat .meter,.dossier .meter{margin-top:auto}
+.row>div{display:flex;flex-direction:column;min-width:0}
+.row>div>input,.row>div>select,.row>div>textarea,.row>div>.passWrap{margin-top:auto}
+.venueMenu{align-items:stretch}
+#achieve{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+#achieve .chip{margin:0!important;min-height:48px}
+@media(max-width:400px){.salonCount{flex-wrap:nowrap;gap:6px}.salonCount div{flex:1 1 0;min-width:0}}
+/* модалки: две CTA без лишнего провала, sticky-кнопки обновления в цвет карточки */
+.trophyCard .cta+.cta,.shopModalCard .cta+.cta{margin-top:10px}
+.updateBtns .cta,.updateBtns .act{margin-top:0}
+.updateBtns{background:linear-gradient(180deg,transparent,#14101c 30%)}
 </style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)</script></head><body class="noNav">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -1084,8 +1150,8 @@ header .fxBtn,header .velvetBell{width:44px!important;height:44px!important}
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.33.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.33.0</button><span id="clockPill" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.34.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.34.0</button><span id="clockPill" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Без регистрации город, персонаж и все разделы закрыты.</small>
@@ -1124,7 +1190,7 @@ header .fxBtn,header .velvetBell{width:44px!important;height:44px!important}
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')">✦ Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')">♨ Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')">☾ Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.33.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.34.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -1425,13 +1491,19 @@ function mergeStates(local,remote){
  out.rel=out.rel||{};
  for(const [id,lr] of Object.entries(loc.rel||{})){const rr=out.rel[id]||{};
   const tdA=rr.trustDay||{},tdB=lr.trustDay||{};let trustDay;
-  if(tdA.date&&tdA.date===tdB.date){trustDay={date:tdA.date};Object.keys(TRUST_CAPS).forEach(k=>trustDay[k]=Math.max(tdA[k]||0,tdB[k]||0))}
+  if(tdA.date&&tdA.date===tdB.date){trustDay={date:tdA.date};Object.keys(TRUST_CAPS).forEach(k=>trustDay[k]=Math.max(tdA[k]||0,tdB[k]||0));
+   trustDay._total=Math.max(tdA._total||0,tdB._total||0,Object.keys(TRUST_CAPS).reduce((a,k)=>a+(trustDay[k]||0),0))} // дневной суммарный кап 35 не откатывается merge
   else trustDay=(tdB.date||'')>(tdA.date||'')?tdB:tdA;
   out.rel[id]={...rr,...lr,trust:Math.max(rr.trust||0,lr.trust||0),chapter:Math.max(rr.chapter||0,lr.chapter||0),
    chat:[...new Set([...(Array.isArray(rr.chat)?rr.chat:[]),...(Array.isArray(lr.chat)?lr.chat:[])])].slice(-200),exchanged:!!(rr.exchanged||lr.exchanged),
    cipherYou:!!(rr.cipherYou||lr.cipherYou),cipherPartner:!!(rr.cipherPartner||lr.cipherPartner),
    exchangedTrust:Math.max(clampInt(rr.exchangedTrust,0,100,0),clampInt(lr.exchangedTrust,0,100,0)),exchangedAt:[rr.exchangedAt,lr.exchangedAt].map(x=>clampN(x,0,9e15,0)).filter(x=>x>0).sort((x,y)=>x-y)[0]||0,
-   trustDay,miniRewardDate:[rr.miniRewardDate,lr.miniRewardDate].filter(Boolean).sort().pop()||null,
+   trustDay,jealousy:Math.max(rr.jealousy||0,lr.jealousy||0),
+   lastChapterDate:[rr.lastChapterDate,lr.lastChapterDate].filter(Boolean).sort().pop()||null,
+   cipherYouAt:Math.max(rr.cipherYouAt||0,lr.cipherYouAt||0),cipherPartnerAt:Math.max(rr.cipherPartnerAt||0,lr.cipherPartnerAt||0),
+   miniRewardedRounds:Math.max(rr.miniRewardedRounds||0,lr.miniRewardedRounds||0),
+   miniRewardedDate:[rr.miniRewardedDate,lr.miniRewardedDate].filter(Boolean).sort().pop()||null,
+   miniRewardDate:[rr.miniRewardDate,lr.miniRewardDate].filter(Boolean).sort().pop()||null,
    miniPlayedDate:[rr.miniPlayedDate,lr.miniPlayedDate].filter(Boolean).sort().pop()||null,
    complimentAt:Math.max(rr.complimentAt||0,lr.complimentAt||0),greetedAt:Math.max(rr.greetedAt||0,lr.greetedAt||0),
    memory:(()=>{const pa=rpPath(rr),pb=rpPath(lr);const lastAt=x=>x.length?Math.max(...x.map(p=>p.at||0)):0;const picked=(pb.length>pa.length||(pb.length===pa.length&&lastAt(pb)>=lastAt(pa)))?pb:pa;const mem={...(rr.memory||{}),...(lr.memory||{})};if(picked.length){mem.path=picked;mem.choices=picked.map(p=>p.label);mem.flags={};picked.forEach(p=>{mem.flags[p.tag]=true});mem.style={tender:0,bold:0,spark:0};picked.forEach(p=>{mem.style[RP_TAG_STYLE[p.tag]]++})}return mem})(),sealedInvitation:(rr.sealedInvitation&&rr.sealedInvitation.opened)?rr.sealedInvitation:(lr.sealedInvitation&&lr.sealedInvitation.opened)?lr.sealedInvitation:(lr.sealedInvitation||rr.sealedInvitation||null),intimateWarnings:Math.max(rr.intimateWarnings||0,lr.intimateWarnings||0),intimateBlocked:!!(rr.intimateBlocked||lr.intimateBlocked),intimateBlockedAt:lr.intimateBlockedAt||rr.intimateBlockedAt||null,boundaryTimeoutUntil:Math.max(rr.boundaryTimeoutUntil||0,lr.boundaryTimeoutUntil||0)};}
@@ -1483,7 +1555,12 @@ function mergeStates(local,remote){
   veilWarnings:Math.max(a.veilWarnings||0,b.veilWarnings||0),vipUntil:Math.max(a.vipUntil||0,b.vipUntil||0),vip:!!(a.vip||b.vip),
   stats:Object.fromEntries(['chats','gifts','dates','chapters','jobs','events','buys'].map(k=>[k,Math.max((a.stats||{})[k]||0,(b.stats||{})[k]||0)]))};
  const dlA=a.dayLimits||{},dlB=b.dayLimits||{};
- out.rp.dayLimits=(dlA.date&&dlA.date===dlB.date)?{date:dlA.date,jobs:Math.max(dlA.jobs||0,dlB.jobs||0),restAt:Math.max(dlA.restAt||0,dlB.restAt||0)}:(((dlB.date||'')>(dlA.date||''))?{...dlB}:{...dlA});
+ out.rp.dayLimits=(dlA.date&&dlA.date===dlB.date)?{date:dlA.date,jobs:Math.max(dlA.jobs||0,dlB.jobs||0),restAt:Math.max(dlA.restAt||0,dlB.restAt||0),
+  events:[...new Set([...(Array.isArray(dlA.events)?dlA.events:[]),...(Array.isArray(dlB.events)?dlB.events:[])])],
+  dates:(()=>{const by={};[dlA.dates,dlB.dates].forEach(d=>Object.entries((d&&d.by)||{}).forEach(([k,v])=>{by[k]=Math.max(by[k]||0,Number(v)||0)}));
+   return{by,total:Math.max((dlA.dates||{}).total||0,(dlB.dates||{}).total||0,Object.values(by).reduce((a,v)=>a+v,0))}})()}
+  :(((dlB.date||'')>(dlA.date||''))?{...dlB}:{...dlA});
+ out.accountId=loc.accountId||out.accountId||null;
  out.rp.locRewardDate={...(a.locRewardDate||{})};
  Object.entries(b.locRewardDate||{}).forEach(([k,v])=>{if(String(v)>String(out.rp.locRewardDate[k]||''))out.rp.locRewardDate[k]=v});
  return out}
@@ -1493,6 +1570,7 @@ async function loadRemote(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)r
   if(j&&j[0]&&j[0].state&&typeof j[0].state==='object'){const remote=j[0].state;
    // Чужой owner — весь remote отбрасывается целиком, ничего не подмешивается.
    if(remote.profile&&remote.profile.ownerId&&(!u||remote.profile.ownerId!==u.id))return;
+   if(remote.accountId&&(!u||remote.accountId!==u.id))return;
    if(u&&state.profile&&state.profile.ownerId&&state.profile.ownerId!==u.id){state=remote}
    else state=mergeStates(state,remote);
    if(u&&state.profile&&!state.profile.ownerId)state.profile.ownerId=u.id;
@@ -1509,7 +1587,7 @@ function enterCity(){migrate();const u=authUser();if(!u){charError('Сначал
  if(!name){charError('Укажите имя персонажа — без имени в город нельзя.');showSection('character');return false}
  if(!ageRaw||!Number.isFinite(age)||age<18||age>99){charError('Возраст обязателен: от 18 до 99 лет. VELVET — город для взрослых (18+).');showSection('character');return false}
  const fields={name,profession:val('profession').slice(0,60),city:val('city').slice(0,40),district:val('district').slice(0,40),about:val('about').slice(0,300)};
- for(const [k,v] of Object.entries(fields)){if(v&&looksLikeContact(v)){charError('Charter of the Veil: в поле анкеты нельзя указывать телефон, адрес, соцсети или @ник. Контакты открываются только после совместной истории и взаимного согласия.');showSection('character');return false}
+ for(const [k,v] of Object.entries({...fields,joined:Object.values(fields).join(' ')})){if(v&&looksLikeContact(v)){charError('Charter of the Veil: в поле анкеты нельзя указывать телефон, адрес, соцсети или @ник. Контакты открываются только после совместной истории и взаимного согласия.');showSection('character');return false}
   if(v&&intimateLevel(v)==='explicit'){charError('Границы VELVET: в имени и био — только элегантность и тонкие намёки. Грубое или явное в анкете запрещено и не сохраняется.');showSection('character');return false}}
  const guestBefore=state.profile;const kept={trophies:(state.rp.trophies||[]).length,level:state.rp.level,xp:state.rp.xp,coins:state.coins};
  state.profile={...(guestBefore||{}),name,gender:val('gender'),age:Math.round(age),height:clampInt(val('height'),140,220,178),body:val('body'),hair:val('hair'),style:val('style'),profession:fields.profession,city:fields.city,district:fields.district,languages:picked('languages'),lifestyle:picked('lifestyle'),traits:picked('traits'),interests:picked('interests'),sport:picked('sport'),taste:picked('taste'),pets:val('pets'),goal:val('goal'),about:fields.about,...look,guestMerged:!!guestBefore,mergedAt:Date.now(),ownerId:u.id,characterId:(guestBefore&&guestBefore.characterId)||crypto.randomUUID(),createdAt:(guestBefore&&guestBefore.createdAt)||Date.now()};
@@ -1625,7 +1703,7 @@ function renderChat(){if(!current)return;const r=rel(current.id);
   ?'<div class="msg partner typingMsg" dir="auto"><span class="msgWho">'+esc(current.name)+'</span><span class="typingDots" aria-label="печатает"><i></i><i></i><i></i></span></div>':'';
  box.innerHTML=(html||'<div class="msg system">Начните разговор. Помните: контакты до открытия истории передавать нельзя.</div>')+typing;
  if(nearBottom||typing)box.scrollTop=box.scrollHeight}
-const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co)\b/i,/t\.me|wa\.me/i,/instagram|telegram|whatsapp|insta|инстаграм|инста|телеграм|телеге|ватсап|вотсап|фейсбук|дискорд|discord|snapchat|снап|\bтг\b|whats\s*app|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё-]+\s*,?\s*\d+/i,/(дом|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+/i]);
+const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co)\b/i,/t\.me|wa\.me/i,/instagram|telegram|whatsapp|insta|инстаграм|инста|телеграм|телеге|ватсап|вотсап|фейсбук|дискорд|discord|snapchat|снап|\bтг\b|whats\s*app|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё-]+\s*,?\s*\d+/i,/(дом|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/]);
 const DIGIT_WORDS=/(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|אפס|אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה)/gi;
 const DIGIT_WORDS_EN=/\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b/gi;
 function stripBenign(t){
@@ -1644,8 +1722,17 @@ function looksLikeContact(t){
  let norm=String(t||'').normalize('NFKD').replace(/[\u0591-\u05C7]/g,'')
   .replace(/[\u0660-\u0669]/g,d=>String(d.charCodeAt(0)-0x660))
   .replace(/[\u06F0-\u06F9]/g,d=>String(d.charCodeAt(0)-0x6F0))
-  .replace(/[\uFF10-\uFF19]/g,d=>String(d.charCodeAt(0)-0xFF10));
- norm=norm.replace(/@\s+/g,'@').replace(/\b(at|собака)\b/gi,'@').replace(/\b(dot|точка)\b/gi,'.');if(CONTACT_RE.some(r=>r.test(norm)))return true;
+  .replace(/[\uFF10-\uFF19]/g,d=>String(d.charCodeAt(0)-0xFF10)).normalize('NFC'); // NFC обратно: NFKD разлагает й/ё
+ norm=norm.replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g,''); // невидимые разделители внутри t.me/@ника
+ norm=norm.replace(/@\s+/g,'@').replace(/\b(at|собака)\b/gi,'@').replace(/\b(dot|точка)\b/gi,'.');
+ norm=norm.replace(/([a-z0-9])\s*\.\s*([a-z])/gi,'$1.$2'); // gmail . com / t . me
+ // Копии для обходов: кириллические/греческие омоглифы (gmail.cоm, instаgram),
+ // leet (te1egram, whats4pp) и буквы через разделитель (t e l e g r a m).
+ const homo=norm.replace(/[аеоірсхуАВЕКМНОРСТХαειορτυχ]/g,c=>({'а':'a','е':'e','о':'o','і':'i','р':'p','с':'c','х':'x','у':'y','А':'A','В':'B','Е':'E','К':'K','М':'M','Н':'H','О':'O','Р':'P','С':'C','Т':'T','Х':'X','α':'a','ε':'e','ι':'i','ο':'o','ρ':'p','τ':'t','υ':'u','χ':'x'}[c]||c));
+ const leet=homo.replace(/[013457]/g,c=>({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t'}[c]));
+ const leetL=leet.replace(/i/g,'l'); // te1egram: единица как l, а не i
+ const spaced=norm.replace(/(?:[a-zа-яё0-9][ .\-_]){3,}[a-zа-яё0-9]/gi,m=>m.replace(/[ .\-_]/g,''));
+ if([norm,homo,leet,leetL,spaced].some(v=>CONTACT_RE.some(r=>r.test(v))))return true;
  const clean=stripBenign(norm);
  const digits=(clean.match(/\d/g)||[]).length;
  if(digits>=7)return true;                                        // телефон цифрами
@@ -1966,7 +2053,7 @@ const CITY_COORDS={'тель-авив':[32.0853,34.7818,'Тель-Авив'],'te
 'петах-тиква':[32.0871,34.8875,'Петах-Тиква'],'ашдод':[31.8044,34.6553,'Ашдод'],'нетания':[32.3215,34.8532,'Нетания'],
 'беэр-шева':[31.2518,34.7913,'Беэр-Шева'],'рамат-ган':[32.0684,34.8248,'Рамат-Ган'],'герцлия':[32.1663,34.8433,'Герцлия'],
 'эйлат':[29.5577,34.9519,'Эйлат'],'ашкелон':[31.6688,34.5743,'Ашкелон'],'бат-ям':[32.023,34.7503,'Бат-Ям']};
-let clientWeather=null,clientWeatherAt=0,clientWeatherBusy=false;
+let clientWeather=null,clientWeatherAt=0,clientWeatherBusy=false,clientWeatherTryAt=0,clientWeatherPending=null;
 function clientTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem'}catch(e){return 'Asia/Jerusalem'}}
 function clientPlaceLabel(){if(clientWeather&&clientWeather.place)return clientWeather.place;
  const c=state&&state.profile&&state.profile.city;if(c)return c;
@@ -1996,7 +2083,11 @@ function realWeatherEntry(){
  const h=new Date().getHours();if(h>=17&&h<20)return pick('Золотой закат');
  return pick('Морской бриз')}
 async function fetchWeatherAt(lat,lon,place,source){
- if(clientWeatherBusy)return;clientWeatherBusy=true;
+ lat=+lat;lon=+lon;
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
+ // Ручной запрос («Моя погода») во время авто-запроса не теряется, а встаёт в очередь.
+ if(clientWeatherBusy){clientWeatherPending=[lat,lon,place,source];return}
+ clientWeatherBusy=true;clientWeatherTryAt=Date.now();
  try{
   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3)
    +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&timezone=auto';
@@ -2010,15 +2101,26 @@ async function fetchWeatherAt(lat,lon,place,source){
   try{localStorage.setItem('velvet-weather',JSON.stringify({at:clientWeatherAt,w:clientWeather,
    lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100}))}catch(e){}
   applyDaypart();try{renderWeather()}catch(e){}try{renderClock(true)}catch(e){}
- }catch(e){/* fallback: игровая погода по часу, без шума */}
+ }catch(e){/* fallback: игровая погода по часу, без шума; повтор — с бэкоффом в syncClientWeather */}
  clientWeatherBusy=false;
+ if(clientWeatherPending){const p=clientWeatherPending;clientWeatherPending=null;fetchWeatherAt(p[0],p[1],p[2],p[3])}
 }
 async function syncClientWeather(force){
  const now=Date.now();
+ if(clientWeatherBusy)return;
  if(!force&&clientWeather&&now-clientWeatherAt<30*60*1000)return;
+ // Бэкофф после неудачи: liveTick зовёт sync каждые 30с, а Open-Meteo и
+ // геолокацию нельзя дёргать чаще раза в 5 минут, пока сеть/сервис лежат.
+ if(!force&&clientWeatherTryAt&&now-clientWeatherTryAt<5*60*1000)return;
  if(!force&&!clientWeather){try{const c=JSON.parse(localStorage.getItem('velvet-weather')||'null');
-   if(c&&c.w&&Number.isFinite(+c.w.temp)&&c.at<=now&&now-c.at<30*60*1000){clientWeather=c.w;clientWeatherAt=c.at;applyDaypart();
-    if(c.lat!=null){fetchWeatherAt(c.lat,c.lon,c.w.place,c.w.source);return}return}}catch(e){}}
+   const w=c&&c.w,_ok=(v,a,b)=>Number.isFinite(+v)&&+v>=a&&+v<=b;
+   if(w&&_ok(w.temp,-60,60)&&_ok(w.feels,-60,60)&&_ok(w.humidity,0,100)&&_ok(w.wind,0,300)&&_ok(w.code,0,99)
+     &&typeof w.isDay==='boolean'&&c.at<=now&&now-c.at<30*60*1000){
+    // Свежий кэш (<30 мин) используем как есть, без лишнего сетевого запроса на старте.
+    clientWeather={temp:+w.temp,feels:+w.feels,humidity:+w.humidity,wind:+w.wind,code:+w.code,isDay:w.isDay,
+     place:String(w.place||'').slice(0,60),source:['geo','profile','fallback'].includes(w.source)?w.source:'fallback',
+     tz:String(w.tz||clientTz()).slice(0,60)};
+    clientWeatherAt=c.at;applyDaypart();return}}catch(e){}}
  // 1) геолокация, только если разрешение уже выдано (без внезапного промпта)
  try{if(navigator.permissions&&navigator.geolocation){
    const st=await navigator.permissions.query({name:'geolocation'});
@@ -2032,7 +2134,10 @@ async function syncWeatherFallback(){
  const key=city?String(city).trim().toLowerCase():'';
  if(key&&CITY_COORDS[key]){const c=CITY_COORDS[key];fetchWeatherAt(c[0],c[1],c[2],'profile');return}
  if(key){ // бесплатный геокодинг Open-Meteo по городу профиля
-  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(city));
+  try{const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+   const to=ctl?setTimeout(()=>ctl.abort(),6000):null;
+   const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(city),ctl?{signal:ctl.signal}:undefined);
+   if(to)clearTimeout(to);if(!r.ok)throw new Error('geocoding '+r.status);
    const j=await r.json(),g=j&&j.results&&j.results[0];
    if(g){fetchWeatherAt(g.latitude,g.longitude,g.name||city,'profile');return}}catch(e){}}
  const c=CITY_COORDS['тель-авив'];fetchWeatherAt(c[0],c[1],c[2],'fallback');
@@ -2404,6 +2509,7 @@ function migrate(){
  if(!state||typeof state!=='object'||Array.isArray(state))state={coins:600,profile:null,rel:{},inventory:[]};
  state.coins=clampInt(state.coins,0,COIN_CAP,COIN_START);
  state.updatedAt=clampN(state.updatedAt,0,9e15,0);
+ state.accountId=typeof state.accountId==='string'?state.accountId.slice(0,90):null;
  if(!state.rel||typeof state.rel!=='object'||Array.isArray(state.rel))state.rel={};
  if(!Array.isArray(state.inventory))state.inventory=[];
  // migrate() зовётся на каждый рендер/тап: каталоги кэшируем на функции, не пересобираем Set-ы.
@@ -2485,7 +2591,7 @@ function migrate(){
  Object.keys(rp.visited).forEach(k=>{if(!(k in LOCATIONS))delete rp.visited[k];else rp.visited[k]=!!rp.visited[k]});
  rp.pulse=Array.isArray(rp.pulse)?rp.pulse.filter(x=>typeof x==='string').slice(-12).map(x=>x.slice(0,200)):[];
  rp.questsDone=(rp.questsDone&&typeof rp.questsDone==='object')?rp.questsDone:{};
- Object.keys(rp.questsDone).forEach(k=>{if(!['q0','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].includes(k))delete rp.questsDone[k];else rp.questsDone[k]=!!rp.questsDone[k]});
+ Object.keys(rp.questsDone).forEach(k=>{if(!['q0','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12','q13'].includes(k))delete rp.questsDone[k];else rp.questsDone[k]=!!rp.questsDone[k]});
  if(!rp.dayLimits||typeof rp.dayLimits!=='object'||rp.dayLimits.date!==today())rp.dayLimits={date:today(),jobs:0,restAt:0};
  rp.dayLimits.jobs=clampInt(rp.dayLimits.jobs,0,99,0);rp.dayLimits.events=Array.isArray(rp.dayLimits.events)?rp.dayLimits.events.filter(x=>Number.isInteger(x)&&x>=0&&x<50).slice(0,3):[];rp.dayLimits.restAt=clampN(rp.dayLimits.restAt,0,9e15,0);
  // Регенерация энергии по timestamp: +1 энергии за 5 минут, максимум 100.
@@ -2652,8 +2758,8 @@ function dateAct(kind){migrate();if(!current)return note('Сначала отк�
   if(!needEnergy(10))return note('Не хватает энергии для кафе (10 энергии). Отдохните дома.');
   if(!spendCoins(cafeCost,'Свидание в кафе · '+curLoc))return note('Не хватает монет на кафе.')}
  r.lastDateTap={key:tapKey,at:Date.now()};remember(current.id,{loc:curLoc,kind});
- addTrust(r,(kind==='Комплимент'?5:9)+rule.trust,kind==='Комплимент'?'compliment':'dating');
- r.jealousy=Math.max(0,(r.jealousy||0)-4);
+ const dateGained=addTrust(r,(kind==='Комплимент'?5:9)+rule.trust,kind==='Комплимент'?'compliment':'dating');
+ if(dateGained>0)r.jealousy=Math.max(0,(r.jealousy||0)-4); // спам свиданий сверх капа ревность не стирает
  state.rp.stats.dates++;dailyProg('date');pushPulse('City Pulse: свидание в локации «'+curLoc+'»');
  state.rp.mood=Math.min(100,state.rp.mood+8);xp(18);
  r.chat.push('Свидание ('+curLoc+'): '+kind+'. '+current.name+' улыбается, доверие растёт.');
@@ -2661,8 +2767,8 @@ function dateAct(kind){migrate();if(!current)return note('Сначала отк�
  if(PERSONA[current.id]&&PERSONA[current.id].cliff)CLIFF.unshift(PERSONA[current.id].cliff);
  const cliff=CLIFF[(state.rp.stats.dates+r.chapter)%CLIFF.length];
  r.chat.push('✦ '+cliff);
- r.sealedInvitation={forDate:tomorrow(),loc:curLoc,kind,from:current.name,opened:false,createdAt:Date.now(),
-  text:'Завтра, '+tomorrow()+', в локации «'+curLoc+'» тебя ждёт продолжение. '+cliff};
+ if(!r.sealedInvitation||r.sealedInvitation.opened)r.sealedInvitation={forDate:tomorrow(),loc:curLoc,kind,from:current.name,opened:false,createdAt:Date.now(),
+  text:'Завтра, '+tomorrow()+', в локации «'+curLoc+'» тебя ждёт продолжение. '+cliff}; // неоткрытое приглашение не затирается новым свиданием
  pushPulse('City Pulse: свидание с '+current.name+' закончилось интригой');renderSealed();
  fx('date');save();renderChat();renderStory();renderRP();note('✦ '+cliff);awardTrophy(kind);save();renderRP()}
 // ===== VELVET SEALED INVITATION + NPC MEMORY =====
@@ -2714,7 +2820,9 @@ const QUESTS=[
 ['q8','Два финала','Завершите истории с двумя людьми и сравните финалы',()=>Object.values(state.rel).filter(x=>x.chapter>=3).length,2,600],
 ['q9','Тёплый путь','Сделайте 3 тёплых выбора: неспешно, остаться рядом, честно',()=>rpStyleTotals().tender,3,300],
 ['q10','Смелость и искра','Сделайте 4 смелых или искрящих выбора в историях',()=>rpStyleTotals().bold+rpStyleTotals().spark,4,350],
-['q11','Mutual Cipher','Пройдите церемонию взаимного согласия и откройте контакты',()=>Object.values(state.rel).filter(x=>x.exchanged).length,1,800]];
+['q11','Mutual Cipher','Пройдите церемонию взаимного согласия и откройте контакты',()=>Object.values(state.rel).filter(x=>x.exchanged).length,1,800],
+['q12','Трое доверяют','Доведите доверие трёх людей до 40: истории, а не покупки',()=>Object.values(state.rel).filter(x=>(x.trust||0)>=40).length,3,350],
+['q13','Семь вечеров','Сходите на 7 свиданий: город помнит ваши вечера',()=>state.rp.stats.dates,7,450]];
 function pulseFeed(){migrate();const day=new Date().getDate();
  const headlines=['City Pulse: вечер у фонтана собирает пары города','Gazette: Cafe HaBalcon открывает террасу на закате','City Pulse: Beit HaTahina — хумус вечера и живая музыка','Gazette: Kiosk 1938 раздаёт кофе влюблённым до полуночи','City Pulse: на набережной сегодня особенно красивый закат'];
  const mine=(state.rp.pulse||[]).slice(-3).reverse();
@@ -3573,11 +3681,13 @@ async function bindAccount(mergeGuest){
  const u=authUser();if(!u)return;
  const cached=(()=>{const c=safeParse('velvet-state-'+u.id,null);return (c&&typeof c==='object'&&!Array.isArray(c))?c:null})();
  const localOwner=state.profile&&state.profile.ownerId;
- if(cached&&localOwner&&localOwner!==u.id){state=cached}
+ const stateOwner=state.accountId||localOwner;
+ if(stateOwner&&stateOwner!==u.id){state=cached||{coins:600,profile:null,rel:{},inventory:[]}} // чужой прогресс не переходит новому аккаунту
  else if(cached&&!state.profile){state=mergeStates(state,cached)}
  // Гость без владельца объединяется в аккаунт без потери прогресса.
  if(state.profile&&!state.profile.ownerId){state.profile.ownerId=u.id;state.profile.characterId=state.profile.characterId||crypto.randomUUID()}
  if(state.profile&&state.profile.ownerId!==u.id&&!cached){state={coins:600,profile:null,rel:{},inventory:[]}}
+ state.accountId=u.id;
  migrate();save();fillFormFromProfile();renderAuth();await loadRemote();renderAuth();
  if(state.profile&&state.profile.ownerId===u.id){showCity();showSection('city',false)}else showSection('character',false);
 }
@@ -3718,17 +3828,22 @@ function liveTick(){
  if(Date.now()-clientWeatherAt>30*60*1000)syncClientWeather();
 }
 applyDaypart();syncClientWeather();
-renderClock();setInterval(liveTick,30000);
+renderClock();
+// Тик выровнен по границе минуты: часы в шапке переключаются вовремя, а не с опозданием до 30с.
+setTimeout(()=>{liveTick();setInterval(liveTick,30000)},60000-(Date.now()%60000)+50);
 let salonWasLive=null;
 setInterval(()=>{if(document.hidden||curSection!=='meetings')return;const el=document.getElementById('salonCountdown');if(!el)return;
  const info=salonInfo();if(salonWasLive!==null&&salonWasLive!==info.live){salonWasLive=info.live;try{renderSalon()}catch(e){}return}
  salonWasLive=info.live;updateSalonCountdown(info)},1000);setInterval(()=>{if(document.hidden||curSection!=='chat'||!current)return;if(boundaryTimeoutLeft(rel(current.id))>0||document.getElementById('msg')?.disabled&&!boundaryOf(rel(current.id)).intimateBlocked)renderBoundary()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
+// Возврат из bfcache: время/погода/день-ночь могли устареть, пока страница спала.
+window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.33.0';const APP_BUILD='velvet-v37-max';
+const APP_VERSION='1.34.0';const APP_BUILD='velvet-v38-max';
 const CHANGELOG=[
+ '✦ VELVET 1.34.0 · максимум до талого: бархатные панели и ровные высоты, контакты в чате не протащить обходом, прогресс аккаунтов не смешивается, обновление не прерывает чат, погода и время точнее.',
  '✦ VELVET 1.33.0 · авто-обновление PWA: после каждого обновления кэш чистится сам и все изменения видны сразу, без ручной чистки.',
  '✦ VELVET 1.31.0 · без гостевого режима: только вход/регистрация, после аккаунта персонаж и город; шапка ниже Dynamic Island, навигация у самого низа.',
  '✦ VELVET 1.28.0 · правильные высоты: шапка ровная и не овальная, нижняя навигация компактная, контент скроллится до конца и ничего не обрезано.',
@@ -3861,5 +3976,5 @@ setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.33.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.34.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js"></script><script src="pwa.js" defer></script></body></html>

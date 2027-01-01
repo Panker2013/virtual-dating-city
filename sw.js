@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v37-max';
+const VERSION = 'velvet-v38-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -10,6 +10,10 @@ const PRECACHE = [
   '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp'
 ];
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
+const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
+const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
+const purgeOldCaches = () => caches.keys()
+  .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,9 +33,8 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      // Авто-чистка: удаляем ВСЕ старые кэши, остаются только текущие shell+runtime.
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))))
+    // Авто-чистка: удаляем ВСЕ старые кэши, остаются только текущие shell+runtime.
+    purgeOldCaches()
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({type:'window',includeUncontrolled:true}))
       .then((cs) => cs.forEach((c) => c.postMessage({type:'VELVET_SW_ACTIVATED',version:VERSION})))
@@ -40,9 +43,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (!event.data) return;
-  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
   if (event.data.type === 'GET_VERSION' && event.source) event.source.postMessage({type:'VELVET_SW_VERSION',version:VERSION});
-  if (event.data.type === 'PURGE_CACHES') event.waitUntil(caches.keys().then((keys)=>Promise.all(keys.filter((k)=>k!==SHELL&&k!==RUNTIME).map((k)=>caches.delete(k)))));
+  // Клиент просит чистку при каждом запуске: старый SW мог пересоздать свой
+  // runtime-кэш fetch-ом уже после purge в activate — добиваем здесь.
+  if (event.data.type === 'PURGE_CACHES') event.waitUntil(purgeOldCaches());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -53,6 +58,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin || url.pathname === '/config.js' || url.pathname === '/sw.js') return;
   // Аудио не кэшируем: mp3 тяжёлые, стримятся range-запросами и раздували бы кэш.
   if (request.destination === 'audio' || url.pathname.endsWith('.mp3')) return;
+  // Range (видео/аудио, Safari): частичный ответ нельзя класть/отдавать из кэша как целый.
+  if (request.headers.has('range')) return;
 
   if (request.mode === 'navigate') {
     // Network-first pages, offline fallback to cached shell.
@@ -70,7 +77,12 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(async () => { clearTimeout(timer);
-          return (await caches.match('/index.html')) || caches.match('/offline.html'); })
+          const shell = await caches.match('/index.html');
+          if (shell) return shell;
+          // Кэша ещё нет (первый визит), а сеть просто медленная: таймаут
+          // оборвал загрузку — повторяем без таймаута, а не показываем
+          // офлайн-страницу при живой сети. Офлайн — только если и повтор упал.
+          try { return await fetch(request); } catch (e) { return caches.match('/offline.html'); } })
     );
     return;
   }
@@ -82,11 +94,21 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cached) => {
       if (cached && cacheFirst && !url.pathname.startsWith('/assets/')) return cached; // assets: SWR, заменённая картинка дойдёт без бампа
+      // Скролл по карточкам не должен дёргать сеть на каждую картинку:
+      // ассет из кэша ревалидируем максимум раз в REVAL_MS (свежий precache
+      // при обновлении SW всё равно подтянется cache:'reload' в install).
+      if (cached && url.pathname.startsWith('/assets/')) {
+        const last = lastReval.get(url.pathname) || 0;
+        if (Date.now() - last < REVAL_MS) return cached;
+        lastReval.set(url.pathname, Date.now());
+      }
       const network = fetch(request,{cache:'no-cache'}).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(PRECACHE.includes(url.pathname)?SHELL:RUNTIME).then(async (c) => {
+          const target = PRECACHE.includes(url.pathname) ? SHELL : RUNTIME;
+          caches.open(target).then(async (c) => {
             await c.put(url.pathname, copy);
+            if (target !== RUNTIME) return; // shell/precache не триммим никогда
             const keys = await c.keys();
             // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
             if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-60).map((k)=>c.delete(k)));

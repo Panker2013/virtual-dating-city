@@ -45,13 +45,15 @@
   document.head.appendChild(css);
 
   /* Полный экран: реальная высота viewport (URL-бар/клавиатура/поворот) в --vvH. */
-  var vvRaf = 0;
+  var vvRaf = 0, vvLastH = 0;
   function syncViewportHeight() {
     if (vvRaf) return;
     vvRaf = requestAnimationFrame(function () {
       vvRaf = 0;
-      var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-      if (h) document.documentElement.style.setProperty('--vvH', Math.round(h) + 'px');
+      var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
+      // visualViewport resize стреляет и при скролле (URL-бар): пишем CSS-var
+      // только при реальном изменении, иначе лишняя перерисовка на каждый жест.
+      if (h && h !== vvLastH) { vvLastH = h; document.documentElement.style.setProperty('--vvH', h + 'px'); }
     });
   }
   syncViewportHeight();
@@ -209,8 +211,16 @@
     // чтобы все изменения проявлялись сразу. Черновик/экран сохраняются.
     var hadController = !!navigator.serviceWorker.controller;
     var autoReloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!hadController || autoReloaded) return;
+    var updateReloadTimer = 0;
+    function applyUpdateReload() {
+      if (autoReloaded) return;
+      // Новый SW уже активен и кэш почищен, но reload не прерывает чат,
+      // черновик и встречу: ждём спокойного момента (или ухода в фон).
+      if (!document.hidden && window.velvetUpdateBusy && window.velvetUpdateBusy()) {
+        if (!updateReloadTimer) updateReloadTimer = setInterval(applyUpdateReload, 4000);
+        return;
+      }
+      if (updateReloadTimer) { clearInterval(updateReloadTimer); updateReloadTimer = 0; }
       try {
         var last = +sessionStorage.getItem('velvet-auto-update-reload-at') || 0;
         if (Date.now() - last < 15000) return; // защита от лупа перезагрузок
@@ -219,10 +229,33 @@
       autoReloaded = true;
       try { if (window.velvetSaveUpdateRestore) window.velvetSaveUpdateRestore(); } catch (e) {}
       location.reload();
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || autoReloaded) return;
+      applyUpdateReload();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && updateReloadTimer) applyUpdateReload();
+    });
+    // Авто-чистка со стороны клиента: после активации нового SW добиваем
+    // старые velvet-* кэши (старый SW мог пересоздать свой уже после purge).
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type !== 'VELVET_SW_ACTIVATED' || !d.version || !('caches' in window)) return;
+      var keep = [d.version + '-shell', d.version + '-runtime'];
+      caches.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) {
+          return k.indexOf('velvet-') === 0 && keep.indexOf(k) < 0;
+        }).map(function (k) { return caches.delete(k); }));
+      }).catch(function () {});
     });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
         reg.update().catch(function () {}); // проверка версии при каждом запуске
+        // Добить старые кэши при каждом запуске (см. PURGE_CACHES в sw.js).
+        if (navigator.serviceWorker.controller) {
+          try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
+        }
         registration = reg;
         window.velvetSWRegistration = reg;
         if (reg.waiting && navigator.serviceWorker.controller) {
@@ -238,6 +271,10 @@
         document.addEventListener('visibilitychange', checkUpdate);
         window.addEventListener('focus', checkUpdate);
         window.addEventListener('online', checkUpdate);
+        // Возврат из bfcache: страница заморожена со старой версией/высотой.
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) { syncViewportHeight(); checkUpdate(); }
+        });
         if ('Notification' in window && Notification.permission === 'granted') subscribePush();
         reg.addEventListener('updatefound', function () {
           var worker = reg.installing;
@@ -251,7 +288,15 @@
                 if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Обновить VELVET», чтобы обновить город.';
                 var btn = document.getElementById('velvetInstallBtn');
                 btn.textContent = 'Обновить VELVET';
-                btn.onclick = function () { worker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
+                // Без мгновенного reload: он гонялся с активацией и мог
+                // перезагрузить старую версию. Reload — по controllerchange,
+                // таймер только страховка, если событие потерялось.
+                btn.onclick = function () {
+                  worker.postMessage({ type: 'SKIP_WAITING' });
+                  setTimeout(function () {
+                    if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) location.reload();
+                  }, 2500);
+                };
                 (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
               }
               if (window.velvetNotify && !(window.velvetUpdateBusy && window.velvetUpdateBusy())) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».');
