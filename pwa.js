@@ -480,16 +480,29 @@
         (function warmRuntime() {
           var conn = navigator.connection || {};
           if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
-          var warm = function () {
-            if (document.hidden || !navigator.onLine) return;
-            ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp',
+          // Порциями по 3 с низким приоритетом: 20 параллельных fetch
+          // на idle конкурировали с первым взаимодействием и друг с
+          // другом; между порциями снова ждём idle и проверяем сеть/фон.
+          var warmQueue = ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp',
              '/assets/velvet-splash-bg.webp', '/assets/velvet-texture.webp',
+             '/assets/velvet-boutique.webp', '/assets/velvet-gifts.webp',
+             '/assets/velvet-accessories.webp', '/assets/velvet-gt-night.webp',
              '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
              '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp',
              '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp',
-             '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'
-            ].forEach(function (u) {
-              fetch(u).then(function (r) { if (r && r.body && r.body.cancel) r.body.cancel(); }).catch(function () {});
+             '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'];
+          var warm = function () {
+            if (document.hidden || !navigator.onLine || conn.saveData) return;
+            var batch = warmQueue.splice(0, 3);
+            if (!batch.length) return;
+            Promise.all(batch.map(function (u) {
+              return fetch(u, { priority: 'low' }).then(function (r) {
+                if (r && r.body && r.body.cancel) r.body.cancel();
+              }).catch(function () {});
+            })).then(function () {
+              if (!warmQueue.length) return;
+              if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 8000 });
+              else setTimeout(warm, 1500);
             });
           };
           if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 8000 });

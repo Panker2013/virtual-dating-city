@@ -4563,3 +4563,128 @@ alter table public.velvet_gifts add column if not exists delivered_at timestampt
 create index if not exists velvet_gifts_recipient_status_idx
   on public.velvet_gifts (recipient_id, status, created_at desc);
 revoke all on public.velvet_gifts from public, anon;
+
+-- ============================================================
+-- VELVET v1.51 проход C: эскроу подарка живому игроку — ЗАГОТОВКА,
+-- НЕ применено на прод (staging -> backup -> prod, целиком файл).
+-- Клиент пока ведёт эскроу локально (state.pendingGifts); при
+-- переключении клиента RPC ниже — единственная точка записи:
+-- сумка списывается атомарно, подарок не исчезает и не дублируется.
+-- RPC экономики по-прежнему закрыты от authenticated/anon до
+-- переключения клиента (анти-фарм без игры), как все velvet_* RPC.
+-- ============================================================
+
+-- Дневной кап отправок считается по отправителю и времени.
+create index if not exists velvet_gifts_sender_time_idx
+  on public.velvet_gifts (sender_id, created_at desc);
+
+-- Отправка в эскроу: giftable-whitelist каталога, кап 3/день
+-- (день — Иерусалим, как остальные капы), идемпотентность по
+-- (sender_id, idempotency_key): повтор с тем же payload — replay
+-- без второго списания, с другим payload — ошибка.
+create or replace function public.velvet_send_gift_escrow(
+  p_recipient_id uuid, p_item_id text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); existing public.velvet_gifts; sent_today int;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  gift_id uuid;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_recipient_id is null or p_recipient_id = uid then
+    raise exception 'recipient required'; end if;
+  if p_idempotency_key is null
+     or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required'; end if;
+  if not public.velvet_item_giftable(p_item_id) then
+    raise exception 'item is not giftable'; end if;
+  select * into existing from public.velvet_gifts
+    where sender_id = uid and idempotency_key = p_idempotency_key;
+  if found then
+    if existing.recipient_id is distinct from p_recipient_id
+       or existing.item_id is distinct from p_item_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true,
+      'gift_id', existing.id, 'status', existing.status);
+  end if;
+  -- Сериализуем отправки одного игрока: кап и сумка без гонок.
+  perform pg_advisory_xact_lock(hashtext('velvet-gift:' || uid::text));
+  select count(*) into sent_today from public.velvet_gifts
+    where sender_id = uid
+      and (created_at at time zone 'Asia/Jerusalem')::date = today_il
+      and status in ('escrow', 'delivered');
+  if sent_today >= 3 then
+    raise exception 'daily player gift cap reached'; end if;
+  update public.velvet_bag set qty = qty - 1
+    where user_id = uid and item_id = p_item_id and qty > 0;
+  if not found then raise exception 'gift not in bag'; end if;
+  insert into public.velvet_gifts
+    (sender_id, recipient_id, item_id, idempotency_key, status)
+    values (uid, p_recipient_id, p_item_id, p_idempotency_key, 'escrow')
+    returning id into gift_id;
+  return jsonb_build_object('ok', true, 'replay', false,
+    'gift_id', gift_id, 'status', 'escrow');
+end $$;
+revoke execute on function public.velvet_send_gift_escrow(uuid, text, text)
+  from public, anon, authenticated;
+
+-- Доставка: только получатель и только из эскроу; предмет падает в
+-- сумку получателя (кап 999, как velvet_spend). Повтор после
+-- delivered — replay без второго начисления.
+create or replace function public.velvet_deliver_gift(p_gift_id uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); g public.velvet_gifts;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  select * into g from public.velvet_gifts
+    where id = p_gift_id and recipient_id = uid for update;
+  if not found then raise exception 'gift not found'; end if;
+  if g.status = 'delivered' then
+    return jsonb_build_object('ok', true, 'replay', true, 'status', 'delivered');
+  end if;
+  if g.status <> 'escrow' then raise exception 'gift is not in escrow'; end if;
+  update public.velvet_gifts
+    set status = 'delivered', delivered_at = now() where id = g.id;
+  insert into public.velvet_bag(user_id, item_id, qty)
+    values (uid, g.item_id, 1)
+    on conflict (user_id, item_id)
+    do update set qty = least(999, public.velvet_bag.qty + 1);
+  return jsonb_build_object('ok', true, 'replay', false, 'status', 'delivered');
+end $$;
+revoke execute on function public.velvet_deliver_gift(uuid)
+  from public, anon, authenticated;
+
+-- Возврат протухшего эскроу: подарок не принят за 7 дней — предмет
+-- возвращается в сумку отправителя, статус returned (в дневной кап
+-- не считается). Только service_role (pg_cron/координатор), как
+-- velvet_presence_cleanup. status='escrow' в WHERE — защита от
+-- двойного возврата при параллельных запусках.
+create or replace function public.velvet_return_stale_gifts()
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  with stale as (
+    update public.velvet_gifts set status = 'returned'
+      where status = 'escrow'
+        and created_at < now() - interval '7 days'
+      returning sender_id, item_id)
+  insert into public.velvet_bag(user_id, item_id, qty)
+    select sender_id, item_id, count(*) from stale
+    group by sender_id, item_id
+    on conflict (user_id, item_id)
+    do update set qty = least(999,
+      public.velvet_bag.qty + excluded.qty);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.velvet_return_stale_gifts()
+  from public, anon, authenticated;
+grant execute on function public.velvet_return_stale_gifts() to service_role;
+
+-- Финальный sweep v1.51 C: клиентские роли не пишут в эскроу напрямую
+-- (только RPC после переключения клиента), чтение — обе стороны (RLS выше).
+revoke insert, update, delete on public.velvet_gifts
+  from public, anon, authenticated;
+grant select on public.velvet_gifts to authenticated;

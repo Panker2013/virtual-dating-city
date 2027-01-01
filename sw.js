@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// v1.51: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.51.0 / velvet-v55-max). Бамп чистит runtime-кэши v53 при активации;
+// v1.52: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
+// (1.52.0 / velvet-v56-max). Бамп чистит старые кэши (v55 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v55-max';
+const VERSION = 'velvet-v56-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -307,7 +307,7 @@ self.addEventListener('fetch', (event) => {
 /* Web Push: works once a server sends pushes with VAPID keys (see README).
    Payload JSON: {title, body, url, tag} — all optional. */
 const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') &&
-  !u.startsWith('//') && !u.includes('\\') && !/[\u0000-\u0020\u007f]/.test(u) &&
+  !u.startsWith('//') && !u.includes('\\') && !/[\u0000-\u0020\u007f]/.test(u) && !/(?:^|\/)(?:\.|%2e){1,2}(?:\/|\?|#|$)/i.test(u) &&
   // Push не ведёт на служебные файлы: config.js/sw.js — не экраны города.
   !/^\/(?:config|sw)\.js(?:[?#]|$)/.test(u)) ? u : '/?source=push';
 self.addEventListener('push', (event) => {
