@@ -180,18 +180,32 @@
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
         registration = reg;
+        window.velvetSWRegistration = reg;
+        if (reg.waiting && navigator.serviceWorker.controller && window.velvetShowUpdate) {
+          window.velvetWaitingWorker = reg.waiting;
+          window.velvetShowUpdate({ ready: true });
+        }
+        setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) reg.update().catch(function () {});
+        });
         if (Notification && Notification.permission === 'granted') subscribePush();
         reg.addEventListener('updatefound', function () {
           var worker = reg.installing;
           if (!worker) return;
           worker.addEventListener('statechange', function () {
             if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-              var p = banner.querySelector('p');
-              if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Установить приложение», чтобы обновить город.';
-              var btn = document.getElementById('velvetInstallBtn');
-              btn.textContent = 'Обновить VELVET';
-              btn.onclick = function () { worker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
-              banner.classList.add('show');
+              window.velvetWaitingWorker = worker;
+              if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
+              else {
+                var p = banner.querySelector('p');
+                if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Обновить VELVET», чтобы обновить город.';
+                var btn = document.getElementById('velvetInstallBtn');
+                btn.textContent = 'Обновить VELVET';
+                btn.onclick = function () { worker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
+                banner.classList.add('show');
+              }
+              if (window.velvetNotify) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».');
             }
           });
         });
