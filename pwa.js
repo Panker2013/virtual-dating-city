@@ -17,7 +17,7 @@
   var css = document.createElement('style');
   css.textContent =
     '#velvetInstall{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;' +
-    'background:linear-gradient(160deg,rgba(59,16,48,.96),rgba(10,9,18,.97));border:1px solid rgba(232,200,122,.55);' +
+    'background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 45%,rgba(42,14,36,.35)),#0b0c14;border:1px solid rgba(232,200,122,.55);' +
     'border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
     'transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.25,1);max-width:560px;margin:auto}' +
     '#velvetInstall.show{transform:none}' +
@@ -29,15 +29,15 @@
     '#velvetInstall p{margin:4px 0 0;color:#cfc4ae;font-size:14px;line-height:1.45}' +
     '#velvetInstall .btns{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}' +
     '#velvetInstall button{border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;cursor:pointer;border:1px solid rgba(232,200,122,.5);background:rgba(255,255,255,.06);color:#fff8ea}' +
-    '#velvetInstall .primary{background:linear-gradient(90deg,#39e6ff,#e8c87a);color:#14101c;border:0;flex:1}' +
+    '#velvetInstall .primary{background:linear-gradient(180deg,#f6e2a8,#dfba68 55%,#b98c34);color:#14101c;border:0;flex:1}' +
     '#velvetInstall .ghost{opacity:.75}' +
     '#velvetIos{position:fixed;inset:0;z-index:61;background:rgba(3,3,7,.82);display:none;align-items:flex-end;justify-content:center}' +
     '#velvetIos.show{display:flex}' +
-    '#velvetIos .sheet{background:linear-gradient(165deg,#3b1030,#0a0912);border:1px solid rgba(232,200,122,.55);border-bottom:0;' +
+    '#velvetIos .sheet{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(42,14,36,.3)),#0b0c14;border:1px solid rgba(232,200,122,.55);border-bottom:0;' +
     'border-radius:26px 26px 0 0;padding:24px 22px calc(26px + env(safe-area-inset-bottom));max-width:560px;width:100%;color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif}' +
     '#velvetIos h3{font-family:Georgia,serif;letter-spacing:.2em;color:#e8c87a;margin:0 0 14px}' +
     '#velvetIos ol{margin:0;padding-left:22px;line-height:1.9;color:#f2e9d4}' +
-    '#velvetIos button{width:100%;margin-top:18px;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(90deg,#39e6ff,#e8c87a);color:#14101c;cursor:pointer}' +
+    '#velvetIos button{width:100%;margin-top:18px;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(180deg,#f6e2a8,#dfba68 55%,#b98c34);color:#14101c;cursor:pointer}' +
     '.velvetBell{margin-left:10px;border:1px solid rgba(232,200,122,.55);background:rgba(255,255,255,.05);color:#e8c87a;' +
     'border-radius:999px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}' +
     '.velvetBell.on{background:linear-gradient(90deg,rgba(57,230,255,.35),rgba(232,200,122,.4))}';
