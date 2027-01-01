@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.53: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.54.0 / velvet-v58-max). Бамп чистит старые кэши (v57 и раньше) при активации;
+// (1.55.0 / velvet-v59-max). Бамп чистит старые кэши (v58 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v58-max';
+const VERSION = 'velvet-v59-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого

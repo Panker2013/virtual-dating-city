@@ -5470,3 +5470,28 @@ revoke execute on function public.velvet_gift(text, text, text) from public, ano
 -- Новые значения образа v1.54 в guard-whitelist: makeup Бархатный бордо/Циановый акцент,
 -- scent Нероли/Пачули/Морская соль, smile Улыбка с прищуром, voice Тихий и уверенный
 -- (presence-guard режет только контакты/длину, значения проходят как текст <=40).
+
+
+-- ============================================================
+-- VELVET v1.55.0 (заготовка, НЕ применено live; применять только
+-- целиком: staging -> backup -> prod, порядок в шапке файла)
+-- 1) presence numeric slots: строгий диапазон -100..100.
+-- 2) push subscriptions: своя строка, anon закрыт.
+-- ============================================================
+create table if not exists public.velvet_push_subs (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  endpoint text not null unique check (char_length(endpoint) between 20 and 600),
+  p256dh text not null check (char_length(p256dh) between 20 and 200),
+  auth text not null check (char_length(auth) between 10 and 100),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, endpoint)
+);
+alter table public.velvet_push_subs enable row level security;
+revoke all on public.velvet_push_subs from anon, public;
+grant select, insert, update, delete on public.velvet_push_subs to authenticated;
+drop policy if exists velvet_push_subs_own on public.velvet_push_subs;
+create policy velvet_push_subs_own on public.velvet_push_subs
+  for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- presence appearance numeric guard (если функция существует — ужесточить):
+-- значения figure/aura/groom/shine допустимы только ^-?(100|[0-9]{1,2})$

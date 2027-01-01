@@ -141,7 +141,10 @@ const WEEKLY_POOL = [
 const WEEKLY_COMBOS = (() => { // все сочетания 3 из пула — один раз, не на каждый рендер
   const combos = [], n = WEEKLY_POOL.length;
   for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++)
-    for (let c = b + 1; c < n; c++) combos.push([a, b, c]);
+    for (let c = b + 1; c < n; c++) {
+      const stats = [WEEKLY_POOL[a][3], WEEKLY_POOL[b][3], WEEKLY_POOL[c][3]];
+      if (new Set(stats).size === 3) combos.push([a, b, c]); // без двойной награды за один стат
+    }
   return combos;
 })();
 function weeklyQuests(wk) {
@@ -556,6 +559,7 @@ function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
  // v1.53: живые зоны/магазин/музыка/ритуал — траты, подарки и награды
  // при истёкшей сессии не проходят вторым рубежом, даже не из UI.
  'liveGift', 'liveAct', 'liveMove', 'liveSay', 'wearItem', 'toggleWish',
+ 'openLivePlace', 'liveSelect', 'liveGiftPlayer', 'liveZoneTap',
  'ritualStep', 'confirmMusicOrder', 'confirmMusicSkip', 'buy'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
@@ -795,7 +799,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/боишься|чего боишься|страх|тревожит|волнуешься|уязвимость/.test(low)) line = topics.fear;
       else if (/что тебя радует|радует больше|счастье|счастлив|от чего тепло/.test(low)) line = topics.joy;
       else if (/подар|что тебе подарить|любишь получать|порадовать тебя/.test(low)) line = topics.gift;
-      else if (/спорт|тренировк|бегаешь|плаваешь|зал|йог|футбол|велосипед/.test(low)) line = topics.sport;
+      else if (/спорт|тренировк|бегаешь|плаваешь|(?<![а-яё])зал(?![а-яё])|йога|йогой|футбол|велосипед/.test(low)) line = topics.sport;
       else if (/кофе|кафе|поесть|покушать|голод|вкусн|хумус|шакшук|кнафе/.test(low)) line = topics.coffee;
       else if (/море|набережн|закат|пляж|медуз/.test(low)) line = topics.sea;
       else if (/работ|бизнес|деньги|устал|смен|дедлайн/.test(low)) line = topics.work;
