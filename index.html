@@ -20,29 +20,54 @@
 :root{--graphite:#06070c;--panel:#0c0d15;--panel2:#11121d;--velvet:#2a0e24;--champagne:#e8c87a;--gold:#c9a24d;--cyan:#39e6ff;--text:#fdf6e7;--muted:#b8ad97;--line:rgba(232,200,122,.32);--line-soft:rgba(232,200,122,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--text);font-family:Manrope,Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5;background:radial-gradient(1000px 560px at 85% -8%,rgba(92,23,71,.34),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(57,230,255,.09),transparent 58%),linear-gradient(180deg,#08090f,#06070c 40%,#05060a);min-height:100vh}
+body{margin:0;color:var(--text);font-family:Manrope,Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5;background:radial-gradient(1000px 560px at 85% -8%,rgba(92,23,71,.34),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(57,230,255,.09),transparent 58%),linear-gradient(180deg,#08090f,#06070c 40%,#05060a);min-height:100vh;min-height:100dvh}
 ::selection{background:rgba(232,200,122,.35)}
-#splash{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,rgba(6,7,12,.28),rgba(6,7,12,.58) 55%,rgba(6,7,12,.92)),url('assets/velvet-splash-bg.webp') center/cover no-repeat #06070c;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;transition:opacity .8s}
+#splash{position:fixed;inset:0;height:100vh;height:100dvh;cursor:pointer;z-index:50;background:linear-gradient(180deg,rgba(6,7,12,.28),rgba(6,7,12,.58) 55%,rgba(6,7,12,.92)),url('assets/velvet-splash-bg.webp') center/cover no-repeat #06070c;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));transition:opacity .35s}
 #splash.hide{opacity:0;pointer-events:none}
-#splash img{width:min(46vw,210px);aspect-ratio:1/1;object-fit:contain;flex:none;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,transparent 78%);mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,transparent 78%);animation:emblemIn 1.8s ease-out both}
+#splash img{width:min(46vw,210px);aspect-ratio:1/1;object-fit:contain;flex:none;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,transparent 78%);mask-image:radial-gradient(ellipse 68% 68% at 50% 50%,#000 48%,transparent 78%);animation:emblemIn .9s ease-out both}
 @keyframes emblemIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#splash img,.bar i,.modelStage .model{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#splash img,.bar i,.modelStage .model,.glass,.personModel .model,.weatherIcon,.confetti i{animation:none!important;transition:none!important}}
+.glass{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.glass.in{opacity:1;transform:none}
+.card{transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .35s}
+.card:hover{transform:translateY(-4px);border-color:rgba(232,200,122,.6)}
+.personModel .model{animation:kenburns 14s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07) translateY(-6px)}}
+.storyChoice{transition:transform .25s,border-color .25s}
+.storyChoice:hover{transform:translateX(6px)}
+.progress i{position:relative;overflow:hidden}
+.weatherBar{display:flex;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:17px;padding:13px 16px;margin:14px 0;background:linear-gradient(160deg,rgba(57,230,255,.08),rgba(42,14,36,.28))}
+.weatherIcon{font-size:30px;animation:floaty 3.4s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-5px)}}
+.fxBtn{margin-left:0!important;cursor:pointer;font-family:inherit}
+.typing{color:var(--cyan);letter-spacing:.2em}
+#trophyModal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(4,5,9,.82);padding:22px}
+#trophyModal.show{display:grid}
+.trophyCard{max-width:420px;width:100%;text-align:center;border:1px solid var(--line);border-radius:28px;padding:34px 26px;background:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.55),transparent 70%),linear-gradient(180deg,#14131d,#07080e);box-shadow:0 40px 90px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);animation:trophyPop .65s cubic-bezier(.22,1.4,.36,1) both;position:relative;overflow:hidden}
+@keyframes trophyPop{from{opacity:0;transform:scale(.82) translateY(30px)}to{opacity:1;transform:none}}
+.trophyIcon{font-size:84px;line-height:1.1;filter:drop-shadow(0 0 26px rgba(232,200,122,.65));animation:floaty 2.6s ease-in-out infinite}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;animation:confFall 2.4s ease-in forwards}
+@keyframes confFall{to{transform:translateY(460px) rotate(560deg);opacity:0}}
+.trophyShelf{display:flex;gap:10px;flex-wrap:wrap}
+.trophyItem{border:1px solid var(--line-soft);border-radius:16px;padding:12px 14px;background:linear-gradient(165deg,rgba(232,200,122,.1),rgba(255,255,255,.01));text-align:center;min-width:104px}
+.trophyItem span{font-size:30px;display:block}
 .logoWord{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.52em;font-size:clamp(34px,9vw,56px);padding-left:.52em;margin-top:6px;color:#f0d9a0;text-shadow:0 2px 30px rgba(0,0,0,.8)}
 .splashLine{width:120px;height:1px;margin:20px 0 16px;background:linear-gradient(90deg,transparent,#e8c87a,transparent)}
 .tag{color:#d8cbb2;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;font-size:11px;font-weight:600}
 .bar{width:min(56vw,230px);height:1px;background:rgba(255,255,255,.16);margin-top:34px;overflow:hidden}
-.bar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,transparent,#e8c87a,#39e6ff);animation:load 1.7s ease-in-out infinite}
+.bar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,transparent,#e8c87a,#39e6ff);animation:load .9s ease-in-out infinite}
 @keyframes load{50%{transform:translateX(170%)}}
-header{position:sticky;top:0;z-index:30;background:#06070c;border-bottom:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.72),inset 0 1px 0 rgba(232,200,122,.14);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header{position:sticky;top:0;z-index:30;background:#06070c;border-bottom:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.72),inset 0 1px 0 rgba(232,200,122,.14);display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left))}
 header img{width:42px;height:42px;aspect-ratio:1/1;object-fit:contain;flex:none;mix-blend-mode:screen;border-radius:12px}
 header b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.38em;font-size:23px;color:var(--champagne);line-height:1}
 header span{margin-left:auto;color:#d9fbff;background:linear-gradient(160deg,rgba(57,230,255,.14),rgba(57,230,255,.04));border:1px solid rgba(57,230,255,.5);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.45)}
-.hero{min-height:64vh;background:linear-gradient(180deg,rgba(6,7,12,.02) 26%,rgba(6,7,12,.55) 62%,#06070c),url('assets/velvet-hero.webp') center 16%/cover;padding:28px 20px 34px;display:flex;flex-direction:column;justify-content:flex-end}
-.pill{align-self:flex-start;border:1px solid rgba(57,230,255,.55);background:rgba(6,7,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:8px 15px;color:#d9fbff;letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.hero{min-height:64vh;min-height:64dvh;background:linear-gradient(180deg,rgba(6,7,12,.02) 26%,rgba(6,7,12,.55) 62%,#06070c),url('assets/velvet-hero.webp') center 16%/cover;padding:28px 20px 34px;display:flex;flex-direction:column;justify-content:flex-end}
+.pill{align-self:flex-start;border:1px solid rgba(57,230,255,.55);background:rgba(6,7,12,.72);border-radius:999px;padding:8px 15px;color:#d9fbff;letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.2em;font-size:clamp(44px,12vw,84px);line-height:.95;margin:16px 0 10px;color:#f0d9a0;text-shadow:0 4px 34px rgba(0,0,0,.85)}
 .sub{max-width:640px;color:#f4ecd9;font-size:17px;line-height:1.6;margin:0;text-shadow:0 2px 16px rgba(0,0,0,.9)}
-.wrap{max-width:1020px;margin:auto;padding:8px 14px 90px}
-.glass{position:relative;background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 42%,rgba(42,14,36,.28)),linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:26px;padding:24px 20px;margin:18px 0;box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.wrap{max-width:1020px;margin:auto;padding:8px calc(14px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+.glass{position:relative;background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 42%,rgba(42,14,36,.28)),linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:26px;padding:24px 20px;margin:18px 0;box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.6);}
 .glass::before{content:"";position:absolute;top:0;left:26px;right:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,200,122,.85),rgba(57,230,255,.55),transparent);pointer-events:none}
 .glass.card::before{display:none}
 h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px;font-size:27px;line-height:1.15;color:#f6ead0}
@@ -74,15 +99,15 @@ button.act{background:linear-gradient(165deg,rgba(57,230,255,.1),rgba(255,255,25
 button.act:hover{border-color:rgba(57,230,255,.8)}
 button.act:active{transform:scale(.985)}
 button.act:disabled{opacity:.42;cursor:default}
-#chat{white-space:pre-wrap;line-height:1.65;min-height:110px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),#07080e;border:1px solid var(--line-soft);border-radius:17px;padding:16px;box-shadow:inset 0 12px 28px rgba(0,0,0,.45)}
+#chat{unicode-bidi:plaintext;text-align:start;white-space:pre-wrap;line-height:1.65;min-height:110px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),#07080e;border:1px solid var(--line-soft);border-radius:17px;padding:16px;box-shadow:inset 0 12px 28px rgba(0,0,0,.45)}
 .lock{border:1px solid rgba(57,230,255,.42);background:linear-gradient(160deg,rgba(57,230,255,.09),rgba(42,14,36,.3));border-radius:17px;padding:16px;line-height:1.6;margin-top:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
 .progress{height:8px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.06);border-radius:99px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#7a2a5e,var(--champagne),var(--cyan));border-radius:99px;transition:width .5s ease}
-.storyChoice{width:100%;text-align:left;margin-top:10px}
-.modelStage{position:relative;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:radial-gradient(620px 420px at 50% 14%,rgba(92,23,71,.42),transparent 65%),linear-gradient(180deg,#14131d,#06070c);height:min(620px,78vh);min-height:480px;display:flex;align-items:stretch;justify-content:center;margin:18px 0;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+.storyChoice{width:100%;text-align:left;margin-top:10px}.choiceMeta{display:block;margin-top:6px;color:var(--champagne);font-size:13px;font-weight:800;letter-spacing:.04em}
+.modelStage{position:relative;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:radial-gradient(620px 420px at 50% 14%,rgba(92,23,71,.42),transparent 65%),linear-gradient(180deg,#14131d,#06070c);height:min(620px,78vh);height:min(620px,78dvh);min-height:480px;display:flex;align-items:stretch;justify-content:center;margin:18px 0;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
 .modelStage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(6,7,12,.72));pointer-events:none}
 .modelStage .model{height:100%;width:100%;object-fit:cover;object-position:center 12%;display:block;animation:breathe 4.2s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes breathe{50%{transform:translateY(-5px) scale(1.008)}}
-.modelName{position:absolute;z-index:2;left:16px;right:16px;bottom:14px;background:rgba(6,7,12,.78);border:1px solid var(--line);border-radius:18px;padding:13px 17px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 36px rgba(0,0,0,.55)}
+.modelName{position:absolute;z-index:2;left:16px;right:16px;bottom:14px;background:rgba(6,7,12,.78);border:1px solid var(--line);border-radius:18px;padding:13px 17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 36px rgba(0,0,0,.55)}
 .modelName b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.1em;color:#f0d9a0;font-size:23px}
 .personModel{width:150px;height:230px;flex:none;border-radius:21px;border:1px solid var(--line);background:#0a0b12;display:block;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)}
 .personModel .model{width:100%;height:100%;object-fit:cover;object-position:center 10%;display:block}
@@ -105,13 +130,13 @@ button.act:disabled{opacity:.42;cursor:default}
 .meter{height:7px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:linear-gradient(90deg,#7a2a5e,var(--champagne),var(--cyan));border-radius:99px}
 .pulseItem{border-left:2px solid var(--champagne);padding:10px 14px;margin:9px 0;background:linear-gradient(90deg,rgba(232,200,122,.07),rgba(255,255,255,.012));border-radius:0 15px 15px 0;line-height:1.55}
 .cipher{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:.35em;font-size:32px;color:var(--cyan);text-align:center;padding:18px;border:1px dashed rgba(232,200,122,.6);border-radius:19px;background:rgba(57,230,255,.04)}
-footer{color:var(--muted);text-align:center;padding:28px 18px 48px;font-size:13px;line-height:1.65}
-@media (max-width:480px){.wrap{padding:6px 12px 84px}.glass{padding:21px 16px;border-radius:23px}h2{font-size:24px}.card{gap:13px;padding:14px}.personModel{width:118px;height:186px}.profileModel{width:158px;height:248px}.modelStage{min-height:440px}.hero{min-height:58vh;padding:24px 18px 30px}header b{font-size:20px;letter-spacing:.3em}}
+footer{color:var(--muted);text-align:center;padding:28px 18px calc(48px + env(safe-area-inset-bottom));font-size:13px;line-height:1.65}
+@media (max-width:480px){.wrap{padding:6px 12px 84px}.glass{padding:21px 16px;border-radius:23px}h2{font-size:24px}.card{gap:13px;padding:14px}.personModel{width:118px;height:186px}.profileModel{width:158px;height:248px}.modelStage{min-height:440px}.hero{min-height:58vh;min-height:58dvh;padding:24px 18px 30px}header b{font-size:20px;letter-spacing:.3em}}
 </style></head><body>
-<div id="splash"><img src="assets/velvet-emblem.webp" alt="VELVET"><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div></div>
-<header><img src="assets/velvet-emblem.webp" alt=""><b>VELVET</b><span id="coins">◆ 600</span></header>
+<div id="splash"><img src="assets/velvet-emblem.webp" alt="VELVET"><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div></div>
+<header><img src="assets/velvet-emblem.webp" alt=""><b>VELVET</b><span id="coins">◆ 600</span><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация">🔇</button></header>
 <section class="hero"><span class="pill">● Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
-<p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p></section>
+<p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()">⚡ Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p></section>
 <main class="wrap">
 <section class="glass"><h2>Создание персонажа</h2><small>Как в реальной жизни: внешность, характер, профессия, город, языки, образ жизни и увлечения. По ним ИИ считает совместимость.</small>
 <div class="modelStage" aria-label="Ваша виртуальная модель"><div id="myModel"></div><div class="modelName"><b id="modelName">Ваш персонаж</b><br><small id="modelDesc">Модель меняется от каждого выбора: пол, кожа, причёска, волосы, одежда и телосложение.</small></div></div>
@@ -142,6 +167,8 @@ footer{color:var(--muted);text-align:center;padding:28px 18px 48px;font-size:13p
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
 <label>События города и группы</label><div class="grid" id="events"></div>
+<label>Звук и вибрация · опционально</label><div class="row"><button class="act" id="soundBtn" onclick="toggleFx('sound')">🔇 Звук: выкл</button><button class="act" id="vibeBtn" onclick="toggleFx('vibe')">📳 Вибрация: выкл</button></div>
+<label>Трофеи свиданий</label><div id="trophies"></div>
 <label>Достижения</label><div id="achieve"></div>
 <label>Velvet Dossier · ваши статы и архетип</label><div id="dossier"></div>
 <label>Prestige · статус в городе</label><div id="prestige"></div>
@@ -150,14 +177,14 @@ footer{color:var(--muted);text-align:center;padding:28px 18px 48px;font-size:13p
 <p><small id="rpNote"></small></p></section>
 <section class="glass"><h2>Charter of the Veil</h2><small>Хартия Вуали: до открытия истории нельзя передавать телефон, адрес, соцсети и мессенджеры никаким способом — цифрами, словами, пробелами или намёками. Нарушение блокируется и записывается предупреждением. После истории и доверия 60 пара проходит церемонию Mutual Cipher и только тогда открывает контакты.</small><div id="veil"></div></section>
 <section class="glass" id="cityBox" hidden><h2>Город</h2><small id="hello"></small>
-<div class="tabs" id="locTabs" style="margin:14px 0"></div>
+<div id="weatherBox"></div><div class="tabs" id="locTabs" style="margin:14px 0"></div>
 <div id="locPanel"></div>
 <div id="people"></div></section>
 <section class="glass" id="personBox" hidden><div id="person"></div><div class="lock" id="lockBox"></div>
 <h2 style="margin-top:20px">Совместная история</h2><small>Три главы вместе. Без пройденной истории контакты и реальная встреча не открываются — никак.</small>
 <div class="progress"><i id="storyBar" style="width:0%"></i></div><div id="story"></div>
-<label>Чат</label><div id="chat"></div>
-<div class="row" style="margin-top:10px"><input id="msg" placeholder="Напишите сообщение…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" style="flex:0 0 130px" onclick="sendMsg()">Отправить</button></div>
+<label>Чат</label><div id="chat" dir="auto"></div>
+<div class="row" style="margin-top:10px"><input id="msg" dir="auto" placeholder="Напишите сообщение… / כתבו הודעה…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" style="flex:0 0 130px" onclick="sendMsg()">Отправить</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="gift()">Подарок · 40 ◆</button><button class="act" onclick="aiReport()">ИИ-анализ · 80 ◆</button><button class="act" id="contactBtn" onclick="exchange()" disabled>Контакты закрыты</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="dateAct('Прогулка')">Свидание: прогулка · 15⚡</button><button class="act" onclick="dateAct('Кафе')">Свидание: кафе · 30◆</button><button class="act" onclick="dateAct('Комплимент')">Комплимент</button></div>
 <label>Мини-игра свидания · «Поймай настроение»</label><div id="miniGame"></div>
@@ -178,6 +205,7 @@ footer{color:var(--muted);text-align:center;padding:28px 18px 48px;font-size:13p
 <button class="chip" onclick="buy('Кофе для двоих',25)">Кофе для двоих<br><b>25 ◆</b></button>
 <button class="chip" onclick="buy('Питомец',350)">Питомец<br><b>350 ◆</b></button></div>
 <p><small id="shopNote"></small></p></section></main>
+<div id="trophyModal" role="dialog" aria-label="Трофей свидания"><div class="trophyCard"><div class="confetti" id="confetti"></div><div class="trophyIcon" id="trophyIcon">🏆</div><h2 id="trophyName">Трофей</h2><p><small id="trophyText"></small></p><button class="cta" onclick="closeTrophy()">Забрать в коллекцию</button></div></div>
 <footer>VELVET · 18+ · Контакты и встреча в настоящей жизни — только после совместной истории и взаимного согласия.<br>В прототипе другие персонажи — демо.</footer>
 <script src="config.js"></script>
 <script>
@@ -225,31 +253,50 @@ document.querySelectorAll('[data-multi]').forEach(box=>{const key=box.dataset.mu
 function picked(k){return[...document.querySelectorAll('[data-multi="'+k+'"] .on')].map(x=>x.textContent)}
 function val(id){return document.getElementById(id).value.trim()}
 function enterCity(){state.profile={name:val('name')||'Гость',gender:val('gender'),age:+val('age'),height:+val('height'),body:val('body'),hair:val('hair'),style:val('style'),profession:val('profession'),city:val('city'),district:val('district'),languages:picked('languages'),lifestyle:picked('lifestyle'),traits:picked('traits'),interests:picked('interests'),sport:picked('sport'),taste:picked('taste'),pets:val('pets'),goal:val('goal'),about:val('about'),...look};save();showCity();document.getElementById('cityBox').scrollIntoView({behavior:'smooth'})}
+function quickEnter(){if(!state.profile)enterCity();else showCity();const here=NPCS.filter(n=>(LOCS[curLoc]||[]).includes(n.id));const best=(here.length?here:NPCS).slice().sort((a,b)=>compat(b)-compat(a))[0];openPerson(best.id);note('Первая встреча: '+best.name+', совместимость '+compat(best)+'%. Начните с главы истории или свидания.')}
 function compat(n){if(!state.profile)return 60;const mine=new Set([...state.profile.interests,...state.profile.traits]);return Math.min(97,52+[...n.interests,...n.traits].filter(x=>mine.has(x)).length*9)}
 function renderLocTabs(){document.getElementById('locTabs').innerHTML=Object.keys(LOCATIONS).map(k=>`<button class="chip tab ${k===curLoc?'on':''}" data-loc="${k}" onclick="setLoc('${k}')">${k}</button>`).join('')}
 function renderLocPanel(){const L=LOCATIONS[curLoc];document.getElementById('locPanel').innerHTML=`<div class="locHero"><img src="${L.img}" alt="${L.place}"><div class="shade"></div><div class="locInfo"><span class="hebrew" dir="rtl">${L.he}</span><h3>${L.place}</h3><small>${L.desc}<br><b>${L.vibe}</b></small><div class="menu">${L.menu.map((m,i)=>`<button class="act" onclick="locAct(${i})">${m[0]}<br><span class="price">${m[1]?m[1]+' ₪':'Бесплатно'}</span></button>`).join('')}</div><p><small id="locNote"></small></p></div></div>`}
 function locAct(i){migrate();const L=LOCATIONS[curLoc],m=L.menu[i];if(m[1]>state.coins){document.getElementById('locNote').textContent='Не хватает монет: нужно '+m[1]+' ₪.';return}state.coins-=m[1];state.rp.mood=Math.min(100,state.rp.mood+(m[2]==='food'?12:9));state.rp.rep+=m[2]==='vip'?8:2;xp(m[2]==='vip'?40:16);if(current){const r=rel(current.id);r.trust=Math.min(100,r.trust+6);r.chat.push('Вы вместе: '+m[0]+' · '+L.place+'. Атмосфера сближает.');renderChat();renderStory()}document.getElementById('locNote').textContent='✅ '+m[0]+(m[1]?' · -'+m[1]+' ₪':'')+' · настроение выросло, опыт +'+(m[2]==='vip'?40:16);save();renderRP()}
-function showCity(){document.getElementById('cityBox').hidden=false;renderLocTabs();renderLocPanel();document.getElementById('hello').textContent=state.profile.name+', вы в локации «'+curLoc+'». Выберите человека и пройдите совместную историю.';
-document.getElementById('people').innerHTML=NPCS.filter(n=>(LOCS[curLoc]||[]).includes(n.id)).map(n=>`<div class="glass card"><div class="personModel">${modelSVG(n)}</div><div><b style="font-size:20px">${n.name}, ${n.age}</b><br><small>${n.job} · ${n.city}<br>${n.about}<br>${n.interests.join(' · ')}</small></div><div class="ring">${compat(n)}%<small>совместимость</small></div></div><button class="act" style="width:100%" onclick="openPerson('${n.id}')">Открыть историю с ${n.name}</button>`).join('')}
+function showCity(){migrate();state.rp.visited=state.rp.visited||{};state.rp.visited[curLoc]=true;document.getElementById('cityBox').hidden=false;renderLocTabs();renderLocPanel();renderWeather();document.getElementById('hello').textContent=state.profile.name+', вы в локации «'+curLoc+'». Выберите человека и пройдите совместную историю.';
+document.getElementById('people').innerHTML=NPCS.filter(n=>(LOCS[curLoc]||[]).includes(n.id)).map(n=>`<div class="glass card"><div class="personModel">${modelSVG(n)}</div><div><b style="font-size:20px">${n.name}, ${n.age}</b><br><small>${n.job} · ${n.city}<br>${n.about}<br>${n.interests.join(' · ')}<br><span style="color:var(--cyan)">Сейчас: ${npcMood(n)}</span></small></div><div class="ring">${compat(n)}%<small>совместимость</small></div></div><button class="act" style="width:100%" onclick="openPerson('${n.id}')">Открыть историю с ${n.name}</button>`).join('')}
 function rel(id){return state.rel[id]||(state.rel[id]={trust:0,chapter:0,chat:[],exchanged:false})}
 function openPerson(id){current=NPCS.find(n=>n.id===id);document.getElementById('personBox').hidden=false;
-document.getElementById('person').innerHTML=`<div class="card"><div class="personModel profileModel">${modelSVG(current)}</div><div><h2>${current.name}, ${current.age}</h2><small>${current.job} · ${current.city}<br>${current.about}</small></div><div class="ring">${compat(current)}%<small>ИИ-совместимость</small></div></div>`;
-renderStory();renderChat();document.getElementById('personBox').scrollIntoView({behavior:'smooth'})}
+document.getElementById('person').innerHTML=`<div class="card"><div class="personModel profileModel">${modelSVG(current)}</div><div><h2>${current.name}, ${current.age}</h2><small>${current.job} · ${current.city}<br>${current.about}<br><span style="color:var(--cyan)">Сейчас: ${npcMood(current)}</span></small></div><div class="ring">${compat(current)}%<small>ИИ-совместимость</small></div></div>`;
+const r0=rel(id);if(!r0.chat.length&&PERSONA[id]){r0.chat.push(current.name+': '+PERSONA[id].greet);save()}renderStory();renderChat();document.getElementById('personBox').scrollIntoView({behavior:'smooth'})}
 function unlocked(r){return r.chapter>=3&&r.trust>=60}
 function renderStory(){const r=rel(current.id);document.getElementById('storyBar').style.width=Math.min(100,r.chapter/3*100)+'%';
 document.getElementById('lockBox').innerHTML=unlocked(r)?'🔓 <b>История пройдена.</b> Контакты и реальная встреча открыты по взаимному согласию.':'🔒 <b>Контакты закрыты.</b> Телефон, адрес и соцсети нельзя передавать никаким способом, пока пара не пройдёт совместную историю и доверие не достигнет 60. Сейчас: глава '+Math.min(r.chapter+1,3)+' из 3, доверие '+r.trust+'/60, ревность '+(r.jealousy||0)+'.';
 const btn=document.getElementById('contactBtn');btn.disabled=!unlocked(r);btn.textContent=unlocked(r)?'Обменяться контактами':'Контакты закрыты';
 if(r.chapter>=3){document.getElementById('story').innerHTML='<p><b>История завершена.</b> '+(unlocked(r)?'Теперь можно обменяться контактами и назначить встречу в настоящей жизни.':'Доверия пока мало — пообщайтесь и сделайте подарок.')+'</p>';return}
-const ch=CHAPTERS[r.chapter];document.getElementById('story').innerHTML=`<p><b>${ch.title}</b><br><small>${ch.text}</small></p>`+ch.choices.map((c,i)=>`<button class="act storyChoice" onclick="choose(${i})">${c[0]}</button>`).join('')}
-function choose(i){migrate();const r=rel(current.id);r.trust=Math.min(100,r.trust+CHAPTERS[r.chapter].choices[i][1]);r.jealousy=Math.min(100,(r.jealousy||0)+(i===1?8:2));r.chapter++;state.rp.stats.chapters++;dailyProg('chapter');xp(35);state.rp.energy=Math.max(0,state.rp.energy-8);r.chat.push(current.name+': Мне нравится, как развивается наша история.');save();renderStory();renderChat()}
+const ch=CHAPTERS[r.chapter];document.getElementById('story').innerHTML=`<p><b>${ch.title}</b><br><small>${ch.text}</small></p>`+ch.choices.map((c,i)=>`<button class="act storyChoice" onclick="choose(${i})">${c[0]}<span class="choiceMeta">Доверие +${c[1]} · Ревность +${i===1?8:2} · Энергия −8⚡ · Опыт +35XP</span></button>`).join('')}
+function choose(i){migrate();const r=rel(current.id);r.trust=Math.min(100,r.trust+CHAPTERS[r.chapter].choices[i][1]);r.jealousy=Math.min(100,(r.jealousy||0)+(i===1?8:2));r.chapter++;state.rp.stats.chapters++;dailyProg('chapter');xp(35);fx('chapter');state.rp.energy=Math.max(0,state.rp.energy-8);r.chat.push(current.name+': Мне нравится, как развивается наша история.');save();renderStory();renderChat()}
 function renderChat(){const r=rel(current.id);document.getElementById('chat').textContent=r.chat.length?r.chat.join('\n'):'Начните разговор. Помните: контакты до открытия истории передавать нельзя.'}
-const CONTACT_RE=/(\+?\d[\d\s\-()]{6,}\d|[\w.+-]+@[\w-]+\.[\w.]+|https?:\/\/|www\.|t\.me|wa\.me|instagram|telegram|whatsapp|инстаграм|телеграм|ватсап|улиц[аеуы]|проспект|дом\s*\d+|квартир[аеуы]\s*\d+)/i;
-const DIGIT_WORDS=/(ноль|один|два|три|четыре|пять|шесть|семь|восемь|девять|אפס|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)/gi;
-function looksLikeContact(t){if(CONTACT_RE.test(t))return true;const w=t.match(DIGIT_WORDS);return w&&w.length>=5}
+const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/https?:\/\//i,/www\./i,/t\.me|wa\.me/i,/instagram|telegram|whatsapp|инстаграм|телеграм|ватсап|פייסבוק|אינסטגרם/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё-]+\s*,?\s*\d+/i,/(дом|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+/i]);
+const DIGIT_WORDS=/(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|אפס|אחת|אחד|שתיים|שניים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)/gi;
+function stripBenign(t){
+ return t
+  .replace(/\b\d{1,2}[:.]\d{2}\b/g,' ')                       // время 19:30
+  .replace(/\b\d{1,2}[.\/-]\d{1,2}([.\/-]\d{2,4})?\b/g,' ') // даты
+  .replace(/\d[\d\s]*\s*(₪|шекел\w*|руб\w*|\$|€|монет\w*|◆|процент\w*|%)/gi,' ') // цены и проценты
+  .replace(/(мне|ему|ей|нам|возраст)\s*\d{1,3}/gi,' ')          // возраст
+  .replace(/\d{1,3}\s*(лет|года|год|שנים|שנה)/gi,' ')
+  .replace(/(рост|вес|глава|уровень|этаж|столик|место)\s*(№|#)?\s*\d{1,3}/gi,' ')
+  .replace(/\b\d{1,3}\s*(см|кг|метр\w*|минут\w*|час\w*|дней|дня)\b/gi,' ');
+}
+function looksLikeContact(t){
+ if(CONTACT_RE.some(r=>r.test(t)))return true;
+ const clean=stripBenign(t);
+ const digits=(clean.match(/\d/g)||[]).length;
+ if(digits>=7)return true;                                        // телефон цифрами
+ const w=clean.match(DIGIT_WORDS);
+ return !!(w&&w.length>=7);                                       // телефон словами
+}
 function sendMsg(){const input=document.getElementById('msg');const t=input.value.trim();if(!t||!current)return;const r=rel(current.id);
 if(!unlocked(r)&&looksLikeContact(t)){migrate();state.rp.veilWarnings=(state.rp.veilWarnings||0)+1;renderVeil();note('⛔ Charter of the Veil · предупреждение №'+state.rp.veilWarnings+'. Сообщение заблокировано: контакты, телефон и адрес можно передавать только после совместной истории и взаимного согласия.');input.value='';return}
 r.chat.push('Вы: '+t);input.value='';r.trust=Math.min(100,r.trust+4);migrate();state.rp.stats.chats++;dailyProg('chat');xp(4);
-setTimeout(()=>{r.chat.push(current.name+': '+['Интересно! Расскажи ещё.','Мне нравится твой взгляд на это.','Давай продолжим нашу историю в городе.'][Math.floor(Math.random()*3)]);save();renderChat();renderStory()},450);
+r.chat.push(current.name+' печатает…');renderChat();
+setTimeout(()=>{r.chat[r.chat.length-1]=current.name+': '+npcReply(current,t);fx('msg');save();renderChat();renderStory()},950);
 save();renderChat();renderStory()}
 function gift(){if(state.coins<40)return note('Не хватает монет.');state.coins-=40;migrate();state.rp.stats.gifts++;xp(12);const r=rel(current.id);r.trust=Math.min(100,r.trust+10);r.chat.push('Вы подарили цветы. '+current.name+' улыбается.');save();renderChat();renderStory()}
 function aiReport(){if(state.coins<80)return note('Не хватает монет.');state.coins-=80;note('ИИ-анализ: совместимость '+compat(current)+'%. Общие интересы и характер дают паре сильный старт; история покажет, как вы решаете ситуации вместе.');save()}
@@ -260,7 +307,81 @@ if(r.cipherYou&&r.cipherPartner){r.exchanged=true;document.getElementById('ciphe
 function buy(item,price){migrate();if(price>0&&state.coins<price){document.getElementById('shopNote').textContent='Не хватает монет для: '+item;return}state.coins-=price;if(price>0){state.inventory.push(item);state.rp.stats.buys++;xp(15);if(/Пентхаус|Квартира|Студия/.test(item))state.rp.home=item;if(/Автомобиль|Кабриолет|Мотоцикл/.test(item))state.rp.car=item;if(item==='VIP-статус')state.rp.vip=true;renderRP()}document.getElementById('shopNote').textContent='Готово: '+item+'. Баланс: '+state.coins+' ◆';save()}
 function note(t){document.getElementById('notice').textContent=t}
 
-// ===== VELVET RP ENGINE =====
+// ===== VELVET FX: звук и вибрация (опционально, по умолчанию выкл) =====
+let fxPrefs=JSON.parse(localStorage.getItem('velvet-fx')||'{"sound":false,"vibe":false}');
+let audioCtx=null;
+function renderFx(){const b=document.getElementById('fxBtn');if(b)b.textContent=fxPrefs.sound?'🔊':'🔇';
+ const sb=document.getElementById('soundBtn');if(sb)sb.textContent=(fxPrefs.sound?'🔊':'🔇')+' Звук: '+(fxPrefs.sound?'вкл':'выкл');
+ const vb=document.getElementById('vibeBtn');if(vb)vb.textContent='📳 Вибрация: '+(fxPrefs.vibe?'вкл':'выкл')}
+function toggleFx(kind){fxPrefs[kind]=!fxPrefs[kind];localStorage.setItem('velvet-fx',JSON.stringify(fxPrefs));renderFx();fx('reward')}
+function fx(kind){
+ if(fxPrefs.vibe&&navigator.vibrate){try{navigator.vibrate(kind==='trophy'?[60,40,60,40,120]:kind==='date'?[40,30,70]:25)}catch(e){}}
+ if(!fxPrefs.sound)return;
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  const notes={msg:[880],reward:[659,880],chapter:[523,659,784],date:[587,740,880],trophy:[523,659,784,1047],buy:[784,1047]}[kind]||[880];
+  notes.forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;
+   const t=audioCtx.currentTime+i*.13;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+   o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.6)})}catch(e){}
+}
+
+// ===== VELVET WEATHER: живая погода города =====
+const WEATHERS=[
+ {icon:'🌅',name:'Золотой закат',temp:26,text:'Небо над морем горит золотом. Набережная и крыша сегодня особенно романтичны.',bonus:{'Набережная':4,'Крыша-лаунж':4,'Парк':2}},
+ {icon:'🌊',name:'Морской бриз',temp:24,text:'Лёгкий ветер с моря, пахнет солью и жасмином. Идеально для прогулок.',bonus:{'Набережная':3,'Парк':3,'Старый Яффо':2}},
+ {icon:'☀️',name:'Хамсин',temp:34,text:'Жаркий восточный ветер. Город ищет тень, холодный сок и кафе с кондиционером.',bonus:{'Кафе':4,'Кино':3,'Рынок':-2}},
+ {icon:'🌧️',name:'Лёгкий дождь',temp:19,text:'Тёплый дождь стучит по каменным улочкам. Уютные места сближают сильнее.',bonus:{'Кафе':5,'Ресторан':4,'Кино':4,'Набережная':-3}},
+ {icon:'✨',name:'Ясная ночь',temp:22,text:'Звёзды над городом и тихая музыка из открытых окон.',bonus:{'Крыша-лаунж':5,'Старый Яффо':3,'Парк':2}},
+ {icon:'🌫️',name:'Туман с моря',temp:21,text:'Мягкий туман обнимает набережную, фонари светят как в кино.',bonus:{'Старый Яффо':4,'Набережная':2,'Ресторан':2}}];
+function weatherNow(){const d=new Date();return WEATHERS[(d.getDate()*3+Math.floor(d.getHours()/4))%WEATHERS.length]}
+function renderWeather(){const w=weatherNow(),e=document.getElementById('weatherBox');if(!e)return;
+ const b=w.bonus[curLoc]||0;
+ e.innerHTML=`<div class="weatherBar"><span class="weatherIcon">${w.icon}</span><div><b>${w.name} · ${w.temp}°C</b><br><small>${w.text}${b?` <b style="color:var(--champagne)">Свидание здесь: доверие ${b>0?'+':''}${b}</b>`:''}</small></div></div>`}
+
+// ===== VELVET NPC: живые характеры =====
+const PERSONA={
+ masha:{greet:'Привет! Я как раз смотрела на фонтан и думала, кого бы сюда позвать. Ты вовремя ✨',mood:'вдохновлена городом',lines:['Обожаю, когда вечер сам складывается в историю.','Ты замечаешь детали — это редкость.','Давай как-нибудь поснимаем закат на набережной?']},
+ noa:{greet:'שלום. Рада, что ты написал. Я ценю спокойные разговоры без суеты.',mood:'спокойна и внимательна',lines:['Мне важно, чтобы рядом было легко молчать.','Расскажи, как проходит твой день на самом деле?','Прогулка у моря лечит лучше любых слов.']},
+ david:{greet:'Йо! Давид. Люблю людей, которые не тянут время. Что задумал на вечер?',mood:'заряжен и в движении',lines:['У меня всегда есть план. Но с тобой готов импровизировать.','Скорость — это хорошо. Доверие — быстрее.','Покажу тебе город таким, каким его не видят туристы.']},
+ sofia:{greet:'Привет… Я София. Только что поймала идеальный свет на набережной. Жаль, тебя не было в кадре.',mood:'мечтательна, с камерой в руках',lines:['Каждый человек — это кадр. Твой мне нравится.','Закаты здесь честнее людей. Но ты, кажется, исключение.','Хочу показать тебе свой любимый ракурс Яффо.']},
+ itay:{greet:'Ахла! Итай. Голодный? У меня как раз есть идея вечера, от которой нельзя отказаться.',mood:'весел и что-то готовит',lines:['Вкус — это тоже язык. Я на нём свободно говорю.','Попробуешь мой хумус — и история сама пойдёт дальше.','Смех за столом важнее любого меню.']},
+ lena:{greet:'Здравствуйте. Лена. Люблю, когда разговор построен так же красиво, как хороший дом.',mood:'задумчива и точна',lines:['Архитектура учит: фундамент важнее фасада. В отношениях тоже.','Мне нравятся люди, которые думают глубоко.','Пройдёмся по баухаусу? Расскажу, что скрывают эти балконы.']}};
+function npcMood(n){const p=PERSONA[n.id],r=state.rel[n.id];const w=weatherNow();
+ return (p?p.mood:'в городе')+' · '+w.icon+' '+w.name.toLowerCase()+(r&&r.trust>=40?' · доверяет вам':'')}
+function npcReply(n,t){
+ const p=PERSONA[n.id]||{lines:['Интересно! Расскажи ещё.']};const low=t.toLowerCase();const r=rel(n.id);
+ const shared=(state.profile?state.profile.interests:[]).filter(x=>n.interests.includes(x));
+ if(/привет|здравств|שלום|хай/.test(low))return p.greet;
+ if(/кофе|кафе|есть|голод|вкусн/.test(low))return 'Тогда нам в Cafe HaBalcon. Я знаю столик у окна — там вечер становится теплее.';
+ if(/море|набережн|закат|пляж/.test(low))return 'Море — моя слабость. Прогуляемся по набережной, пока небо золотое?';
+ if(/работ|бизнес|деньги|устал/.test(low))return 'Понимаю. Город выматывает. Здесь, в VELVET, можно выдохнуть — я рядом.';
+ if(/кино|фильм|музык|песн/.test(low))return 'Обожаю такие вечера. Сначала история в городе, потом обсудим фильм как старые друзья.';
+ if(/красив|нравишься|улыбк|глаза/.test(low))return 'Осторожно с комплиментами… они здесь работают. Доверие растёт, видишь?';
+ if(shared.length&&r.chat.length%3===0)return 'Кстати, у нас общее: '+shared[0].toLowerCase()+'. Мне нравится, когда вкусы совпадают не случайно.';
+ if(r.chapter>=2)return 'Мы уже прошли столько глав вместе. Чувствую, финал будет особенным…';
+ return p.lines[r.chat.length%p.lines.length];
+}
+
+// ===== VELVET TROPHIES: трофей после свидания =====
+const TROPHY_BY_LOC={'Набережная':['🐚','Ракушка заката'],'Старый Яффо':['🗝️','Ключ от улочки'],'Рынок':['🌶️','Мешочек специй'],'Кафе':['☕','Чашка HaBalcon'],'Ресторан':['🍷','Бархатный вечер'],'Крыша-лаунж':['⭐','Звезда над морем'],'Парк':['🌸','Лепесток фонтана'],'Кино':['🎟️','Билет с автографом']};
+function awardTrophy(kind){
+ migrate();state.rp.trophies=state.rp.trophies||[];
+ const base=TROPHY_BY_LOC[curLoc]||['🏆','Трофей VELVET'];
+ const id=curLoc+'|'+kind+'|'+current.id;
+ const isNew=!state.rp.trophies.some(t=>t.id===id);
+ if(isNew){state.rp.trophies.push({id,icon:base[0],name:base[1],from:current.name,loc:curLoc,kind,day:today()});state.coins+=20}
+ document.getElementById('trophyIcon').textContent=base[0];
+ document.getElementById('trophyName').textContent=base[1];
+ document.getElementById('trophyText').textContent=(isNew?'Новый трофей в коллекции! +20◆. ':'Трофей уже в вашей коллекции. ')+'Свидание «'+kind+'» · '+curLoc+' · с '+current.name+'. Коллекция: '+state.rp.trophies.length;
+ const conf=document.getElementById('confetti');conf.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#e8c87a','#39e6ff','#c44d8f','#fdf6e7'][i%4]};animation-delay:${(i%12)*.12}s"></i>`).join('');
+ document.getElementById('trophyModal').classList.add('show');fx('trophy');
+}
+function closeTrophy(){document.getElementById('trophyModal').classList.remove('show')}
+function renderTrophies(){migrate();const e=document.getElementById('trophies');if(!e)return;
+ const list=state.rp.trophies||[];
+ e.innerHTML=list.length?'<div class="trophyShelf">'+list.map(t=>`<div class="trophyItem"><span>${t.icon}</span><b>${t.name}</b><br><small>${t.loc} · с ${t.from}</small></div>`).join('')+'</div>'
+ :'<small>Пока пусто. Сходите на свидание — и первый трофей ваш.</small>'}
+
+// ===== VELVET RP ENGINE ====="
 const LOCATIONS={
 'Набережная':{img:'assets/locations/promenade.webp',he:'טיילת הים',place:'Набережная Тель-Авива · закат',desc:'Морской воздух, пальмы, каменная плитка ещё тёплая от солнца, пары гуляют вдоль воды, а город зажигает огни.',vibe:'Романтика · море · закат',people:['sofia','noa'],menu:[['Kiosk 1938 · קיוסק 1938 · кофе навынос',16,'mood'],['Свежий сок',24,'mood'],['Прогулка до Яффо',0,'walk']]},
 'Старый Яффо':{img:'assets/locations/jaffa.webp',he:'סמטאות יפו',place:'Старый Яффо · каменные улочки',desc:'Известняк, арки, фонари, бугенвиллия и запах моря между старыми стенами. Каждый поворот — как сцена из фильма.',vibe:'История · камень · фонари',people:['sofia','david'],menu:[['Галерея в улочке',35,'culture'],['Мятный чай',18,'mood'],['Фото у арки',0,'walk']]},
@@ -278,7 +399,7 @@ const EVENTS=[['Вечер у фонтана','Группа в парке: му�
 function today(){return new Date().toISOString().slice(0,10)}
 function migrate(){state.coins??=600;state.rel??={};state.inventory??=[];state.rp??={level:1,xp:0,energy:100,mood:70,rep:50,vip:false,home:'Нет дома',car:'Нет машины',ach:[],daily:{date:today(),done:{},prog:{}},stats:{chats:0,gifts:0,dates:0,chapters:0,jobs:0,events:0,buys:0}};
  if(state.rp.daily.date!==today())state.rp.daily={date:today(),done:{},prog:{}};
- state.rp.veilWarnings??=0;state.rp.visited??={};state.rp.pulse??=[];state.rp.questsDone??={};state.inventory.forEach(i=>{if(/Пентхаус|Квартира|Студия/.test(i))state.rp.home=i;if(/Автомобиль|Кабриолет|Мотоцикл/.test(i))state.rp.car=i;if(i==='VIP-статус')state.rp.vip=true});}
+ state.rp.veilWarnings??=0;state.rp.trophies??=[];state.rp.visited??={};state.rp.pulse??=[];state.rp.questsDone??={};state.inventory.forEach(i=>{if(/Пентхаус|Квартира|Студия/.test(i))state.rp.home=i;if(/Автомобиль|Кабриолет|Мотоцикл/.test(i))state.rp.car=i;if(i==='VIP-статус')state.rp.vip=true});}
 function xp(n){const r=state.rp;r.xp+=n;while(r.xp>=r.level*100){r.xp-=r.level*100;r.level++;r.energy=100;r.mood=Math.min(100,r.mood+10);rpNote('🎉 Новый уровень '+r.level+'! Энергия восстановлена.')}}
 function rpNote(t){const e=document.getElementById('rpNote');if(e)e.textContent=t}
 function dailyProg(k,n=1){const d=state.rp.daily;d.prog[k]=(d.prog[k]||0)+n}
@@ -289,18 +410,23 @@ function renderRP(){migrate();const r=state.rp;
  document.getElementById('daily').innerHTML=DAILY.map(d=>{const pr=Math.min(d[2],state.rp.daily.prog[d[0]]||0),done=state.rp.daily.done[d[0]];return `<div class="quest"><span>${d[1]}<br><small>${pr}/${d[2]} · награда ${d[3]}◆</small></span><button class="act" ${done||pr<d[2]?'disabled':''} onclick="claimDaily('${d[0]}',${d[3]})">${done?'Получено':'Забрать'}</button></div>`}).join('');
  document.getElementById('events').innerHTML=EVENTS.map((e,i)=>`<button class="chip" onclick="doEvent(${i})">${e[0]}<br><small>${e[1]}</small><br><b>-${e[2]}⚡ · +${e[3]}XP</b></button>`).join('');
  const ach=[['Первый разговор',r.stats.chats>=1],['Романтик',r.stats.gifts>=3],['Глава истории',r.stats.chapters>=1],['История пройдена',Object.values(state.rel).some(x=>x.chapter>=3)],['Владелец дома',r.home!=='Нет дома'],['На колёсах',r.car!=='Нет машины'],['VIP',r.vip],['Уровень 5',r.level>=5]];
- document.getElementById('achieve').innerHTML=ach.map(a=>`<span class="chip ${a[1]?'on':''}" style="display:inline-block;margin:4px">${a[1]?'🏆':'🔒'} ${a[0]}</span>`).join('');try{renderGemini()}catch(e){}}
+ const earned=ach.filter(a=>a[1]),nextAch=ach.filter(a=>!a[1]).slice(0,2);document.getElementById('achieve').innerHTML=earned.map(a=>`<span class="chip on" style="display:inline-block;margin:4px">🏆 ${a[0]}</span>`).join('')+nextAch.map(a=>`<span class="chip" style="display:inline-block;margin:4px;opacity:.55">Следующее: ${a[0]}</span>`).join('');try{renderGemini();renderTrophies();renderFx()}catch(e){}}
 function needEnergy(n){if(state.rp.energy<n){rpNote('Не хватает энергии ⚡. Отдохните дома или подождите.');return false}state.rp.energy-=n;return true}
 function doJob(i){migrate();const j=JOBS[i];if(j[1]>0&&!needEnergy(j[1]))return;if(j[1]<0)state.rp.energy=Math.min(100,state.rp.energy-j[1]);state.coins+=j[2];state.rp.mood=Math.min(100,state.rp.mood+3);state.rp.stats.jobs++;dailyProg('job');xp(j[3]);rpNote(j[0]+': +'+j[2]+'◆, +'+j[3]+'XP. Энергия '+state.rp.energy+'⚡');save();renderRP()}
 function doEvent(i){migrate();const e=EVENTS[i];if(!needEnergy(e[2]))return;state.rp.mood=Math.min(100,state.rp.mood+12);state.rp.rep+=3;state.rp.stats.events++;xp(e[3]);rpNote(e[0]+': настроение и репутация выросли, группа познакомилась.');save();renderRP()}
-function claimDaily(k,reward){if(state.rp.daily.done[k])return;state.rp.daily.done[k]=true;state.coins+=reward;xp(20);rpNote('Ежедневное задание выполнено: +'+reward+'◆');save();renderRP()}
+function claimDaily(k,reward){if(state.rp.daily.done[k])return;fx('reward');state.rp.daily.done[k]=true;state.coins+=reward;xp(20);rpNote('Ежедневное задание выполнено: +'+reward+'◆');save();renderRP()}
 function setLoc(loc){curLoc=loc;migrate();state.rp.visited=state.rp.visited||{};state.rp.visited[loc]=true;document.querySelectorAll('[data-loc]').forEach(b=>b.classList.toggle('on',b.dataset.loc===loc));showCity()}
 function dateAct(kind){migrate();if(!current)return;const r=rel(current.id);
  if(kind==='Прогулка'&&!needEnergy(15))return note('Не хватает энергии для прогулки.');
  if(kind==='Кафе'){if(state.coins<30)return note('Не хватает монет на кафе.');state.coins-=30}
- r.trust=Math.min(100,r.trust+(kind==='Комплимент'?5:9));r.jealousy=Math.max(0,(r.jealousy||0)-4);
+ const wBonus=weatherNow().bonus[curLoc]||0;
+ r.trust=Math.max(0,Math.min(100,r.trust+(kind==='Комплимент'?5:9)+wBonus));r.jealousy=Math.max(0,(r.jealousy||0)-4);
  state.rp.stats.dates++;dailyProg('date');pushPulse('City Pulse: свидание в локации «'+curLoc+'»');state.rp.mood=Math.min(100,state.rp.mood+8);xp(18);
- r.chat.push('Свидание ('+curLoc+'): '+kind+'. '+current.name+' улыбается, доверие растёт.');save();renderChat();renderStory();renderRP()}
+ r.chat.push('Свидание ('+curLoc+'): '+kind+'. '+current.name+' улыбается, доверие растёт.');
+ const CLIFF=['Но перед уходом '+current.name+' шепчет: «Есть кое-что, что я никому не рассказывал(а)… В следующий раз».','Телефон '+current.name+' вспыхивает сообщением без имени. Улыбка исчезает на секунду — что это было?','«Завтра в это же время?» — спрашивает '+current.name+' и вдруг добавляет: «Только никому не говори, где мы встретимся».','На прощание '+current.name+' оставляет вам записку: одна фраза — и ни слова больше. Продолжение в следующей главе.'];
+ const cliff=CLIFF[(state.rp.stats.dates+r.chapter)%CLIFF.length];
+ r.chat.push('✦ '+cliff);pushPulse('City Pulse: свидание с '+current.name+' закончилось интригой');
+ fx('date');save();renderChat();renderStory();renderRP();note('✦ '+cliff);awardTrophy(kind);save();renderRP()}
 
 // ===== GEMINI x VELVET: Dossier, Prestige, Pulse, Quests, Mini-game =====
 function dossierStats(){migrate();const p=state.profile||{},r=state.rp;const has=a=>(p.traits||[]).includes(a)||(p.interests||[]).includes(a);
@@ -318,9 +444,10 @@ function prestige(){migrate();const r=state.rp;const score=r.level*20+r.rep+(r.v
  let cur=tiers[0],next=null;tiers.forEach((t,i)=>{if(score>=t[0]){cur=t;next=tiers[i+1]||null}});
  return {score,cur,next}}
 const QUESTS=[
+['q0','Первый разговор','Напишите первое сообщение человеку в городе',()=>state.rp.stats.chats,1,80],
 ['q1','Первая глава','Пройдите 1 главу совместной истории',()=>state.rp.stats.chapters,1,150],
 ['q2','Три свидания','Сходите на 3 свидания',()=>state.rp.stats.dates,3,220],
-['q3','Гастротур','Посетите 3 разные локации города',()=>Object.keys(state.rp.visited||{}).length,3,180],
+['q3','Гастротур','Посетите 2 разные локации города',()=>Object.keys(state.rp.visited||{}).length,2,180],
 ['q4','Душа компании','Посетите 2 события города',()=>state.rp.stats.events,2,160],
 ['q5','Романтик','Сделайте 3 подарка',()=>state.rp.stats.gifts,3,200],
 ['q6','История до конца','Завершите историю с одним человеком',()=>Object.values(state.rel).filter(x=>x.chapter>=3).length,1,400]];
@@ -339,18 +466,22 @@ function renderGemini(){migrate();const st=dossierStats();
   return `<div class="quest"><span><b>${x[1]}</b><br><small>${x[2]} · ${prg}/${x[4]} · награда ${x[5]}◆</small></span><button class="act" ${done||prg<x[4]?'disabled':''} onclick="claimQuest('${x[0]}',${x[5]})">${done?'Получено':'Забрать'}</button></div>`}).join('');
  const pu=document.getElementById('pulse');if(pu)pu.innerHTML=pulseFeed().map(t=>`<div class="pulseItem">${t}</div>`).join('');
  renderVeil();renderMini()}
-function claimQuest(id,reward){migrate();state.rp.questsDone=state.rp.questsDone||{};if(state.rp.questsDone[id])return;state.rp.questsDone[id]=true;state.coins+=reward;xp(30);pushPulse('City Pulse: выполнен квест VELVET, награда '+reward+'◆');save();renderRP()}
+function claimQuest(id,reward){fx('reward');migrate();state.rp.questsDone=state.rp.questsDone||{};if(state.rp.questsDone[id])return;state.rp.questsDone[id]=true;state.coins+=reward;xp(30);pushPulse('City Pulse: выполнен квест VELVET, награда '+reward+'◆');save();renderRP()}
 let miniRound=0,miniScore=0;const MINI=[['Партнёр молчит и смотрит на закат. Что скажете?',['«Красиво. О чём думаешь?»',2],['«Ну что, идём?»',0],['Комплимент и пауза',1]],
 ['В Cafe HaBalcon официант перепутал заказ.',['Посмеяться вместе',2],['Разозлиться',0],['Молча съесть чужое',1]],
 ['На набережной заиграла ваша песня.',['Предложить танец',2],['Проверить телефон',0],['Напевать вместе',1]]];
 function renderMini(){const e=document.getElementById('miniGame');if(!e)return;
  if(!current){e.innerHTML='<small>Откройте человека в городе, чтобы сыграть.</small>';return}
  if(miniRound>=MINI.length){e.innerHTML=`<p><b>Мини-игра завершена: ${miniScore}/6.</b> ${miniScore>=5?'Идеальное чувство партнёра!':miniScore>=3?'Тёплый контакт, есть куда расти.':'Попробуйте ещё раз на следующем свидании.'}</p><button class="act" onclick="miniRound=0;miniScore=0;renderMini()">Сыграть снова</button>`;return}
- const m=MINI[miniRound];e.innerHTML=`<p><b>Раунд ${miniRound+1}/3.</b> ${m[0]}</p>`+m.slice(1).map((c,i)=>`<button class="act storyChoice" onclick="miniPick(${c[1]})">${c[0]}</button>`).join('')}
+ const m=MINI[miniRound];e.innerHTML=`<p><b>Раунд ${miniRound+1}/3.</b> ${m[0]}</p>`+m.slice(1).map((c,i)=>`<button class="act storyChoice" onclick="miniPick(${c[1]})">${c[0]}<span class="choiceMeta">${['Эмпатия','Харизма','Стиль'][i]||'Интуиция'} · доверие партнёра зависит от выбора</span></button>`).join('')}
 function miniPick(pts){migrate();miniScore+=pts;miniRound++;if(current){const r=rel(current.id);r.trust=Math.min(100,r.trust+pts*2)}xp(8);
  if(miniRound>=MINI.length&&miniScore>=5){state.coins+=60;pushPulse('City Pulse: пара идеально поймала настроение на свидании +60◆')}
  save();renderMini();renderStory()}
 
-migrate();renderRP();renderGemini();renderMyModel();save();if(state.profile)showCity();loadRemote();
-setTimeout(()=>document.getElementById('splash').classList.add('hide'),2600);
+migrate();renderRP();renderGemini();renderMyModel();renderFx();
+try{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll('.glass').forEach(el=>io.observe(el))}catch(e){document.querySelectorAll('.glass').forEach(el=>el.classList.add('in'))}save();if(state.profile)showCity();loadRemote();
+const hideSplash=()=>document.getElementById('splash').classList.add('hide');
+setTimeout(hideSplash,1100);
+document.getElementById('splash').addEventListener('pointerdown',hideSplash,{once:true});
 </script><script src="pwa.js" defer></script></body></html>
