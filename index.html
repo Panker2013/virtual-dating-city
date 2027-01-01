@@ -479,6 +479,30 @@ body.chatMode main.wrap{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 .timeoutBox{border-color:rgba(255,170,80,.85)!important}
 .whisperLine{color:#d9c7ff;font-style:italic}
 
+
+/* ===== VELVET BOUTIQUE: подарки / машины / недвижимость / VIP / монеты ===== */
+.shopHero{border:1px solid rgba(232,200,122,.55);border-radius:22px;padding:18px;margin:14px 0;background:radial-gradient(520px 240px at 85% 0%,rgba(57,230,255,.16),transparent 62%),radial-gradient(520px 280px at 0% 100%,rgba(122,31,77,.42),transparent 65%),linear-gradient(180deg,#171522,#07080e);box-shadow:0 24px 58px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.shopHero b{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;color:#f0d9a0;letter-spacing:.08em}
+.shopBalance{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.shopBalance span{border:1px solid var(--line-soft);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.04);font-weight:800}
+.shopTabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.shopTabs button{flex:1 1 104px;justify-content:center;text-align:center}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.shopCard{border:1px solid var(--line);border-radius:24px;padding:18px;background:radial-gradient(340px 200px at 50% 0%,rgba(92,23,71,.38),transparent 70%),linear-gradient(180deg,#151422,#07080e);box-shadow:0 24px 54px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.1);display:flex;flex-direction:column;gap:9px;min-height:238px}
+.shopCard .shopIcon{font-size:54px;line-height:1;filter:drop-shadow(0 0 20px rgba(232,200,122,.5))}
+.shopCard h3{margin:0;font-size:25px;color:#f6ead0;line-height:1.1}.shopCard .shopPrice{font-size:21px;font-weight:900;color:var(--champagne)}
+.shopCard .shopMeta{color:#bffcff;font-size:13px;font-weight:800}.shopCard button{margin-top:auto;width:100%}
+.shopCard.owned{border-color:rgba(57,230,255,.7)}.shopCard.locked{opacity:.72}
+.invGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-top:12px}
+.invCard{border:1px solid var(--line-soft);border-radius:20px;padding:15px;background:linear-gradient(165deg,rgba(232,200,122,.09),rgba(255,255,255,.015) 55%,rgba(42,14,36,.26));display:flex;flex-direction:column;gap:8px}
+.invCard .shopIcon{font-size:38px}.invCard button{margin-top:auto}
+.txList{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.txRow{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line-soft);border-radius:17px;padding:12px 14px;background:rgba(255,255,255,.025)}
+.txRow b{color:#f0d9a0}.txAmt{font-weight:900;white-space:nowrap}.txAmt.plus{color:#8ff7c8}.txAmt.minus{color:#ffb3c2}
+#shopModal{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(4,5,9,.86);padding:20px}
+#shopModal.show{display:grid}
+.shopModalCard{max-width:440px;width:100%;text-align:center;border:1px solid var(--line);border-radius:28px;padding:30px 24px;background:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.55),transparent 70%),linear-gradient(180deg,#151422,#07080e);box-shadow:0 40px 90px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12);animation:trophyPop .45s cubic-bezier(.22,1.4,.36,1) both}
+.shopModalCard .shopIcon{font-size:72px;line-height:1.1;filter:drop-shadow(0 0 26px rgba(232,200,122,.65))}
+.shopConfirmMeta{border:1px solid var(--line-soft);border-radius:17px;padding:14px;margin:16px 0;background:rgba(255,255,255,.03);line-height:1.65}
+.donateNote{border:1px solid rgba(57,230,255,.5);border-radius:17px;padding:14px 16px;margin:14px 0;background:linear-gradient(160deg,rgba(57,230,255,.09),rgba(42,14,36,.28));line-height:1.6}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -576,20 +600,16 @@ body.chatMode main.wrap{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 <label>Мини-игра свидания · «Поймай настроение»</label><div id="miniGame"></div>
 <div id="sealedBox"></div><div id="cipherBox"></div>
 <p><small id="notice"></small></p></section>
-<section class="glass" id="shopBox" data-velvet-section="profile"><h2>Бутик VELVET</h2><small>Монеты зарабатываются работой, заданиями и квестами. Образ, машина, дом и VIP — за монеты.</small>
-<div class="grid" style="margin-top:14px">
-<button class="chip" onclick="buy('Автомобиль',900)">Автомобиль<br><b>900 ◆</b></button>
-<button class="chip" onclick="buy('Мотоцикл',650)">Мотоцикл<br><b>650 ◆</b></button>
-<button class="chip" onclick="buy('Вечерний образ',220)">Вечерний образ<br><b>220 ◆</b></button>
-<button class="chip" onclick="buy('Пентхаус',2400)">Пентхаус<br><b>2400 ◆</b></button>
-<button class="chip" onclick="buy('VIP-статус',500)">VIP-статус<br><b>500 ◆</b></button>
-<button class="chip" onclick="buy('Квартира',1400)">Квартира<br><b>1400 ◆</b></button>
-<button class="chip" onclick="buy('Студия',700)">Студия<br><b>700 ◆</b></button>
-<button class="chip" onclick="buy('Кабриолет',1600)">Кабриолет<br><b>1600 ◆</b></button>
-<button class="chip" onclick="buy('Букет роз',40)">Букет роз<br><b>40 ◆</b></button>
-<button class="chip" onclick="buy('Кофе для двоих',25)">Кофе для двоих<br><b>25 ◆</b></button>
-<button class="chip" onclick="buy('Питомец',350)">Питомец<br><b>350 ◆</b></button></div>
-<p><small id="shopNote"></small></p></section></main>
+<section class="glass" id="shopBox" data-velvet-section="profile"><div class="sectionHead"><div><span class="kicker">✦ Бутик · בוטיק</span><h2>Бутик VELVET</h2></div><span class="badge">Элитно · максимум</span></div>
+<div class="shopHero"><b>Подарки, машины, дома и VIP</b><br><small>Покупайте за монеты ◆ с подтверждением каждой покупки. Подарки лежат в инвентаре и дарятся партнёру с ростом доверия. Машина и дом отображаются в профиле и поднимают Prestige. Монеты зарабатываются работой, заданиями, квестами и свиданиями.</small>
+<div class="shopBalance" id="shopBalance"></div></div>
+<div class="shopTabs" id="shopTabs"></div>
+<div id="shopGrid" class="shopGrid"></div>
+<p><small id="shopNote"></small></p>
+<label>Кому дарить подарки из инвентаря</label><select id="giftPartner"></select>
+<label>Мой инвентарь и имущество</label><div id="inventoryBox" class="invGrid"></div>
+<label>История транзакций</label><div id="txBox" class="txList"></div>
+</section></main>
 
 <nav class="velvetNav" aria-label="Секции VELVET">
 <button data-nav="city" onclick="showSection('city')"><svg class="ic icNav" aria-hidden="true"><use href="#i-city"></use></svg><span>Город</span></button>
@@ -601,6 +621,7 @@ body.chatMode main.wrap{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 </nav>
 <div id="trophyModal" role="dialog" aria-label="Трофей свидания"><div class="trophyCard"><div class="confetti" id="confetti"></div><div class="trophyIcon" id="trophyIcon"><svg class="ic icTrophy" aria-hidden="true"><use href="#i-trophy"></use></svg></div><h2 id="trophyName">Трофей</h2><p><small id="trophyText"></small></p><button class="cta" onclick="closeTrophy()">Забрать в коллекцию</button><button class="cta followLead" onclick="followLead()">✦ Follow the Lead · запечатанное приглашение</button></div></div>
 
+<div id="shopModal" role="dialog" aria-modal="true" aria-label="Подтверждение покупки VELVET"><div class="shopModalCard"><div class="shopIcon" id="shopModalIcon">✦</div><h2 id="shopModalTitle">Подтверждение</h2><p><small id="shopModalText"></small></p><div class="shopConfirmMeta" id="shopModalMeta"></div><button class="cta" id="shopModalConfirm" onclick="confirmShopAction()">Подтвердить</button><button class="cta followLead" onclick="closeShopModal()">Отмена</button></div></div>
 <script src="config.js"></script>
 <script>
 const OPTIONS={languages:['Иврит','Русский','Английский','Арабский'],lifestyle:['Ранняя пташка','Сова','Люблю путешествия','Домашний уют','Активные выходные','Спокойные вечера'],traits:['Добрый','Весёлый','Спокойный','Романтичный','Умный','Энергичный','Надёжный','Творческий'],interests:['Музыка','Кино','Путешествия','Спорт','Кофе и кафе','Танцы','Книги','Технологии','Игры','Фотография','Готовка','Природа','Рыбалка','Автомобили','Животные','Йога','Настольные игры','Мода','Искусство','Вино'],sport:['Тренажёрный зал','Бег','Плавание','Футбол','Теннис','Йога','Велосипед','Единоборства'],taste:['Шашлык','Суши','Итальянская кухня','Вегетарианская кухня','Рок','Поп','Психоделика','Джаз','Классика','Электронная музыка']};
@@ -624,9 +645,39 @@ function safeRemove(key){try{localStorage.removeItem(key)}catch(e){}}
 function esc(v){return String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function clampN(v,min,max,def){const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):def}
 function clampInt(v,min,max,def){return Math.round(clampN(v,min,max,def))}
-const SHOP_CATALOG={'Автомобиль':900,'Мотоцикл':650,'Вечерний образ':220,'Пентхаус':2400,'VIP-статус':500,'Квартира':1400,'Студия':700,'Кабриолет':1600,'Букет роз':40,'Кофе для двоих':25,'Питомец':350};
-const HOME_TIER={'Студия':1,'Квартира':2,'Пентхаус':3};
-const CAR_TIER={'Мотоцикл':1,'Автомобиль':2,'Кабриолет':3};
+const HOME_TIER={'Студия':1,'Квартира':2,'Дом у моря':3,'Пентхаус':4,'Вилла Velvet':5};
+const CAR_TIER={'Мотоцикл':1,'Автомобиль':2,'Кабриолет':3,'Спорткар Velvet GT':4,'Лимузин Velvet':5};
+const SHOP_CATS=[['gifts','🎁 Подарки'],['cars','🏎 Машины'],['homes','🏠 Недвижимость'],['vip','👑 VIP'],['coins','◆ Монеты']];
+const BOUTIQUE=[
+{id:'coffee',cat:'gifts',icon:'☕',name:'Кофе для двоих',price:25,giftable:true,trust:4,desc:'Тёплый жест без давления: капучино, разговор и улыбка.',effect:'Доверие партнёра до +4'},
+{id:'roses',cat:'gifts',icon:'🌹',name:'Букет роз',price:40,giftable:true,trust:6,desc:'Классика VELVET: бархатные розы вечером у фонтана.',effect:'Доверие партнёра до +6'},
+{id:'chocolate',cat:'gifts',icon:'🍫',name:'Шоколад ручной работы',price:65,giftable:true,trust:7,desc:'Израильские финики, морская соль и тёмный шоколад.',effect:'Доверие партнёра до +7'},
+{id:'knafeh',cat:'gifts',icon:'🍯',name:'Кнафе на двоих',price:80,giftable:true,trust:8,desc:'Тёплый кнафе, фисташки и сладкий вечер в Яффо.',effect:'Доверие партнёра до +8'},
+{id:'perfume',cat:'gifts',icon:'✨',name:'Парфюм Velvet Noir',price:180,giftable:true,trust:10,desc:'Бархат, амбра и ночной город в одном флаконе.',effect:'Доверие партнёра до +10'},
+{id:'look',cat:'gifts',icon:'👔',name:'Вечерний образ',price:220,prestige:25,desc:'Идеальный костюм или платье для ресторана и крыши-лаунжа.',effect:'Prestige +25 · Стиль растёт'},
+{id:'pet',cat:'gifts',icon:'🐾',name:'Питомец',price:350,prestige:20,desc:'Верный друг дома: тепло, уют и разговоры о нём на свидании.',effect:'Prestige +20 · настроение дома'},
+{id:'jewelry',cat:'gifts',icon:'💎',name:'Украшение Champagne',price:450,giftable:true,trust:10,desc:'Тонкое золото шампань и циановый камень. Только тонкий намёк.',effect:'Доверие партнёра до +10'},
+{id:'moto',cat:'cars',icon:'🏍️',name:'Мотоцикл',price:650,prestige:30,desc:'Свобода набережной и ветер Тель-Авива.',effect:'Prestige +30 · отображается в профиле'},
+{id:'car',cat:'cars',icon:'🚗',name:'Автомобиль',price:900,prestige:45,desc:'Элегантный городской автомобиль для вечерних встреч.',effect:'Prestige +45 · отображается в профиле'},
+{id:'cabrio',cat:'cars',icon:'🏎️',name:'Кабриолет',price:1600,prestige:70,desc:'Закат, море и открытая крыша. Чистый VELVET.',effect:'Prestige +70 · отображается в профиле'},
+{id:'gt',cat:'cars',icon:'🔥',name:'Спорткар Velvet GT',price:2900,prestige:110,desc:'Графит, золото и циан. Машина, которую замечают все.',effect:'Prestige +110 · отображается в профиле'},
+{id:'limo',cat:'cars',icon:'👑',name:'Лимузин Velvet',price:5200,prestige:160,desc:'Личный водитель, бархат и город у ваших ног.',effect:'Prestige +160 · максимум статуса'},
+{id:'studio',cat:'homes',icon:'🛋️',name:'Студия',price:700,prestige:35,desc:'Уютная студия в центре: первый дом в городе.',effect:'Prestige +35 · отображается в профиле'},
+{id:'apartment',cat:'homes',icon:'🏙️',name:'Квартира',price:1400,prestige:60,desc:'Светлая квартира с балконом и видом на вечерний город.',effect:'Prestige +60 · отображается в профиле'},
+{id:'seaHouse',cat:'homes',icon:'🌊',name:'Дом у моря',price:2100,prestige:90,desc:'Дом у набережной: бриз, закаты и тишина после города.',effect:'Prestige +90 · отображается в профиле'},
+{id:'penthouse',cat:'homes',icon:'🌃',name:'Пентхаус',price:3200,prestige:130,desc:'Пентхаус над Тель-Авивом: панорама, терраса и бархат.',effect:'Prestige +130 · отображается в профиле'},
+{id:'villa',cat:'homes',icon:'🏰',name:'Вилла Velvet',price:6500,prestige:190,desc:'Частная вилла с садом и бассейном. Легенда города.',effect:'Prestige +190 · максимум статуса'},
+{id:'vip7',cat:'vip',icon:'👑',name:'VIP · 7 дней',price:500,vipDays:7,prestige:40,desc:'VIP-статус на неделю: корона в профиле и рост Prestige.',effect:'VIP 7 дней · Prestige +40 пока активен'},
+{id:'vip30',cat:'vip',icon:'💜',name:'VIP · 30 дней',price:1500,vipDays:30,prestige:80,desc:'VIP-статус на месяц для настоящих жителей VELVET.',effect:'VIP 30 дней · Prestige +80 пока активен'}];
+const DONATE_PACKS=[
+{id:'pack1000',icon:'◆',name:'1 000 монет',coins:1000,ils:'19.90 ₪',desc:'Старт для подарков и первых покупок.'},
+{id:'pack3000',icon:'✦',name:'3 000 монет',coins:3000,ils:'49.90 ₪',desc:'Машина, подарки и красивые вечера.'},
+{id:'pack8000',icon:'💎',name:'8 000 монет',coins:8000,ils:'119 ₪',desc:'Пентхаус, спорткар и максимум VELVET.'},
+{id:'donateVip7',icon:'👑',name:'VIP · 7 дней',vipDays:7,ils:'29.90 ₪',desc:'Корона VIP на неделю.'},
+{id:'donateVip30',icon:'💜',name:'VIP · 30 дней',vipDays:30,ils:'79.90 ₪',desc:'Корона VIP на месяц.'}];
+const SHOP_CATALOG=Object.fromEntries(BOUTIQUE.map(i=>[i.name,i.price]));
+function shopItem(id){return BOUTIQUE.find(i=>i.id===id)||null}
+function assetPrestige(){try{return BOUTIQUE.filter(i=>i.prestige&&state.inventory.includes(i.name)).reduce((a,i)=>a+i.prestige,0)}catch(e){return 0}}
 const DATE_KINDS=['Прогулка','Кафе','Комплимент'];
 // Дневные капы доверия по источнику на партнёра (анти-фарм супер-логики).
 const TRUST_CAPS={chat:20,gift:10,dating:18,compliment:10,loc:12,venue:10,mini:8,plan:3};
@@ -690,6 +741,9 @@ function mergeStates(local,remote){
  out.coins=Math.max(out.coins||0,loc.coins||0);
  out.profile=(loc.profile&&loc.profile.name&&loc.profile.name!=='Гость')?{...(out.profile||{}),...loc.profile}:(out.profile||loc.profile||null);
  out.inventory=[...new Set([...(out.inventory||[]),...(loc.inventory||[])])];
+ out.bag={...(out.bag||{})};Object.entries(loc.bag||{}).forEach(([k,v])=>out.bag[k]=Math.max(out.bag[k]||0,Number(v)||0));
+ const txMap=new Map();[...(out.transactions||[]),...(loc.transactions||[])].forEach(t=>{if(t&&t.id&&!txMap.has(String(t.id)))txMap.set(String(t.id),t)});
+ out.transactions=[...txMap.values()].sort((a,b)=>(a.at||0)-(b.at||0)).slice(-200);
  // Встречи: по id берётся новее по updatedAt/createdAt; отменённая (tombstone) не воскресает от старого снимка.
  const meetMap=new Map();
  [...(out.meetings||[]),...(loc.meetings||[])].forEach(m=>{if(!m||!m.id)return;const prev=meetMap.get(m.id);
@@ -721,7 +775,7 @@ function mergeStates(local,remote){
  out.rp={...a,...richer,level:Math.max(a.level||1,b.level||1),xp:richer.xp||0,daily,
   trophies:[...trophies.values()],visited:{...(a.visited||{}),...(b.visited||{})},
   questsDone:{...(a.questsDone||{}),...(b.questsDone||{})},
-  veilWarnings:Math.max(a.veilWarnings||0,b.veilWarnings||0),
+  veilWarnings:Math.max(a.veilWarnings||0,b.veilWarnings||0),vipUntil:Math.max(a.vipUntil||0,b.vipUntil||0),vip:!!(a.vip||b.vip),
   stats:Object.fromEntries(['chats','gifts','dates','chapters','jobs','events','buys'].map(k=>[k,Math.max((a.stats||{})[k]||0,(b.stats||{})[k]||0)]))};
  return out}
 
@@ -944,14 +998,11 @@ function sendMsg(){const input=document.getElementById('msg');const t=input.valu
   fx('msg');save();
   if(current&&current.id===partner.id){renderChat();renderStory()}},950)}
 
-function gift(){if(!current)return note('Сначала откройте человека в городе.');if(guardBlocked())return;migrate();
- const r=rel(current.id);
- if(trustRoom(r,'gift')<=0)return note('Сегодня '+current.name+' уже получил(а) подарок: доверие от подарков — раз в день на партнёра. Монеты не списаны.');
- if(state.coins<40)return note('Не хватает монет.');
- state.coins-=40;state.rp.stats.gifts++;xp(12);addTrust(r,10,'gift');
- r.chat.push('Вы подарили цветы. '+current.name+' улыбается.');
- save();renderChat();renderStory()}
-
+function gift(){if(!current)return note('Сначала откройте человека в городе.');if(guardBlocked())return;
+ showSection('profile',false);shopTab('gifts');
+ const sel=document.getElementById('giftPartner');if(sel)sel.value=current.id;
+ const n=document.getElementById('shopNote');if(n)n.textContent='🎁 Выберите подарок для '+current.name+': купите в инвентарь, затем нажмите «Подарить» — доверие вырастет.';
+ const box=document.getElementById('shopBox');if(box)box.scrollIntoView({behavior:'smooth',block:'start'})}
 function aiReport(){if(!current)return note('Сначала откройте человека в городе.');if(guardBlocked())return;migrate();
  if(state.coins<80)return note('Не хватает монет.');
  state.coins-=80;
@@ -982,25 +1033,114 @@ function confirmCipher(who){if(!current)return note('Сначала открой
  else exchange();
  save()}
 
-function buy(item,price){migrate();
+/* ===== VELVET BOUTIQUE & DONATE: подтверждение, инвентарь, транзакции, идемпотентность ===== */
+let shopCat='gifts',pendingShop=null,shopBusy=false;
+function txId(prefix){return (prefix||'tx')+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))}
+function addTx(type,title,amount,meta,id){migrate();const tid=String(id||txId(type));
+ if(state.transactions.some(t=>t.id===tid))return false; // идемпотентность: повтор не начисляет/не списывает второй раз
+ state.transactions.push({id:tid,type:String(type).slice(0,30),title:String(title).slice(0,90),amount:clampInt(amount,-999999,999999,0),meta:String(meta||'').slice(0,140),at:Date.now(),balance:state.coins});
+ state.transactions=state.transactions.slice(-200);return true}
+function vipActive(){migrate();return !!(state.rp.vip&&(state.rp.vipUntil>Date.now()||state.inventory.includes('VIP-статус')))}
+function vipText(){if(!vipActive())return 'Обычный';return state.rp.vipUntil>Date.now()?'VIP 👑 до '+new Date(state.rp.vipUntil).toLocaleDateString('ru-RU'):'VIP 👑'}
+function grantVip(days){const base=Math.max(Date.now(),state.rp.vipUntil||0);state.rp.vipUntil=base+days*24*60*60*1000;state.rp.vip=true}
+function shopTab(cat){if(!SHOP_CATS.some(c=>c[0]===cat))return;shopCat=cat;renderShop()}
+function shopOwned(item){return state.inventory.includes(item.name)}
+function shopBlockedReason(item){if(item.giftable)return '';
+ if(shopOwned(item)&&!item.vipDays)return 'Уже ваше';
+ if(HOME_TIER[item.name]&&HOME_TIER[state.rp.home]&&HOME_TIER[item.name]<=HOME_TIER[state.rp.home])return 'Дом не ниже уже есть: '+state.rp.home;
+ if(CAR_TIER[item.name]&&CAR_TIER[state.rp.car]&&CAR_TIER[item.name]<=CAR_TIER[state.rp.car])return 'Транспорт не ниже уже есть: '+state.rp.car;
+ return ''}
+function renderShop(){const grid=document.getElementById('shopGrid');if(!grid)return;migrate();
+ const bal=document.getElementById('shopBalance');
+ if(bal)bal.innerHTML=`<span>Баланс: ◆ ${state.coins}</span><span>🏠 ${esc(state.rp.home)}</span><span>🚗 ${esc(state.rp.car)}</span><span>${vipActive()?'👑 '+esc(vipText()):'Статус: обычный'}</span><span>Prestige: ${prestige().score}</span>`;
+ const tabs=document.getElementById('shopTabs');
+ if(tabs)tabs.innerHTML=SHOP_CATS.map(c=>`<button class="chip ${shopCat===c[0]?'on':''}" onclick="shopTab('${c[0]}')">${c[1]}</button>`).join('');
+ const partnerSel=document.getElementById('giftPartner');
+ if(partnerSel){const cur=partnerSel.value||(current&&current.id)||'';partnerSel.innerHTML=NPCS.map(n=>{const r=boundaryOf(rel(n.id));return `<option value="${n.id}" ${r.intimateBlocked?'disabled':''}>${esc(n.name)} · доверие ${r.trust}/60${r.intimateBlocked?' · ⛔ блок':''}</option>`}).join('');if(cur&&NPCS.some(n=>n.id===cur))partnerSel.value=cur}
+ if(shopCat==='coins'){
+  grid.innerHTML=`<div class="donateNote" style="grid-column:1/-1"><b>💜 Донат VELVET — честно.</b><br>Реальная оплата пока не подключена: деньги не списываются и карта не запрашивается. Пакеты ниже — тестовое начисление для проверки магазина; после подключения оплаты здесь будет настоящий платёж с подтверждением.</div>`+
+   DONATE_PACKS.map(p=>`<article class="shopCard"><div class="shopIcon">${p.icon}</div><h3>${esc(p.name)}</h3><small>${esc(p.desc)}</small><div class="shopMeta">${p.coins?'Монеты: +'+p.coins+' ◆':'VIP: '+p.vipDays+' дней'} · тест, без списания</div><div class="shopPrice">${esc(p.ils)}</div><button class="act" onclick="askDonate('${p.id}')">Получить тестовый пакет</button></article>`).join('');
+ }else{
+  grid.innerHTML=BOUTIQUE.filter(i=>i.cat===shopCat).map(item=>{const blocked=shopBlockedReason(item),qty=(state.bag[item.id]||0),afford=state.coins>=item.price;
+   return `<article class="shopCard ${shopOwned(item)?'owned':''} ${blocked?'locked':''}"><div class="shopIcon">${item.icon}</div><h3>${esc(item.name)}</h3><small>${esc(item.desc)}</small><div class="shopMeta">${esc(item.effect)}${item.giftable&&qty?' · в инвентаре: '+qty:''}</div><div class="shopPrice">${item.price} ◆</div><button class="act" ${blocked?'disabled':''} onclick="askBuy('${item.id}')">${blocked?esc(blocked):afford?'Купить · подтверждение':'Не хватает ◆ · всё равно посмотреть'}</button></article>`}).join('');
+ }
+ const inv=document.getElementById('inventoryBox');
+ if(inv){const gifts=BOUTIQUE.filter(i=>i.giftable&&(state.bag[i.id]||0)>0);
+  const assets=BOUTIQUE.filter(i=>!i.giftable&&shopOwned(i));
+  inv.innerHTML=(gifts.map(i=>`<div class="invCard"><div class="shopIcon">${i.icon}</div><b>${esc(i.name)} × ${state.bag[i.id]}</b><small>${esc(i.effect)}. Подарок уходит из инвентаря, доверие растёт в пределах дневного лимита.</small><button class="act" onclick="askGift('${i.id}')">🎁 Подарить выбранному партнёру</button></div>`).join('')+
+   assets.map(i=>`<div class="invCard"><div class="shopIcon">${i.icon}</div><b>${esc(i.name)}</b><small>${esc(i.effect)} · в профиле и Prestige.</small></div>`).join('')+
+   (vipActive()?`<div class="invCard"><div class="shopIcon">👑</div><b>${esc(vipText())}</b><small>VIP отображается в профиле и поднимает Prestige.</small></div>`:'')+
+   (!gifts.length&&!assets.length&&!vipActive()?'<small>Пока пусто. Купите подарок, машину, дом или VIP выше — всё появится здесь.</small>':''))}
+ const tx=document.getElementById('txBox');
+ if(tx){const rows=(state.transactions||[]).slice(-30).reverse();
+  tx.innerHTML=rows.length?rows.map(t=>`<div class="txRow"><span><b>${esc(t.title)}</b><br><small>${new Date(t.at).toLocaleString('ru-RU')} · ${esc(t.meta||t.type)} · баланс после: ◆ ${t.balance}</small></span><span class="txAmt ${t.amount>0?'plus':t.amount<0?'minus':''}">${t.amount>0?'+':''}${t.amount} ◆</span></div>`).join(''):'<small>Транзакций пока нет. Покупки, подарки и тестовые донат-пакеты появятся здесь.</small>'}
+}
+function openShopModal(icon,title,text,meta,confirmText){document.getElementById('shopModalIcon').textContent=icon;
+ document.getElementById('shopModalTitle').textContent=title;document.getElementById('shopModalText').textContent=text;
+ document.getElementById('shopModalMeta').innerHTML=meta;const b=document.getElementById('shopModalConfirm');b.textContent=confirmText;b.disabled=false;
+ document.getElementById('shopModal').classList.add('show')}
+function closeShopModal(){pendingShop=null;shopBusy=false;document.getElementById('shopModal').classList.remove('show')}
+function askBuy(id){migrate();const item=shopItem(id);if(!item)return;const blocked=shopBlockedReason(item);
+ const noteEl=document.getElementById('shopNote');if(blocked){if(noteEl)noteEl.textContent=blocked+'.';return}
+ pendingShop={kind:'buy',itemId:id,token:txId('buy')};
+ openShopModal(item.icon,'Купить: '+item.name,item.desc+' '+item.effect+'.',
+  `Цена: <b>${item.price} ◆</b><br>Баланс сейчас: ◆ ${state.coins}<br>Баланс после: ◆ ${state.coins-item.price}${state.coins<item.price?'<br><b>Не хватает монет.</b> Заработайте работой, заданиями или тестовым пакетом во вкладке «Монеты».':''}`,
+  state.coins>=item.price?'Подтвердить покупку':'Не хватает монет')}
+function askDonate(id){migrate();const pack=DONATE_PACKS.find(p=>p.id===id);if(!pack)return;
+ pendingShop={kind:'donate',packId:id,token:txId('donate')};
+ openShopModal(pack.icon,'Тестовый пакет: '+pack.name,pack.desc+' Реальная оплата не подключена: деньги не списываются, карта не запрашивается.',
+  `Цена после подключения оплаты: <b>${esc(pack.ils)}</b><br>Сейчас: <b>тестовое начисление, 0 ₪</b><br>${pack.coins?'Начислится: +'+pack.coins+' ◆':'VIP продлится на '+pack.vipDays+' дней'}<br>Баланс сейчас: ◆ ${state.coins}`,
+  'Подтвердить тестовое начисление')}
+function askGift(id){migrate();const item=shopItem(id);if(!item||!item.giftable)return;
+ const sel=document.getElementById('giftPartner');const partner=NPCS.find(n=>n.id===(sel&&sel.value))||current;
  const noteEl=document.getElementById('shopNote');
- if(price!==undefined&&(!Number.isFinite(Number(price))||Number(price)<0)){if(noteEl)noteEl.textContent='Недопустимая цена.';return}
- const catalogPrice=SHOP_CATALOG[item]; // цена только из каталога, аргумент onclick не доверяется
- if(catalogPrice===undefined){if(noteEl)noteEl.textContent='Такого товара в бутике нет: '+item;return}
- const owned=state.inventory.includes(item);
- const consumable=item==='Букет роз'||item==='Кофе для двоих';
- if(owned&&!consumable){if(noteEl)noteEl.textContent='Уже ваше: '+item+'. Дубли не продаются.';return}
- if(HOME_TIER[item]&&HOME_TIER[state.rp.home]&&HOME_TIER[item]<=HOME_TIER[state.rp.home]){if(noteEl)noteEl.textContent='У вас уже дом не ниже: '+state.rp.home+'. Даунгрейд не продаётся.';return}
- if(CAR_TIER[item]&&CAR_TIER[state.rp.car]&&CAR_TIER[item]<=CAR_TIER[state.rp.car]){if(noteEl)noteEl.textContent='У вас уже транспорт не ниже: '+state.rp.car+'. Даунгрейд не продаётся.';return}
- if(item==='VIP-статус'&&state.rp.vip){if(noteEl)noteEl.textContent='VIP-статус уже активен.';return}
- if(state.coins<catalogPrice){if(noteEl)noteEl.textContent='Не хватает монет для: '+item+' (нужно '+catalogPrice+' ◆)';return}
- state.coins-=catalogPrice;state.inventory.push(item);state.rp.stats.buys++;xp(15);
- if(HOME_TIER[item])state.rp.home=item;
- if(CAR_TIER[item])state.rp.car=item;
- if(item==='VIP-статус')state.rp.vip=true;
- renderRP();
- if(noteEl)noteEl.textContent='Готово: '+item+'. Баланс: '+state.coins+' ◆';
- save()}
+ if(!partner){if(noteEl)noteEl.textContent='Сначала выберите партнёра для подарка.';return}
+ if((state.bag[id]||0)<=0){if(noteEl)noteEl.textContent='В инвентаре нет: '+item.name+'. Купите подарок выше.';return}
+ const r=boundaryOf(rel(partner.id));
+ if(r.intimateBlocked){if(noteEl)noteEl.textContent='⛔ '+partner.name+' заблокировал(а) чат и отношения после предупреждений 3/3. Подарок отправить нельзя.';return}
+ pendingShop={kind:'gift',itemId:id,partnerId:partner.id,token:txId('gift')};
+ openShopModal(item.icon,'Подарить: '+item.name,partner.name+' получит подарок в чат истории. '+item.effect+' (дневной лимит доверия от подарков сохраняется).',
+  `Партнёр: <b>${esc(partner.name)}</b><br>Доверие сейчас: ${r.trust}/60<br>В инвентаре: ${state.bag[id]} шт. → останется ${state.bag[id]-1}`,
+  '🎁 Подтвердить подарок')}
+function confirmShopAction(){if(!pendingShop||shopBusy)return;shopBusy=true;
+ const btn=document.getElementById('shopModalConfirm');if(btn)btn.disabled=true;
+ const action=pendingShop,noteEl=document.getElementById('shopNote');migrate();
+ try{
+  if(action.kind==='buy'){const item=shopItem(action.itemId);if(!item)throw new Error('Товар не найден.');
+   const blocked=shopBlockedReason(item);if(blocked)throw new Error(blocked+'.');
+   if(state.coins<item.price)throw new Error('Не хватает монет: нужно '+item.price+' ◆, баланс ◆ '+state.coins+'.');
+   if(state.transactions.some(t=>t.id===action.token))throw new Error('Эта покупка уже выполнена. Повторное списание отменено.');
+   state.coins-=item.price;
+   if(item.giftable)state.bag[item.id]=(state.bag[item.id]||0)+1;
+   else if(!state.inventory.includes(item.name))state.inventory.push(item.name);
+   if(HOME_TIER[item.name])state.rp.home=item.name;
+   if(CAR_TIER[item.name])state.rp.car=item.name;
+   if(item.vipDays)grantVip(item.vipDays);
+   state.rp.stats.buys++;xp(15);
+   addTx('buy','Покупка: '+item.name,-item.price,item.giftable?'Подарок добавлен в инвентарь':item.effect,action.token);
+   fx('buy');if(noteEl)noteEl.textContent='✅ Куплено: '+item.name+'. Баланс: ◆ '+state.coins+(item.giftable?'. Теперь подарите его из инвентаря ниже.':'. Отображается в профиле и Prestige.')}
+  else if(action.kind==='donate'){const pack=DONATE_PACKS.find(p=>p.id===action.packId);if(!pack)throw new Error('Пакет не найден.');
+   if(state.transactions.some(t=>t.id===action.token))throw new Error('Этот пакет уже начислен. Повтор отменён.');
+   if(pack.coins)state.coins+=pack.coins;
+   if(pack.vipDays)grantVip(pack.vipDays);
+   addTx('donate-test','Тестовый донат: '+pack.name,pack.coins||0,'Оплата не подключена · списано 0 ₪ · цена после подключения '+pack.ils,action.token);
+   fx('reward');if(noteEl)noteEl.textContent='✅ Тестовый пакет начислен: '+pack.name+'. Деньги не списывались, оплата пока не подключена. Баланс: ◆ '+state.coins}
+  else if(action.kind==='gift'){const item=shopItem(action.itemId),partner=NPCS.find(n=>n.id===action.partnerId);
+   if(!item||!partner)throw new Error('Подарок или партнёр не найден.');
+   if((state.bag[item.id]||0)<=0)throw new Error('В инвентаре больше нет: '+item.name+'.');
+   const r=boundaryOf(rel(partner.id));
+   if(r.intimateBlocked)throw new Error('⛔ '+partner.name+' заблокировал(а) отношения. Подарок не отправлен и остался в инвентаре.');
+   if(state.transactions.some(t=>t.id===action.token))throw new Error('Этот подарок уже отправлен. Повтор отменён.');
+   state.bag[item.id]--;if(state.bag[item.id]<=0)delete state.bag[item.id];
+   const gained=addTrust(r,item.trust||6,'gift');state.rp.stats.gifts++;xp(12);
+   r.chat.push('🎁 Вы подарили: '+item.icon+' '+item.name+'. '+partner.name+' улыбается: «Спасибо. Это очень красиво и с уважением».'+(gained>0?' Доверие +'+gained+'.':' Дневной лимит доверия от подарков уже достигнут, но жест запомнился.'));
+   remember(partner.id,{kind:'подарок: '+item.name});
+   addTx('gift','Подарок: '+item.name+' → '+partner.name,0,'Доверие +'+gained+' · из инвентаря',action.token);
+   fx('date');if(noteEl)noteEl.textContent='🎁 Подарок отправлен: '+item.name+' → '+partner.name+'. Доверие +'+gained+', сейчас '+r.trust+'/60.'}
+ }catch(e){if(noteEl)noteEl.textContent=e.message;closeShopModal();renderShop();return}
+ closeShopModal();save();renderRP();renderShop();if(current)renderStory()}
+function buy(item,price){const found=BOUTIQUE.find(i=>i.name===item);if(found)askBuy(found.id)}
+
 function note(t){document.getElementById('notice').textContent=t}
 
 // ===== VELVET FX: звук и вибрация (опционально, по умолчанию выкл) =====
@@ -1120,6 +1260,11 @@ function migrate(){
  if(!state.rel||typeof state.rel!=='object'||Array.isArray(state.rel))state.rel={};
  if(!Array.isArray(state.inventory))state.inventory=[];
  state.inventory=[...new Set(state.inventory.filter(x=>typeof x==='string').map(x=>x.slice(0,60)))];
+ if(!state.bag||typeof state.bag!=='object'||Array.isArray(state.bag))state.bag={};
+ Object.keys(state.bag).forEach(k=>{if(!shopItem(k)||!shopItem(k).giftable)delete state.bag[k];else state.bag[k]=clampInt(state.bag[k],0,999,0);if(state.bag[k]<=0)delete state.bag[k]});
+ if(!state.legacyBagMigrated){state.legacyBagMigrated=true;['Букет роз','Кофе для двоих'].forEach(name=>{const it=BOUTIQUE.find(i=>i.name===name);if(it&&state.inventory.includes(name)){state.bag[it.id]=(state.bag[it.id]||0)+1;state.inventory=state.inventory.filter(x=>x!==name)}})}
+ if(!Array.isArray(state.transactions))state.transactions=[];
+ state.transactions=[...new Map(state.transactions.filter(t=>t&&typeof t==='object'&&t.id).map(t=>[String(t.id),{id:String(t.id).slice(0,90),type:String(t.type||'').slice(0,30),title:String(t.title||'').slice(0,90),amount:clampInt(t.amount,-999999,999999,0),meta:String(t.meta||'').slice(0,140),at:clampN(t.at,0,9e15,Date.now()),balance:clampInt(t.balance,0,999999,state.coins)}])).values()].sort((a,b)=>a.at-b.at).slice(-200);
  if(state.profile!==null&&state.profile!==undefined){
   if(typeof state.profile!=='object'||Array.isArray(state.profile))state.profile=null;
   else{const p=state.profile;
@@ -1131,7 +1276,7 @@ function migrate(){
  const rp=state.rp;
  rp.level=clampInt(rp.level,1,999,1);rp.xp=clampInt(rp.xp,0,99999,0);
  rp.energy=clampInt(rp.energy,0,100,100);rp.mood=clampInt(rp.mood,0,100,70);rp.rep=clampInt(rp.rep,0,999,50);
- rp.vip=!!rp.vip||state.inventory.includes('VIP-статус');
+ rp.vipUntil=clampN(rp.vipUntil,0,9e15,0);rp.vip=!!rp.vip||state.inventory.includes('VIP-статус')||rp.vipUntil>Date.now();if(rp.vipUntil&&rp.vipUntil<=Date.now()&&!state.inventory.includes('VIP-статус'))rp.vip=false;
  rp.home=typeof rp.home==='string'?rp.home:'Нет дома';rp.car=typeof rp.car==='string'?rp.car:'Нет машины';
  // Дом/машина — максимум тира из инвентаря и текущего, даунгрейд невозможен.
  state.inventory.forEach(i=>{if(HOME_TIER[i]&&(HOME_TIER[i]>(HOME_TIER[rp.home]||0)))rp.home=i;
@@ -1188,12 +1333,12 @@ function rpNote(t){const e=document.getElementById('rpNote');if(e)e.textContent=
 function dailyProg(k,n=1){const d=state.rp.daily;d.prog[k]=(d.prog[k]||0)+n}
 const DAILY=[['chat','Написать 3 сообщения',3,60],['date','Сходить на 1 свидание',1,90],['job','Выполнить 1 дело/работу',1,80],['chapter','Пройти 1 главу истории',1,120]];
 function renderRP(){migrate();const r=state.rp;
- document.getElementById('stats').innerHTML=[['Уровень',r.level+' · XP '+r.xp+'/'+(r.level*100)],['Энергия',r.energy+'⚡'],['Настроение',r.mood+'%'],['Репутация',r.rep],['Дом',r.home],['Машина',r.car],['Статус',r.vip?'VIP 👑':'Обычный'],['Монеты',state.coins+' ◆']].map(x=>`<div><small>${esc(x[0])}</small><br><b>${esc(x[1])}</b></div>`).join('');
+ document.getElementById('stats').innerHTML=[['Уровень',r.level+' · XP '+r.xp+'/'+(r.level*100)],['Энергия',r.energy+'⚡'],['Настроение',r.mood+'%'],['Репутация',r.rep],['Дом',r.home],['Машина',r.car],['Статус',vipText()],['Монеты',state.coins+' ◆']].map(x=>`<div><small>${esc(x[0])}</small><br><b>${esc(x[1])}</b></div>`).join('');
  document.getElementById('jobs').innerHTML=JOBS.map((j,i)=>`<button class="chip" onclick="doJob(${i})">${j[0]}<br><b>${j[1]>0?'-'+j[1]+'⚡':'+'+(-j[1])+'⚡'} · +${j[2]}◆ · +${j[3]}XP</b></button>`).join('');
  document.getElementById('daily').innerHTML=DAILY.map(d=>{const pr=Math.min(d[2],state.rp.daily.prog[d[0]]||0),done=state.rp.daily.done[d[0]];return `<div class="quest"><span>${d[1]}<br><small>${pr}/${d[2]} · награда ${d[3]}◆</small></span><button class="act" ${done||pr<d[2]?'disabled':''} onclick="claimDaily('${d[0]}')">${done?'Получено':'Забрать'}</button></div>`}).join('');
  document.getElementById('events').innerHTML=EVENTS.map((e,i)=>`<button class="chip" onclick="doEvent(${i})">${e[0]}<br><small>${e[1]}</small><br><b>-${e[2]}⚡ · +${e[3]}XP</b></button>`).join('');
  const ach=[['Первый разговор',r.stats.chats>=1],['Романтик',r.stats.gifts>=3],['Глава истории',r.stats.chapters>=1],['История пройдена',Object.values(state.rel).some(x=>x.chapter>=3)],['Владелец дома',r.home!=='Нет дома'],['На колёсах',r.car!=='Нет машины'],['VIP',r.vip],['Уровень 5',r.level>=5]];
- const earned=ach.filter(a=>a[1]),nextAch=ach.filter(a=>!a[1]).slice(0,2);document.getElementById('achieve').innerHTML=earned.map(a=>`<span class="chip on" style="display:inline-block;margin:4px">${ICON('trophy','icSm')} ${a[0]}</span>`).join('')+nextAch.map(a=>`<span class="chip" style="display:inline-block;margin:4px;opacity:.78">Следующее: ${a[0]}</span>`).join('');try{renderGemini();renderTrophies();renderFx();renderSections()}catch(e){}}
+ const earned=ach.filter(a=>a[1]),nextAch=ach.filter(a=>!a[1]).slice(0,2);document.getElementById('achieve').innerHTML=earned.map(a=>`<span class="chip on" style="display:inline-block;margin:4px">${ICON('trophy','icSm')} ${a[0]}</span>`).join('')+nextAch.map(a=>`<span class="chip" style="display:inline-block;margin:4px;opacity:.78">Следующее: ${a[0]}</span>`).join('');try{renderGemini();renderTrophies();renderFx();renderSections();renderShop()}catch(e){}}
 function needEnergy(n){migrate();n=clampInt(n,0,100,0);if(state.rp.energy<n){rpNote('Не хватает энергии ⚡. Отдохните дома или подождите — энергия восстанавливается +1⚡ за 5 минут.');return false}if(state.rp.energy>=100)state.rp.energyAt=Date.now();state.rp.energy-=n;return true}
 
 function doJob(i){migrate();const j=JOBS[i];if(!j)return;
@@ -1276,7 +1421,7 @@ function dossierStats(){migrate();const p=state.profile||{},r=state.rp;const has
  Надёжность:clamp(50+r.stats.chapters*6+(has('Надёжный')?16:0)+(has('Спокойный')?8:0))}}
 function archetype(st){const top=Object.entries(st).sort((a,b)=>b[1]-a[1])[0][0];
  return {Харизма:'Неоновый магнит',Эмпатия:'Тёплое сердце',Стиль:'Бархатный эстет',Амбиции:'Городской стратег',Юмор:'Лёгкий искромёт',Надёжность:'Тихая гавань'}[top]+' · сильнейшая черта: '+top}
-function prestige(){migrate();const r=state.rp;const score=r.level*20+r.rep+(r.vip?80:0)+(r.home!=='Нет дома'?40:0)+(r.car!=='Нет машины'?30:0)+r.stats.chapters*15;
+function prestige(){migrate();const r=state.rp;const score=r.level*20+r.rep+(vipActive()?80:0)+assetPrestige()+r.stats.chapters*15;
  const tiers=[[0,'Bronze Guest'],[160,'Silver Resident'],[300,'Gold Velvet'],[480,'Velvet Elite'],[700,'Legend of the Veil']];
  let cur=tiers[0],next=null;tiers.forEach((t,i)=>{if(score>=t[0]){cur=t;next=tiers[i+1]||null}});
  return {score,cur,next}}
