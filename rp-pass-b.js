@@ -31,7 +31,9 @@ function ceremonyState(r, now) {
   const stage = reasons.length ? 'locked'
     : (r.cipherYou && r.cipherPartner) ? 'both'
     : r.cipherYou ? 'you' : r.cipherPartner ? 'partner' : 'ready';
-  const stamp = v => (Number.isFinite(v) && v > 0 ? v : 0);
+  // Штамп из будущего не рисует истечение через годы: как в
+  // applyCeremonyExpiry, согласие живёт максимум 72ч от сейчас.
+  const stamp = v => (Number.isFinite(v) && v > 0 ? Math.min(v, now) : 0);
   const expiresAt = Math.min(
     r.cipherYou && stamp(r.cipherYouAt) ? stamp(r.cipherYouAt) + CIPHER_TTL_MS : Infinity,
     r.cipherPartner && stamp(r.cipherPartnerAt) ? stamp(r.cipherPartnerAt) + CIPHER_TTL_MS : Infinity);
@@ -114,6 +116,7 @@ function eventWindow(idx, ctx) {
 /* ISO-неделя игрового дня и ротация недельных заданий (3 из пула 6). */
 function weekKey(dateStr) {
   const d = new Date(String(dateStr) + 'T12:00:00Z');
+  if (!Number.isFinite(d.getTime())) return '';
   const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day + 3);
   const first = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
   const fday = (first.getUTCDay() + 6) % 7; first.setUTCDate(first.getUTCDate() - fday + 3);
@@ -149,7 +152,8 @@ function weeklyQuests(wk) {
 function weatherEntryFor(client, at, now, weathers, hour) {
   // Штамп из будущего не считается вечно свежим; битые temp/code — не погода.
   if (!client || !at || at > now + 5 * 60 * 1000 || now - at > 90 * 60 * 1000) return null;
-  if (!Number.isFinite(client.temp) || !Number.isFinite(client.code)) return null;
+  if (!Number.isFinite(client.temp) || client.temp < -60 || client.temp > 60
+      || !Number.isInteger(client.code) || client.code < 0 || client.code > 99) return null;
   const pick = (name, text) => { const w = (weathers || []).find(x => x.name === name);
     return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text }) : null; };
   const code = client.code;
@@ -244,6 +248,38 @@ const TOPIC_LINES = {
   nadia: { coffee: 'Кнафе ещё тёплый, кофе с кардамоном — в старом Акко так встречают своих. Ты уже почти свой.',
     sea: 'Море в Акко утром, стены старого города и тишина. Тепло здесь передаётся по наследству.',
     work: 'Готовлю с утра для людей, вечером — театр и музыка. Искренность важнее красивых слов.' } };
+/* v1.48: темы питомцев и семьи — свой голос у каждого, в согласии с анкетой
+   (pets в NPCS): у кого кот — про кота, у кого нет — честно про это. */
+const TOPIC_EXTRA = {
+  masha: { pets: 'Мой кот считает эскизы своими подушками. Животные дома — это тепло, которое не надо рисовать.',
+    family: 'Семья у меня шумная и тёплая: пятничный ужин, споры о кино и мама, которая всегда права про еду.' },
+  noa: { pets: 'Питомца пока нет — смены в больнице не оставляют времени. Но чужих собак на набережной глажу с разрешения хозяев.',
+    family: 'Родители в Холоне, шабат у них — мой якорь. Семья здесь держит крепче любых планов.' },
+  david: { pets: 'Животных дома нет: график не позволяет. Но у сестры пёс, и он считает меня своим человеком.',
+    family: 'Семья — мой совет директоров и мой дом одновременно. Пятница у родителей не обсуждается.' },
+  sofia: { pets: 'Моя кошка позирует лучше моделей и портит кадры с достоинством. Дома без неё было бы пусто.',
+    family: 'Мама в Герцлии кормит весь дом и половину улицы. Я от неё — и про свет, и про тепло.' },
+  itay: { pets: 'Мой пёс ждёт у двери кухни и знает расписание ужинов лучше меня. Лучший дегустатор, честно.',
+    family: 'Семейная пятница у нас — святое: мама командует, я готовлю, все спорят и смеются.' },
+  lena: { pets: 'Кот спит на чертежах именно там, где важный узел. Архитектор в доме он, а не я.',
+    family: 'Родители научили: дом — это люди внутри. Поэтому я так люблю старые дома с историей.' },
+  yael: { pets: 'Дома кот и собака — маленький парламент. Утром море, вечером они делят диван и меня.',
+    family: 'Семья в Бат-Яме рядом: мама, брат и обеды, где все всё про всех знают и всё равно любят.' },
+  alex: { pets: 'Кот лежит на клавиатуре и «помогает» писать код. Баг или фича — решаем вместе.',
+    family: 'Родители приехали со мной подростком и построили здесь дом с нуля. Горжусь ими каждый день.' },
+  omar: { pets: 'Своего питомца пока нет, но коты старого Яффо знают меня по имени. Однажды заведу своего — с характером.',
+    family: 'Семья в Яффо большая: дед, кофе с кардамоном и истории, которые я теперь рассказываю гостям.' },
+  boris: { pets: 'Собака встаёт со мной на рассвете и едет на рыбалку. Надёжнее многих людей, честно.',
+    family: 'Семья для меня — слово и дело: пятница дома, шашлык, свои рядом. Так и живу.' },
+  tali: { pets: 'Питомца пока нет — смены и волонтёрство. Но у родителей дома всегда кто-то мурлычет у двери.',
+    family: 'Семья у нас большая и тёплая: кофе жарят при гостях, и никто не уходит голодным или чужим.' },
+  camille: { pets: 'Животных в Хайфе пока нет: я между винодельнями. Но соседский кот уже считает мой балкон своим.',
+    family: 'Семья во Франции, и я скучаю. Израиль стал домом, а звонки маме в пятницу — моим ритуалом.' },
+  ron: { pets: 'Питомца нет, но в школе есть аквариум, за который я отвечаю. Тишина и порядок — как я люблю.',
+    family: 'Родители в Иерусалиме, ужин в пятницу и разговоры до ночи. Старые камни и свои люди.' },
+  nadia: { pets: 'Моя кошка спит у тёплой печи и проверяет кнафе взглядом. Дома пахнет кардамоном и уютом.',
+    family: 'Семья в Акко — это большой стол, тёплый кнафе и мама, которая учила: корми от сердца.' } };
+Object.keys(TOPIC_EXTRA).forEach(id => { if (TOPIC_LINES[id]) Object.assign(TOPIC_LINES[id], TOPIC_EXTRA[id]); });
 const EXCHANGED_LINES = {
   masha: 'Теперь по-настоящему: фонтан, эскизник и ты в кадре. Публичное место, закат — я уже рисую этот вечер.',
   noa: 'Спокойно и по-настоящему: прогулка у моря в Холоне, кофе после. Расскажи близким, куда идёшь, — я сделаю так же.',
@@ -266,7 +302,7 @@ const JEALOUSY_LINES = [
 
 const api = { CIPHER_TTL_MS, DATE_CAPS, trustNeed, ceremonyState, applyCeremonyExpiry,
   jealousyDecay, shabbatState, eventWindow, weekKey, weeklyQuests, weatherEntryFor,
-  dateCapCheck, miniSuppress, epilogueText, TOPIC_LINES, EXCHANGED_LINES };
+  dateCapCheck, miniSuppress, epilogueText, TOPIC_LINES, TOPIC_EXTRA, EXCHANGED_LINES };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.VELVET_RP_B = api;
 if (typeof document === 'undefined') return;
@@ -562,6 +598,8 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       if (/кофе|кафе|есть|голод|вкусн|хумус|шакшук|кнафе/.test(low)) line = topics.coffee;
       else if (/море|набережн|закат|пляж|медуз/.test(low)) line = topics.sea;
       else if (/работ|бизнес|деньги|устал|смен|дедлайн/.test(low)) line = topics.work;
+      else if (/кот(?:а|у|ом|е|ы|ов)?(?![а-яё])|кошк|собак|животн|питом|пёс|пес(?![а-яё])/.test(low)) line = topics.pets;
+      else if (/семь|родител|мам[аеуы]|пап[аеуы]|брат|сестр/.test(low)) line = topics.family;
       else if (/погод|жар|холодно|дожд|хамсин|мазган/.test(low)) {
         const w = weatherNow();
         line = 'У нас сейчас: ' + w.name.toLowerCase() + ', ' + w.temp + '°. ' +
@@ -731,6 +769,10 @@ root.velvetClaimWeekly = function (id) {
 };
 function renderWeeklyAndAchievements() {
   if (!state.profile) return;
+  // Скрытый профиль не пересобираем на каждый save() в чате/городе:
+  // при входе в профиль renderRP ядра + эта обёртка дадут свежий блок.
+  const rpBox = el('rpBox');
+  if (rpBox && rpBox.classList && rpBox.classList.contains('sectionOff')) return;
   const w = ensureWeekly();
   const qBox = el('quests');
   if (qBox) {
@@ -752,7 +794,10 @@ function renderWeeklyAndAchievements() {
       ['Ветка доведена до конца', rels.some(r => rpPath(r).filter(p => p.i === 3).length >= 2)],
       ['Три финала историй', rels.filter(r => r.chapter >= 3).length >= 3],
       ['Весь город · 8 локаций', Object.keys(state.rp.visited || {}).length >= 8],
-      ['Неделя в городе · 3 задания', (w.totalDone || 0) >= 3]];
+      ['Неделя в городе · 3 задания', (w.totalDone || 0) >= 3],
+      ['Три церемонии города', rels.filter(r => r.exchanged).length >= 3],
+      ['Городской романтик · 10 свиданий', ((state.rp.stats || {}).dates || 0) >= 10],
+      ['Доверие 85 · золотая высота', rels.some(r => (r.trust || 0) >= 85)]];
     appendOnce(aBox, 'achieve-extra', extra.filter(a => a[1]).map(a =>
       '<span class="chip on" style="display:inline-block;margin:4px">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join(''));
   }

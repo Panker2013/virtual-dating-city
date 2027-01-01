@@ -1,9 +1,9 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// COORDINATOR (v1.47): bump to 'velvet-v51-max' TOGETHER with APP_VERSION/
+// COORDINATOR (v1.48): bump to 'velvet-v52-max' TOGETHER with APP_VERSION/
 // APP_BUILD in index.html at merge — not alone here, or version sync tests and
 // the in-app build label diverge. Any sw.js byte change already triggers the
-// update check; the bump is what purges v50 runtime assets on activate.
-const VERSION = 'velvet-v51-max';
+// update check; the bump is what purges v51 runtime assets on activate.
+const VERSION = 'velvet-v52-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.

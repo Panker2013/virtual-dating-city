@@ -107,7 +107,7 @@
   banner.setAttribute('role', 'dialog');
   banner.setAttribute('aria-label', 'Установить приложение VELVET');banner.setAttribute('aria-hidden','true');banner.inert=true;
   banner.innerHTML =
-    '<div class="row"><img src="icons/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async">' +
+    '<div class="row"><img src="/icons/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async">' +
     '<div><b>VELVET</b><p>Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.</p></div></div>' +
     '<div class="btns"><button class="primary" id="velvetInstallBtn">Установить приложение</button>' +
     '<button id="velvetNotifyBtn">Включить уведомления</button>' +
@@ -220,7 +220,7 @@
   function notify(title, body) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
-    var opts = { body: body, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'velvet', vibrate: [80, 40, 80] };
+    var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: 'velvet', vibrate: [80, 40, 80] };
     if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
     else { try { new Notification(title, opts); } catch (e) {} }
   }
@@ -281,7 +281,11 @@
         : 'Уведомления VELVET запрещены в настройках браузера. Разрешите уведомления для этого сайта в настройках сайта (значок замка/настроек в адресной строке) и нажмите колокольчик снова.');
       return;
     }
+    var doneOnce = false;
     var done = function (perm) {
+      // Браузеры с callback+promise зовут done дважды: второй раз не
+      // шлём повторное уведомление и не гоняем subscribePush параллельно.
+      if (doneOnce) return; doneOnce = true;
       updateBell();
       if (perm === 'granted') {
         subscribePush();
