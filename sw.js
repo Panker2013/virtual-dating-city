@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v2';
+const VERSION = 'velvet-v3-israel';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [
@@ -8,6 +8,7 @@ const PRECACHE = [
   '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
+  '/assets/locations/promenade.webp','/assets/locations/jaffa.webp','/assets/locations/market.webp','/assets/locations/cafe.webp','/assets/locations/restaurant.webp','/assets/locations/rooftop.webp','/assets/locations/park.webp','/assets/locations/cinema.webp',
   '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp', '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp', '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp', '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'
 ];
 
