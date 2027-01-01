@@ -37,7 +37,9 @@ vm.runInContext([
   extractConst('TRUST_CAPS'),
   extractFn('trustDayOf'), extractFn('trustRoom'), extractFn('addTrust'),
   'const COIN_START=600,COIN_CAP=999999,LEDGER_MAX=300;',
+  extractConst('CLAIM_ID_RE'),
   extractFn('ledgerBalance'), extractFn('ensureLedger'),
+  extractFn('claimSeen'), extractFn('claimRemember'),
   extractFn('grantCoins'), extractFn('spendCoins'),
   extractFn('ledgerSide'), extractFn('mergeLedger'),
 ].join('\n'), ctx);
@@ -139,6 +141,41 @@ t('trust caps: chat/gift/sealed cannot farm past daily cap', () => {
   assert.equal(r.trust, 0);
 });
 
+t('trust: unknown source is fail-closed, salon sources capped', () => {
+  const r = { trust: 0 };
+  assert.equal(ctx.addTrust(r, 50, 'made-up-source'), 0);
+  assert.equal(ctx.addTrust(r, 3, 'plus-one'), 3);
+  assert.equal(ctx.addTrust(r, 3, 'plus-one'), 0);
+  assert.equal(ctx.addTrust(r, 2, 'spotlight'), 2);
+  assert.equal(ctx.addTrust(r, 9, 'morning-note'), 3);
+  assert.equal(r.trust, 8);
+});
+
+t('claim tombstone: folded-out claim id cannot be re-claimed', () => {
+  fresh();
+  assert.equal(ctx.grantCoins(8000, 'pack', 'donate-test-2027-01-01'), 8000);
+  // Simulate LEDGER_MAX folding: the tx row leaves the journal entirely.
+  ctx.state.transactions = ctx.state.transactions.filter(x => x.id !== 'donate-test-2027-01-01');
+  assert.equal(ctx.grantCoins(8000, 'pack', 'donate-test-2027-01-01'), 0);
+  assert.equal(ctx.state.coins, 8600);
+});
+
+t('merge: claim tombstones union across snapshots', () => {
+  const a = { coins: 600, transactions: [], claimIds: ['quest-q6'] };
+  const b = { coins: 600, transactions: [
+    { id: 'daily-2027-01-01-chat', amount: 60, at: 5 }], claimIds: ['donate-test-2027-01-01'] };
+  const m = ctx.mergeLedger(a, b);
+  for (const id of ['quest-q6', 'donate-test-2027-01-01', 'daily-2027-01-01-chat'])
+    assert(m.claimIds.includes(id), `missing tombstone ${id}`);
+});
+
+t('spend replay with same token charges once', () => {
+  fresh(1000);
+  assert.equal(ctx.spendCoins(250, 'buy', 'buy-token-1'), true);
+  assert.equal(ctx.spendCoins(250, 'buy', 'buy-token-1'), false);
+  assert.equal(ctx.state.coins, 750);
+});
+
 // ---- static integrity checks on the shipped files ----
 t('no direct coin mutation outside ledger/migrate/merge', () => {
   assert(!/state\.coins\s*\+=/.test(html), 'state.coins += found');
@@ -150,7 +187,7 @@ t('exchanged invariant enforced in migrate and merge', () => {
 });
 t('inventory whitelist and rel NPC whitelist in migrate', () => {
   assert(html.includes('invWhitelist'));
-  assert(html.includes('if(!NPCS.some(n=>n.id===k))delete state.rel[k]'));
+  assert(html.includes('if(!npcIds.has(k)'));
 });
 t('deterministic claim ids wired at call sites', () => {
   for (const id of ["'daily-'+today()+'-'+k", "'quest-'+id", "'trophy-'+id",
@@ -169,6 +206,45 @@ t('supabase: RPCs, RLS, revokes, guards present', () => {
 t('supabase: catalog prices mirror client boutique', () => {
   for (const [id, price] of [['coffee',25],['roses',40],['villa',6500],['vip30',1500],['limo',5200]])
     assert(sql.includes(`when '${id}' then ${price}`), `price mismatch ${id}`);
+});
+t('supabase: full boutique catalog mirrored, no client-set prices', () => {
+  const items = [...html.matchAll(/\{id:'([a-zA-Z0-9]+)',cat:'[a-z]+',icon:'[a-z-]+',name:'[^']+',price:(\d+)/g)];
+  assert(items.length >= 20, `boutique parse found ${items.length}`);
+  for (const [, id, price] of items)
+    assert(sql.includes(`when '${id}' then ${price}`), `catalog mismatch ${id}=${price}`);
+  // venueOrder/buy must ignore caller-supplied price, catalog is authority.
+  assert(html.includes('let catalogPrice=menuItem[1]'));
+  assert(html.includes("function buy(item,price){const found=BOUTIQUE.find(i=>i.name===item);if(found)askBuy(found.id)}"));
+});
+t('supabase: npc whitelist mirrors client NPCS exactly', () => {
+  const npcBlock = html.slice(html.indexOf('const NPCS=['), html.indexOf('const CHAPTERS='));
+  const ids = [...npcBlock.matchAll(/\{id:'([a-z]+)'/g)].map(m => m[1]);
+  assert(ids.length >= 8, `npc parse found ${ids.length}`);
+  const fn = sql.slice(sql.indexOf('velvet_npc_exists'), sql.indexOf('velvet_npc_exists') + 400);
+  for (const id of ids) assert(fn.includes(`'${id}'`), `npc ${id} missing in sql whitelist`);
+});
+t('supabase: hardened guards, bag, gift/chapter/cipher RPCs', () => {
+  for (const needle of ['velvet_bag', 'velvet_trust_caps', 'velvet_gift',
+    'velvet_chapter_complete', 'velvet_cipher_confirm', 'velvet_rel_ensure',
+    'velvet_guard_profile', 'coins do not match ledger', 'wallet full',
+    'already owned', 'tier not higher than owned', 'relationship must start from zero',
+    "x-velvet-device", 'revoke insert, update, delete on public.relationships',
+    "parts[1] in ('Набережная'", 'ПОРЯДОК ПРИМЕНЕНИЯ'])
+    assert(sql.includes(needle), `missing ${needle}`);
+  // Trophy claim must not accept arbitrary loc/kind/npc via regex anymore.
+  assert(!sql.includes("'^trophy:[^|]"), 'trophy regex farm hole is back');
+});
+t('sw.js: light precache, no audio cache, bounded runtime', () => {
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const precache = sw.slice(sw.indexOf('const PRECACHE'), sw.indexOf('];', sw.indexOf('const PRECACHE')));
+  assert(!precache.includes('velvet-hero') && !precache.includes('velvet-texture'),
+    'heavy images back in precache');
+  assert(sw.includes("endsWith('.mp3')") && sw.includes('RUNTIME_MAX'));
+});
+t('sync is debounced, local save stays instant', () => {
+  assert(html.includes('function scheduleSync()'));
+  assert(html.includes('scheduleSync()}'));
+  assert(html.includes("window.addEventListener('pagehide',flushSync)"));
 });
 
 console.log(`\n${passed}/${passed} economy tests passed`);
@@ -191,7 +267,11 @@ console.log(`\n${passed}/${passed} economy tests passed`);
     extractConst('HOME_TIER'), extractConst('CAR_TIER'), extractConst('TRUST_CAPS'),
     extractFn('shopItem'),
     'const COIN_START=600,COIN_CAP=999999,LEDGER_MAX=300;',
-    extractFn('ledgerBalance'), extractFn('ensureLedger'), extractFn('migrate'),
+    extractConst('CLAIM_ID_RE'),
+    extractFn('ledgerBalance'), extractFn('ensureLedger'), extractFn('foundingSerial'),
+    extractFn('salonHash'), extractFn('validSalonDate'), extractFn('normPersonName'),
+    extractFn('isSelfPlusOne'), extractFn('plusOneCode'), extractFn('morningNoteInfo'),
+    'const authUser=()=>null;', extractFn('migrate'),
   ].join('\n'), ctx2);
 
   ctx2.state = {
@@ -201,12 +281,20 @@ console.log(`\n${passed}/${passed} economy tests passed`);
     transactions: [{ id: 'buy-1', type: 'spend', title: 'x', amount: -40, at: 5, balance: 560 }],
     profile: { name: 'Тест', age: 12, skin: 'red;}</style><script>', hairColor: '#3a2415', outfit: '#101827' },
     rel: {
-      masha: { trust: 500, chapter: 9, exchanged: true, cipherYou: false, cipherPartner: false, chat: [] },
+      masha: { trust: 500, chapter: 9, exchanged: true, cipherYou: false, cipherPartner: false, chat: [],
+               trustDay: { date: '2027-01-01', chat: 999, evil: 50, '__proto__': 1 } },
       noa: { trust: 80, chapter: 3, exchanged: true, cipherYou: true, cipherPartner: true, chat: [] },
       '__proto__': { trust: 100, chapter: 3, exchanged: true },
       hacker: { trust: 100, chapter: 3, exchanged: true },
     },
-    rp: { vipUntil: 9e15, daily: { date: '2027-01-01', done: { chat: true, evil: true }, prog: { chat: 3, evil: 9 } },
+    meetings: [
+      { id: 'm1', personId: 'masha', status: 'назначена' },
+      { id: 'm2', personId: 'hacker', status: 'назначена' },
+      'garbage', null],
+    music: { volume: 5, zones: { bar: { current: null, queue: [], history: [] },
+             evil: { current: null, queue: [{ id: 'x' }], history: [] } } },
+    claimIds: ['quest-q6', 'evil-id', 42, 'daily-2027-01-01-chat'],
+    rp: { vipUntil: 9e15, daily: { date: '2027-01-01', done: { chat: true, evil: true }, prog: { chat: 3, event: 1, evil: 9 } },
           questsDone: { q0: true, q99: true }, visited: { 'Кафе': true, 'Narnia': true } },
   };
   ctx2.migrate();
@@ -220,6 +308,14 @@ console.log(`\n${passed}/${passed} economy tests passed`);
   assert.equal(st.profile.age, 18); assert.equal(st.profile.skin, '#f2c9a4');
   assert(st.rp.vipUntil <= Date.now() + 366 * 864e5 + 1000, 'vipUntil clamped');
   assert(!('evil' in st.rp.daily.done) && !('q99' in st.rp.questsDone) && !('Narnia' in st.rp.visited));
+  assert.equal(st.rp.daily.prog.event, 1, 'daily event progress survives migrate');
+  assert.equal(st.meetings.length, 1); assert.equal(st.meetings[0].personId, 'masha');
+  assert(!('evil' in st.music.zones)); assert.equal(st.music.volume, 1);
+  assert(!('evil' in st.rel.masha.trustDay)); assert.equal(st.rel.masha.trustDay.chat, 999);
+  assert.deepEqual([...st.claimIds].sort(), ['daily-2027-01-01-chat', 'quest-q6']);
+  // Non-object rel entry for a real NPC is dropped, not left to crash rel().
+  st.rel.noa = 'garbage'; ctx2.migrate();
+  assert(!('noa' in st.rel));
   // Ledger opening absorbs legacy balance exactly once; second migrate is stable.
   const coinsAfterFirst = st.coins;
   ctx2.migrate();
