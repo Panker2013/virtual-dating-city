@@ -707,6 +707,57 @@ header img{clip-path:inset(6% round 24%)}
 @media(prefers-reduced-motion:reduce){.miniDisc{animation:none}}
 .miniMain{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.chatMode #miniPlayer{bottom:calc(14px + env(safe-area-inset-bottom))}
+
+/* ===== VELVET ELITE PASS 2: новые панели (keycard/salon/music) в бренд, 360px, перф =====
+   Графит + бархат-текстура + шампань; циан только live/совместимость/фокус/typing/update.
+   Радиусы 24 панели / 16 карточки; анимации только transform/opacity. */
+.keycard,.salonCard,.musicNow,.rendezvousCard,.coldCard,.ritualCard{border-radius:24px}
+.spotCard,.noteCard,.passCard,.archiveBox,.musicOrder,.txRow,.mechanic{border-radius:16px}
+.keycard{background-image:radial-gradient(520px 240px at 90% 0%,rgba(196,77,143,.20),transparent 60%),linear-gradient(145deg,rgba(36,17,38,.90),rgba(11,12,20,.92) 58%,rgba(42,14,36,.90)),url('assets/velvet-texture.webp');background-size:auto,auto,cover;background-position:center}
+.salonCard{background-image:radial-gradient(520px 240px at 85% 0%,rgba(232,200,122,.14),transparent 62%),linear-gradient(150deg,rgba(92,23,71,.72),rgba(16,12,22,.90)),url('assets/velvet-texture.webp');background-size:auto,auto,cover;background-position:center}
+.musicNow,.musicCard{background-image:radial-gradient(420px 220px at 12% 0%,rgba(92,23,71,.50),transparent 70%),linear-gradient(180deg,rgba(29,22,36,.90),rgba(14,11,19,.94)),url('assets/velvet-texture.webp');background-size:auto,auto,cover;background-position:center}
+.spotCard,.noteCard,.passCard,.archiveBox{background-image:linear-gradient(150deg,rgba(92,23,71,.40),rgba(16,12,22,.88)),url('assets/velvet-texture.webp');background-size:auto,cover;background-position:center}
+#miniPlayer{border-radius:24px;background-image:linear-gradient(180deg,rgba(29,22,36,.96),rgba(11,9,16,.97)),url('assets/velvet-texture.webp');background-size:auto,cover;background-position:center;width:min(744px,calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+#miniPlayer .act{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.archiveBox summary{color:var(--champagne);min-height:44px;display:flex;align-items:center}
+.rsvpList span{border-color:var(--line-soft);background:rgba(92,23,71,.28);color:#f6ead0;display:inline-flex;align-items:center;min-height:36px}
+.coldCard h3{color:#f3d68b}
+.passCode{color:#f3d68b}.keyHint{color:#cdbf9f}.salonCount small{font-size:12px}
+.salonCount div{display:flex;flex-direction:column;justify-content:center;min-height:76px}
+.musicGenre,.musicWhen{color:#d8cbb2}.musicNote{color:#f0d9a0}
+.musicTabs .chip{flex-direction:row;align-items:center;justify-content:center;min-height:52px}
+.musicGrid{align-items:stretch}.musicCard{height:100%}.musicCard button{min-height:52px}
+.musicOrder .act{min-height:48px}
+.musicVol{min-height:44px}.musicVol input{height:44px;width:min(110px,38vw);padding:0;border:0;background:transparent;box-shadow:none}
+.musicDisc{background:repeating-radial-gradient(circle at 50% 50%,#17111f 0 3px,#0d0a14 3px 6px),radial-gradient(circle,#2a1030 0 30%,#0a0a12 31% 100%)}
+.icDisc{width:38px;height:38px;stroke-width:1.3;color:var(--champagne)}
+.miniDisc{width:44px;height:44px;background:repeating-radial-gradient(circle at 50% 50%,#17111f 0 2px,#0d0a14 2px 4px)}
+.icMiniDisc{width:20px;height:20px;color:var(--champagne)}
+/* прогресс: scaleX вместо width (нет layout на каждом кадре); остальные бары без width-анимации */
+.musicProgress i{width:100%;transform-origin:left center;transition:transform .9s linear;background:linear-gradient(90deg,#7a2a5e,#c44d8f,var(--champagne))}
+.progress i,.meter i{transition:none}
+/* переходы только transform/opacity */
+button.act,.cta,.chip{transition:transform .12s}
+.card{transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.velvetNav button{transition:transform .12s}
+input,select,textarea{transition:none}
+.storyChoice{transition:transform .25s}
+/* header 360px: логотип+версия+монеты+аккаунт+звук+колокольчик без crush/overflow, tap 44 сохранён */
+@media(max-width:400px){
+ header{gap:4px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}
+ header b{font-size:14px;letter-spacing:.08em}
+ #versionPill{padding:0 7px;font-size:10px}
+ header span{padding:6px 7px;font-size:12px}
+ header .acct{max-width:60px;font-size:11px;padding:0 6px}
+}
+@media(max-width:340px){#versionPill{display:none}}
+/* nav 7 вкладок на 360px: «Рестораны» целиком, без клиппинга */
+@media(max-width:400px){
+ .velvetNav{padding-left:calc(4px + env(safe-area-inset-left));padding-right:calc(4px + env(safe-area-inset-right));gap:1px}
+ .velvetNav button,.velvetNav button span{font-size:9px;letter-spacing:-.02em}
+ .velvetNav .icNav{width:19px;height:19px}
+}
+@media(prefers-reduced-motion:reduce){.musicProgress i{transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -746,13 +797,16 @@ body.chatMode #miniPlayer{bottom:calc(14px + env(safe-area-inset-bottom))}
 <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5 13.8 10 20.5 12 13.8 14 12 20.5 10.2 14 3.5 12 10.2 10z"/></symbol>
 <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M16.5 7.5l2.8 2.8M13.8 10.2l2.2 2.2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7"/></symbol>
 </defs></svg>
 
 <div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.21</div></div>
 <header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.21</button><span id="clockPill" aria-label="Время в Иерусалиме"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()"><svg class="ic icCta" aria-hidden="true"><use href="#i-bolt"></use></svg>Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p>
-<div class="heroNav"><button onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Создать персонажа</button><button onclick="showSection('auth')">✦ Вход / регистрация</button></div></section>
+<div class="heroNav"><button onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Создать персонажа</button><button onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button></div></section>
 <section class="glass authCard" id="authBox" data-velvet-section="auth"><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Гостевой прогресс, трофеи и XP при регистрации объединяются с аккаунтом и не теряются.</small>
 <div id="authGuest">
 <div class="authTabs"><button class="chip on" id="tabLogin" onclick="authTab('login')">Вход</button><button class="chip" id="tabRegister" onclick="authTab('register')">Регистрация</button><button class="chip" id="tabReset" onclick="authTab('reset')">Пароль</button></div>
@@ -949,9 +1003,10 @@ function shopItem(id){return BOUTIQUE.find(i=>i.id===id)||null}
 function assetPrestige(){try{return BOUTIQUE.filter(i=>i.prestige&&state.inventory.includes(i.name)).reduce((a,i)=>a+i.prestige,0)}catch(e){return 0}}
 const DATE_KINDS=['Прогулка','Кафе','Комплимент'];
 // Дневные капы доверия по источнику на партнёра (анти-фарм супер-логики).
-const TRUST_CAPS={chat:20,gift:10,dating:18,compliment:10,loc:12,venue:10,mini:8,plan:3,sealed:8};
+const TRUST_CAPS={chat:20,gift:10,dating:18,compliment:10,loc:12,venue:10,mini:8,plan:3,sealed:8,'plus-one':3,spotlight:2,'morning-note':3};
 function trustDayOf(r){const d=today();if(!r.trustDay||typeof r.trustDay!=='object'||r.trustDay.date!==d)r.trustDay={date:d};return r.trustDay}
-function trustRoom(r,source){const cap=TRUST_CAPS[source];if(cap===undefined)return 100;return Math.max(0,cap-(trustDayOf(r)[source]||0))}
+// Неизвестный источник доверия = 0 (fail-closed): новый источник обязан явно попасть в TRUST_CAPS.
+function trustRoom(r,source){const cap=TRUST_CAPS[source];if(cap===undefined)return 0;return Math.max(0,cap-(trustDayOf(r)[source]||0))}
 function addTrust(r,amount,source){amount=clampN(amount,-100,100,0);if(amount<=0){r.trust=clampN((r.trust||0)+amount,0,100,0);return amount}
  const allowed=Math.min(amount,trustRoom(r,source));const before=r.trust||0;
  r.trust=clampN(before+allowed,0,100,0);const real=r.trust-before;
@@ -967,12 +1022,21 @@ function ensureLedger(){if(!Array.isArray(state.transactions))state.transactions
   const rest=state.transactions.reduce((a,t)=>a+(Number(t.amount)||0),0);
   state.transactions.unshift({id:'opening-v2',type:'opening',title:'Начальный баланс',amount:clampInt(clampInt(state.coins,0,COIN_CAP,COIN_START)-COIN_START-rest,-COIN_CAP,COIN_CAP,0),meta:'',at:0,balance:clampInt(state.coins,0,COIN_CAP,COIN_START),through:0})}
  return state.transactions}
+// Детерминированные claim-id живут дольше журнала: при сворачивании LEDGER_MAX
+// запись уходит в opening, а «надгробие» в state.claimIds не даёт забрать
+// награду второй раз в тот же день (donate/daily/mini/ritual) или вообще (quest/trophy).
+const CLAIM_ID_RE=/^(daily-|quest-|trophy-|ritual-|donate-test-|mini-)/;
+function claimSeen(tid){return Array.isArray(state.claimIds)&&state.claimIds.includes(tid)}
+function claimRemember(tid){if(!CLAIM_ID_RE.test(tid))return;
+ if(!Array.isArray(state.claimIds))state.claimIds=[];
+ if(!state.claimIds.includes(tid))state.claimIds.push(tid)}
 function grantCoins(amount,title,id,type,meta){migrate();amount=clampInt(amount,-COIN_CAP,COIN_CAP,0);if(!amount)return 0;
  ensureLedger();const tid=String(id||txId(amount>0?'grant':'spend')).slice(0,90);
- if(state.transactions.some(t=>t.id===tid))return 0; // идемпотентность: повторный claim/тап не начисляет второй раз
+ if(state.transactions.some(t=>t.id===tid)||claimSeen(tid))return 0; // идемпотентность: повторный claim/тап не начисляет второй раз
  const before=clampInt(state.coins,0,COIN_CAP,COIN_START);
  state.coins=clampInt(before+amount,0,COIN_CAP,before);const real=state.coins-before;
  if(!real)return 0;
+ claimRemember(tid);
  state.transactions.push({id:tid,type:String(type||(amount>0?'grant':'spend')).slice(0,30),title:String(title||'Монеты').slice(0,90),amount:real,meta:String(meta||'').slice(0,140),at:Date.now(),balance:state.coins});
  return real}
 function spendCoins(amount,title,id,meta){migrate();amount=clampInt(amount,0,COIN_CAP,0);
@@ -993,7 +1057,9 @@ function mergeLedger(a,b){const sides=[ledgerSide(a),ledgerSide(b)];
   if(through&&t.at>0&&t.at<=through)return; // уже свёрнуто в opening — не считать второй раз
   if(!map.has(t.id))map.set(t.id,t)}));
  const transactions=[...map.values()].sort((x,y)=>x.at-y.at);
- return{transactions,coins:ledgerBalance(transactions)}}
+ const claimIds=[...new Set([...(Array.isArray(a&&a.claimIds)?a.claimIds:[]),...(Array.isArray(b&&b.claimIds)?b.claimIds:[]),
+  ...transactions.map(t=>t.id).filter(id=>CLAIM_ID_RE.test(id))])];
+ return{transactions,coins:ledgerBalance(transactions),claimIds}}
 let state=(()=>{const a=safeParse('velvet-auth',null);const k=a&&a.user&&a.user.id?'velvet-state-'+a.user.id:'velvet-state';const v=safeParse(k,null)||safeParse('velvet-state',null);return (v&&typeof v==='object'&&!Array.isArray(v))?v:null})()||{coins:600,profile:null,rel:{},inventory:[]};
 let current=null;
 let typingFor=null; // placeholder «печатает…» живёт только в UI, не в state
@@ -1032,20 +1098,27 @@ function save(){try{migrate()}catch(e){}state.updatedAt=Date.now();
   if(!safeSet(stateKey(),JSON.stringify(state))){trim(10);safeSet(stateKey(),JSON.stringify(state))}}
  try{renderRP()}catch(e){}
  const c=document.getElementById('coins');if(c)c.textContent='◆ '+state.coins;
- sync()}
+ scheduleSync()}
 function authHeaders(extra){const t=authSession&&authSession.access_token;const u=authUser();return{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+(t||window.SUPABASE_ANON_KEY),'x-velvet-device':u?'user:'+u.id:deviceId,...(extra||{})}}
 async function sync(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;const u=authUser();const row={device_id:u?'user:'+u.id:deviceId,state,updated_at:new Date().toISOString()};if(u)row.user_id=u.id;
- try{let r=await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)});
-  if(!r.ok&&u){delete row.user_id;await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)})}
+ try{let r=await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',keepalive:true,headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)});
+  if(!r.ok&&u){delete row.user_id;await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',keepalive:true,headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)})}
   if(u&&state.profile&&state.profile.ownerId===u.id)syncProfileRow(u);
  }catch(e){}}
+// save() зовётся на каждый тап/сообщение: сеть дебаунсим (trailing 1.2с),
+// локальная запись при этом мгновенная. Сворачивание/закрытие — flush сразу.
+let syncTimer=0;
+function scheduleSync(){if(syncTimer)return;syncTimer=setTimeout(()=>{syncTimer=0;sync()},1200)}
+function flushSync(){if(!syncTimer)return;clearTimeout(syncTimer);syncTimer=0;sync()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});
+window.addEventListener('pagehide',flushSync);
 async function syncProfileRow(u){try{const p=state.profile;const row={user_id:u.id,device_id:'user:'+u.id,name:p.name||'Гость',gender:p.gender,age:p.age,height:p.height,body:p.body,skin:p.skin,hair_style:p.hair,hair_color:p.hairColor,outfit_color:p.outfit,style:p.style,profession:p.profession,city:p.city,district:p.district,languages:p.languages||[],lifestyle:p.lifestyle||[],sport:p.sport||[],traits:p.traits||[],interests:p.interests||[],pets:p.pets,goal:p.goal,about:p.about,coins:state.coins,updated_at:new Date().toISOString()};
  await fetch(window.SUPABASE_URL+'/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body:JSON.stringify(row)})}catch(e){}}
 
 function mergeStates(local,remote){
  // Гость + досье / локальное + сервер: трофеи, XP, отношения и инвентарь никогда не теряются.
  const out=JSON.parse(JSON.stringify(remote||{}));const loc=JSON.parse(JSON.stringify(local||{}));
- const mergedLedger=mergeLedger(out,loc);out.transactions=mergedLedger.transactions;out.coins=mergedLedger.coins;
+ const mergedLedger=mergeLedger(out,loc);out.transactions=mergedLedger.transactions;out.coins=mergedLedger.coins;out.claimIds=mergedLedger.claimIds;
  out.updatedAt=Math.max(Number(out.updatedAt)||0,Number(loc.updatedAt)||0);
  out.profile=(loc.profile&&loc.profile.name&&loc.profile.name!=='Гость')?{...(out.profile||{}),...loc.profile}:(out.profile||loc.profile||null);
  out.inventory=[...new Set([...(out.inventory||[]),...(loc.inventory||[])])];
@@ -1186,7 +1259,7 @@ function compatWhy(n){if(!state.profile)return 'Создайте персона�
  const sharedL=(n.languages||[]).filter(x=>(p.languages||[]).includes(x));if(sharedL.length)why.push('общий язык: '+sharedL.join(', ').toLowerCase());
  if(p.goal&&n.goal===p.goal)why.push('одна цель: '+String(p.goal).toLowerCase());
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())why.push('один город: '+n.city);
- return why.length?'Почему '+compat(n)+'%: '+why.join(' · ')+'.':'Совместимость '+compat(n)+'%: миры разные — история покажет, станет ли это искрой.'}
+ return (why.length?'Почему '+compat(n)+'%: '+why.join(' · ')+'.':'Совместимость '+compat(n)+'%: миры разные — история покажет, станет ли это искрой.')+' '+compatBreakdown(n)}
 function renderLocTabs(){document.getElementById('locTabs').innerHTML=Object.keys(LOCATIONS).map(k=>`<button class="chip tab ${k===curLoc?'on':''}" data-loc="${k}" onclick="setLoc('${k}')">${k}</button>`).join('')}
 function renderLocPanel(){const L=LOCATIONS[curLoc];document.getElementById('locPanel').innerHTML=`<div class="locHero"><img src="${L.img}" alt="${L.place}" width="896" height="672" loading="lazy" decoding="async"><div class="shade"></div><div class="locInfo"><span class="hebrew" dir="rtl">${L.he}</span><h3>${L.place}</h3><small>${L.desc}<br><b>${L.vibe}</b></small></div></div><div class="menu locMenu">${L.menu.map((m,i)=>`<button class="act" onclick="locAct(${i})">${m[0]}<br><span class="price">${m[1]?m[1]+' ₪':'Бесплатно'}</span></button>`).join('')}</div><p><small id="locNote"></small></p>`}
 
@@ -1230,8 +1303,10 @@ function renderStory(){if(!current)return;const r=boundaryOf(rel(current.id));
  btn.disabled=r.exchanged||!unlocked(r)||r.intimateBlocked;
  btn.textContent=r.exchanged?'Контакты открыты ✓':r.intimateBlocked?'Заблокировано · 3/3':unlocked(r)?'Обменяться контактами':'Контакты закрыты';
  if(r.intimateBlocked){document.getElementById('story').innerHTML='<p><b>⛔ История закрыта партнёром.</b> Предупреждения о границах 3/3: чат и отношения заблокированы.</p>';return}
- if(r.chapter>=3){const recap=(r.memory&&Array.isArray(r.memory.choices)&&r.memory.choices.length)?'<br><small>Ваш путь: '+r.memory.choices.map(c=>esc(c)).join(' → ')+'. '+esc(current.name)+' всё помнит.</small>':'';document.getElementById('story').innerHTML='<p><b>История завершена.</b> '+(r.exchanged?'Контакты открыты по взаимному согласию.':unlocked(r)?'Теперь можно пройти Mutual Cipher и открыть контакты.':'Доверия пока мало — пообщайтесь и сделайте подарок.')+recap+'</p>';return}
- const ch=CHAPTERS[r.chapter];const voice=chapterVoice(current.id,r.chapter);document.getElementById('story').innerHTML=`<p><b>${ch.title}</b><br><small>${esc(voice?voice[0]:ch.text)}</small></p>`+ch.choices.map((c,i)=>`<button class="act storyChoice" onclick="choose(${i})">${c[0]}<span class="choiceMeta">Доверие +${c[1]} · Ревность +${i===1?8:2} · Энергия −8⚡ · Опыт +35XP</span></button>`).join('')}
+ if(r.chapter>=3){const end=rpEnding(r);const recap=rpRecap(r)?'<br><small>Ваш путь: '+esc(rpRecap(r))+'. '+esc(current.name)+' всё помнит.</small>':'';
+  document.getElementById('story').innerHTML='<p><b>История завершена · финал «'+esc(end.title)+'».</b><br><small>'+esc(end.desc)+'</small><br><small>'+esc(RP_FINALE[current.id]||'')+'</small><br>'+(r.exchanged?'Контакты открыты по взаимному согласию.':unlocked(r)?'Теперь можно пройти Mutual Cipher и открыть контакты.':'Доверия пока мало — пообщайтесь и сделайте подарок.')+recap+'</p>';return}
+ const ch=CHAPTERS[r.chapter];const voice=chapterVoice(current.id,r.chapter);const echo=rpEcho(current,r);const pathSoFar=rpRecap(r);
+ document.getElementById('story').innerHTML=`<p><b>${ch.title}</b>${echo?'<br><small>✦ '+esc(echo)+'</small>':''}<br><small>${esc(voice?voice[0]:ch.text)}</small>${pathSoFar?'<br><small>Ваш путь: '+esc(pathSoFar)+'</small>':''}</p>`+ch.choices.map((c,i)=>`<button class="act storyChoice" onclick="choose(${i})">${c[0]}<span class="choiceMeta">${RP_TAG_LABEL[RP_TAGS[r.chapter][i]]} · Доверие +${c[1]} · Ревность +${i===1?8:2} · Энергия −8⚡ · Опыт +35XP · выбор изменит следующую сцену</span></button>`).join('')}
 
 function choose(i){if(!current)return note('Сначала откройте человека в городе.');if(guardBlocked())return;migrate();
  const r=rel(current.id);
@@ -1242,8 +1317,10 @@ function choose(i){if(!current)return note('Сначала откройте че
  r.trust=Math.min(100,r.trust+ch.choices[i][1]);r.jealousy=Math.min(100,(r.jealousy||0)+(i===1?8:2));r.chapter++;
  state.rp.stats.chapters++;dailyProg('chapter');xp(35);fx('chapter');
  r.memory=r.memory||{};r.memory.choices=[...(Array.isArray(r.memory.choices)?r.memory.choices:[]),ch.choices[i][0]].slice(-3);r.memory.lastChoice=ch.choices[i][0];r.memory.lastSeenAt=Date.now();
- r.chat.push('✦ Глава '+(r.chapter)+' из 3 · ваш выбор: '+ch.choices[i][0]+'.');
+ rpRecordChoice(r,r.chapter-1,i);
+ r.chat.push('✦ Глава '+(r.chapter)+' из 3 · ваш выбор: '+ch.choices[i][0]+' ('+RP_TAG_LABEL[RP_TAGS[r.chapter-1][i]]+'). '+(r.chapter<3?'Этот выбор изменит следующую сцену.':''));
  r.chat.push(current.name+': '+((voice&&voice[i+1])||'Мне нравится, как развивается наша история.'));
+ if(r.chapter>=3){const end=rpEnding(r);r.chat.push('✦ Финал истории: «'+end.title+'». '+end.desc);r.chat.push(current.name+': '+(RP_FINALE[current.id]||'Наша история получилась настоящей.'))}
  save();renderStory();renderChat()}
 
 function renderChat(){if(!current)return;const r=rel(current.id);
@@ -1379,10 +1456,10 @@ function exchange(){if(!current)return note('Сначала откройте ч�
  if(!unlocked(r)){note('🔒 Церемония недоступна: сначала 3 главы истории и доверие 60. Сейчас глава '+Math.min(r.chapter+1,3)+'/3, доверие '+r.trust+'/60.');renderStory();return}
  if(!r.cipher)r.cipher=Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
  r.cipherPartnerId=current.id;
- const recap=(r.memory&&Array.isArray(r.memory.choices)&&r.memory.choices.length)?'Ваш путь вместе: '+r.memory.choices.map(c=>esc(String(c).toLowerCase())).join(' → ')+'. ':'';
+ const recap=rpRecap(r)?'Ваш путь вместе: '+esc(rpRecap(r))+'. ':'';
  const place=r.memory&&r.memory.loc?'Последнее место, где вас помнит город: «'+esc(r.memory.loc)+'». ':'';
  const voice=PERSONA[current.id]&&PERSONA[current.id].cipher?'<br><b>'+esc(current.name)+':</b> «'+esc(PERSONA[current.id].cipher)+'»':'';
- document.getElementById('cipherBox').innerHTML=`<div class="lock"><h2>✦ Mutual Cipher · Церемония согласия</h2><small>Три главы пройдены, доверие ${r.trust}/60. ${recap}${place}Теперь — только взаимное согласие: каждый подтверждает свободно, без давления. Оба нажали — вуаль снимается, и контакты открываются навсегда.${voice}</small><div class="cipher">${esc(r.cipher)}</div><div class="row"><button class="act" onclick="confirmCipher('you')">${r.cipherYou?'✅ Вы подтвердили':'Подтверждаю · я согласен(на)'}</button><button class="act" onclick="confirmCipher('partner')">${r.cipherPartner?'✅ '+current.name+' подтвердил(а)':current.name+' подтверждает'}</button></div><small>Передумать можно до второго подтверждения — согласие должно быть настоящим.</small></div>`;save()}
+ document.getElementById('cipherBox').innerHTML=`<div class="lock"><h2>✦ Mutual Cipher · Церемония согласия</h2><small>Три главы пройдены, доверие ${r.trust}/60. ${recap}${place}Теперь — только взаимное согласие: каждый подтверждает свободно, без давления. Оба нажали — вуаль снимается, и контакты открываются навсегда.${voice}</small>${cipherVows(current,r)}<div class="cipher">${esc(r.cipher)}</div><div class="row"><button class="act" onclick="confirmCipher('you')">${r.cipherYou?'✅ Вы подтвердили':'Подтверждаю · я согласен(на)'}</button><button class="act" onclick="confirmCipher('partner')">${r.cipherPartner?'✅ '+current.name+' подтвердил(а)':current.name+' подтверждает'}</button></div><small>Передумать можно до второго подтверждения — согласие должно быть настоящим.</small></div>`;save()}
 
 function confirmCipher(who){if(!current)return note('Сначала откройте человека в городе.');
  if(who!=='you'&&who!=='partner')return;
@@ -1396,9 +1473,9 @@ function confirmCipher(who){if(!current)return note('Сначала открой
  if(who==='you')r.cipherYou=true;else r.cipherPartner=true;
  if(r.cipherYou&&r.cipherPartner){r.exchanged=true;r.exchangedAt=Date.now();
   const voice=PERSONA[current.id]&&PERSONA[current.id].cipher?PERSONA[current.id].cipher:'Я согласен(на). По-настоящему.';
-  r.chat.push('✦ Mutual Cipher завершена по взаимному согласию. Контакты открыты навсегда.');
+  r.chat.push('✦ Mutual Cipher завершена по взаимному согласию. Контакты открыты навсегда. Финал вашей истории: «'+rpEnding(r).title+'».');
   r.chat.push(current.name+': '+voice+' Теперь можно по-настоящему: выбери публичное место — набережная, Cafe HaBalcon или Beit HaTahina. Я приду.');
-  document.getElementById('cipherBox').innerHTML='<div class="lock">'+ICON('unlock','icSm')+'<b>Mutual Cipher завершена.</b> '+esc(current.name)+': «'+esc(voice)+'»<br>Контакты открыты по взаимному согласию — навсегда. Первая настоящая встреча — в безопасном публичном месте: Cafe HaBalcon, набережная или Beit HaTahina. Расскажите близким, куда идёте.</div>';
+  document.getElementById('cipherBox').innerHTML='<div class="lock">'+ICON('unlock','icSm')+'<b>Mutual Cipher завершена · финал «'+esc(rpEnding(r).title)+'».</b> '+esc(current.name)+': «'+esc(voice)+'»<br><small>'+esc(RP_FINALE[current.id]||'')+'</small><br>Контакты открыты по взаимному согласию — навсегда. Первая настоящая встреча — в безопасном публичном месте: Cafe HaBalcon, набережная или Beit HaTahina. Расскажите близким, куда идёте.</div>';
   note('Контакты открыты. Встреча — только в публичном месте.');renderStory();renderChat()}
  else if(who==='partner'){r.chat.push(current.name+': Я подтверждаю. Теперь твоё слово — свободно и без спешки.');renderChat();exchange()}
  else if(who==='you'){r.chat.push('✦ Вы подтвердили Mutual Cipher. Слово за '+current.name+' — согласие должно быть взаимным.');renderChat();exchange()}
@@ -1408,9 +1485,13 @@ function confirmCipher(who){if(!current)return note('Сначала открой
 /* ===== VELVET BOUTIQUE & DONATE: подтверждение, инвентарь, транзакции, идемпотентность ===== */
 let shopCat='gifts',pendingShop=null,shopBusy=false;
 function txId(prefix){return (prefix||'tx')+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))}
-function addTx(type,title,amount,meta,id){migrate();const tid=String(id||txId(type));
- if(state.transactions.some(t=>t.id===tid))return false; // идемпотентность: повтор не начисляет/не списывает второй раз
- state.transactions.push({id:tid,type:String(type).slice(0,30),title:String(title).slice(0,90),amount:clampInt(amount,-999999,999999,0),meta:String(meta||'').slice(0,140),at:Date.now(),balance:state.coins});
+// addTx — только нулевые записи (подарок/VIP-пакет): монеты двигают лишь grant/spend,
+// иначе баланс журнала и state.coins разойдутся до следующего migrate().
+function addTx(type,title,amount,meta,id){migrate();const tid=String(id||txId(type)).slice(0,90);
+ if(clampInt(amount,-999999,999999,0)!==0)return false;
+ if(state.transactions.some(t=>t.id===tid)||claimSeen(tid))return false; // идемпотентность: повтор не начисляет/не списывает второй раз
+ claimRemember(tid);
+ state.transactions.push({id:tid,type:String(type).slice(0,30),title:String(title).slice(0,90),amount:0,meta:String(meta||'').slice(0,140),at:Date.now(),balance:state.coins});
  return true}
 function vipActive(){migrate();return !!(state.rp.vip&&(state.rp.vipUntil>Date.now()||state.inventory.includes('VIP-статус')))}
 function vipText(){if(!vipActive())return 'Обычный';return state.rp.vipUntil>Date.now()?'VIP до '+new Date(state.rp.vipUntil).toLocaleDateString('ru-RU'):'VIP'}
@@ -1512,9 +1593,9 @@ function confirmShopAction(){if(!pendingShop||shopBusy)return;shopBusy=true;
   else if(action.kind==='donate'){const pack=DONATE_PACKS.find(p=>p.id===action.packId);if(!pack)throw new Error('Пакет не найден.');
    // Анти-фарм: тестовое начисление — один пакет в день суммарно, id детерминирован по дате.
    const donateId='donate-test-'+today();
-   if(state.transactions.some(t=>t.id===donateId))throw new Error('Тестовый пакет сегодня уже получен. Следующий — завтра; монеты также дают работа, задания и квесты.');
+   if(state.transactions.some(t=>t.id===donateId)||claimSeen(donateId))throw new Error('Тестовый пакет сегодня уже получен. Следующий — завтра; монеты также дают работа, задания и квесты.');
    if(pack.coins){if(!grantCoins(pack.coins,'Членство VELVET (тест): '+pack.name,donateId,'donate-test','Оплата не подключена · списано 0 ₪ · цена после подключения '+pack.ils))throw new Error('Этот пакет уже начислен. Повтор отменён.')}
-   else addTx('donate-test','Членство VELVET (тест): '+pack.name,0,'Оплата не подключена · списано 0 ₪ · цена после подключения '+pack.ils,donateId);
+   else if(!addTx('donate-test','Членство VELVET (тест): '+pack.name,0,'Оплата не подключена · списано 0 ₪ · цена после подключения '+pack.ils,donateId))throw new Error('Этот пакет уже начислен. Повтор отменён.');
    if(pack.vipDays)grantVip(pack.vipDays);
    fx('reward');if(noteEl)noteEl.textContent='✅ Членство оформлено (тест): '+pack.name+'. Деньги не списывались, оплата пока не подключена. Баланс: ◆ '+state.coins+purchaseNotice('membership',pack)}
   else if(action.kind==='music'){confirmMusicOrder(action)}
@@ -1601,6 +1682,105 @@ const PERSONA_EXTRA={
  omar:{greet:'Ахлан! Омар, гид из Яффо. Хочешь, покажу город, которого нет в путеводителях?',mood:'сияет, как фонари Яффо',lines:['Кнафе в Яффо спорят, где лучше. Я знаю ответ, но это секрет.','Мой дед ловил рыбу в старом порту. Я ловлю истории.','Арабский, иврит, английский — в Яффо все языки дома.','Коты старого города меня знают по имени. И я их.','Закат с крыши в Яффо лечит лучше отпуска.','Гостеприимство у нас в крови. Ты уже как свой.'],gift:'Как подарок дорогому гостю. Спасибо, друг… и не только друг.',cliff:'Омар шепчет: «Есть улочка, куда я вожу только своих. Завтра?»',cipher:'От сердца к сердцу. Я согласен.'},
  boris:{greet:'Здравствуйте. Борис. Я человек прямой: понравилось — скажу, нет — тоже скажу.',mood:'спокойный и надёжный',lines:['Рыбалка на рассвете: тишина, кофе, свои мысли. Лучший отдых.','Холон — город простой и тёплый. Как я люблю.','Машину чиню сам, слово держу сам. Старая школа.','Кот дома ждёт, собака у соседей — свой. Животные не врут.','В Израиле давно. Жизнь построил, теперь хочу разделить.','Шашлык в субботу с друзьями — традиция, не обсуждается.'],gift:'Спасибо. Без лишних слов: приятно и по-мужски оценено.',cliff:'Борис: «Есть место у воды, где я думаю о важном. Покажу тебе».',cipher:'Слово даю. Согласен — по-настоящему.'}};
 Object.entries(PERSONA_EXTRA).forEach(([id,x])=>{PERSONA[id]=PERSONA[id]||{greet:x.greet||'Привет!',mood:x.mood||'в городе',lines:[]};if(x.lines)PERSONA[id].lines=[...(PERSONA[id].lines||[]),...x.lines];['gift','cliff','cipher'].forEach(k=>{if(x[k])PERSONA[id][k]=x[k]})});
+/* ===== VELVET RP DEEP: структурные ветвления, память выборов, финалы, живые реплики =====
+   Выбор в главе задаёт тег пути. Тег меняет следующую сцену (эхо партнёра), финал истории,
+   церемонию Mutual Cipher, квесты и архетип. Супер-логика неприкосновенна: контакты только
+   после 3 глав + доверия 60 + взаимного подтверждения обоих (unlocked/confirmCipher не тронуты). */
+const RP_TAGS=[['walk','bold','heart'],['stay','cozy','spark'],['honest','again','real']];
+const RP_TAG_LABEL={walk:'🌿 неспешно',bold:'🔥 смело',heart:'💛 от сердца',stay:'🌙 остаться рядом',cozy:'☕ уют вдвоём',spark:'✨ искра',honest:'💛 честно',again:'🔁 ещё одна встреча',real:'✦ к настоящей жизни'};
+const RP_TAG_STYLE={walk:'tender',stay:'tender',honest:'tender',bold:'bold',cozy:'bold',real:'bold',heart:'spark',spark:'spark',again:'spark'};
+const RP_STYLE_LABEL={tender:'Тёплый путь',bold:'Смелый путь',spark:'Путь искры'};
+const RP_ENDINGS={
+ tender:['Тёплая гавань','Вы шли неспешно и честно: прогулки, тихие разговоры и слово, которому верят. Такая история не вспыхивает — она согревает и остаётся.'],
+ bold:['Смелый город','Вы не ходили кругами: кафе вместо намёков, решения вместо ожиданий. Город любит смелых — и эта история тому доказательство.'],
+ spark:['Искра над морем','Смех, танцы под фонарями и вопросы от сердца: ваша история светится, как набережная после заката.'],
+ mixed:['Бархатный путь','Тепло, смелость и искра в равных долях — как настоящий израильский вечер: шук, море и разговор до полуночи.']};
+/* Эхо: как партнёр вспоминает ваш прошлый выбор в начале следующей главы. Ключ — тег прошлого выбора. */
+const RP_ECHO={
+ masha:{walk:'Маша показывает эскиз фонтана: «После нашей прогулки я дорисовывала тебя. Город без тебя теперь не полный».',bold:'«Ты сразу позвал в кафе — и я до сих пор улыбаюсь, вспоминая. Смелость тебе идёт», — говорит Маша, доставая эскизник.',heart:'«Ты спросил про мой любимый вечер — и я весь день думала об ответе», — признаётся Маша.',stay:'После темноты и шёпота Маша смотрит иначе: «Вчера мы говорили честнее, чем многие за год».',cozy:'«Кафе со свечами, которое ты нашёл, я уже нарисовала. Ты там тоже есть», — смеётся Маша.',spark:'«Танец под фонарями обсуждает весь мой инстаграм в голове», — Маша краснеет и берёт тебя за руку.'},
+ noa:{walk:'«После прогулки у фонтана я спала как после смены у моря — спокойно», — тихо говорит Ноа.',bold:'Ноа улыбается: «Ты позвал в кафе без суеты. Я ценю людей, которые не тянут и не давят».',heart:'«Вопрос про любимый вечер был точным. Как диагноз — в хорошем смысле», — говорит Ноа.',stay:'«В темноте ты не суетился. Рядом с тобой спокойно даже когда гаснет свет», — признаётся Ноа.',cozy:'«Травяной чай и тёплое кафе — ты запомнил, что мне нужно после больницы», — говорит Ноа.',spark:'Ноа смеётся: «Я правда танцевала на улице? С тобой, оказывается, можно».'},
+ david:{walk:'«Прогулка без телефона — редкость в моей жизни. Ты умеешь выключать шум», — говорит Давид.',bold:'«Сразу в кафе — по-деловому. Я весь день вспоминал и улыбался в пробке на Аялоне», — признаётся Давид.',heart:'«Ты спросил про любимый вечер, а не про бизнес. Это дорогого стоит», — говорит Давид.',stay:'«Вечер без света и телефонов был лучшим за месяц. Без преувеличения», — говорит Давид.',cozy:'«Ты нашёл кафе быстрее моих связей. Уважаю», — усмехается Давид.',spark:'«Танец посреди улицы — мои партнёры не поверили бы. А мне понравилось», — говорит Давид.'},
+ sofia:{walk:'София показывает снимок прогулки: «Видишь свет? После фонтана я снимаю только так».',bold:'«Кафе с большими окнами — ты понял меня с первого кадра», — говорит София.',heart:'«Ты спросил про любимый вечер, и я поняла: ты видишь не картинку, а человека», — шепчет София.',stay:'«Твой профиль в полутьме — лучший кадр месяца. Я его никому не покажу», — говорит София.',cozy:'«Свечи, тёплое кафе и ты. Я до сих пор пересматриваю те кадры», — улыбается София.',spark:'«Наш танец в свете фонарей — я сняла его сердцем, а не камерой», — смеётся София.'},
+ itay:{walk:'«Клубника с рынка и прогулка — ты теперь мой человек. Шук Кармель это подтверждает», — сияет Итай.',bold:'«Ты позвал в кафе, а я отвёл тебя за настоящей шакшукой. Хороший обмен, да?» — смеётся Итай.',heart:'«Вопрос про любимый вечер — и я уже придумал меню на тот самый вечер», — подмигивает Итай.',stay:'«Пикник при фонарях: питы, хумус и ты. Лучший ужин месяца, честно», — говорит Итай.',cozy:'«Ты нашёл кафе, а я подружился с поваром. Мы команда», — говорит Итай.',spark:'«Танец с питой в руке — соседи до сих пор спрашивают, что это было», — хохочет Итай.'},
+ lena:{walk:'«После прогулки по баухаусу я смотрю на балконы и вспоминаю наш разговор», — говорит Лена.',bold:'«Кафе в старом доме было точным выбором. Ты чувствуешь пространство», — говорит Лена.',heart:'«Ты спросил про любимый вечер — и разговор получился как хороший проект: с фундаментом», — говорит Лена.',stay:'«В темноте мы говорили о том, что строится надолго. Я это запомнила», — тихо говорит Лена.',cozy:'«Свечи в доме баухауса… Ты умеешь создавать атмосферу, а не просто место», — говорит Лена.',spark:'«Медленный танец на пустой улице. Неожиданно даже для меня», — улыбается Лена.'},
+ yael:{walk:'«После прогулки без спешки я весь вечер была спокойна. Ты умеешь слушать», — говорит Яэль.',bold:'«Тихое кафе после школьного шума — ты попал точно в моё состояние», — говорит Яэль.',heart:'«Вопрос про любимый вечер — и я ответила честно, без масок. Редко так бывает», — признаётся Яэль.',stay:'«Разговор в темноте о главном… Я редко кому так открываюсь», — говорит Яэль.',cozy:'«Чай с мятой и тёплое место — забота в мелочах. Я это вижу», — говорит Яэль.',spark:'«Психолог, танцующий на улице, — мои ученики были бы в шоке. Мне понравилось», — смеётся Яэль.'},
+ alex:{walk:'«Прогулка, ульпан, армия, игры — ты выслушал весь мой маршрут и не сбежал. Респект», — смеётся Алекс.',bold:'«Кафе с розетками и настолками — ты читаешь мысли. Это чит-код?» — говорит Алекс.',heart:'«Вопрос про любимый вечер — и я впервые ответил не шуткой. Заметил?» — говорит Алекс.',stay:'«Игра в слова на трёх языках в темноте — лучшая сессия месяца», — говорит Алекс.',cozy:'«Кафе со свечами: романтика уровня босс. Я до сих пор под впечатлением», — говорит Алекс.',spark:'«Ачивка „танец в темноте“ у меня теперь в избранном», — подмигивает Алекс.'},
+ omar:{walk:'«После нашей прогулки коты старого Яффо спрашивают о тебе», — смеётся Омар.',bold:'«Кофе с кардамоном, как у деда, — ты выбрал правильно, свой человек», — говорит Омар.',heart:'«Ты спросил про любимый вечер, и я рассказал про крышу и кнафе. Это только для своих», — говорит Омар.',stay:'«Легенда старого порта при фонаре — ты слушал, как настоящий яффский», — говорит Омар.',cozy:'«Хозяин кафе спрашивал, когда ты придёшь снова. В Яффо тебя уже приняли», — говорит Омар.',spark:'«Ты чувствуешь ритм Яффо — уличная музыка это подтвердила», — сияет Омар.'},
+ boris:{walk:'«Прогулка без лишних слов. Так и надо. Я вспоминал её на рыбалке», — говорит Борис.',bold:'«Кофе крепкий, разговоры честные — ты не тянул время. Уважаю», — говорит Борис.',heart:'«Ты спросил про любимый вечер. Я ответил честно: тишина, рассвет и чтобы дома ждали», — говорит Борис.',stay:'«Без паники, с фонарём и чаем — ты надёжный человек. Видно сразу», — говорит Борис.',cozy:'«Тёплое кафе и спокойный разговор. С тобой не надо суетиться», — говорит Борис.',spark:'«Танец в моём возрасте — соседи в Холоне до сих пор обсуждают. А мне хорошо», — смеётся Борис.'}};
+/* Финальная реплика партнёра после третьей главы — своя у каждого. */
+const RP_FINALE={
+ masha:'Маша дарит эскиз: фонтан, фонари и вы двое. «Это не конец истории. Это обложка».',
+ noa:'Ноа берёт тебя за руку: «Спокойно, тепло и по-настоящему. Я не хочу терять это чувство».',
+ david:'Давид выключает телефон: «Все сделки подождут. Эта история — самая важная».',
+ sofia:'София показывает последний кадр: «Лучший свет — тот, что между людьми. Смотри, какой у нас».',
+ itay:'Итай достаёт маленький десерт: «Финал должен быть сладким. Как мы».',
+ lena:'Лена чертит в блокноте две линии, которые сходятся: «Видишь? Так выглядит наша история».',
+ yael:'Яэль улыбается без масок: «С тобой я просто я. И это самое ценное».',
+ alex:'Алекс без шуток: «В моей игре это был бы секретный финал. В жизни — лучший».',
+ omar:'Омар смотрит на огни Яффо: «Город я показываю всем. А этот вечер — только тебе».',
+ boris:'Борис кивает по-мужски: «Слово даю: это только начало. И я его сдержу».'};
+/* Живые реплики с реалиями Израиля: шук, шабат, мазган, Аялон, море, рав-куб. */
+const PERSONA_LIVE={
+ masha:['На шуке Кармель утром краски как на палитре. Я там заряжаюсь на неделю.','Дизенгоф вечером, кофе в руке, город светится — вот мой Тель-Авив.','В пятницу после обеда город выдыхает. Люблю этот час тишины перед шабатом.','Мазган дома, арбуз из холодильника и эскизник — израильское лето пережито красиво.'],
+ noa:['Ночная смена, потом море в Холоне на рассвете — и я снова человек.','У мамы на шабат суп и тишина. Телефоны в другой комнате — правило дома.','В больнице все спешат, а я учусь замедляться. Море помогает.','Рав-куб, автобус, книга — мои тихие поездки по городу.'],
+ david:['Аялон в восемь утра — проверка характера. Я выезжаю раньше и выигрываю.','Парковку в центре Тель-Авива я нахожу быстрее, чем сделку закрываю. Почти.','Пятница, рынок, семья — даже бизнесмены в Израиле живут по этому ритму.','Кофе крепкий, планы точные, а вечер — для своих. Так и живём.'],
+ sofia:['Медузы у берега — снимаем закат с набережной, купаемся осторожно.','Яффо на рассвете без туристов: камень, море и идеальный свет.','В Герцлии марины на закате — мой личный кинотеатр.','Хамсин? Значит, мазган, холодный кофе и обработка фотографий дома.'],
+ itay:['Шук в пятницу утром — война за лучшую клубнику. Я возвращаюсь с победой и пакетами.','Хумус в пятницу, шакшука в субботу, а в воскресенье — уже планы на неделю.','Мазган, арбуз и тишина после обеда — вот оно, израильское счастье.','Специи с рынка пахнут так, что соседи сами приходят на ужин.'],
+ lena:['Белый город Тель-Авива: баухаус, балконы и истории в каждом доме.','В Ришоне тихо, а за архитектурой я еду в центр — как на свидание.','Книги на русском и иврите у меня вперемешку, как и вся жизнь здесь.','Шабатнее утро, чай и чертёж нового проекта — мой ритуал.'],
+ yael:['Море в Бат-Яме утром перед школой — моя терапия без психолога.','Дети учат честности быстрее любых книг. Каждый день — урок.','Шабатний ужин у мамы: суп, разговоры и никаких масок.','Вечером книга, вино и тишина. Так восстанавливаются после детского шума.'],
+ alex:['Ульпан, армия, стартап — израильский маршрут пройден, теперь делаю игры.','В Ашдоде тише, чем в Тель-Авиве, но закаты у нас не хуже. Проверено.','Настолки в пятницу с друзьями и пицца — святое, не обсуждается.','Кофе, код, море. Порядок можно менять, результат один — хорошо.'],
+ omar:['Кнафе в Яффо спорят, где лучше. Я знаю ответ, но это секрет для своих.','Коты старого города встречают меня по утрам. У нас взаимное уважение.','Арабский, иврит, английский — в Яффо все языки дома.','Закат с крыши над старым портом лечит лучше любого отпуска.'],
+ boris:['Рыбалка на рассвете: тишина, кофе из термоса, свои мысли. Лучший отдых.','Холон простой и тёплый. Машину чиню сам, слово держу сам — старая школа.','Шашлык в субботу с друзьями — традиция, не обсуждается.','В Израиле давно: жизнь построил, теперь хочу разделить её с близким человеком.']};
+Object.entries(PERSONA_LIVE).forEach(([id,lines])=>{if(PERSONA[id])PERSONA[id].lines=[...(PERSONA[id].lines||[]),...lines]});
+function rpPath(r){const m=(r&&r.memory)||{};
+ if(Array.isArray(m.path)&&m.path.length)return m.path.filter(p=>p&&RP_TAGS[p.ch]&&RP_TAGS[p.ch][p.i]).map(p=>({ch:p.ch,i:p.i,tag:RP_TAGS[p.ch][p.i],label:String(p.label||CHAPTERS[p.ch].choices[p.i][0])}));
+ const labels=Array.isArray(m.choices)?m.choices:[];const out=[];
+ labels.forEach((label,idx)=>{const ch=Math.min(idx,2);const i=CHAPTERS[ch].choices.findIndex(c=>c[0]===label);if(i>=0)out.push({ch,i,tag:RP_TAGS[ch][i],label})});
+ return out}
+function rpRecordChoice(r,chIdx,i){r.memory=r.memory||{};const tag=RP_TAGS[chIdx][i];
+ const path=rpPath(r).filter(p=>p.ch!==chIdx);path.push({ch:chIdx,i,tag,label:CHAPTERS[chIdx].choices[i][0],at:Date.now()});
+ path.sort((a,b)=>a.ch-b.ch);r.memory.path=path;
+ r.memory.flags={};path.forEach(p=>{r.memory.flags[p.tag]=true});
+ r.memory.style={tender:0,bold:0,spark:0};path.forEach(p=>{r.memory.style[RP_TAG_STYLE[p.tag]]++});
+ return tag}
+function rpEcho(npc,r){const prev=rpPath(r).find(p=>p.ch===r.chapter-1);if(!prev)return '';
+ return (RP_ECHO[npc.id]&&RP_ECHO[npc.id][prev.tag])||''}
+function rpEnding(r){const counts={tender:0,bold:0,spark:0};rpPath(r).forEach(p=>{counts[RP_TAG_STYLE[p.tag]]++});
+ const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ const key=(rpPath(r).length>=2&&top[1]>=2)?top[0]:'mixed';
+ return {key,title:RP_ENDINGS[key][0],desc:RP_ENDINGS[key][1],counts}}
+function rpHasEnding(key){return Object.values(state.rel).some(r=>r&&r.chapter>=3&&rpEnding(r).key===key)}
+function rpRecap(r){return rpPath(r).map(p=>p.label.toLowerCase()+' ('+RP_TAG_LABEL[p.tag]+')').join(' → ')}
+function rpStyleTotals(){const tot={tender:0,bold:0,spark:0,total:0};
+ Object.values(state.rel).forEach(r=>{if(!r)return;rpPath(r).forEach(p=>{tot[RP_TAG_STYLE[p.tag]]++;tot.total++})});return tot}
+function rpMemoryLine(npc,r){const path=rpPath(r);const last=path[path.length-1];if(!last)return 'Расскажи что-то настоящее.';
+ const byTag={walk:'Я всё вспоминаю нашу прогулку у фонтана. Неспешно — как я люблю.',bold:'Ты тогда сразу позвал(а) в кафе. Смелость я не забываю.',heart:'Твой вопрос про любимый вечер до сих пор со мной.',stay:'Вечер, когда погас свет, а мы остались, — я его помню по минутам.',cozy:'Тёплое кафе, которое мы нашли в темноте, теперь наше место.',spark:'Танец под фонарями… город, наверное, до сих пор обсуждает.',honest:'Твои честные слова в финале я перечитываю в голове.',again:'Я уже жду нашу следующую встречу в городе. Правда жду.',real:'Мы почти у настоящей жизни. Сердце бьётся быстрее, честно.'};
+ return byTag[last.tag]||('Я помню твой выбор: «'+last.label.toLowerCase()+'». Такие моменты не забываются.')}
+function compatBreakdown(n){if(!state.profile)return '';const p=state.profile;
+ const sharedI=(n.interests||[]).filter(x=>(p.interests||[]).includes(x));
+ const sharedT=(n.traits||[]).filter(x=>(p.traits||[]).includes(x));
+ const sharedL=(n.languages||[]).filter(x=>(p.languages||[]).includes(x));
+ const sport=(n.sport||[]).filter(x=>(p.sport||[]).includes(x));
+ const taste=(n.taste||[]).filter(x=>(p.taste||[]).includes(x));
+ const parts=['база 38'];
+ if(sharedI.length||sharedT.length)parts.push('общие интересы и характер +'+((sharedI.length+sharedT.length)*7));
+ if(sharedL.length)parts.push('язык +'+Math.min(12,sharedL.length*6));
+ if(sport.length)parts.push('спорт +'+Math.min(10,sport.length*5));
+ if(taste.length)parts.push('вкусы +'+Math.min(10,taste.length*5));
+ if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())parts.push('один город +8');
+ if(p.goal&&n.goal&&p.goal===n.goal)parts.push('одна цель +8');
+ let spark='';
+ if(p.goal&&n.goal&&p.goal!==n.goal)spark='Трение: цели разные ('+String(p.goal).toLowerCase()+' и '+String(n.goal).toLowerCase()+') — обсудите честно в истории.';
+ else if(p.city&&n.city&&p.city.trim().toLowerCase()!==n.city.trim().toLowerCase())spark='Искра с дорогой: разные города ('+p.city+' и '+n.city+') — встречи будут событием.';
+ else if(!sharedL.length)spark='Искра: общего языка пока нет — история и жесты скажут больше слов.';
+ else if(sharedI.length)spark='Искра: начните с общего — '+sharedI[0].toLowerCase()+'.';
+ return 'Разбор: '+parts.join(', ')+'. '+spark}
+function cipherVows(npc,r){const end=rpEnding(r);const recap=rpRecap(r);
+ return '<br><b>✦ Финал вашей истории: '+esc(end.title)+'.</b> '+esc(end.desc)
+ +(recap?'<br><small>Путь пары: '+esc(recap)+'.</small>':'')
+ +'<br><small>'+esc(RP_FINALE[npc.id]||'')+'</small>'
+ +'<br><small>Три обещания церемонии: ① согласие свободное, без давления; ② первая встреча — в публичном месте; ③ контакты открываются только когда подтвердили оба.</small>'}
+
 
 function npcMood(n){const p=PERSONA[n.id],r=state.rel[n.id];const w=weatherNow();
  return (p?p.mood:'в городе')+' · '+w.name.toLowerCase()+(r&&r.trust>=40?' · доверяет вам':'')}
@@ -1632,6 +1812,7 @@ function npcReply(n,t){
  if(state.profile&&state.profile.goal&&n.goal===state.profile.goal&&r.chat.length%7===0)return 'Мы ищем одно и то же: '+String(n.goal).toLowerCase()+'. Редко так совпадает с самого начала.';
  if(shared.length&&r.chat.length%3===0)return 'Кстати, у нас общее: '+shared[0].toLowerCase()+'. Мне нравится, когда вкусы совпадают не случайно.';
  if(r.memory&&r.memory.loc&&r.chat.length%4===0)return 'Кстати, я всё ещё думаю про «'+r.memory.loc+'»'+(r.memory.kind?' и '+r.memory.kind.toLowerCase():'')+'. Такие моменты не забываются.';
+ if(r.memory&&Array.isArray(r.memory.path)&&r.memory.path.length&&r.chat.length%4===1)return rpMemoryLine(n,r);
  if(r.chapter>=2)return 'Мы уже прошли столько глав вместе. Чувствую, финал будет особенным…';
  return p.lines[r.chat.length%p.lines.length];
 }
@@ -1681,7 +1862,11 @@ const EVENTS=[['Вечер у фонтана','Группа в парке: му�
 ['Фотопрогулка по Яффо','Золотой час, арки и коты · ведут София и Омар',12,28,'София ловит свет, Омар рассказывает легенды улочек. Группа в восторге.'],
 ['Утренняя йога у моря','Бат-Ям, рассвет и тишина · ведёт Яэль',8,22,'Яэль ведёт практику у воды: дыхание, море и спокойные знакомства.'],
 ['Настолки и пицца','Вечер игр и смеха · ведёт Алекс',10,24,'Алекс объясняет правила на трёх языках и проигрывает с удовольствием.'],
-['Рыбалка на рассвете','Тишина, кофе из термоса · ведёт Борис',14,30,'Борис учит терпению: рыба, рассвет и разговоры без суеты.']];
+['Рыбалка на рассвете','Тишина, кофе из термоса · ведёт Борис',14,30,'Борис учит терпению: рыба, рассвет и разговоры без суеты.'],
+['Пятничный шук','Шук Кармель утром: специи, клубника, группа · ведёт Омар',10,25,'Омар торгуется как свой, группа пробует всё и смеётся. Город перед шабатом особенно живой.'],
+['Вечер баухауса','Белый город и балконы с историями · ведёт Лена',10,25,'Лена показывает фасады, за которыми прячутся чужие истории любви.'],
+['Море на рассвете','Бат-Ям, тишина и первый свет · ведут Яэль и Ноа',8,22,'Рассвет у воды: дыхание, море и разговоры без масок.'],
+['Кнафе в Яффо','Сладкий вечер в старом городе · ведёт Омар',12,28,'Кнафе, кофе с кардамоном и спор, где в Яффо вкуснее. Победила дружба и группа.']];
 function today(){return jerusalemParts().date}
 function tomorrow(){const j=jerusalemParts();const d=new Date(j.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
 
@@ -1731,14 +1916,32 @@ function migrate(){
  state.updatedAt=clampN(state.updatedAt,0,9e15,0);
  if(!state.rel||typeof state.rel!=='object'||Array.isArray(state.rel))state.rel={};
  if(!Array.isArray(state.inventory))state.inventory=[];
- const invWhitelist=new Set([...BOUTIQUE.filter(i=>!i.giftable).map(i=>i.name),'VIP-статус']);
+ // migrate() зовётся на каждый рендер/тап: каталоги кэшируем на функции, не пересобираем Set-ы.
+ if(migrate._boutique!==BOUTIQUE){migrate._boutique=BOUTIQUE;
+  migrate._invWhitelist=new Set([...BOUTIQUE.filter(i=>!i.giftable).map(i=>i.name),'VIP-статус'])}
+ if(migrate._npcs!==NPCS){migrate._npcs=NPCS;migrate._npcIds=new Set(NPCS.map(n=>n.id))}
+ const invWhitelist=migrate._invWhitelist,npcIds=migrate._npcIds;
  state.inventory=[...new Set(state.inventory.filter(x=>typeof x==='string'&&invWhitelist.has(x)))];
  if(!state.bag||typeof state.bag!=='object'||Array.isArray(state.bag))state.bag={};
  Object.keys(state.bag).forEach(k=>{if(!shopItem(k)||!shopItem(k).giftable)delete state.bag[k];else state.bag[k]=clampInt(state.bag[k],0,999,0);if(state.bag[k]<=0)delete state.bag[k]});
  if(!state.legacyBagMigrated){state.legacyBagMigrated=true;['Букет роз','Кофе для двоих'].forEach(name=>{const it=BOUTIQUE.find(i=>i.name===name);if(it&&state.inventory.includes(name)){state.bag[it.id]=(state.bag[it.id]||0)+1;state.inventory=state.inventory.filter(x=>x!==name)}})}
  if(!Array.isArray(state.transactions))state.transactions=[];
- state.transactions=[...new Map(state.transactions.filter(t=>t&&typeof t==='object'&&t.id).map(t=>[String(t.id),{id:String(t.id).slice(0,90),type:String(t.type||'').slice(0,30),title:String(t.title||'').slice(0,90),amount:clampInt(t.amount,-COIN_CAP,COIN_CAP,0),meta:String(t.meta||'').slice(0,140),at:clampN(t.at,0,9e15,Date.now()),balance:clampInt(t.balance,0,COIN_CAP,state.coins),through:clampN(t.through,0,9e15,0)}])).values()].sort((a,b)=>a.at-b.at);
+ // Быстрый путь: журнал уже нормализован (обычный случай) — не пересобираем 300 объектов на каждый migrate().
+ const txClean=(()=>{const seen=new Set();let prevAt=-1;
+  for(const t of state.transactions){if(!t||typeof t!=='object'||typeof t.id!=='string'||!t.id||t.id.length>90||seen.has(t.id))return false;
+   seen.add(t.id);
+   if(!Number.isInteger(t.amount)||t.amount<-COIN_CAP||t.amount>COIN_CAP)return false;
+   if(!Number.isFinite(t.at)||t.at<prevAt||typeof t.type!=='string'||typeof t.title!=='string'||typeof t.meta!=='string')return false;
+   prevAt=t.at}
+  return true})();
+ if(!txClean)state.transactions=[...new Map(state.transactions.filter(t=>t&&typeof t==='object'&&t.id).map(t=>[String(t.id),{id:String(t.id).slice(0,90),type:String(t.type||'').slice(0,30),title:String(t.title||'').slice(0,90),amount:clampInt(t.amount,-COIN_CAP,COIN_CAP,0),meta:String(t.meta||'').slice(0,140),at:clampN(t.at,0,9e15,Date.now()),balance:clampInt(t.balance,0,COIN_CAP,state.coins),through:clampN(t.through,0,9e15,0)}])).values()].sort((a,b)=>a.at-b.at);
  ensureLedger();
+ // Claim-надгробия: постоянные (quest/trophy) храним все, датированные — последние 200.
+ {const claimRe=/^(daily-|quest-|trophy-|ritual-|donate-test-|mini-)/;
+  const keep=new Set(Array.isArray(state.claimIds)?state.claimIds.filter(x=>typeof x==='string'&&claimRe.test(x)):[]);
+  state.transactions.forEach(t=>{if(claimRe.test(t.id))keep.add(t.id)});
+  const all=[...keep],perm=all.filter(x=>x.startsWith('quest-')||x.startsWith('trophy-'));
+  state.claimIds=[...perm,...all.filter(x=>!perm.includes(x)).slice(-200)]}
  if(state.transactions.length>LEDGER_MAX){ // сворачиваем старые записи в opening, баланс не меняется
   const opening=state.transactions.find(t=>t.id==='opening-v2');
   const rest=state.transactions.filter(t=>t.id!=='opening-v2');
@@ -1773,9 +1976,9 @@ function migrate(){
  if(!rp.daily||typeof rp.daily!=='object'||rp.daily.date!==today())rp.daily={date:today(),done:{},prog:{}};
  if(!rp.daily.done||typeof rp.daily.done!=='object')rp.daily.done={};
  if(!rp.daily.prog||typeof rp.daily.prog!=='object')rp.daily.prog={};
- ['chat','date','job','chapter'].forEach(k=>{rp.daily.prog[k]=clampInt(rp.daily.prog[k],0,9999,0);rp.daily.done[k]=!!rp.daily.done[k]});
- Object.keys(rp.daily.prog).forEach(k=>{if(!['chat','date','job','chapter'].includes(k))delete rp.daily.prog[k]});
- Object.keys(rp.daily.done).forEach(k=>{if(!['chat','date','job','chapter'].includes(k))delete rp.daily.done[k]});
+ ['chat','date','job','chapter','event'].forEach(k=>{rp.daily.prog[k]=clampInt(rp.daily.prog[k],0,9999,0);rp.daily.done[k]=!!rp.daily.done[k]});
+ Object.keys(rp.daily.prog).forEach(k=>{if(!['chat','date','job','chapter','event'].includes(k))delete rp.daily.prog[k]});
+ Object.keys(rp.daily.done).forEach(k=>{if(!['chat','date','job','chapter','event'].includes(k))delete rp.daily.done[k]});
  rp.locRewardDate=(rp.locRewardDate&&typeof rp.locRewardDate==='object'&&!Array.isArray(rp.locRewardDate))?rp.locRewardDate:{};
  Object.keys(rp.locRewardDate).forEach(k=>{if(!(k in LOCATIONS)||typeof rp.locRewardDate[k]!=='string')delete rp.locRewardDate[k];else rp.locRewardDate[k]=rp.locRewardDate[k].slice(0,10)});
  // Все истории пройдены: ежедневная «глава» засчитывается автоматически, а не висит невыполнимой.
@@ -1789,7 +1992,7 @@ function migrate(){
  Object.keys(rp.visited).forEach(k=>{if(!(k in LOCATIONS))delete rp.visited[k];else rp.visited[k]=!!rp.visited[k]});
  rp.pulse=Array.isArray(rp.pulse)?rp.pulse.filter(x=>typeof x==='string').slice(-12):[];
  rp.questsDone=(rp.questsDone&&typeof rp.questsDone==='object')?rp.questsDone:{};
- Object.keys(rp.questsDone).forEach(k=>{if(!['q0','q1','q2','q3','q4','q5','q6'].includes(k))delete rp.questsDone[k];else rp.questsDone[k]=!!rp.questsDone[k]});
+ Object.keys(rp.questsDone).forEach(k=>{if(!['q0','q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11'].includes(k))delete rp.questsDone[k];else rp.questsDone[k]=!!rp.questsDone[k]});
  if(!rp.dayLimits||typeof rp.dayLimits!=='object'||rp.dayLimits.date!==today())rp.dayLimits={date:today(),jobs:0,restAt:0};
  rp.dayLimits.jobs=clampInt(rp.dayLimits.jobs,0,99,0);rp.dayLimits.restAt=clampN(rp.dayLimits.restAt,0,9e15,0);
  // Регенерация энергии по timestamp: +1⚡ за 5 минут, максимум 100.
@@ -1799,7 +2002,7 @@ function migrate(){
   if(gained>0){rp.energy=Math.min(100,rp.energy+gained);rp.energyAt=rp.energy>=100?now:rp.energyAt+gained*5*60*1000}}
  else rp.energyAt=now;
  if(!Array.isArray(state.meetings))state.meetings=[];
- state.meetings=state.meetings.filter(m=>m&&typeof m==='object'&&m.id&&m.personId).slice(-100).map(m=>({
+ state.meetings=state.meetings.filter(m=>m&&typeof m==='object'&&m.id&&npcIds.has(m.personId)).slice(-100).map(m=>({
   id:String(m.id),personId:String(m.personId),place:String(m.place||'').slice(0,80),loc:String(m.loc||'').slice(0,40),
   time:String(m.time||'').slice(0,40),status:['назначена','отменена','состоялась','cold','archived'].includes(m.status)?m.status:'назначена',
   createdAt:clampN(m.createdAt,0,9e15,now),updatedAt:clampN(m.updatedAt,0,9e15,clampN(m.createdAt,0,9e15,now)),
@@ -1853,6 +2056,7 @@ function migrate(){
  if(!state.music||typeof state.music!=='object'||Array.isArray(state.music))state.music={zones:{},volume:.8,seededAt:0,updatedAt:0};
  state.music.volume=clampN(state.music.volume,0,1,.8);state.music.seededAt=clampN(state.music.seededAt,0,9e15,0);state.music.updatedAt=clampN(state.music.updatedAt,0,9e15,0);
  if(!state.music.zones||typeof state.music.zones!=='object'||Array.isArray(state.music.zones))state.music.zones={};
+ Object.keys(state.music.zones).forEach(z=>{if(!['bar','restaurant','salon','city'].includes(z))delete state.music.zones[z]});
  ['bar','restaurant','salon','city'].forEach(z=>{let zz=state.music.zones[z];
   if(!zz||typeof zz!=='object'||Array.isArray(zz))zz=state.music.zones[z]={current:null,queue:[],history:[]};
   const clean=e=>{if(!e||typeof e!=='object'||!e.id||!e.trackId)return null;
@@ -1860,9 +2064,9 @@ function migrate(){
   zz.current=clean(zz.current);if(zz.current&&zz.current.status!=='playing')zz.current=null;
   zz.queue=(Array.isArray(zz.queue)?zz.queue:[]).map(clean).filter(e=>e&&e.status==='queued').slice(0,24);
   zz.history=(Array.isArray(zz.history)?zz.history:[]).map(clean).filter(Boolean).slice(-30)});
- Object.keys(state.rel).forEach(k=>{if(!NPCS.some(n=>n.id===k))delete state.rel[k]});
+ Object.keys(state.rel).forEach(k=>{const r=state.rel[k];
+  if(!npcIds.has(k)||!r||typeof r!=='object'||Array.isArray(r))delete state.rel[k]});
  Object.values(state.rel).forEach(r=>{
-  if(!r||typeof r!=='object')return;
   r.trust=clampInt(r.trust,0,100,0);r.chapter=clampInt(r.chapter,0,3,0);r.jealousy=clampInt(r.jealousy,0,100,0);
   r.chat=Array.isArray(r.chat)?r.chat.filter(x=>typeof x==='string').slice(-200):[];
   r.cipherYou=!!r.cipherYou;r.cipherPartner=!!r.cipherPartner;
@@ -1877,7 +2081,10 @@ function migrate(){
   r.intimateBlocked=!!r.intimateBlocked||r.intimateWarnings>=3;
   if(r.memory!==null&&r.memory!==undefined&&(typeof r.memory!=='object'||Array.isArray(r.memory)))r.memory={};
   if(r.sealedInvitation!==null&&r.sealedInvitation!==undefined&&(typeof r.sealedInvitation!=='object'||Array.isArray(r.sealedInvitation)))r.sealedInvitation=null;
-  if(r.trustDay&&typeof r.trustDay==='object'){Object.keys(TRUST_CAPS).forEach(k=>r.trustDay[k]=clampInt(r.trustDay[k],0,999,0))}
+  if(r.trustDay&&typeof r.trustDay==='object'&&!Array.isArray(r.trustDay)){
+   const td={date:typeof r.trustDay.date==='string'?r.trustDay.date.slice(0,10):''};
+   Object.keys(TRUST_CAPS).forEach(k=>{if(r.trustDay[k]!==undefined)td[k]=clampInt(r.trustDay[k],0,999,0)});
+   r.trustDay=td}
   else r.trustDay=null;
   if(r.mini&&typeof r.mini==='object'){r.mini.round=clampInt(r.mini.round,0,3,0);r.mini.score=clampInt(r.mini.score,0,6,0)}
   else r.mini=null});
@@ -1885,13 +2092,13 @@ function migrate(){
 function xp(n){migrate();n=clampInt(n,0,10000,0);const r=state.rp;r.xp+=n;while(r.xp>=r.level*100){r.xp-=r.level*100;r.level++;r.energy=100;r.energyAt=Date.now();r.mood=Math.min(100,r.mood+10);rpNote('🎉 Новый уровень '+r.level+'! Энергия восстановлена.')}}
 function rpNote(t){const e=document.getElementById('rpNote');if(e)e.textContent=t}
 function dailyProg(k,n=1){const d=state.rp.daily;d.prog[k]=(d.prog[k]||0)+n}
-const DAILY=[['chat','Написать 3 сообщения',3,60],['date','Сходить на 1 свидание',1,90],['job','Выполнить 1 дело/работу',1,80],['chapter','Пройти 1 главу истории',1,120]];
+const DAILY=[['chat','Написать 3 сообщения',3,60],['date','Сходить на 1 свидание',1,90],['job','Выполнить 1 дело/работу',1,80],['chapter','Пройти 1 главу истории',1,120],['event','Посетить 1 событие города',1,80]];
 function renderRP(){migrate();const r=state.rp;
  document.getElementById('stats').innerHTML=[['Уровень',r.level+' · XP '+r.xp+'/'+(r.level*100)],['Энергия',r.energy+'⚡'],['Настроение',r.mood+'%'],['Репутация',r.rep],['Дом',r.home],['Машина',r.car],['Статус',vipText()],['Монеты',state.coins+' ◆']].map(x=>`<div><small>${esc(x[0])}</small><br><b>${esc(x[1])}</b></div>`).join('');
  document.getElementById('jobs').innerHTML=JOBS.map((j,i)=>`<button class="chip" onclick="doJob(${i})">${j[0]}<br><b>${j[1]>0?'-'+j[1]+'⚡':'+'+(-j[1])+'⚡'} · +${j[2]}◆ · +${j[3]}XP</b></button>`).join('');
  document.getElementById('daily').innerHTML=DAILY.map(d=>{const pr=Math.min(d[2],state.rp.daily.prog[d[0]]||0),done=state.rp.daily.done[d[0]];return `<div class="quest"><span>${d[1]}<br><small>${pr}/${d[2]} · награда ${d[3]}◆</small></span><button class="act" ${done||pr<d[2]?'disabled':''} onclick="claimDaily('${d[0]}')">${done?'Получено':'Забрать'}</button></div>`}).join('');
  document.getElementById('events').innerHTML=EVENTS.map((e,i)=>`<button class="chip" onclick="doEvent(${i})">${e[0]}<br><small>${e[1]}</small><br><b>-${e[2]}⚡ · +${e[3]}XP</b></button>`).join('');
- const ach=[['Первый разговор',r.stats.chats>=1],['Романтик',r.stats.gifts>=3],['Глава истории',r.stats.chapters>=1],['История пройдена',Object.values(state.rel).some(x=>x.chapter>=3)],['Владелец дома',r.home!=='Нет дома'],['На колёсах',r.car!=='Нет машины'],['VIP',r.vip],['Уровень 5',r.level>=5],['Доверие 60',Object.values(state.rel).some(x=>x.trust>=60)],['Mutual Cipher',Object.values(state.rel).some(x=>x.exchanged)],['Знаток города · 5 локаций',Object.keys(r.visited||{}).length>=5],['Коллекционер трофеев · 3',(r.trophies||[]).length>=3],['Душа города · 5 событий',r.stats.events>=5]];
+ const ach=[['Первый разговор',r.stats.chats>=1],['Романтик',r.stats.gifts>=3],['Глава истории',r.stats.chapters>=1],['История пройдена',Object.values(state.rel).some(x=>x.chapter>=3)],['Владелец дома',r.home!=='Нет дома'],['На колёсах',r.car!=='Нет машины'],['VIP',r.vip],['Уровень 5',r.level>=5],['Доверие 60',Object.values(state.rel).some(x=>x.trust>=60)],['Mutual Cipher',Object.values(state.rel).some(x=>x.exchanged)],['Знаток города · 5 локаций',Object.keys(r.visited||{}).length>=5],['Коллекционер трофеев · 3',(r.trophies||[]).length>=3],['Душа города · 5 событий',r.stats.events>=5],['Путь с характером · 3 выбора',rpStyleTotals().total>=3],['Финал «Тёплая гавань»',rpHasEnding('tender')],['Финал «Смелый город»',rpHasEnding('bold')],['Финал «Искра над морем»',rpHasEnding('spark')],['Финал «Бархатный путь»',rpHasEnding('mixed')]];
  const earned=ach.filter(a=>a[1]),nextAch=ach.filter(a=>!a[1]).slice(0,2);document.getElementById('achieve').innerHTML=earned.map(a=>`<span class="chip on" style="display:inline-block;margin:4px">${ICON('trophy','icSm')} ${a[0]}</span>`).join('')+nextAch.map(a=>`<span class="chip" style="display:inline-block;margin:4px;opacity:.78">Следующее: ${a[0]}</span>`).join('');try{renderGemini();renderTrophies();renderFx();renderFounding();renderSalon();renderSections();renderShop()}catch(e){}}
 function needEnergy(n){migrate();n=clampInt(n,0,100,0);if(state.rp.energy<n){rpNote('Не хватает энергии ⚡. Отдохните дома или подождите — энергия восстанавливается +1⚡ за 5 минут.');return false}if(state.rp.energy>=100)state.rp.energyAt=Date.now();state.rp.energy-=n;return true}
 
@@ -1908,7 +2115,7 @@ function doJob(i){migrate();const j=JOBS[i];if(!j)return;
  if(j[2]>0)grantCoins(j[2],'Работа: '+j[0]);state.rp.mood=Math.min(100,state.rp.mood+3);state.rp.stats.jobs++;dailyProg('job');xp(j[3]);
  rpNote(j[0]+': +'+j[2]+'◆, +'+j[3]+'XP. Энергия '+state.rp.energy+'⚡');save();renderRP()}
 function rpRestLeft(){return Math.max(0,(state.rp.dayLimits.restAt||0)+30*60*1000-Date.now())}
-function doEvent(i){migrate();const e=EVENTS[i];if(!e||!needEnergy(e[2]))return;state.rp.mood=Math.min(100,state.rp.mood+12);state.rp.rep+=3;state.rp.stats.events++;xp(e[3]);pushPulse('City Pulse: событие «'+e[0]+'» собрало группу города');rpNote(e[0]+': '+(e[4]||'настроение и репутация выросли, группа познакомилась.')+' Настроение и репутация выросли.');save();renderRP()}
+function doEvent(i){migrate();const e=EVENTS[i];if(!e||!needEnergy(e[2]))return;state.rp.mood=Math.min(100,state.rp.mood+12);state.rp.rep+=3;state.rp.stats.events++;dailyProg('event');xp(e[3]);pushPulse('City Pulse: событие «'+e[0]+'» собрало группу города');rpNote(e[0]+': '+(e[4]||'настроение и репутация выросли, группа познакомилась.')+' Настроение и репутация выросли.');save();renderRP()}
 
 function claimDaily(k){migrate();const d=DAILY.find(x=>x[0]===k);if(!d)return;
  if(state.rp.daily.done[k])return;
@@ -1970,15 +2177,18 @@ function followLead(){closeTrophy();showSection('chat',false);renderSealed();con
 // ===== GEMINI x VELVET: Dossier, Prestige, Pulse, Quests, Mini-game =====
 function dossierStats(){migrate();const p=state.profile||{},r=state.rp;const has=a=>(p.traits||[]).includes(a)||(p.interests||[]).includes(a);
  const clamp=v=>Math.max(5,Math.min(100,Math.round(v)));
- return {Харизма:clamp(45+r.stats.chats*2+r.stats.dates*4+(has('Весёлый')?14:0)),
- Эмпатия:clamp(48+r.stats.gifts*5+(has('Добрый')?16:0)+(has('Романтичный')?10:0)),
+ return {Харизма:clamp(45+r.stats.chats*2+r.stats.dates*4+(has('Весёлый')?14:0)+Math.min(10,rpStyleTotals().spark*2+rpStyleTotals().bold)),
+ Эмпатия:clamp(48+r.stats.gifts*5+(has('Добрый')?16:0)+(has('Романтичный')?10:0)+Math.min(12,rpStyleTotals().tender*3)),
  Стиль:clamp(42+(r.vip?22:0)+r.stats.buys*3+(p.style==='Вечерний'||p.style==='Элегантный'?14:6)),
  Амбиции:clamp(40+r.level*5+r.stats.jobs*3+(p.profession?10:0)),
  Юмор:clamp(44+r.stats.chats+(has('Весёлый')?18:0)+r.mood/5),
  Надёжность:clamp(50+r.stats.chapters*6+(has('Надёжный')?16:0)+(has('Спокойный')?8:0))}}
-function archetype(st){const top=Object.entries(st).sort((a,b)=>b[1]-a[1])[0][0];
+function archetype(st){const sorted=Object.entries(st).sort((a,b)=>b[1]-a[1]);const top=sorted[0][0];const second=sorted[1]?sorted[1][0]:top;
  const arch={Харизма:['Неоновый магнит','Вас замечают с первого вечера — люди тянутся к вашему свету.'],Эмпатия:['Тёплое сердце','Вы слушаете так, что рядом становится безопасно и тепло.'],Стиль:['Бархатный эстет','Вкус и детали — ваш язык; город это видит.'],Амбиции:['Городской стратег','Вы строите жизнь как проект — и доводите до финала.'],Юмор:['Лёгкий искромёт','Смех рядом с вами лечит лучше любых слов.'],Надёжность:['Тихая гавань','Слово, спокойствие и плечо — на вас можно опереться.']}[top];
- return arch[0]+' · сильнейшая черта: '+top+'. '+arch[1]}
+ const combo={'Харизма|Юмор':'Свет и смех: рядом с вами вечер сам становится праздником.','Эмпатия|Надёжность':'Тепло и плечо: с вами спокойно, как дома в шабат.','Стиль|Харизма':'Бархат и неон: вкус, который замечает весь город.','Амбиции|Надёжность':'Стратег слова: планы у вас превращаются в результат.','Юмор|Эмпатия':'Смех, который лечит: вы шутите и при этом слышите человека.','Надёжность|Эмпатия':'Тихая сила: на вас опираются — и вы не подводите.'}[top+'|'+second];
+ const tot=rpStyleTotals();const styleTop=Object.entries({tender:tot.tender,bold:tot.bold,spark:tot.spark}).sort((a,b)=>b[1]-a[1])[0];
+ const styleLine=tot.total>=2?' Ваш путь в историях: '+RP_STYLE_LABEL[styleTop[0]].toLowerCase()+' ('+styleTop[1]+' выборов) — партнёры это помнят.':'';
+ return arch[0]+' · сильнейшие черты: '+top+' и '+second+'. '+arch[1]+(combo?' '+combo:'')+styleLine}
 function prestige(){migrate();const r=state.rp;const score=r.level*20+r.rep+(vipActive()?80:0)+assetPrestige()+r.stats.chapters*15;
  const tiers=[[0,'Bronze Guest'],[160,'Silver Resident'],[300,'Gold Velvet'],[480,'Velvet Elite'],[700,'Legend of the Veil']];
  let cur=tiers[0],next=null;tiers.forEach((t,i)=>{if(score>=t[0]){cur=t;next=tiers[i+1]||null}});
@@ -1990,7 +2200,12 @@ const QUESTS=[
 ['q3','Гастротур','Посетите 2 разные локации города',()=>Object.keys(state.rp.visited||{}).length,2,180],
 ['q4','Душа компании','Посетите 2 события города',()=>state.rp.stats.events,2,160],
 ['q5','Романтик','Сделайте 3 подарка',()=>state.rp.stats.gifts,3,200],
-['q6','История до конца','Завершите историю с одним человеком',()=>Object.values(state.rel).filter(x=>x.chapter>=3).length,1,400]];
+['q6','История до конца','Завершите историю с одним человеком',()=>Object.values(state.rel).filter(x=>x.chapter>=3).length,1,400],
+['q7','Три главы — три выбора','Сделайте 3 выбора в одной истории: путь пары запомнится',()=>Math.max(0,...Object.values(state.rel).map(x=>rpPath(x).length)),3,250],
+['q8','Два финала','Завершите истории с двумя людьми и сравните финалы',()=>Object.values(state.rel).filter(x=>x.chapter>=3).length,2,600],
+['q9','Тёплый путь','Сделайте 3 тёплых выбора: неспешно, остаться рядом, честно',()=>rpStyleTotals().tender,3,300],
+['q10','Смелость и искра','Сделайте 4 смелых или искрящих выбора в историях',()=>rpStyleTotals().bold+rpStyleTotals().spark,4,350],
+['q11','Mutual Cipher','Пройдите церемонию взаимного согласия и откройте контакты',()=>Object.values(state.rel).filter(x=>x.exchanged).length,1,800]];
 function pulseFeed(){migrate();const day=new Date().getDate();
  const headlines=['City Pulse: вечер у фонтана собирает пары города','Gazette: Cafe HaBalcon открывает террасу на закате','City Pulse: Beit HaTahina — хумус вечера и живая музыка','Gazette: Kiosk 1938 раздаёт кофе влюблённым до полуночи','City Pulse: на набережной сегодня особенно красивый закат'];
  const mine=(state.rp.pulse||[]).slice(-3).reverse();
@@ -2229,7 +2444,7 @@ function musicOrderRow(e,i,zone){const mine=e.by===musicMe();
  return `<div class="musicOrder ${e.status==='playing'?'now':''}"><span class="musicNum">${e.status==='playing'?'▶':i+1}</span>
  <span class="musicOrderMain"><b>${esc(e.title)}</b><br><small>${esc(e.artist)} · ${esc(e.genre)} · ${musicFmt(e.durSec)} · заказал(а): <b>${esc(e.byName)}</b>${e.price?' · '+e.price+'◆':' · house'}</small></span>
  <span class="musicWhen">${when}</span>
- ${e.status==='playing'?`<button class="act" ${mine?'':'disabled title="Чужой заказ доиграет до конца"'} onclick="askSkipMusic('${zone}')">${mine?'Пропустить свой · '+MUSIC_SKIP_FEE+'◆':'🔒 До конца'}</button>`:''}
+ ${e.status==='playing'?`<button class="act" ${mine?'':'disabled title="Чужой заказ доиграет до конца"'} onclick="askSkipMusic('${zone}')">${mine?'Пропустить свой · '+MUSIC_SKIP_FEE+'◆':ICON('lock','icSm')+'До конца'}</button>`:''}
  </div>`}
 function renderMusic(){const box=document.getElementById('musicBox');if(!box)return;migrate();
  const m=ensureMusic();const z=m.zones[musicZone];const cur=z.current;
@@ -2240,14 +2455,14 @@ function renderMusic(){const box=document.getElementById('musicBox');if(!box)ret
  box.innerHTML=`
  <div class="musicTabs">${MUSIC_ZONES.map(([id,icon,label,he])=>`<button class="chip tab ${id===musicZone?'on':''}" onclick="setMusicZone('${id}')">${ICON(icon,'icSm')}${label} · <span dir="rtl">${he}</span></button>`).join('')}</div>
  <div class="musicNow">
-  <div class="musicDisc ${playingHere?'spin':''}" aria-hidden="true"><span>♪</span></div>
+  <div class="musicDisc ${playingHere?'spin':''}" aria-hidden="true">${ICON('music','icDisc')}</div>
   <div class="musicNowMain"><span class="kicker">Сейчас играет · ${esc(musicZoneLabel(musicZone))}</span>
    <h3>${cur?esc(cur.title):'Тишина'}</h3>
    <small>${cur?esc(cur.artist)+' · '+esc(cur.genre)+' · заказал(а): <b>'+esc(cur.byName)+'</b>':'Закажите первый трек ниже.'}</small>
-   <div class="musicProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+   <div class="musicProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="transform:scaleX(${pct/100})"></i></div>
    <small>${musicFmt(elapsed)} / ${cur?musicFmt(cur.durSec):'0:00'} · следующий трек начнётся только после конца этого — перекрытия нет.</small>
    <div class="musicControls">
-    <button class="cta" onclick="toggleMusic('${musicZone}')">${playingHere?'⏸ Выключить звук':'▶ Слушать '+esc(musicZoneLabel(musicZone).toLowerCase())}</button>
+    <button class="cta" onclick="toggleMusic('${musicZone}')">${playingHere?ICON('pause','icCta')+'Выключить звук':ICON('play','icCta')+'Слушать '+esc(musicZoneLabel(musicZone).toLowerCase())}</button>
     <label class="musicVol">Громкость <input type="range" min="0" max="100" value="${Math.round(m.volume*100)}" oninput="setMusicVolume(this.value/100)" aria-label="Громкость музыки"></label>
    </div>
   </div>
@@ -2259,7 +2474,7 @@ function renderMusic(){const box=document.getElementById('musicBox');if(!box)ret
  <div class="musicGrid">${tracks.map(t=>`<article class="musicCard">
    <div class="musicCardTop"><span class="musicGenre">${esc(t.genre)}</span><span class="musicPrice">${t.price}◆</span></div>
    <h3>${esc(t.title)}</h3><small>${esc(t.artist)} · ${musicFmt(t.dur)} · ${t.bpm} BPM</small>
-   <button class="act" ${state.coins<t.price?'disabled':''} onclick="orderTrack('${t.id}')">${state.coins<t.price?'Не хватает монет':'🎵 Заказать · '+t.price+'◆'}</button>
+   <button class="act" ${state.coins<t.price?'disabled':''} onclick="orderTrack('${t.id}')">${state.coins<t.price?'Не хватает монет':ICON('music','icSm')+'Заказать · '+t.price+'◆'}</button>
   </article>`).join('')}</div>
  <p><small>Баланс: ◆ ${state.coins}. Заказ встаёт в конец списка зоны: бар, ресторан, салон и город играют каждый свою очередь. Трек доигрывает до конца всегда; пропуск — только платно (${MUSIC_SKIP_FEE}◆) и только владельцем заказа.</small></p>`;
  renderMiniPlayer()}
@@ -2267,9 +2482,9 @@ function renderMiniPlayer(){const el=document.getElementById('miniPlayer');if(!e
  const m=state.music;const z=m&&m.zones&&m.zones[musicRuntime.zone];const cur=z&&z.current;
  if(!musicRuntime.playing||!cur){el.hidden=true;el.innerHTML='';return}
  el.hidden=false;
- el.innerHTML=`<span class="miniDisc" aria-hidden="true">♪</span><span class="miniMain"><b>${esc(cur.title)}</b><br><small>${esc(musicZoneLabel(musicRuntime.zone))} · заказал(а) ${esc(cur.byName)} · осталось ${musicFmt((cur.endsAt-Date.now())/1000)}</small></span>
+ el.innerHTML=`<span class="miniDisc" aria-hidden="true">${ICON('music','icMiniDisc')}</span><span class="miniMain"><b>${esc(cur.title)}</b><br><small>${esc(musicZoneLabel(musicRuntime.zone))} · заказал(а) ${esc(cur.byName)} · осталось ${musicFmt((cur.endsAt-Date.now())/1000)}</small></span>
  <button class="act" onclick="showSection('music')">Очередь</button>
- <button class="act" onclick="toggleMusic('${musicRuntime.zone}')" aria-label="Пауза">⏸</button>`}
+ <button class="act" onclick="toggleMusic('${musicRuntime.zone}')" aria-label="Пауза">${ICON('pause')}</button>`}
 setInterval(()=>{try{if(!state.profile)return;const m=ensureMusic();let changed=false;
  MUSIC_ZONES.forEach(([z])=>{if(musicSettleZone(m.zones[z],Date.now()))changed=true});
  if(changed){ensureMusic();save();
@@ -2277,7 +2492,7 @@ setInterval(()=>{try{if(!state.profile)return;const m=ensureMusic();let changed=
    if(!cur||cur.id!==musicRuntime.orderId)musicStartAudio()}}
  if(changed&&(curSection==='music'||musicRuntime.playing))renderMusic();
  else if(curSection==='music'){const bar=document.querySelector('.musicProgress i');const cur=m.zones[musicZone].current;
-  if(bar&&cur)bar.style.width=Math.min(100,Math.max(0,(Date.now()-cur.startedAt)/1000/cur.durSec*100))+'%'}
+  if(bar&&cur)bar.style.transform='scaleX('+Math.min(1,Math.max(0,(Date.now()-cur.startedAt)/1000/cur.durSec))+')'}
  else if(musicRuntime.playing)renderMiniPlayer();
  }catch(e){}},1000);
 
@@ -2852,8 +3067,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.21.0';const APP_BUILD='velvet-v24-music';
+const APP_VERSION='1.22.0';const APP_BUILD='velvet-v25-max';
 const CHANGELOG=[
+ '✦ VELVET 1.22.0 · максимум без остановки: ветвления историй, 4 финала пары, элит-панели и иконки, честная экономика и скорость.',
+ '♥ Истории ветвятся: выбор в главе меняет начало следующей, партнёр вспоминает ваш поступок; финалы — Тёплая гавань, Смелый город, Искра над морем, Бархатный путь.',
+ '✦ Все панели элитно по цветам бренда: бархат и шампань, циан только акцент, иконки единым SVG-стилем, на узком телефоне ничего не выпирает.',
+ '♨ Экономика и сервер усилены: награды нельзя забрать дважды, доверие с капами, баланс сходится с журналом, синхронизация легче и быстрее.',
  '♪ Музыка VELVET: плеер секциями бар / ресторан / салон / город, 24 трека по жанрам и мини-плеер поверх города.',
  '🎵 Заказ трека за монеты: трек встаёт в список заказов зоны — видно, кто заказал и какой он по счёту.',
  '⏳ Без перекрытия: текущий трек всегда доигрывает до конца, следующий начинается только после него. Чужие заказы не пропускаются, свой пропуск — платно 20◆.',

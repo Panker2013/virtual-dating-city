@@ -132,6 +132,25 @@ create trigger app_state_touch before update on public.app_state
 -- Перед переключением клиента на RPC: service-role сидинг кошельков
 -- из app_state (velvet_wallets.balance), затем клиент читает баланс
 -- только из RPC/кошелька. До этого RPC можно применять параллельно.
+--
+-- ПОРЯДОК ПРИМЕНЕНИЯ (Supabase SQL Editor, файл идемпотентен):
+--  1. Сначала на staging/копии: весь файл целиком, затем проверки
+--     guard-ов тестовым аккаунтом (exchanged без cipher, скачок монет,
+--     чужая строка app_state, повторный claim тем же ключом).
+--  2. На проде — тот же файл целиком в тихое время. Live-клиент при этом
+--     не ломается: он пишет только app_state + profiles, а RPC и кошелёк
+--     живут параллельно и никем не читаются до переключения клиента.
+--  3. Строгая guest-политика (x-velvet-device) включена ниже: клиент уже
+--     шлёт этот заголовок во всех app_state-запросах. Если у игроков ещё
+--     живёт совсем старый кэш без заголовка, гостевой sync у них встанет
+--     до обновления PWA — локальный прогресс при этом не теряется.
+--     Откат: вернуть guest_state в вариант using (user_id is null).
+--  4. Сидинг кошельков service-role из app_state.state->>'coins'
+--     (только аккаунты, один раз, с проверкой суммы журнала guard-ом).
+--  5. Переключение клиента на RPC (spend/grant/claim/exchange) отдельным
+--     релизом; до него баланс в UI — клиентский журнал, сервер — страж.
+--  6. После переключения: validate constraints (alter table ... validate
+--     constraint ...) и только потом убирать клиентскую запись монет.
 -- ============================================================
 
 -- --- Relationships: поля супер-логики ---
@@ -158,8 +177,14 @@ begin
     ('relationships','relationships_trust_range','trust between 0 and 100'),
     ('relationships','relationships_chapter_range','chapter between 0 and 3'),
     ('relationships','relationships_warnings_range','intimate_warnings between 0 and 3'),
+    -- Инвариант супер-логики ровно как в клиенте: exchanged терминально,
+    -- поэтому intimate_blocked ПОСЛЕ церемонии его не отменяет (блок до
+    -- церемонии ловит velvet_exchange_contacts/velvet_cipher_confirm).
+    -- Если старая версия constraint уже применена с intimate_blocked:
+    --   alter table public.relationships drop constraint relationships_exchange_invariant;
+    -- и прогнать файл ещё раз.
     ('relationships','relationships_exchange_invariant',
-      'not contacts_exchanged or (chapter >= 3 and cipher_you and cipher_partner and not intimate_blocked)'),
+      'not contacts_exchanged or (chapter >= 3 and cipher_you and cipher_partner)'),
     ('messages','messages_body_len','char_length(body) between 1 and 2000'),
     ('messages','messages_sender_kind','sender in (''user'',''npc'',''system'')'),
     ('inventory','inventory_item_len','char_length(item_id) between 1 and 60'),
@@ -180,7 +205,7 @@ end $$;
 create or replace function public.velvet_guard_app_state()
 returns trigger language plpgsql set search_path = public as $$
 declare
-  rel jsonb; coins_new numeric; coins_old numeric;
+  rel jsonb; coins_new numeric; coins_old numeric; ledger_sum numeric;
 begin
   if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
     raise exception 'device_id must match account';
@@ -203,8 +228,24 @@ begin
       raise exception 'relationship value out of range';
     end if;
   end loop;
+  -- Баланс обязан сходиться с журналом внутри state: coins = clamp(600 + sum(amount)).
+  -- Правка одного поля coins (без журнала) на сервер не проходит. Старые
+  -- клиенты без transactions пропускаются (журнал появится после migrate()).
+  if jsonb_typeof(new.state->'transactions') = 'array'
+     and jsonb_array_length(new.state->'transactions') > 0 then
+    select coalesce(sum(case when elem->>'amount' ~ '^-?[0-9]+$'
+                             then (elem->>'amount')::numeric else 0 end), 0)
+      into ledger_sum
+      from jsonb_array_elements(new.state->'transactions') as elem;
+    if least(999999, greatest(0, 600 + ledger_sum))
+       is distinct from coalesce((new.state->>'coins')::numeric, -1) then
+      raise exception 'coins do not match ledger';
+    end if;
+  end if;
   -- Скачок баланса за один sync ограничен максимальным легитимным
   -- начислением (тестовый пакет 8000); 999999 одной правкой не записать.
+  -- Первый INSERT аккаунта при этом доверенный (гостевой прогресс мог
+  -- копиться неделями): его проверяет сидинг кошелька на шаге 4 выше.
   if tg_op = 'UPDATE' then
     coins_new := coalesce((new.state->>'coins')::numeric, 0);
     coins_old := coalesce((old.state->>'coins')::numeric, 0);
@@ -225,6 +266,14 @@ create trigger app_state_guard before insert or update on public.app_state
 create or replace function public.velvet_guard_relationship()
 returns trigger language plpgsql set search_path = public as $$
 begin
+  if tg_op = 'INSERT' and auth.uid() is not null then
+    -- Клиентская роль не может родить готовую историю одной строкой:
+    -- прогресс двигают только RPC ниже (definer) и service-role сидинг.
+    if new.chapter <> 0 or new.trust <> 0 or new.contacts_exchanged
+       or new.cipher_you or new.cipher_partner then
+      raise exception 'relationship must start from zero';
+    end if;
+  end if;
   if tg_op = 'UPDATE' then
     if old.contacts_exchanged and not new.contacts_exchanged then
       raise exception 'contacts exchange is terminal';
@@ -265,13 +314,48 @@ create policy owner_select on public.profiles for select to authenticated using 
 create policy owner_insert on public.profiles for insert to authenticated with check (user_id = auth.uid());
 create policy owner_update on public.profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- Гость: пока user_id is null строки видны anon по device_id из запроса.
--- Клиент уже шлёт заголовок x-velvet-device; после деплоя этого клиента
--- включите строгий вариант (раскомментировать), чтобы гость видел только своё:
--- drop policy if exists guest_state on public.app_state;
--- create policy guest_state on public.app_state for all to anon
---   using (user_id is null and device_id = current_setting('request.headers', true)::jsonb->>'x-velvet-device')
---   with check (user_id is null and device_id = current_setting('request.headers', true)::jsonb->>'x-velvet-device');
+-- Гость видит и пишет только свою строку: device_id обязан совпасть с
+-- заголовком x-velvet-device, который клиент шлёт во всех запросах.
+-- (Заголовок самоподписанный — это защита от перечисления чужих строк
+-- через PostgREST, а не аутентификация; настоящая защита — аккаунт.)
+drop policy if exists guest_state on public.app_state;
+create policy guest_state on public.app_state for all to anon
+  using (user_id is null and device_id = current_setting('request.headers', true)::jsonb->>'x-velvet-device')
+  with check (user_id is null and device_id = current_setting('request.headers', true)::jsonb->>'x-velvet-device');
+
+-- Guard профиля: vip клиент себе не ставит, монеты не прыгают, владелец неизменен.
+create or replace function public.velvet_guard_profile()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if auth.uid() is not null then
+    if tg_op = 'INSERT' and new.vip then
+      raise exception 'vip is granted by server only';
+    end if;
+    if tg_op = 'UPDATE' then
+      if new.vip is distinct from old.vip then
+        raise exception 'vip is granted by server only';
+      end if;
+      if abs(new.coins - old.coins) > 10000 then
+        raise exception 'coin delta too large for one sync';
+      end if;
+      if old.user_id is distinct from new.user_id then
+        raise exception 'profile owner is immutable';
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before insert or update on public.profiles
+  for each row execute function public.velvet_guard_profile();
+
+-- Прямая запись в служебные таблицы клиентским ролям запрещена: live-клиент
+-- их не пишет (только app_state + profiles), прогресс/инвентарь/журнал
+-- двигают RPC (security definer) и service-role. Чтение своих строк — можно.
+revoke insert, update, delete on public.relationships, public.messages,
+  public.inventory, public.transactions from anon, authenticated;
+grant select on public.relationships, public.messages,
+  public.inventory, public.transactions to authenticated;
 
 -- --- Серверный кошелёк, журнал и claim-ы ---
 create table if not exists public.velvet_wallets (
@@ -312,6 +396,43 @@ create policy ledger_select_own on public.velvet_ledger for select to authentica
 drop policy if exists claims_select_own on public.velvet_claims;
 create policy claims_select_own on public.velvet_claims for select to authenticated using (user_id = auth.uid());
 
+-- Сумка расходуемых подарков (зеркало state.bag): количество, а не факт владения.
+create table if not exists public.velvet_bag (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  item_id text not null check (char_length(item_id) between 1 and 60),
+  qty int not null default 0 check (qty between 0 and 999),
+  primary key (user_id, item_id)
+);
+alter table public.velvet_bag enable row level security;
+revoke insert, update, delete on public.velvet_bag from anon, authenticated;
+grant select on public.velvet_bag to authenticated;
+drop policy if exists bag_select_own on public.velvet_bag;
+create policy bag_select_own on public.velvet_bag for select to authenticated using (user_id = auth.uid());
+
+-- Дневные капы доверия по источнику (зеркало TRUST_CAPS, день — Иерусалим).
+create table if not exists public.velvet_trust_caps (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  npc_id text not null,
+  day date not null,
+  source text not null check (char_length(source) between 1 and 30),
+  used int not null default 0 check (used between 0 and 100),
+  primary key (user_id, npc_id, day, source)
+);
+alter table public.velvet_trust_caps enable row level security;
+revoke insert, update, delete on public.velvet_trust_caps from anon, authenticated;
+grant select on public.velvet_trust_caps to authenticated;
+drop policy if exists trust_caps_select_own on public.velvet_trust_caps;
+create policy trust_caps_select_own on public.velvet_trust_caps for select to authenticated using (user_id = auth.uid());
+
+-- Whitelist жителей города (зеркало NPCS в index.html): claim/RPC с чужим
+-- npc_id не проходят, иначе трофеи/mini фармятся выдуманными именами.
+create or replace function public.velvet_npc_exists(p_npc_id text)
+returns boolean language sql immutable set search_path = public as $$
+  select p_npc_id in ('masha','noa','david','sofia','yael','itay','lena','alex','omar','boris')
+$$;
+revoke execute on function public.velvet_npc_exists(text) from public, anon;
+grant execute on function public.velvet_npc_exists(text) to authenticated;
+
 -- Серверный каталог цен (зеркало BOUTIQUE в index.html; клиент цену не задаёт).
 create or replace function public.velvet_catalog_price(p_item_id text)
 returns int language sql immutable set search_path = public as $$
@@ -325,6 +446,24 @@ returns int language sql immutable set search_path = public as $$
     when 'vip7' then 500 when 'vip30' then 1500
     else null end
 $$;
+
+-- Расходуемые подарки (зеркало giftable в BOUTIQUE): идут в velvet_bag с qty.
+create or replace function public.velvet_item_giftable(p_item_id text)
+returns boolean language sql immutable set search_path = public as $$
+  select p_item_id in ('coffee','roses','chocolate','knafeh','perfume','jewelry')
+$$;
+-- Тиры дома/транспорта (зеркало HOME_TIER/CAR_TIER): даунгрейд не продаётся.
+create or replace function public.velvet_item_tier(p_item_id text)
+returns int language sql immutable set search_path = public as $$
+  select case p_item_id
+    when 'studio' then 1 when 'apartment' then 2 when 'seaHouse' then 3
+    when 'penthouse' then 4 when 'villa' then 5
+    when 'moto' then 1 when 'car' then 2 when 'cabrio' then 3
+    when 'gt' then 4 when 'limo' then 5
+    else null end
+$$;
+revoke execute on function public.velvet_item_giftable(text) from public, anon, authenticated;
+revoke execute on function public.velvet_item_tier(text) from public, anon, authenticated;
 
 create or replace function public.velvet_wallet_ensure(p_user uuid)
 returns public.velvet_wallets language plpgsql security definer set search_path = public as $$
@@ -360,13 +499,38 @@ begin
     return jsonb_build_object('ok', true, 'replay', true, 'balance', prev.balance_after, 'amount', prev.amount);
   end if;
   if w.balance < price then raise exception 'insufficient funds'; end if;
+  -- Уже своё второй раз не продаётся; дом/транспорт не ниже уже имеющегося.
+  if not public.velvet_item_giftable(p_item_id)
+     and p_item_id not in ('vip7', 'vip30')
+     and exists (select 1 from public.inventory
+                  where user_id = uid and item_id = p_item_id) then
+    raise exception 'already owned';
+  end if;
+  if public.velvet_item_tier(p_item_id) is not null
+     and exists (select 1 from public.inventory i
+                  where i.user_id = uid
+                    and public.velvet_item_tier(i.item_id) >= public.velvet_item_tier(p_item_id)
+                    and (i.item_id in ('studio','apartment','seaHouse','penthouse','villa'))
+                        = (p_item_id in ('studio','apartment','seaHouse','penthouse','villa'))) then
+    raise exception 'tier not higher than owned';
+  end if;
+  if public.velvet_item_giftable(p_item_id)
+     and coalesce((select qty from public.velvet_bag
+                    where user_id = uid and item_id = p_item_id), 0) >= 999 then
+    raise exception 'bag full';
+  end if;
   update public.velvet_wallets set balance = balance - price, updated_at = now()
     where user_id = uid returning * into w;
   insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
     values (uid, p_idempotency_key, 'spend', -price, w.balance, jsonb_build_object('item_id', p_item_id));
-  insert into public.inventory(device_id, user_id, item_id)
-    values ('user:' || uid::text, uid, p_item_id)
-    on conflict (user_id, item_id) where user_id is not null do nothing;
+  if public.velvet_item_giftable(p_item_id) then
+    insert into public.velvet_bag(user_id, item_id, qty) values (uid, p_item_id, 1)
+      on conflict (user_id, item_id) do update set qty = least(999, public.velvet_bag.qty + 1);
+  elsif p_item_id not in ('vip7', 'vip30') then
+    insert into public.inventory(device_id, user_id, item_id)
+      values ('user:' || uid::text, uid, p_item_id)
+      on conflict (user_id, item_id) where user_id is not null do nothing;
+  end if;
   if p_item_id in ('vip7', 'vip30') then
     update public.velvet_wallets
       set vip_until = least(now() + interval '366 days',
@@ -420,8 +584,12 @@ begin
         and created_at >= day_start;
     if used >= 1 then raise exception 'daily test pack limit'; end if;
   end if;
+  -- У потолка 999999 в журнал идёт фактическая сумма, иначе сумма журнала
+  -- разойдётся с балансом. Полный кошелёк — отказ, дневной кап не сгорает.
+  amount := least(amount, 999999 - w.balance);
+  if amount <= 0 then raise exception 'wallet full'; end if;
   update public.velvet_wallets
-    set balance = least(999999, balance + amount), updated_at = now()
+    set balance = balance + amount, updated_at = now()
     where user_id = uid returning * into w;
   insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
     values (uid, p_idempotency_key, 'grant', amount, w.balance, jsonb_build_object('reason', p_reason));
@@ -429,21 +597,27 @@ begin
 end $$;
 
 -- Claim: награды один раз. Ключи:
---   daily:YYYY-MM-DD:chat|date|job|chapter (дата = сегодня, Иерусалим)
+--   daily:YYYY-MM-DD:chat|date|job|chapter|event (дата = сегодня, Иерусалим)
 --   quest:q0..q6 · trophy:<loc>|<kind>|<npc> · mini:YYYY-MM-DD:<npc> · ritual:YYYY-MM-DD
+-- Локация/вид/npc трофея и npc mini — только из whitelist-ов: выдуманный
+-- ключ не должен печатать монеты (раньше regex пропускал любые строки).
 create or replace function public.velvet_claim(p_claim_key text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid(); amount int; w public.velvet_wallets;
   today_il text := to_char(now() at time zone 'Asia/Jerusalem', 'YYYY-MM-DD');
-  inserted int;
+  inserted int; parts text[];
 begin
   if uid is null then raise exception 'auth required'; end if;
+  if p_claim_key is null or char_length(p_claim_key) not between 3 and 120 then
+    raise exception 'unknown or expired claim';
+  end if;
   amount := case
     when p_claim_key = 'daily:' || today_il || ':chat' then 60
     when p_claim_key = 'daily:' || today_il || ':date' then 90
     when p_claim_key = 'daily:' || today_il || ':job' then 80
     when p_claim_key = 'daily:' || today_il || ':chapter' then 120
+    when p_claim_key = 'daily:' || today_il || ':event' then 80
     when p_claim_key = 'quest:q0' then 80
     when p_claim_key = 'quest:q1' then 150
     when p_claim_key = 'quest:q2' then 220
@@ -451,21 +625,37 @@ begin
     when p_claim_key = 'quest:q4' then 160
     when p_claim_key = 'quest:q5' then 200
     when p_claim_key = 'quest:q6' then 400
-    when p_claim_key ~ '^trophy:[^|]{1,40}\|[^|]{1,40}\|[a-z]{2,20}$' then 20
-    when p_claim_key ~ ('^mini:' || today_il || ':[a-z]{2,20}$') then 60
     when p_claim_key = 'ritual:' || today_il then 80
     else null end;
+  if amount is null and p_claim_key like 'trophy:%' then
+    parts := string_to_array(substr(p_claim_key, 8), '|');
+    if array_length(parts, 1) = 3
+       and parts[1] in ('Набережная','Старый Яффо','Рынок','Кафе','Ресторан','Крыша-лаунж','Парк','Кино')
+       and parts[2] in ('Прогулка','Кафе','Комплимент')
+       and public.velvet_npc_exists(parts[3]) then
+      amount := 20;
+    end if;
+  end if;
+  if amount is null and p_claim_key like 'mini:%' then
+    parts := string_to_array(substr(p_claim_key, 6), ':');
+    if array_length(parts, 1) = 2 and parts[1] = today_il
+       and public.velvet_npc_exists(parts[2]) then
+      amount := 60;
+    end if;
+  end if;
   if amount is null then raise exception 'unknown or expired claim'; end if;
+  w := public.velvet_wallet_ensure(uid);  -- lock до claim: полный кошелёк награду не сжигает
+  if w.balance >= 999999 then raise exception 'wallet full'; end if;
+  amount := least(amount, 999999 - w.balance);
   insert into public.velvet_claims(user_id, claim_key, amount)
     values (uid, p_claim_key, amount)
     on conflict (user_id, claim_key) do nothing;
   get diagnostics inserted = row_count;
-  w := public.velvet_wallet_ensure(uid);
   if inserted = 0 then
     return jsonb_build_object('ok', true, 'replay', true, 'balance', w.balance, 'amount', 0);
   end if;
   update public.velvet_wallets
-    set balance = least(999999, balance + amount), updated_at = now()
+    set balance = balance + amount, updated_at = now()
     where user_id = uid returning * into w;
   insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
     values (uid, 'claim:' || p_claim_key, 'claim', amount, w.balance,
@@ -474,12 +664,128 @@ begin
   return jsonb_build_object('ok', true, 'replay', false, 'balance', w.balance, 'amount', amount);
 end $$;
 
+-- Прогресс истории на сервере: строка рождается с нуля, глава — только +1
+-- за вызов (guard-триггер режет прыжки), доверие главы ограничено.
+-- Доказательство прохождения главы клиентское: сервер ограничивает темп и
+-- потолок, а не проверяет выборы — честная граница заготовки до живых людей.
+create or replace function public.velvet_rel_ensure(p_npc_id text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.relationships;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  insert into public.relationships(device_id, user_id, npc_id)
+    values ('user:' || uid::text, uid, p_npc_id)
+    on conflict (user_id, npc_id) where user_id is not null do nothing;
+  select * into r from public.relationships where user_id = uid and npc_id = p_npc_id;
+  return jsonb_build_object('ok', true, 'chapter', r.chapter, 'trust', r.trust,
+    'exchanged', r.contacts_exchanged);
+end $$;
+
+create or replace function public.velvet_chapter_complete(p_npc_id text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.relationships;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  perform public.velvet_rel_ensure(p_npc_id);
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if r.intimate_blocked then raise exception 'relationship blocked'; end if;
+  if r.chapter >= 3 then
+    return jsonb_build_object('ok', true, 'replay', true, 'chapter', r.chapter, 'trust', r.trust);
+  end if;
+  update public.relationships
+    set chapter = chapter + 1, trust = least(100, trust + 12)
+    where id = r.id returning * into r;
+  return jsonb_build_object('ok', true, 'replay', false, 'chapter', r.chapter, 'trust', r.trust);
+end $$;
+
+-- Подарок из сумки: количество списывается, доверие — в дневном капе 10
+-- на партнёра (зеркало TRUST_CAPS.gift), повтор по ключу не двоится.
+create or replace function public.velvet_gift(p_item_id text, p_npc_id text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); r public.relationships; gain int; used_today int; inserted int;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required';
+  end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  gain := case p_item_id
+    when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7
+    when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10
+    else null end;
+  if gain is null then raise exception 'item is not giftable'; end if;
+  perform public.velvet_rel_ensure(p_npc_id);
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if r.intimate_blocked then raise exception 'relationship blocked'; end if;
+  insert into public.velvet_claims(user_id, claim_key, amount)
+    values (uid, 'gift:' || p_idempotency_key, 0)
+    on conflict (user_id, claim_key) do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then
+    return jsonb_build_object('ok', true, 'replay', true, 'trust', r.trust, 'gained', 0);
+  end if;
+  update public.velvet_bag set qty = qty - 1
+    where user_id = uid and item_id = p_item_id and qty > 0;
+  if not found then raise exception 'gift not in bag'; end if;
+  insert into public.velvet_trust_caps(user_id, npc_id, day, source, used)
+    values (uid, p_npc_id, today_il, 'gift', 0)
+    on conflict (user_id, npc_id, day, source) do nothing;
+  select used into used_today from public.velvet_trust_caps
+    where user_id = uid and npc_id = p_npc_id and day = today_il and source = 'gift'
+    for update;
+  gain := least(gain, greatest(0, 10 - used_today), 100 - r.trust);
+  update public.velvet_trust_caps set used = used + gain
+    where user_id = uid and npc_id = p_npc_id and day = today_il and source = 'gift';
+  update public.relationships set trust = trust + gain
+    where id = r.id returning * into r;
+  return jsonb_build_object('ok', true, 'replay', false, 'trust', r.trust, 'gained', gain);
+end $$;
+
+-- Подтверждение церемонии одной стороной; второе подтверждение само
+-- открывает контакты (инвариант проверяется ещё раз в момент записи).
+create or replace function public.velvet_cipher_confirm(p_npc_id text, p_who text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.relationships;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_who not in ('you', 'partner') then raise exception 'who must be you or partner'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if not found then raise exception 'relationship not found'; end if;
+  if r.contacts_exchanged then
+    return jsonb_build_object('ok', true, 'replay', true, 'exchanged', true);
+  end if;
+  if r.intimate_blocked or r.chapter < 3 or r.trust < 60 then
+    raise exception 'story, trust 60 and mutual cipher required';
+  end if;
+  update public.relationships set
+    cipher_you = cipher_you or p_who = 'you',
+    cipher_partner = cipher_partner or p_who = 'partner'
+    where id = r.id returning * into r;
+  if r.cipher_you and r.cipher_partner then
+    update public.relationships
+      set contacts_exchanged = true, exchanged_at = now()
+      where id = r.id returning * into r;
+  end if;
+  return jsonb_build_object('ok', true, 'replay', false,
+    'cipher_you', r.cipher_you, 'cipher_partner', r.cipher_partner,
+    'exchanged', r.contacts_exchanged);
+end $$;
+
 -- Церемония на сервере: контакты только история+доверие+оба подтверждения.
 create or replace function public.velvet_exchange_contacts(p_npc_id text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); r public.relationships;
 begin
   if uid is null then raise exception 'auth required'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
   select * into r from public.relationships
     where user_id = uid and npc_id = p_npc_id for update;
   if not found then raise exception 'relationship not found'; end if;
@@ -503,7 +809,15 @@ revoke execute on function public.velvet_spend(text, text) from public, anon;
 revoke execute on function public.velvet_grant(text, text) from public, anon;
 revoke execute on function public.velvet_claim(text) from public, anon;
 revoke execute on function public.velvet_exchange_contacts(text) from public, anon;
+revoke execute on function public.velvet_rel_ensure(text) from public, anon;
+revoke execute on function public.velvet_chapter_complete(text) from public, anon;
+revoke execute on function public.velvet_gift(text, text, text) from public, anon;
+revoke execute on function public.velvet_cipher_confirm(text, text) from public, anon;
 grant execute on function public.velvet_spend(text, text) to authenticated;
 grant execute on function public.velvet_grant(text, text) to authenticated;
 grant execute on function public.velvet_claim(text) to authenticated;
 grant execute on function public.velvet_exchange_contacts(text) to authenticated;
+grant execute on function public.velvet_rel_ensure(text) to authenticated;
+grant execute on function public.velvet_chapter_complete(text) to authenticated;
+grant execute on function public.velvet_gift(text, text, text) to authenticated;
+grant execute on function public.velvet_cipher_confirm(text, text) to authenticated;

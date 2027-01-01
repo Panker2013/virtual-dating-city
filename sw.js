@@ -1,12 +1,16 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v24-music';
+const VERSION = 'velvet-v25-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
+// Лёгкий precache: только оболочка + splash/эмблема первого экрана.
+// hero/texture/локации/модели подтянутся lazy в runtime-кэш при первом показе
+// (cache-first ниже), а не тормозят установку и обновление у всех игроков.
 const PRECACHE = [
   '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js',
-  '/assets/velvet-splash-bg.webp', '/assets/velvet-hero.webp', '/assets/velvet-emblem-v2.webp', '/assets/velvet-texture.webp',
+  '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp',
   '/icons/icon-192.png'
 ];
+const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -39,6 +43,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Never cache API / Supabase / config: always fresh, credentials stay live.
   if (url.origin !== self.location.origin || url.pathname === '/config.js' || url.pathname === '/sw.js') return;
+  // Аудио не кэшируем: mp3 тяжёлые, стримятся range-запросами и раздували бы кэш.
+  if (request.destination === 'audio' || url.pathname.endsWith('.mp3')) return;
 
   if (request.mode === 'navigate') {
     // Network-first pages, offline fallback to cached shell.
@@ -66,7 +72,12 @@ self.addEventListener('fetch', (event) => {
       const network = fetch(request).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(RUNTIME).then((c) => c.put(url.pathname, copy));
+          caches.open(RUNTIME).then(async (c) => {
+            await c.put(url.pathname, copy);
+            const keys = await c.keys();
+            // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
+            await Promise.all(keys.slice(0, Math.max(0, keys.length - RUNTIME_MAX)).map((k) => c.delete(k)));
+          }).catch(() => {});
         }
         return res;
       }).catch(() => cached);
