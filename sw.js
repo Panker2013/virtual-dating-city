@@ -1,12 +1,12 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v36-cache-purge';
+const VERSION = 'velvet-v37-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
 // hero/texture/локации/модели подтянутся lazy в runtime-кэш при первом показе
 // (cache-first ниже), а не тормозят установку и обновление у всех игроков.
 const PRECACHE = [
-  '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js',
+  '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js', '/rp-pass-b.js',
   '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp'
 ];
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
@@ -15,11 +15,14 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL)
       // cache:'reload' — мимо HTTP-кэша (/assets/ живёт 7 дней), иначе новый hero не дойдёт до вернувшихся игроков.
+      // Устойчивый precache: обязателен только /index.html (оболочка офлайна);
+      // остальные — best-effort: один упавший ассет не должен отменять весь
+      // SW и оставлять игроков без офлайна/обновлений до следующего релиза.
       .then((cache) => Promise.all(PRECACHE.map((u) =>
         fetch(u, { cache: 'reload' }).then((res) => {
           if (!res || !res.ok) throw new Error('precache ' + u);
           return cache.put(u, res);
-        }))))
+        }).catch((err) => { if (u === '/index.html') throw err; }))))
       .then(() => self.skipWaiting()) // авто-обновление: новый SW активируется сразу, без ожидания
   );
 });
@@ -53,16 +56,21 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     // Network-first pages, offline fallback to cached shell.
+    // По таймауту запрос обрываем: иначе медленная сеть качает 500КБ оболочки
+    // в фоне второй раз поверх уже показанного кэша (трафик+батарея).
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 1200);
     event.respondWith(
-      Promise.race([fetch(request), new Promise((_,rej)=>setTimeout(()=>rej(new Error('nav timeout')),1200))])
-        .then((res) => {
+      fetch(request, { signal: ctl.signal })
+        .then((res) => { clearTimeout(timer);
           if (res && res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
             const copy = res.clone();
             caches.open(SHELL).then((c) => c.put('/index.html', copy));
           }
           return res;
         })
-        .catch(async () => (await caches.match('/index.html')) || caches.match('/offline.html'))
+        .catch(async () => { clearTimeout(timer);
+          return (await caches.match('/index.html')) || caches.match('/offline.html'); })
     );
     return;
   }
@@ -96,12 +104,15 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
-  const title = data.title || 'VELVET';
+  // Payload серверный, но капим длины: гигантский title/body/tag не должен
+  // раздувать уведомление и ломать рендер шторки.
+  const cap = (v, n, dflt) => (typeof v === 'string' && v ? v.slice(0, n) : dflt);
+  const title = cap(data.title, 80, 'VELVET');
   event.waitUntil(self.registration.showNotification(title, {
-    body: data.body || 'В городе VELVET что-то происходит. Загляните 💜',
+    body: cap(data.body, 240, 'В городе VELVET что-то происходит. Загляните ✦'),
     icon: '/icons/icon-192.png',
     badge: '/icons/favicon-32.png',
-    tag: data.tag || 'velvet',
+    tag: cap(data.tag, 64, 'velvet'),
     renotify: true,
     vibrate: [80, 40, 80],
     data: { url: (typeof data.url==='string'&&data.url.startsWith('/')&&!data.url.startsWith('//'))?data.url:'/?source=push' }

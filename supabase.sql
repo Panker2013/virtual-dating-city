@@ -869,3 +869,273 @@ revoke execute on function public.velvet_touch_updated_at() from public, anon, a
 revoke execute on function public.velvet_guard_app_state() from public, anon, authenticated;
 revoke execute on function public.velvet_guard_relationship() from public, anon, authenticated;
 revoke execute on function public.velvet_guard_profile() from public, anon, authenticated;
+
+-- ============================================================
+-- VELVET PASS C (v1.32): производительность/безопасность/сервер.
+-- Идемпотентно, применяется целиком поверх файла выше. Live-клиент
+-- не ломается: он пишет только app_state + profiles ровно в тех
+-- формах, что проверяет migrate() (длины/типы ниже зеркалят клиент),
+-- а RPC по-прежнему закрыты для authenticated до переключения.
+-- ============================================================
+
+-- --- 1. Guard app_state v2: типы JSON проверяем ДО кастов.
+-- Раньше hostile state (coins:"abc", chapter:"x", rel:[]) ронял запись
+-- ошибкой каста (500 в PostgREST) вместо чистого отказа; теперь любой
+-- не-объект/не-число/не-boolean отклоняется понятным exception, а
+-- инварианты супер-логики и журнала сохранены как были. ---
+create or replace function public.velvet_guard_app_state()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  rel jsonb; coins_new numeric; coins_old numeric; ledger_sum numeric;
+begin
+  if jsonb_typeof(new.state) <> 'object' then
+    raise exception 'state must be an object';
+  end if;
+  if new.state ? 'coins' and jsonb_typeof(new.state->'coins') <> 'number' then
+    raise exception 'coins must be a number';
+  end if;
+  if new.state ? 'profile'
+     and jsonb_typeof(new.state->'profile') not in ('object', 'null') then
+    raise exception 'profile must be an object';
+  end if;
+  if new.state ? 'rel' and jsonb_typeof(new.state->'rel') <> 'object' then
+    raise exception 'rel must be an object';
+  end if;
+  if new.state ? 'transactions'
+     and jsonb_typeof(new.state->'transactions') <> 'array' then
+    raise exception 'transactions must be an array';
+  end if;
+  if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
+    raise exception 'device_id must match account';
+  end if;
+  if new.state->'profile'->>'ownerId' is not null
+     and new.user_id is not null
+     and new.state->'profile'->>'ownerId' <> new.user_id::text then
+    raise exception 'profile owner mismatch';
+  end if;
+  for rel in select value from jsonb_each(coalesce(new.state->'rel', '{}'::jsonb)) loop
+    if jsonb_typeof(rel) <> 'object' then
+      raise exception 'relationship must be an object';
+    end if;
+    if (rel ? 'exchanged' and jsonb_typeof(rel->'exchanged') <> 'boolean')
+       or (rel ? 'cipherYou' and jsonb_typeof(rel->'cipherYou') <> 'boolean')
+       or (rel ? 'cipherPartner' and jsonb_typeof(rel->'cipherPartner') <> 'boolean')
+       or (rel ? 'trust' and jsonb_typeof(rel->'trust') <> 'number')
+       or (rel ? 'chapter' and jsonb_typeof(rel->'chapter') <> 'number')
+       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number') then
+      raise exception 'relationship field type mismatch';
+    end if;
+    if coalesce((rel->>'exchanged')::boolean, false)
+       and not (coalesce((rel->>'chapter')::numeric, 0) >= 3
+                and coalesce((rel->>'cipherYou')::boolean, false)
+                and coalesce((rel->>'cipherPartner')::boolean, false)
+                and (rel->>'exchangedTrust' is null
+                     or coalesce((rel->>'exchangedTrust')::numeric, 0) >= 60)) then
+      raise exception 'contacts exchanged without story, trust 60 and mutual cipher';
+    end if;
+    if coalesce((rel->>'trust')::numeric, 0) not between 0 and 100
+       or coalesce((rel->>'chapter')::numeric, 0) not between 0 and 3 then
+      raise exception 'relationship value out of range';
+    end if;
+  end loop;
+  if jsonb_typeof(new.state->'transactions') = 'array'
+     and jsonb_array_length(new.state->'transactions') > 0 then
+    select coalesce(sum(case when elem->>'amount' ~ '^-?[0-9]+$'
+                             then (elem->>'amount')::numeric else 0 end), 0)
+      into ledger_sum
+      from jsonb_array_elements(new.state->'transactions') as elem;
+    if least(999999, greatest(0, 600 + ledger_sum))
+       is distinct from coalesce((new.state->>'coins')::numeric, -1) then
+      raise exception 'coins do not match ledger';
+    end if;
+  end if;
+  if tg_op = 'UPDATE' then
+    coins_new := coalesce((new.state->>'coins')::numeric, 0);
+    coins_old := coalesce((old.state->>'coins')::numeric, 0);
+    if abs(coins_new - coins_old) > 10000 then
+      raise exception 'coin delta too large for one sync';
+    end if;
+    if old.user_id is distinct from new.user_id then
+      raise exception 'state owner is immutable';
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state() from public, anon, authenticated;
+
+-- --- 2. Профиль: длины/кардинальности зеркалят клиентский migrate()
+-- (about 300, остальные строки 60, массивы 20, рост 140-220): своя строка
+-- не должна раздуваться мегабайтами текста через прямой PostgREST.
+-- NOT VALID: старые строки DDL не блокируют, новые записи проверяются. ---
+do $$
+declare c record;
+begin
+  for c in select * from (values
+    ('profiles','profiles_about_len','about is null or char_length(about) <= 300'),
+    ('profiles','profiles_text_len',
+      'char_length(coalesce(profession,'''')) <= 60 and char_length(coalesce(city,'''')) <= 60'
+      || ' and char_length(coalesce(district,'''')) <= 60 and char_length(coalesce(pets,'''')) <= 60'
+      || ' and char_length(coalesce(goal,'''')) <= 60 and char_length(coalesce(gender,'''')) <= 60'
+      || ' and char_length(coalesce(body,'''')) <= 60 and char_length(coalesce(style,'''')) <= 60'
+      || ' and char_length(coalesce(skin,'''')) <= 60 and char_length(coalesce(hair_style,'''')) <= 60'
+      || ' and char_length(coalesce(hair_color,'''')) <= 60 and char_length(coalesce(outfit_color,'''')) <= 60'),
+    ('profiles','profiles_height_range','height is null or height between 140 and 220'),
+    ('profiles','profiles_arrays_len',
+      'cardinality(coalesce(languages,''{}'')) <= 20 and cardinality(coalesce(lifestyle,''{}'')) <= 20'
+      || ' and cardinality(coalesce(traits,''{}'')) <= 20 and cardinality(coalesce(interests,''{}'')) <= 20'
+      || ' and cardinality(coalesce(sport,''{}'')) <= 20 and cardinality(coalesce(habits,''{}'')) <= 20'
+      || ' and cardinality(coalesce(food,''{}'')) <= 20 and cardinality(coalesce(music,''{}'')) <= 20'),
+    ('velvet_trust_caps','trust_caps_npc_whitelist',
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'')'),
+    ('velvet_trust_caps','trust_caps_source_whitelist',
+      'source in (''story'',''chat'',''gift'',''dating'',''compliment'',''loc'',''venue'',''mini'',''plan'',''sealed'',''plus-one'',''spotlight'',''morning-note'')')
+  ) as v(tbl, con, expr) loop
+    if not exists (select 1 from pg_constraint where conname = c.con) then
+      execute format('alter table public.%I add constraint %I check (%s) not valid', c.tbl, c.con, c.expr);
+    end if;
+  end loop;
+end $$;
+
+-- Guard профиля v2: device_id аккаунтной строки обязан быть 'user:<uid>'
+-- (как в app_state; клиент syncProfileRow так и шлёт) — чужие device_id
+-- под своим аккаунтом не сквотятся.
+create or replace function public.velvet_guard_profile()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
+    raise exception 'device_id must match account';
+  end if;
+  if auth.uid() is not null then
+    if tg_op = 'INSERT' and new.vip then
+      raise exception 'vip is granted by server only';
+    end if;
+    if tg_op = 'UPDATE' then
+      if new.vip is distinct from old.vip then
+        raise exception 'vip is granted by server only';
+      end if;
+      if abs(new.coins - old.coins) > 10000 then
+        raise exception 'coin delta too large for one sync';
+      end if;
+      if old.user_id is distinct from new.user_id then
+        raise exception 'profile owner is immutable';
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_profile() from public, anon, authenticated;
+
+-- --- 3. Индексы под чтение своих строк (RLS-фильтр user_id + время) ---
+create index if not exists messages_user_time
+  on public.messages(user_id, created_at desc) where user_id is not null;
+create index if not exists transactions_user_time
+  on public.transactions(user_id, created_at desc) where user_id is not null;
+create index if not exists relationships_user_npc
+  on public.relationships(user_id, npc_id) where user_id is not null;
+
+-- --- 4. Явные revoke: default privileges Supabase могли раздать лишнее.
+-- Служебные таблицы anon не видит вообще; delete персонажа/состояния
+-- клиентским ролям запрещён и на уровне привилегий, не только политик. ---
+revoke all on public.velvet_wallets, public.velvet_ledger, public.velvet_claims,
+  public.velvet_bag, public.velvet_trust_caps from anon;
+revoke insert, update, delete on public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  from authenticated;
+grant select on public.velvet_wallets, public.velvet_ledger, public.velvet_claims,
+  public.velvet_bag, public.velvet_trust_caps to authenticated;
+revoke delete on public.profiles, public.app_state from anon, authenticated;
+revoke all on public.relationships, public.messages, public.inventory,
+  public.transactions from anon;
+grant select on public.relationships, public.messages, public.inventory,
+  public.transactions to authenticated;
+
+-- --- 5. Подарок: idempotency-ключ привязан к предмету и партнёру.
+-- Раньше повтор того же ключа с другим item/npc молча считался replay;
+-- теперь meta claim-а сверяется, как в spend/grant. ---
+alter table public.velvet_claims
+  add column if not exists meta jsonb not null default '{}'::jsonb;
+
+create or replace function public.velvet_gift(p_item_id text, p_npc_id text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); r public.relationships; gain int; used_today int; inserted int;
+  prev_meta jsonb;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required';
+  end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  gain := case p_item_id
+    when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7
+    when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10
+    else null end;
+  if gain is null then raise exception 'item is not giftable'; end if;
+  perform public.velvet_rel_ensure(p_npc_id);
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if r.intimate_blocked then raise exception 'relationship blocked'; end if;
+  insert into public.velvet_claims(user_id, claim_key, amount, meta)
+    values (uid, 'gift:' || p_idempotency_key, 0,
+            jsonb_build_object('item_id', p_item_id, 'npc_id', p_npc_id))
+    on conflict (user_id, claim_key) do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then
+    select meta into prev_meta from public.velvet_claims
+      where user_id = uid and claim_key = 'gift:' || p_idempotency_key;
+    if prev_meta->>'item_id' is distinct from p_item_id
+       or prev_meta->>'npc_id' is distinct from p_npc_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true, 'trust', r.trust, 'gained', 0);
+  end if;
+  update public.velvet_bag set qty = qty - 1
+    where user_id = uid and item_id = p_item_id and qty > 0;
+  if not found then raise exception 'gift not in bag'; end if;
+  insert into public.velvet_trust_caps(user_id, npc_id, day, source, used)
+    values (uid, p_npc_id, today_il, 'gift', 0)
+    on conflict (user_id, npc_id, day, source) do nothing;
+  select used into used_today from public.velvet_trust_caps
+    where user_id = uid and npc_id = p_npc_id and day = today_il and source = 'gift'
+    for update;
+  gain := least(gain, greatest(0, 10 - used_today), 100 - r.trust);
+  update public.velvet_trust_caps set used = used + gain
+    where user_id = uid and npc_id = p_npc_id and day = today_il and source = 'gift';
+  update public.relationships set trust = trust + gain
+    where id = r.id returning * into r;
+  return jsonb_build_object('ok', true, 'replay', false, 'trust', r.trust, 'gained', gain);
+end $$;
+revoke execute on function public.velvet_gift(text, text, text) from public, anon, authenticated;
+
+-- --- 6. Глава: серверный темп. Три главы тремя вызовами за секунду —
+-- фарм, а не история: минимум 45 секунд между главами одного партнёра
+-- (в UI глава с выборами и чатом короче не проходится; при переключении
+-- клиента на RPC порог можно ослабить одной цифрой здесь). ---
+alter table public.relationships
+  add column if not exists last_chapter_at timestamptz;
+
+create or replace function public.velvet_chapter_complete(p_npc_id text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.relationships;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  perform public.velvet_rel_ensure(p_npc_id);
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if r.intimate_blocked then raise exception 'relationship blocked'; end if;
+  if r.chapter >= 3 then
+    return jsonb_build_object('ok', true, 'replay', true, 'chapter', r.chapter, 'trust', r.trust);
+  end if;
+  if r.last_chapter_at is not null
+     and r.last_chapter_at > now() - interval '45 seconds' then
+    raise exception 'chapter too fast';
+  end if;
+  update public.relationships
+    set chapter = chapter + 1, trust = least(100, trust + 12),
+        last_chapter_at = now()
+    where id = r.id returning * into r;
+  return jsonb_build_object('ok', true, 'replay', false, 'chapter', r.chapter, 'trust', r.trust);
+end $$;
+revoke execute on function public.velvet_chapter_complete(text) from public, anon, authenticated;

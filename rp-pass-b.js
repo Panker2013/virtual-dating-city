@@ -1,0 +1,658 @@
+/* ===== VELVET RP PASS B: логика до талого, отдельным модулем =====
+   Подключается одной строкой в index.html ПОСЛЕ основного скрипта и оборачивает
+   существующие глобальные функции (оригиналы не переписываются): церемония
+   контактов, анти-фарм, живые NPC, эпилоги, недельные задания, время/погода
+   клиента, защита от гостевого режима. config.js не трогается.
+   Супер-логика неприкосновенна: контакты только после 3 глав + доверия 60
+   (с предупреждением о границах — 70) + взаимного согласия обоих; exchanged
+   терминально. Чистые функции экспортируются для тестов (Node), в браузере
+   модуль сам вешает обёртки и fail-soft, если ядро изменилось параллельно. */
+(function (root) {
+'use strict';
+
+/* ---------- чистые помощники ---------- */
+const CIPHER_TTL_MS = 72 * 60 * 60 * 1000; // подтверждение церемонии живёт 72 часа
+const DATE_CAPS = { total: 5, perPartner: 3 }; // свиданий с наградой в день
+const clamp = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
+
+function trustNeed(r) { return (r && clamp(r.intimateWarnings, 0, 3, 0) > 0) ? 70 : 60; }
+
+/* Состояние церемонии одним взглядом: стадия + человеческие причины отказа. */
+function ceremonyState(r, now) {
+  now = now || Date.now(); r = r || {};
+  const need = trustNeed(r), trust = clamp(r.trust, 0, 100, 0), chapter = clamp(r.chapter, 0, 3, 0);
+  const jealousy = clamp(r.jealousy, 0, 100, 0), warnings = clamp(r.intimateWarnings, 0, 3, 0);
+  const reasons = [];
+  if (r.exchanged) return { stage: 'exchanged', need, trust, chapter, reasons };
+  if (r.intimateBlocked || warnings >= 3) reasons.push('партнёр заблокировал отношения (предупреждения 3/3)');
+  if (chapter < 3) reasons.push('совместная история: глава ' + Math.min(chapter + 1, 3) + ' из 3');
+  if (trust < need) reasons.push('доверие ' + trust + '/' + need);
+  if (jealousy >= 45) reasons.push('ревность ' + jealousy + ' — партнёру нужно спокойствие (ниже 45)');
+  const stage = reasons.length ? 'locked'
+    : (r.cipherYou && r.cipherPartner) ? 'both'
+    : r.cipherYou ? 'you' : r.cipherPartner ? 'partner' : 'ready';
+  const expiresAt = Math.min(
+    r.cipherYou && r.cipherYouAt ? r.cipherYouAt + CIPHER_TTL_MS : Infinity,
+    r.cipherPartner && r.cipherPartnerAt ? r.cipherPartnerAt + CIPHER_TTL_MS : Infinity);
+  return { stage, need, trust, chapter, jealousy, warnings, reasons,
+    expiresAt: Number.isFinite(expiresAt) ? expiresAt : 0 };
+}
+
+/* Истечение подтверждений + надгробие отзыва. Legacy-подтверждения без штампа
+   получают штамп «сейчас» (льготный срок), а не сгорают при обновлении. */
+function applyCeremonyExpiry(r, now) {
+  now = now || Date.now();
+  const out = { expiredYou: false, expiredPartner: false, legacyStamped: false, withdrawn: false };
+  if (!r || r.exchanged) return out;
+  if (r.cipherYou && !r.cipherYouAt) { r.cipherYouAt = now; out.legacyStamped = true; }
+  if (r.cipherPartner && !r.cipherPartnerAt) { r.cipherPartnerAt = now; out.legacyStamped = true; }
+  if (r.cipherYou && r.cipherWithdrawnAt && r.cipherWithdrawnAt >= (r.cipherYouAt || 0)) {
+    r.cipherYou = false; r.cipherYouAt = 0; out.withdrawn = true;
+  }
+  if (r.cipherYou && now - r.cipherYouAt > CIPHER_TTL_MS) { r.cipherYou = false; r.cipherYouAt = 0; out.expiredYou = true; }
+  if (r.cipherPartner && now - r.cipherPartnerAt > CIPHER_TTL_MS) { r.cipherPartner = false; r.cipherPartnerAt = 0; out.expiredPartner = true; }
+  return out;
+}
+
+/* Ревность остывает со временем: −6 за каждый пропущенный игровой день,
+   иначе порог 45 мог закрыть церемонию навсегда без пути назад. */
+function jealousyDecay(r, todayStr) {
+  if (!r || !todayStr) return 0;
+  if (!r.jealousyDecayDate) { r.jealousyDecayDate = todayStr; return 0; }
+  const days = Math.round((Date.parse(todayStr + 'T12:00:00Z') - Date.parse(r.jealousyDecayDate + 'T12:00:00Z')) / 86400000);
+  if (!(days > 0)) return 0;
+  r.jealousyDecayDate = todayStr;
+  const before = clamp(r.jealousy, 0, 100, 0);
+  r.jealousy = Math.max(0, before - 6 * days);
+  return before - r.jealousy;
+}
+
+/* Шабат по игровому (иерусалимскому) времени, приблизительно без захода солнца:
+   пятница с 17:00 и суббота до 20:00 город живёт другим ритмом. */
+function shabbatState(dateStr, hour) {
+  const dow = new Date(String(dateStr) + 'T12:00:00Z').getUTCDay();
+  if (dow === 5 && hour >= 17) return 'eve';
+  if (dow === 6 && hour < 20) return 'day';
+  return null;
+}
+
+/* Окно события: утренние события утром, закатные на закате, шук — в пятницу.
+   Вне окна событие доступно, но без бонуса идеального времени. */
+const EVENT_WINDOWS = [
+  { from: 17, to: 24, label: 'вечер у фонтана' }, { from: 16, to: 24, label: 'вечерний киноклуб' },
+  { from: 17, to: 24, label: 'гастро-вечер' }, { from: 17, to: 24, label: 'закат на крыше' },
+  { from: 16, to: 21, label: 'золотой час в Яффо' }, { from: 5, to: 10, label: 'рассвет у моря' },
+  { from: 17, to: 24, label: 'вечер настолок' }, { from: 4, to: 9, label: 'рассвет с удочкой' },
+  { from: 8, to: 14, dow: 5, label: 'пятничный шук перед шабатом' },
+  { from: 16, to: 21, label: 'вечерний баухаус' }, { from: 4, to: 9, label: 'море на рассвете' },
+  { from: 17, to: 24, label: 'сладкий вечер в Яффо' }];
+function eventWindow(idx, ctx) {
+  const w = EVENT_WINDOWS[idx]; if (!w || !ctx) return { ideal: false, label: '' };
+  const hour = clamp(ctx.hour, 0, 23, 12);
+  const inTime = hour >= w.from && hour < w.to && (w.dow === undefined || ctx.dow === w.dow);
+  const rainy = ctx.weatherName === 'Лёгкий дождь';
+  const indoor = [1, 2, 6, 11].includes(idx);
+  return { ideal: inTime, label: w.label, rainyBonus: rainy && indoor };
+}
+
+/* ISO-неделя игрового дня и ротация недельных заданий (3 из пула 6). */
+function weekKey(dateStr) {
+  const d = new Date(String(dateStr) + 'T12:00:00Z');
+  const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day + 3);
+  const first = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  const fday = (first.getUTCDay() + 6) % 7; first.setUTCDate(first.getUTCDate() - fday + 3);
+  const week = 1 + Math.round((d - first) / (7 * 86400000));
+  return d.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
+}
+const WEEKLY_POOL = [
+  ['w-chat', 'Голос города', 'Напишите 15 сообщений жителям VELVET', 'chats', 15, 180],
+  ['w-dates', 'Три вечера', 'Сходите на 3 свидания', 'dates', 3, 220],
+  ['w-events', 'Душа города', 'Посетите 4 события города', 'events', 4, 200],
+  ['w-gifts', 'Тёплые жесты', 'Сделайте 3 подарка', 'gifts', 3, 200],
+  ['w-jobs', 'Дело недели', 'Выполните 5 дел или работ', 'jobs', 5, 180],
+  ['w-chapters', 'Истории недели', 'Пройдите 3 главы совместных историй', 'chapters', 3, 300]];
+function weeklyQuests(wk) {
+  const n = parseInt(String(wk).slice(-2), 10) || 0;
+  return [0, 1, 2].map(i => WEEKLY_POOL[(n + i * 2) % WEEKLY_POOL.length]);
+}
+
+/* Реальная погода клиента -> игровая запись. Устаревшая (>90 мин) не врёт:
+   возвращаем null, и город честно переходит на игровую погоду. Имя записи
+   сохраняем базовое — на нём завязаны правила скидок/энергии в ядре. */
+function weatherEntryFor(client, at, now, weathers, hour) {
+  if (!client || !at || now - at > 90 * 60 * 1000) return null;
+  const pick = (name, text) => { const w = (weathers || []).find(x => x.name === name);
+    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text }) : null; };
+  const code = client.code;
+  if (code >= 95) return pick('Лёгкий дождь', 'Гроза над морем: гром, молнии и уютные места внутри. Набережная подождёт до утра.');
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+    return pick('Туман с моря', 'Холодный ветер и редкий для Израиля снег в воздухе. Тёплые улочки Яффо и горячий чай — лучший план.');
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return pick('Лёгкий дождь');
+  if (code === 45 || code === 48) return pick('Туман с моря');
+  if (client.temp >= 32) return pick('Хамсин');
+  if (!client.isDay) return pick('Ясная ночь');
+  if (hour >= 17 && hour < 20) return pick('Золотой закат');
+  if (code === 3) return pick('Морской бриз', 'Пасмурно над городом, но море рядом и воздух мягкий. Хороший день для прогулки без жары.');
+  if (hour >= 5 && hour < 9) return pick('Морской бриз', 'Ясное израильское утро: кофе, море и город, который только просыпается.');
+  return pick('Морской бриз');
+}
+
+function dateCapCheck(dayLimits, partnerId) {
+  const d = (dayLimits && dayLimits.dates) || { total: 0, by: {} };
+  if ((d.total || 0) >= DATE_CAPS.total)
+    return { ok: false, reason: 'Дневной лимит свиданий: ' + DATE_CAPS.total + ' в день. Город ценит качество, а не спам. Завтра — новые вечера.' };
+  if (((d.by || {})[partnerId] || 0) >= DATE_CAPS.perPartner)
+    return { ok: false, reason: 'С этим человеком сегодня уже было ' + DATE_CAPS.perPartner + ' свидания. Дайте истории подышать — напишите сообщение или приходите завтра.' };
+  return { ok: true, reason: '' };
+}
+/* Мини-игра: раунд, уже оплаченный сегодня, второй раз XP/доверие не даёт
+   (закрывает фарм «выбрал — сбросил — выбрал снова»). */
+function miniSuppress(mini, rewardedRounds, rewardedDate, todayStr) {
+  return rewardedDate === todayStr && mini && mini.round < (rewardedRounds || 0);
+}
+
+/* Эпилог: что было дальше, по финалу и пути пары. */
+const EPILOGUES = {
+  tender: 'Неделю спустя вы всё ещё гуляете тем же маршрутом у фонтана. В Израиле все куда-то бегут — Аялон, шук, дела, — а у вас свой темп: неспешный и настоящий.',
+  bold: 'Неделю спустя город уже знает вас как пару: столик у окна, пятничный шук и планы, которые не откладывают. Смелость с первой минуты задала тон всему.',
+  spark: 'Неделю спустя прохожие у фонарей всё ещё улыбаются, вспоминая ваш танец. Искра не погасла — она стала светом набережной после заката.',
+  mixed: 'Неделю спустя ваш вечер — как настоящий израильский: шук утром, море вечером и разговор до полуночи. Тепло, смелость и искра — всё на месте.' };
+function epilogueText(endingKey, name, branchCount, exchanged) {
+  let t = (EPILOGUES[endingKey] || EPILOGUES.mixed) + ' ' + name + ' помнит каждый ваш выбор.';
+  if (branchCount >= 2) t += ' Вы дважды возвращались к своим выборам и доводили их до последствий — именно это партнёр ценит больше слов.';
+  t += exchanged
+    ? ' Контакты открыты по взаимному согласию: первая настоящая встреча — в публичном месте, и близкие знают, куда вы идёте.'
+    : ' Впереди церемония Mutual Cipher: история и доверие на месте, осталось свободное согласие обоих.';
+  return t;
+}
+
+/* Живые реплики по темам: свой голос у каждого жителя, реалии Израиля. */
+const TOPIC_LINES = {
+  masha: { coffee: 'Кофе — да, но у фонтана, с эскизником. На Дизенгоф вечером город сам рисует себя.',
+    sea: 'Море на закате — моя палитра. Пойдём по набережной, пока небо золотое?',
+    work: 'Дедлайны и правки… А потом велосипед вместо пробок на Аялоне — и я снова человек.' },
+  noa: { coffee: 'Тихий кофе после смены — лучшее лекарство, как тишина шабата у родителей. Только без суеты, договорились?',
+    sea: 'Море в Холоне на рассвете лечит лучше любых слов. Проверено после ночных смен.',
+    work: 'В больнице все спешат. Здесь, с тобой, я учусь замедляться.' },
+  david: { coffee: 'Кофе крепкий, планы точные. Но с тобой готов и без плана — редкость, цени.',
+    sea: 'Набережная вечером, машина припаркована чудом в центре — вот она, победа дня.',
+    work: 'Сделки подождут. Телефон в кармане, вечер твой — я держу слово.' },
+  sofia: { coffee: 'Кафе с большими окнами, пожалуйста. Я коллекционирую свет, а ты в кадре смотришься отлично.',
+    sea: 'Медузы у берега — значит, закат снимаем с набережной. Герцлия на закате — мой кинотеатр.',
+    work: 'Съёмки, обработка, хамсин за окном и мазган дома. А вечером хочу просто быть рядом.' },
+  itay: { coffee: 'Кофе? Лучше шакшука как дома и кнафе после. Я знаю место, доверься шефу.',
+    sea: 'Море, арбуз и тишина после обеда — израильское счастье. Пикник устроим?',
+    work: 'Шук в пятницу утром — моя война за клубнику. Побеждаю и готовлю для своих.' },
+  lena: { coffee: 'Кафе в старом доме баухауса: стены там помнят разговоры. Наш тоже запомнят.',
+    sea: 'Из Ришона к морю — как на свидание с городом. Балконы, свет и ты рядом.',
+    work: 'Чертежи и сроки… Дом строится годами. Отношения — тоже, и я не спешу.' },
+  yael: { coffee: 'Тихий кофе после школьного шума — ты попал точно в моё состояние.',
+    sea: 'Море в Бат-Яме утром перед школой — моя терапия. Когда-нибудь покажу своё место.',
+    work: 'Дети учат честности быстрее книг. А вечером хочу книгу, вино и тишину рядом с тобой.' },
+  alex: { coffee: 'Кофе, код, море — порядок можно менять. В Ашдоде закаты не хуже, проверено.',
+    sea: 'Набережная, настолка в рюкзаке и ты. Лучший билд вечера, честно.',
+    work: 'Ульпан, армия, стартап — маршрут пройден. Теперь делаю игры и учусь не шутить, когда волнуюсь.' },
+  omar: { coffee: 'Кофе с кардамоном, как варил мой дед, — в Яффо я знаю, где настоящий.',
+    sea: 'Закат с крыши над старым портом лечит лучше отпуска. Коты старого города подтвердят.',
+    work: 'Экскурсии, арки и истории. Арабский, иврит, английский — в Яффо все языки дома.' },
+  boris: { coffee: 'Кофе крепкий, разговоры честные. В Холоне так принято, и мне это нравится.',
+    sea: 'Рассвет, удочка, кофе из термоса. Тишина у воды — лучший отдых, покажу тебе.',
+    work: 'Машину чиню сам, слово держу сам. Старая школа — зато надёжно.' } };
+const EXCHANGED_LINES = {
+  masha: 'Теперь по-настоящему: фонтан, эскизник и ты в кадре. Публичное место, закат — я уже рисую этот вечер.',
+  noa: 'Спокойно и по-настоящему: прогулка у моря в Холоне, кофе после. Расскажи близким, куда идёшь, — я сделаю так же.',
+  david: 'План простой и по-взрослому: набережная, ужин, никаких телефонов. Я бронирую столик.',
+  sofia: 'Первая настоящая встреча — золотой час на набережной. Камера со мной, но главный кадр — мы.',
+  itay: 'Готовь аппетит: шук утром, а вечером я кормлю тебя как следует. Место публичное и вкусное.',
+  lena: 'Покажу тебе свой любимый дом баухауса, а потом кофе в старом кафе. Настоящая жизнь начинается красиво.',
+  yael: 'Море в Бат-Яме утром — моё место. Теперь покажу его тебе. Без масок, по-настоящему.',
+  alex: 'Настолки в пятницу с друзьями — святое, и ты теперь в команде. Сначала кофе и набережная, договорились?',
+  omar: 'Покажу Яффо на рассвете, такого ты не видел. Кнафе после — за мой счёт, свой человек.',
+  boris: 'Рыбалка на рассвете или шашлык в субботу с друзьями — выбирай. Слово даю: будет надёжно и тепло.' };
+const JEALOUSY_LINES = [
+  'Мне нужно немного спокойствия. Город большой, а я хочу верить, что наш вечер — настоящий. Дай мне время, и ревность остынет.',
+  'Честно: мне тревожно, когда ты пропадаешь среди всех этих людей. Один тёплый разговор сейчас важнее десяти свиданий.',
+  'Я не играю в ревность ради игр. Просто покажи, что наша история для тебя не одна из многих.'];
+
+const api = { CIPHER_TTL_MS, DATE_CAPS, trustNeed, ceremonyState, applyCeremonyExpiry,
+  jealousyDecay, shabbatState, eventWindow, weekKey, weeklyQuests, weatherEntryFor,
+  dateCapCheck, miniSuppress, epilogueText, TOPIC_LINES, EXCHANGED_LINES };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+root.VELVET_RP_B = api;
+if (typeof document === 'undefined') return;
+
+/* ---------- браузерная проводка (обёртки поверх ядра) ---------- */
+function wrap(name, fn) {
+  const orig = root[name];
+  if (typeof orig !== 'function' || orig._rpB) return null;
+  const w = function () { return fn(orig, this, Array.prototype.slice.call(arguments)); };
+  w._rpB = true; root[name] = w; return w;
+}
+const el = id => document.getElementById(id);
+function ownProfile() { try { return ensureProfile(); } catch (e) { return false; } }
+function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
+
+/* Без гостевого режима, второй рубеж: каждое действие города требует
+   аккаунт + своего персонажа, даже если вызвано не из видимого UI. */
+['openPerson', 'choose', 'sendMsg', 'dateAct', 'doJob', 'doEvent', 'claimDaily',
+ 'claimQuest', 'locAct', 'exchange', 'confirmCipher', 'gift', 'aiReport',
+ 'miniPick', 'openSealed', 'awardTrophy', 'askBuy', 'askDonate', 'askGift',
+ 'confirmShopAction'].forEach(name => {
+  const orig = root[name];
+  if (typeof orig !== 'function' || orig._rpB) return;
+  const guarded = function () {
+    if (!ownProfile()) return;
+    return orig.apply(this, arguments);
+  };
+  guarded._rpB = true; guarded._rpBOrig = orig; root[name] = guarded;
+});
+/* Быстрый «гостевой» персонаж закрыт: с аккаунтом — анкета, без — вход. */
+wrap('quickEnter', (orig, self, args) => {
+  const u = typeof authUser === 'function' ? authUser() : null;
+  if (u && state.profile && state.profile.ownerId === u.id) return orig.apply(self, args);
+  return ownProfile();
+});
+
+/* --- церемония: сроки, отзыв согласия, партнёр тоже может передумать --- */
+function ceremonyPrep(announce) {
+  const r = curRel(); if (!r) return null;
+  jealousyDecay(r, today());
+  const ex = applyCeremonyExpiry(r, Date.now());
+  if (announce && (ex.expiredYou || ex.expiredPartner)) {
+    r.chat.push('✦ Mutual Cipher: подтверждение истекло (72 часа). Согласие должно быть свежим и свободным — подтвердите заново, когда будете готовы.');
+    save();
+  }
+  if (announce && r.cipherPartner && !r.exchanged) {
+    const st = ceremonyState(r, Date.now());
+    if (st.reasons.length) {
+      r.cipherPartner = false; r.cipherPartnerAt = 0;
+      r.chat.push(current.name + ': Я отзываю своё подтверждение церемонии: ' + st.reasons.join('; ') + '. Без спешки и давления — вернёмся к этому, когда всё будет на месте.');
+      save();
+    }
+  }
+  return r;
+}
+root.velvetWithdrawCipher = function () {
+  if (!current || !ownProfile()) return;
+  const r = curRel(); if (!r || r.exchanged) return;
+  r.cipherYou = false; r.cipherYouAt = 0; r.cipherWithdrawnAt = Date.now();
+  r.chat.push('✦ Вы отозвали своё подтверждение Mutual Cipher. Согласие должно быть свободным — церемония подождёт, контакты остаются закрыты.');
+  save(); renderChat(); exchange();
+};
+const exchangeGuarded = root.exchange;
+root.exchange = function () {
+  if (!ownProfile()) return;
+  if (!current) return exchangeGuarded.apply(this, arguments);
+  const r = ceremonyPrep(true);
+  const out = exchangeGuarded.apply(this, arguments);
+  const box = el('cipherBox');
+  if (box && r && !r.exchanged && (r.cipherYou || r.cipherPartner)) {
+    const st = ceremonyState(r, Date.now());
+    const left = st.expiresAt ? Math.max(1, Math.round((st.expiresAt - Date.now()) / 3600000)) : 0;
+    box.innerHTML += '<div class="lock" style="margin-top:10px"><small>Подтверждение действует 72 часа' +
+      (left ? ' (осталось ~' + left + ' ч)' : '') + '. Передумать можно в любой момент до завершения церемонии.</small>' +
+      (r.cipherYou ? '<div class="row" style="margin-top:8px"><button class="act" onclick="velvetWithdrawCipher()">Отозвать моё подтверждение</button></div>' : '') + '</div>';
+  }
+  return out;
+};
+root.exchange._rpB = true;
+const confirmGuarded = root.confirmCipher;
+root.confirmCipher = function (who) {
+  if (!ownProfile()) return;
+  const r = current ? ceremonyPrep(true) : null;
+  if (r && !r.exchanged) { // штамп свежести ставим до ядра: оно может завершить церемонию
+    if (who === 'you') { r.cipherYouAt = Date.now(); r.cipherWithdrawnAt = 0; }
+    if (who === 'partner') r.cipherPartnerAt = Date.now();
+  }
+  return confirmGuarded.apply(this, arguments);
+};
+root.confirmCipher._rpB = true;
+
+/* --- история: эпилог, статус церемонии, память пары с датами --- */
+const renderStoryGuarded = root.renderStory;
+root.renderStory = function () {
+  if (current) ceremonyPrep(false);
+  const out = renderStoryGuarded.apply(this, arguments);
+  const box = el('story'); if (!box || !current) return out;
+  const r = curRel(); if (!r) return out;
+  if (r.chapter >= 3) {
+    const end = rpEnding(r);
+    const st = ceremonyState(r, Date.now());
+    const status = r.exchanged ? 'Контакты открыты по взаимному согласию — навсегда.'
+      : st.stage === 'ready' ? 'Церемония готова: нужны только два свободных подтверждения.'
+      : st.stage === 'you' ? 'Вы подтвердили. Слово за партнёром — без давления и спешки.'
+      : st.stage === 'partner' ? current.name + ' подтвердил(а). Ваше слово — свободно и без спешки.'
+      : 'До церемонии осталось: ' + st.reasons.join('; ') + '.';
+    box.innerHTML += '<p><small>✦ <b>Эпилог.</b> ' + esc(epilogueText(end.key, current.name, end.branchCount, r.exchanged)) +
+      '<br><b>Церемония:</b> ' + esc(status) + '</small></p>';
+  } else {
+    const path = rpPath(r);
+    if (path.length) {
+      const fmt = at => at ? new Date(at).toLocaleDateString('ru-RU') : '';
+      box.innerHTML += '<p><small>✦ Память пары: ' + path.map(p =>
+        'глава ' + (p.ch + 1) + (fmt(p.at) ? ' · ' + fmt(p.at) : '')).join(' → ') +
+        '. Партнёр помнит каждый выбор — следующая сцена зависит от него.</small></p>';
+    }
+  }
+  return out;
+};
+root.renderStory._rpB = true;
+
+/* --- анти-фарм: свидания, мини-игра, отдых, повторы в чате --- */
+const dateActGuarded = root.dateAct;
+root.dateAct = function (kind) {
+  if (!ownProfile()) return;
+  if (!current) return dateActGuarded.apply(this, arguments);
+  migrate();
+  const cap = dateCapCheck(state.rp.dayLimits, current.id);
+  if (!cap.ok) return note('✦ ' + cap.reason);
+  const before = state.rp.stats.dates;
+  const out = dateActGuarded.apply(this, arguments);
+  if (state.rp.stats.dates > before) {
+    const dl = state.rp.dayLimits;
+    dl.dates = dl.dates || { total: 0, by: {} };
+    dl.dates.total = (dl.dates.total || 0) + 1;
+    dl.dates.by[current.id] = (dl.dates.by[current.id] || 0) + 1;
+    save();
+  }
+  return out;
+};
+root.dateAct._rpB = true;
+
+const miniPickGuarded = root.miniPick;
+root.miniPick = function () {
+  if (!ownProfile()) return;
+  if (!current) return miniPickGuarded.apply(this, arguments);
+  const r = rel(current.id);
+  const ms = (typeof miniState === 'function') ? miniState() : r.mini;
+  const suppress = miniSuppress(ms, r.miniRewardedRounds, r.miniRewardedDate, today());
+  const prevPlayed = r.miniPlayedDate;
+  if (suppress) r.miniPlayedDate = today(); // ядро не начислит XP/доверие повторно
+  const out = miniPickGuarded.apply(this, arguments);
+  if (suppress) {
+    if (!ms || ms.round < 3) r.miniPlayedDate = prevPlayed;
+  } else if (ms) {
+    r.miniRewardedRounds = Math.max(r.miniRewardedRounds || 0, ms.round);
+    r.miniRewardedDate = today();
+  }
+  save();
+  return out;
+};
+root.miniPick._rpB = true;
+
+const doJobGuarded = root.doJob;
+root.doJob = function (i) {
+  if (!ownProfile()) return;
+  const j = (typeof JOBS !== 'undefined') ? JOBS[i] : null;
+  if (!j || j[1] >= 0) return doJobGuarded.apply(this, arguments);
+  migrate();
+  const jobsBefore = state.rp.stats.jobs, progBefore = state.rp.daily.prog.job || 0;
+  const out = doJobGuarded.apply(this, arguments);
+  state.rp.stats.jobs = jobsBefore; // отдых дома — не работа и не задание дня
+  state.rp.daily.prog.job = progBefore;
+  save();
+  return out;
+};
+root.doJob._rpB = true;
+
+const sendMsgGuarded = root.sendMsg;
+root.sendMsg = function () {
+  if (!ownProfile()) return;
+  const input = el('msg');
+  if (input && current) {
+    const t = input.value.trim();
+    if (t.length >= 4) {
+      const mine = rel(current.id).chat.filter(m => typeof m === 'string' && m.startsWith('Вы: ')).slice(-2);
+      if (mine.length === 2 && mine.every(m => m.slice(4) === t))
+        return note('✦ ' + current.name + ' уже слышал(а) это дважды. Скажите что-то настоящее — доверие растёт от живых слов, а не повторов.');
+    }
+  }
+  return sendMsgGuarded.apply(this, arguments);
+};
+root.sendMsg._rpB = true;
+
+/* --- события: бонус идеального времени и погоды --- */
+const doEventGuarded = root.doEvent;
+root.doEvent = function (i) {
+  if (!ownProfile()) return;
+  migrate();
+  const before = state.rp.stats.events;
+  const out = doEventGuarded.apply(this, arguments);
+  if (state.rp.stats.events > before) {
+    const j = jerusalemParts();
+    const dow = new Date(j.date + 'T12:00:00Z').getUTCDay();
+    const w = eventWindow(i, { hour: new Date().getHours(), dow, weatherName: weatherNow().name });
+    if (w.ideal || w.rainyBonus) {
+      xp(10); state.rp.rep = Math.min(999, (state.rp.rep || 0) + 1);
+      const n = el('rpNote');
+      if (n) n.textContent += ' ✦ Идеальное время (' + (w.rainyBonus && !w.ideal ? 'дождь и уют внутри' : w.label) + '): +10XP, репутация +1.';
+      save();
+    }
+  }
+  return out;
+};
+root.doEvent._rpB = true;
+
+/* --- живые NPC: тема, стадия отношений, ревность, шабат, погода --- */
+const npcReplyOrig = root.npcReply;
+if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
+  root.npcReply = function (n, t) {
+    const low = String(t || '').toLowerCase();
+    const r = rel(n.id);
+    jealousyDecay(r, today());
+    const turn = r.chat.filter(m => typeof m === 'string' && m.startsWith('Вы: ')).length;
+    let line = null;
+    if (typeof subtleHint === 'function' && subtleHint(t)) line = null; // тонкие намёки — ядру
+    else if (r.exchanged && turn % 2 === 1) line = EXCHANGED_LINES[n.id] || null;
+    else if ((r.jealousy || 0) >= 45 && turn % 3 === 0) line = JEALOUSY_LINES[turn % JEALOUSY_LINES.length];
+    else {
+      const topics = TOPIC_LINES[n.id] || {};
+      if (/кофе|кафе|есть|голод|вкусн|хумус|шакшук|кнафе/.test(low)) line = topics.coffee;
+      else if (/море|набережн|закат|пляж|медуз/.test(low)) line = topics.sea;
+      else if (/работ|бизнес|деньги|устал|смен|дедлайн/.test(low)) line = topics.work;
+      else if (/погод|жар|холодно|дожд|хамсин|мазган/.test(low)) {
+        const w = weatherNow();
+        line = 'У нас сейчас: ' + w.name.toLowerCase() + ', ' + w.temp + '°. ' +
+          (w.name === 'Хамсин' ? 'Мазган, холодный сок и тень — израильский план выживания. Вечером станет легче.'
+          : w.name === 'Лёгкий дождь' ? 'Дождь стучит по улочкам — самое время для уютного кафе и долгого разговора.'
+          : w.name === 'Золотой закат' ? 'Небо над морем горит золотом. Такое нельзя пропускать вдвоём.'
+          : 'Город сегодня добрый к прогулкам. Куда пойдём?');
+      } else if (/шабат|пятниц|суббот|выходн/.test(low)) {
+        const j = jerusalemParts();
+        line = shabbatState(j.date, j.hour)
+          ? 'Шабат шалом. Город выдыхает: семья, тишина и никаких дел. А наш разговор — как раз по-шабатнему тёплый.'
+          : 'Пятница в Израиле — особый ритм: шук утром, семья вечером, город выдыхает перед шабатом. А твоя пятница какая?';
+      } else if (r.chapter >= 3 && !r.exchanged && turn % 4 === 1) {
+        const st = ceremonyState(r, Date.now());
+        line = st.reasons.length
+          ? 'Наша история завершена, и я это чувствую. До церемонии осталось: ' + st.reasons.join('; ') + '. Без спешки — мы дойдём.'
+          : 'История и доверие на месте. Церемония — это про свободное согласие обоих. Я за церемонию, когда и ты будешь за неё. Без давления.';
+      }
+    }
+    if (!line) line = npcReplyOrig(n, t);
+    const lastPartner = r.chat.filter(m => typeof m === 'string' && m.startsWith(n.name + ': ')).pop();
+    if (lastPartner && lastPartner.slice(n.name.length + 2) === line) {
+      const lines = (typeof PERSONA !== 'undefined' && PERSONA[n.id] && PERSONA[n.id].lines) || [];
+      const alt = lines.find(x => x !== line);
+      if (alt) line = alt;
+    }
+    return line;
+  };
+  root.npcReply._rpB = true;
+}
+const npcMoodOrig = root.npcMood;
+if (typeof npcMoodOrig === 'function' && !npcMoodOrig._rpB) {
+  root.npcMood = function (n) {
+    let s = npcMoodOrig(n);
+    const r = state.rel[n.id];
+    if (r) {
+      jealousyDecay(r, today());
+      s += r.exchanged ? ' · контакты открыты, вы пара города'
+        : r.chapter >= 3 ? ' · история завершена, впереди церемония'
+        : r.chapter > 0 ? ' · глава ' + (r.chapter + 1) + ' из 3 вашей истории' : '';
+      if ((r.jealousy || 0) >= 45) s += ' · тревожно, нужна забота';
+    }
+    const j = jerusalemParts();
+    if (shabbatState(j.date, j.hour)) s += ' · шабатний ритм города';
+    return s;
+  };
+  root.npcMood._rpB = true;
+}
+
+/* --- время/погода клиента: свежесть и честное отображение --- */
+const weatherNowOrig = root.weatherNow;
+if (typeof weatherNowOrig === 'function' && !weatherNowOrig._rpB) {
+  root.weatherNow = function () {
+    try {
+      const fresh = weatherEntryFor(
+        (typeof clientWeather !== 'undefined') ? clientWeather : null,
+        (typeof clientWeatherAt !== 'undefined') ? clientWeatherAt : 0,
+        Date.now(), WEATHERS, new Date().getHours());
+      if (fresh) return fresh;
+      if (typeof clientWeather !== 'undefined' && clientWeather) {
+        const j = jerusalemParts(); // устаревшая реальная погода не врёт: игровая по часу Иерусалима
+        return WEATHERS[(j.day * 3 + Math.floor(j.hour / 4)) % WEATHERS.length];
+      }
+    } catch (e) { /* ядро ниже */ }
+    return weatherNowOrig();
+  };
+  root.weatherNow._rpB = true;
+}
+const renderWeatherOrig = root.renderWeather;
+if (typeof renderWeatherOrig === 'function' && !renderWeatherOrig._rpB) {
+  root.renderWeather = function () {
+    const out = renderWeatherOrig.apply(this, arguments);
+    const box = el('weatherBox'); if (!box) return out;
+    const j = jerusalemParts();
+    const sh = shabbatState(j.date, j.hour);
+    const stale = (typeof clientWeather !== 'undefined' && clientWeather &&
+      Date.now() - ((typeof clientWeatherAt !== 'undefined') ? clientWeatherAt : 0) > 90 * 60 * 1000);
+    if (sh) box.innerHTML += '<small>✦ Шабат шалом: город в тихом ритме, игровой день VELVET считается по Иерусалиму.</small>';
+    else if (stale) box.innerHTML += '<small>Погода давно не обновлялась — город временно живёт по игровой погоде. Нажмите «Моя погода» для синхронизации.</small>';
+    return out;
+  };
+  root.renderWeather._rpB = true;
+}
+
+/* --- merge: анти-фарм счётчики и надгробия не откатываются старым снимком --- */
+const mergeOrig = root.mergeStates;
+if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
+  root.mergeStates = function (local, remote) {
+    const out = mergeOrig(local, remote);
+    try {
+      const sides = [local || {}, remote || {}];
+      Object.entries(out.rel || {}).forEach(([id, r]) => {
+        const a = (sides[0].rel || {})[id] || {}, b = (sides[1].rel || {})[id] || {};
+        if (r.trustDay && a.trustDay && b.trustDay && a.trustDay.date === b.trustDay.date) {
+          r.trustDay._total = Object.keys(TRUST_CAPS).reduce((s, k) => s + (r.trustDay[k] || 0), 0);
+        }
+        r.lastChapterDate = [a.lastChapterDate, b.lastChapterDate].filter(Boolean).sort().pop() || r.lastChapterDate;
+        r.jealousy = Math.max(a.jealousy || 0, b.jealousy || 0, r.jealousy || 0);
+        r.cipherYouAt = Math.max(a.cipherYouAt || 0, b.cipherYouAt || 0);
+        r.cipherPartnerAt = Math.max(a.cipherPartnerAt || 0, b.cipherPartnerAt || 0);
+        r.cipherWithdrawnAt = Math.max(a.cipherWithdrawnAt || 0, b.cipherWithdrawnAt || 0);
+        if (!r.exchanged) applyCeremonyExpiry(r, Date.now());
+        if (a.miniRewardedDate && a.miniRewardedDate === b.miniRewardedDate) {
+          r.miniRewardedDate = a.miniRewardedDate;
+          r.miniRewardedRounds = Math.max(a.miniRewardedRounds || 0, b.miniRewardedRounds || 0);
+        }
+      });
+      const dlA = (sides[0].rp || {}).dayLimits || {}, dlB = (sides[1].rp || {}).dayLimits || {};
+      if (out.rp && dlA.date && dlA.date === dlB.date) {
+        out.rp.dayLimits = out.rp.dayLimits || { date: dlA.date };
+        out.rp.dayLimits.events = [...new Set([...(dlA.events || []), ...(dlB.events || [])])].slice(0, 3);
+        const by = {};
+        [dlA.dates, dlB.dates].forEach(d => Object.entries((d && d.by) || {})
+          .forEach(([k, v]) => { by[k] = Math.max(by[k] || 0, v || 0); }));
+        out.rp.dayLimits.dates = { by, total: Object.values(by).reduce((s, v) => s + v, 0) };
+      }
+      const wA = (sides[0].rp || {}).weekly, wB = (sides[1].rp || {}).weekly;
+      if (out.rp && (wA || wB)) {
+        if (wA && wB && wA.week === wB.week) {
+          const done = Object.assign({}, wA.done, wB.done);
+          out.rp.weekly = Object.assign({}, wA, { done,
+            totalDone: Math.max(wA.totalDone || 0, wB.totalDone || 0) });
+        } else out.rp.weekly = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
+      }
+    } catch (e) { /* merge ядра уже состоялся */ }
+    return out;
+  };
+  root.mergeStates._rpB = true;
+}
+
+/* --- недельные задания и дополнительные достижения --- */
+function ensureWeekly() {
+  migrate();
+  const wk = weekKey(today());
+  const stats = state.rp.stats;
+  if (!state.rp.weekly || state.rp.weekly.week !== wk) {
+    const prevTotal = (state.rp.weekly && state.rp.weekly.totalDone) || 0;
+    state.rp.weekly = { week: wk, base: Object.assign({}, stats), done: {}, totalDone: prevTotal };
+  }
+  return state.rp.weekly;
+}
+root.velvetClaimWeekly = function (id) {
+  if (!ownProfile()) return;
+  const w = ensureWeekly();
+  const q = weeklyQuests(w.week).find(x => x[0] === id);
+  if (!q || w.done[id]) return;
+  const prog = (state.rp.stats[q[3]] || 0) - (w.base[q[3]] || 0);
+  if (prog < q[4]) return rpNote('Недельное задание ещё не выполнено: ' + Math.max(0, prog) + '/' + q[4] + '.');
+  const cid = 'quest-weekly-' + w.week + '-' + id;
+  const got = grantCoins(q[5], 'Недельное задание: ' + q[1], cid);
+  if (!got && !claimSeen(cid)) return rpNote('Кошелёк полон (999999◆): награда не сгорела, заберёте после траты.');
+  w.done[id] = true; w.totalDone = (w.totalDone || 0) + 1;
+  if (got) xp(30);
+  rpNote('Недельное задание выполнено: +' + q[5] + '◆');
+  save(); renderRP();
+};
+function renderWeeklyAndAchievements() {
+  if (!state.profile) return;
+  const w = ensureWeekly();
+  const qBox = el('quests');
+  if (qBox) {
+    qBox.innerHTML += '<p><small>✦ <b>Неделя ' + esc(w.week) + '</b> · задания обновляются каждый понедельник по игровому дню Иерусалима.</small></p>' +
+      weeklyQuests(w.week).map(q => {
+        const prog = Math.min(q[4], Math.max(0, (state.rp.stats[q[3]] || 0) - (w.base[q[3]] || 0)));
+        const done = w.done[q[0]];
+        return '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · ' +
+          prog + '/' + q[4] + ' · награда ' + q[5] + '◆</small></span>' +
+          '<button class="act" ' + (done || prog < q[4] ? 'disabled' : '') +
+          ' onclick="velvetClaimWeekly(\'' + q[0] + '\')">' + (done ? 'Получено' : 'Забрать') + '</button></div>';
+      }).join('');
+  }
+  const aBox = el('achieve');
+  if (aBox) {
+    const rels = Object.values(state.rel || {});
+    const extra = [
+      ['Золотой финал церемонии', rels.some(r => r.exchanged && (r.exchangedTrust || 0) >= 85)],
+      ['Ветка доведена до конца', rels.some(r => rpPath(r).filter(p => p.i === 3).length >= 2)],
+      ['Три финала историй', rels.filter(r => r.chapter >= 3).length >= 3],
+      ['Весь город · 8 локаций', Object.keys(state.rp.visited || {}).length >= 8],
+      ['Неделя в городе · 3 задания', (w.totalDone || 0) >= 3]];
+    aBox.innerHTML += extra.filter(a => a[1]).map(a =>
+      '<span class="chip on" style="display:inline-block;margin:4px">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join('');
+  }
+  const evBox = el('events');
+  if (evBox && evBox.children) {
+    const j = jerusalemParts();
+    const dow = new Date(j.date + 'T12:00:00Z').getUTCDay();
+    Array.prototype.forEach.call(evBox.children, (btn, i) => {
+      const wnd = eventWindow(i, { hour: new Date().getHours(), dow, weatherName: weatherNow().name });
+      if (wnd.ideal) btn.innerHTML += '<br><small>✦ сейчас идеальное время: ' + esc(wnd.label) + ' · бонус +10XP</small>';
+    });
+  }
+}
+const renderRPOrig = root.renderRP;
+if (typeof renderRPOrig === 'function' && !renderRPOrig._rpB) {
+  root.renderRP = function () {
+    const out = renderRPOrig.apply(this, arguments);
+    try { renderWeeklyAndAchievements(); } catch (e) { /* профиль ещё не создан */ }
+    return out;
+  };
+  root.renderRP._rpB = true;
+}
+
+/* Первичный рендер с новыми блоками, если персонаж уже есть. */
+try { if (state.profile) renderRP(); } catch (e) { /* следующий рендер ядра подхватит */ }
+})(typeof window !== 'undefined' ? window : globalThis);
