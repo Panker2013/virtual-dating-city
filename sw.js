@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v21-gemini-neon-5';
+const VERSION = 'velvet-v22-gemini-neon-6';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [

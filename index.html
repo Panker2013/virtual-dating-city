@@ -644,6 +644,26 @@ header img{clip-path:inset(6% round 24%)}
 .archiveBox{border:1px solid var(--line-soft);border-radius:19px;padding:14px 16px;margin:12px 0;background:rgba(255,255,255,.025)}
 .archiveBox summary{cursor:pointer;font-weight:900;color:#d9fbff}.archiveBox .meetCard{opacity:.78}
 #versionPill.updatePending{border-color:rgba(57,230,255,.9);color:#d9fbff;box-shadow:0 0 0 1px rgba(57,230,255,.35),0 0 18px rgba(57,230,255,.35)}
+
+/* ===== Gemini Neon 6: salon countdown/RSVP, spotlight, morning note, plus-one, flip keycard ===== */
+.salonCount{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.salonCount div{flex:1 1 62px;text-align:center;border:1px solid rgba(232,200,122,.45);border-radius:16px;padding:9px 4px;background:rgba(5,7,14,.55)}
+.salonCount b{display:block;font-size:24px;color:#fff3d6;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.salonCount small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#cdbf9f}
+.rsvpList{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.rsvpList span{border:1px solid rgba(57,230,255,.35);border-radius:999px;padding:6px 11px;font-size:13px;background:rgba(57,230,255,.06);color:#e8fbff}
+.rsvpList span.me{border-color:rgba(232,200,122,.85);background:rgba(232,200,122,.14);color:#fff3d6;font-weight:800}
+.spotCard,.noteCard,.passCard{border:1px solid rgba(232,200,122,.5);border-radius:19px;padding:16px;margin:12px 0 0;background:linear-gradient(150deg,rgba(92,23,71,.42),rgba(8,10,20,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.spotCard h4,.noteCard h4,.passCard h4{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:3px 0 5px;color:#f3d68b}
+.passCode{font-size:19px;font-weight:900;letter-spacing:.22em;color:#d9fbff;overflow-wrap:anywhere}
+.keyFlip{perspective:1200px;margin:0 0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.keyFlipInner{position:relative;transition:transform .75s cubic-bezier(.2,.75,.25,1);transform-style:preserve-3d}
+.keyFlip.flipped .keyFlipInner{transform:rotateY(180deg)}
+.keyFace{backface-visibility:hidden;-webkit-backface-visibility:hidden;margin:0}
+.keyBack{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}
+.keyFlip .keycard{height:100%;box-sizing:border-box}
+.keyHint{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9fefff;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.keyFlipInner{transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -684,8 +704,8 @@ header img{clip-path:inset(6% round 24%)}
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M16.5 7.5l2.8 2.8M13.8 10.2l2.2 2.2"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.19</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.19</button><span id="clockPill" aria-label="Время в Иерусалиме"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.20</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.20</button><span id="clockPill" aria-label="Время в Иерусалиме"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()"><svg class="ic icCta" aria-hidden="true"><use href="#i-bolt"></use></svg>Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p>
 <div class="heroNav"><button onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Создать персонажа</button><button onclick="showSection('auth')">✦ Вход / регистрация</button></div></section>
@@ -724,7 +744,7 @@ header img{clip-path:inset(6% round 24%)}
 <div><label>Что ищете</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option><option>Пока не знаю</option></select></div></div>
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 <p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
-<section class="glass" id="rpBox" data-velvet-section="profile"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.19.0</small><ul class="changeList" id="changeList"></ul><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass" id="rpBox" data-velvet-section="profile"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.20.0</small><ul class="changeList" id="changeList"></ul><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -1029,6 +1049,12 @@ function mergeStates(local,remote){
  const salonA=out.salonRsvp||null,salonB=loc.salonRsvp||null;
  out.salonRsvp=(salonA&&salonB)?(String(salonA.date||'')>=String(salonB.date||'')?salonA:salonB):(salonA||salonB||null);
  out.salonJoinedDate=[out.salonJoinedDate,loc.salonJoinedDate].filter(Boolean).sort().pop()||'';
+ const pickSalon=(a,b)=>{if(!a)return b||null;if(!b)return a;if(String(a.date||'')!==String(b.date||''))return String(a.date||'')>String(b.date||'')?a:b;return Math.max(a.at||0,a.openedAt||0)>=Math.max(b.at||0,b.openedAt||0)?a:b};
+ out.salonPlusOne=pickSalon(out.salonPlusOne,loc.salonPlusOne);
+ if(out.salonPlusOne&&loc.salonPlusOne&&out.salonPlusOne.date===loc.salonPlusOne.date)out.salonPlusOne.trustAwarded=!!(out.salonPlusOne.trustAwarded||loc.salonPlusOne.trustAwarded);
+ out.salonSpotlight=pickSalon(out.salonSpotlight,loc.salonSpotlight);
+ out.morningNote=pickSalon(out.morningNote,loc.morningNote);
+ if(out.morningNote&&loc.morningNote&&out.morningNote.date===loc.morningNote.date)out.morningNote.openedAt=Math.max(out.morningNote.openedAt||0,loc.morningNote.openedAt||0);
  out.purchaseNoticed={...(out.purchaseNoticed||{}),...(loc.purchaseNoticed||{})};
  out.rp={...a,...richer,level:Math.max(a.level||1,b.level||1),xp:richer.xp||0,daily,
   trophies:[...trophies.values()],visited:{...(a.visited||{}),...(b.visited||{})},
@@ -1472,8 +1498,8 @@ const WEATHERS=[
  {icon:'rain',name:'Лёгкий дождь',temp:19,text:'Тёплый дождь стучит по каменным улочкам. Уютные места сближают сильнее.',bonus:{'Кафе':5,'Ресторан':4,'Кино':4,'Набережная':-3}},
  {icon:'sparkle',name:'Ясная ночь',temp:22,text:'Звёзды над городом и тихая музыка из открытых окон.',bonus:{'Крыша-лаунж':5,'Старый Яффо':3,'Парк':2}},
  {icon:'cloud',name:'Туман с моря',temp:21,text:'Мягкий туман обнимает набережную, фонари светят как в кино.',bonus:{'Старый Яффо':4,'Набережная':2,'Ресторан':2}}];
-function jerusalemParts(d=new Date()){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d);
- const o={};parts.forEach(x=>o[x.type]=x.value);return{date:o.year+'-'+o.month+'-'+o.day,day:+o.day,hour:+o.hour%24,minute:+o.minute||0}}
+function jerusalemParts(d=new Date()){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d);
+ const o={};parts.forEach(x=>o[x.type]=x.value);return{date:o.year+'-'+o.month+'-'+o.day,day:+o.day,hour:+o.hour%24,minute:+o.minute||0,second:+o.second||0}}
 function weatherNow(){const j=jerusalemParts();return WEATHERS[(j.day*3+Math.floor(j.hour/4))%WEATHERS.length]}
 function weatherRule(loc){const w=weatherNow();const indoor=['Кафе','Ресторан','Кино'].includes(loc);const outdoor=['Набережная','Парк','Крыша-лаунж'].includes(loc);
  let rule={trust:w.bonus[loc]||0,energyDelta:0,discount:0,text:''};
@@ -1607,6 +1633,23 @@ function salonNextDate(dateStr,hour){const base=new Date(String(dateStr)+'T12:00
  if(diff===0&&hour>=23)diff=7;
  const d=new Date(base);d.setUTCDate(d.getUTCDate()+diff);
  return{date:d.toISOString().slice(0,10),live}}
+function salonHash(str){let h=2166136261;const src=String(str||'velvet');for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function salonCountdown(dateStr,hour,minute,second){const next=salonNextDate(dateStr,hour);
+ const dayMs=86400000;const cur=new Date(String(dateStr)+'T12:00:00Z'),tgt=new Date(next.date+'T12:00:00Z');
+ const dayDiff=Math.max(0,Math.round((tgt-cur)/dayMs));
+ const nowSec=(hour||0)*3600+(minute||0)*60+(second||0);
+ let total=next.live?Math.max(0,23*3600-nowSec):dayDiff*86400+(21*3600-nowSec);
+ if(total<0)total=0;
+ return{date:next.date,live:next.live,totalSeconds:total,days:Math.floor(total/86400),hours:Math.floor(total%86400/3600),minutes:Math.floor(total%3600/60),seconds:total%60}}
+function salonGuestNames(dateStr,names){const list=Array.isArray(names)?names.filter(Boolean):[];if(!list.length)return[];
+ const start=salonHash('salon-guests-'+dateStr)%list.length;const count=Math.min(list.length,6);const out=[];
+ for(let i=0;i<count;i++)out.push(list[(start+i*3)%list.length]);return[...new Set(out)]}
+function spotlightIndex(dateStr,count){return count>0?salonHash('spotlight-'+dateStr)%count:0}
+function morningNoteInfo(salonDate,dateStr,hour){const base=new Date(String(salonDate||dateStr)+'T12:00:00Z');
+ const fri=new Date(base);fri.setUTCDate(fri.getUTCDate()+1);const unlockDate=fri.toISOString().slice(0,10);
+ const available=String(dateStr)>unlockDate||(String(dateStr)===unlockDate&&(hour||0)>=10);
+ return{unlockDate,unlockTime:'10:00',available}}
+function plusOneCode(dateStr,personId,serial){return 'VP-'+String(dateStr||'').replace(/-/g,'').slice(4)+'-'+salonHash(String(personId||'')+'|'+String(serial||'velvet')).toString(36).toUpperCase().padStart(5,'0').slice(-5)}
 function coldArchiveDue(m,todayStr){if(!m||m.status!=='cold')return false;
  if(m.rebookedTo)return true;
  const due=new Date(String(m.dueDate||todayStr)+'T12:00:00Z'),now=new Date(String(todayStr)+'T12:00:00Z');
@@ -1700,6 +1743,12 @@ function migrate(){
  if(state.salonRsvp!==null&&state.salonRsvp!==undefined&&(typeof state.salonRsvp!=='object'||Array.isArray(state.salonRsvp)))state.salonRsvp=null;
  if(state.salonRsvp)state.salonRsvp={date:String(state.salonRsvp.date||'').slice(0,10),at:clampN(state.salonRsvp.at,0,9e15,0)};
  state.salonJoinedDate=typeof state.salonJoinedDate==='string'?state.salonJoinedDate.slice(0,10):'';
+ const cleanSalonObj=(o,keys)=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;const out={};keys.forEach(k=>{out[k]=typeof o[k]==='string'?o[k].slice(0,40):clampN(o[k],0,9e15,0)});return out.date?out:null};
+ state.salonPlusOne=cleanSalonObj(state.salonPlusOne,['date','personId','code','at','trustAwarded']);
+ if(state.salonPlusOne)state.salonPlusOne.trustAwarded=!!state.salonPlusOne.trustAwarded;
+ state.salonSpotlight=cleanSalonObj(state.salonSpotlight,['date','personId','choice','at']);
+ state.morningNote=cleanSalonObj(state.morningNote,['date','personId','openedAt']);
+ if(!state.morningNote&&state.salonJoinedDate)state.morningNote={date:state.salonJoinedDate,personId:'',openedAt:0};
  if(!state.purchaseNoticed||typeof state.purchaseNoticed!=='object'||Array.isArray(state.purchaseNoticed))state.purchaseNoticed={};
  Object.keys(state.purchaseNoticed).forEach(k=>{if(k.length>80||k==='__proto__'||k==='constructor'||k==='prototype')delete state.purchaseNoticed[k];else state.purchaseNoticed[k]=clampN(state.purchaseNoticed[k],0,9e15,now)});
  if(!state.venueFarm||typeof state.venueFarm!=='object'||state.venueFarm.date!==today())state.venueFarm={date:today(),counts:{},kind:{restaurant:0,bar:0},total:0};
@@ -2021,28 +2070,94 @@ function venueOrder(place,item,price){if(!ensureProfile())return;migrate();
  venuesSig='';save();renderRP();renderVenues();renderRitual()}
 
 
+let keycardFlipped=false;
+function flipKeycard(){keycardFlipped=!keycardFlipped;const e=document.getElementById('keyFlip');if(e){e.classList.toggle('flipped',keycardFlipped);e.setAttribute('aria-pressed',keycardFlipped?'true':'false')}}
 function renderFounding(){const e=document.getElementById('foundingBox');if(!e)return;migrate();
  if(!state.profile||!state.founding){e.innerHTML='<div class="keycard"><span class="kicker">✦ Founding Keycard</span><h3>Ключ основателя города</h3><small>Создайте персонажа — и VELVET выдаст серийную Founding Keycard. Это статус и память города, а не pay-to-win: доверие, главы и контакты не покупаются.</small></div>';return}
  const f=state.founding;const issued=new Date(f.issuedAt).toLocaleDateString('ru-RU');
- e.innerHTML=`<div class="keycard"><span class="kicker">✦ Founding Keycard · серийный статус</span><h3>${esc(state.profile.name)}</h3><div class="keySerial">${esc(f.serial)}</div><small>Выдана ${esc(issued)}. Хозяева узнают ключ у входа, консьерж держит ваш столик в Velvet Prime Salon, а жители замечают статус. Никакого pay-to-win: +0 к доверию, совместимости, главам и контактам — только честь, память и красивый вход.</small><div class="keyMeta"><span>Founding Member</span><span>Salon: четверг 21:00</span><span>Без преимуществ в истории</span></div></div>`}
+ const info=salonInfo();const plus=state.salonPlusOne&&state.salonPlusOne.date===info.date?NPCS.find(n=>n.id===state.salonPlusOne.personId):null;
+ const front=`<div class="keycard keyFace"><span class="kicker">✦ Founding Keycard · серийный статус</span><h3>${esc(state.profile.name)}</h3><div class="keySerial">${esc(f.serial)}</div><small>Выдана ${esc(issued)}. Хозяева узнают ключ у входа, консьерж держит ваш столик в Velvet Prime Salon, а жители замечают статус. Никакого pay-to-win: +0 к доверию, совместимости, главам и контактам — только честь, память и красивый вход.</small><div class="keyMeta"><span>Founding Member</span><span>Salon: четверг 21:00</span><span>Без преимуществ в истории</span></div><div class="keyHint">Нажмите — карта перевернётся ✦</div></div>`;
+ const back=`<div class="keycard keyFace keyBack"><span class="kicker">☾ Обратная сторона ключа</span><h3>VELVET · ${esc(f.serial)}</h3><small>Владелец: <b>${esc(state.profile.name)}</b><br>Выдана: ${esc(issued)} · Founding Member<br>Velvet Prime Salon: ${esc(info.date)} · четверг 21:00 по Иерусалиму<br>Plus-One: ${plus?esc(plus.name)+' · '+esc(state.salonPlusOne.code):'пока никого — пригласите из Встреч'}<br>Статус виден хозяевам и жителям, но не покупает доверие, главы, контакты или согласие.</small><div class="keyMeta"><span>${esc(state.salonRsvp&&state.salonRsvp.date===info.date?'✓ RSVP подтверждён':'RSVP ещё нет')}</span><span>Город · История · Встреча</span></div><div class="keyHint">Нажмите — обратно ✦</div></div>`;
+ e.innerHTML=`<div class="keyFlip${keycardFlipped?' flipped':''}" id="keyFlip" role="button" tabindex="0" aria-pressed="${keycardFlipped}" aria-label="Founding Keycard, нажмите чтобы перевернуть" onclick="flipKeycard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipKeycard()}"><div class="keyFlipInner">${front}${back}</div></div>`}
 function salonInfo(){const j=jerusalemParts();const next=salonNextDate(j.date,j.hour);
- return{date:next.date,live:next.live,hour:j.hour,minute:j.minute}}
+ return{date:next.date,live:next.live,hour:j.hour,minute:j.minute,second:j.second||0,today:j.date}}
+function salonSpotlightPerson(date){const open=NPCS.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);const pool=open.length?open:NPCS;return pool[spotlightIndex(date,pool.length)]}
+function salonCountdownHtml(info){const c=salonCountdown(info.today,info.hour,info.minute,info.second);
+ const cell=(v,l)=>`<div><b>${String(v).padStart(2,'0')}</b><small>${l}</small></div>`;
+ return `<div class="salonCount" id="salonCountdown" aria-label="Обратный отсчёт салона">${cell(c.days,'дней')}${cell(c.hours,'часов')}${cell(c.minutes,'минут')}${cell(c.seconds,'секунд')}</div><small>${info.live?'☾ Двери открыты до 23:00 по Иерусалиму — салон уже идёт.':'До открытия дверей: четверг 21:00 по Иерусалиму.'}</small>`}
 function renderSalon(){const e=document.getElementById('salonBox');if(!e)return;migrate();const info=salonInfo();
  const rsvp=state.salonRsvp&&state.salonRsvp.date===info.date;
  const joined=state.salonJoinedDate===info.date;
  const founder=state.founding?' Founding Keycard '+state.founding.serial+' — ваш столик у сцены.':'';
- e.innerHTML=`<div class="salonCard"><span class="kicker">☾ Velvet Prime Salon · четверг 21:00 · Иерусалим</span><h3>${info.live?'Салон открыт сейчас':'Следующий салон: '+esc(info.date)+' · 21:00'}</h3><small>Еженедельный элитный вечер города: хозяева, жители, живая музыка и разговоры без суеты. RSVP в 1 тап, календарь .ics и вход в салон, когда двери откроются.${esc(founder)}${rsvp?' <b>Вы в списке гостей.</b>':''}${joined?' <b>Вы уже были в салоне в этот четверг.</b>':''}</small><div class="venueBtns" style="margin-top:12px"><button class="act" onclick="rsvpSalon()">${rsvp?'✓ Вы в списке гостей':'♥ RSVP на четверг 21:00'}</button><button class="act" onclick="downloadSalonICS()">${ICON('calendar','icSm')}В календарь .ics</button><button class="act" ${info.live&&!joined?'':'disabled'} onclick="joinSalon()">${info.live?(joined?'✓ Вы уже в салоне':'✦ Войти в Velvet Prime Salon'):'Двери откроются в четверг 21:00'}</button></div></div>`}
+ const guests=salonGuestNames(info.date,NPCS.map(n=>n.name));
+ const plus=state.salonPlusOne&&state.salonPlusOne.date===info.date?state.salonPlusOne:null;
+ const plusNpc=plus?NPCS.find(n=>n.id===plus.personId):null;
+ const guestChips=guests.map(g=>`<span>${esc(g)} · RSVP</span>`).join('')+(rsvp?`<span class="me">✦ ${esc(state.profile?state.profile.name:'Вы')} · вы в списке</span>`:'')+(plusNpc?`<span class="me">♥ Plus-One: ${esc(plusNpc.name)}</span>`:'');
+ const spot=salonSpotlightPerson(info.date);
+ const spotDone=state.salonSpotlight&&state.salonSpotlight.date===info.date?state.salonSpotlight:null;
+ const spotHtml=`<div class="spotCard"><span class="kicker">✦ Spotlight Beats · свет салона</span><h4>${esc(spot.name)} в свете прожектора</h4><small>${info.live?'Живой момент вечера: выберите один жест — он запомнится.':'В четверг в 21:00 свет упадёт на '+esc(spot.name)+'. Один жест, одна искра — без фарма, только память вечера.'}${spotDone?' <b>Ваш жест уже сделан в этот четверг.</b>':''}</small><div class="venueBtns" style="margin-top:10px"><button class="act" ${info.live&&!spotDone?'':'disabled'} onclick="spotlightBeat(0)">👏 Аплодисменты</button><button class="act" ${info.live&&!spotDone?'':'disabled'} onclick="spotlightBeat(1)">🥂 Тост взглядом</button><button class="act" ${info.live&&!spotDone?'':'disabled'} onclick="spotlightBeat(2)">✦ Тонкий комплимент</button></div></div>`;
+ let noteHtml='';
+ if(state.morningNote&&state.morningNote.date){const mn=morningNoteInfo(state.morningNote.date,info.today,info.hour);
+  const author=NPCS.find(n=>n.id===state.morningNote.personId)||spot;
+  if(state.morningNote.openedAt)noteHtml=`<div class="noteCard"><span class="kicker">✉ Morning-After Sealed Note · открыта</span><h4>Записка после салона</h4><small>${esc(author.name)}: «Вчера в салоне город говорил тише — и я услышал(а) тебя лучше. Спасибо за вечер. Продолжим историю?»</small></div>`;
+  else noteHtml=`<div class="noteCard"><span class="kicker">✉ Morning-After Sealed Note</span><h4>${mn.available?'Записка ждёт открытия':'Запечатана до пятницы 10:00'}</h4><small>${mn.available?'Утро после салона наступило. Откройте записку — она только для вас.':'После четвергового салона вас ждёт запечатанная записка. Откроется в пятницу '+esc(mn.unlockDate)+' в 10:00 по Иерусалиму — не раньше, в этом её магия.'}</small><div class="venueBtns" style="margin-top:10px"><button class="act" ${mn.available?'':'disabled'} onclick="openMorningNote()">${mn.available?'✦ Открыть записку':'🔒 Откроется в пятницу 10:00'}</button></div></div>`}
+ const passHtml=`<div class="passCard"><span class="kicker">♥ Plus-One Velvet Pass</span><h4>${plusNpc?'Ваш гость: '+esc(plusNpc.name):'Пригласите одного гостя в салон'}</h4><small>${plusNpc?'Приглашение подтверждено внутри VELVET. Покажите код консьержу у входа — контакты и настоящая жизнь по-прежнему только после истории и согласия.':'Один гость, один вечер, одна красивая история. Выберите человека — VELVET выпишет именной пропуск в Velvet Prime Salon.'}</small>${plus?`<div class="passCode" style="margin-top:8px">${esc(plus.code)}</div>`:''}<div class="venueBtns" style="margin-top:10px"><select id="plusOneSel" aria-label="Кого пригласить plus-one">${NPCS.map(n=>`<option value="${n.id}" ${boundaryOf(rel(n.id)).intimateBlocked?'disabled':''} ${plus&&plus.personId===n.id?'selected':''}>${esc(n.name)} · ${compat(n)}%</option>`).join('')}</select><button class="act" onclick="invitePlusOne()">${plusNpc?'Сменить гостя':'♥ Пригласить plus-one'}</button>${plus?'<button class="act" onclick="copyPlusOne()">Скопировать приглашение</button>':''}</div></div>`;
+ e.innerHTML=`<div class="salonCard"><span class="kicker">☾ Velvet Prime Salon · четверг 21:00 · Иерусалим</span><h3>${info.live?'Салон открыт сейчас':'Следующий салон: '+esc(info.date)+' · 21:00'}</h3>${salonCountdownHtml(info)}<small style="display:block;margin-top:10px">Еженедельный элитный вечер города: хозяева, жители, живая музыка и разговоры без суеты. RSVP в 1 тап, календарь .ics и вход в салон, когда двери откроются.${esc(founder)}${rsvp?' <b>Вы в списке гостей.</b>':''}${joined?' <b>Вы уже были в салоне в этот четверг.</b>':''}</small><label style="margin-top:12px">Список гостей · RSVP</label><div class="rsvpList">${guestChips}</div><div class="venueBtns" style="margin-top:12px"><button class="act" onclick="rsvpSalon()">${rsvp?'✓ Вы в списке гостей · отменить':'♥ RSVP на четверг 21:00'}</button><button class="act" onclick="downloadSalonICS()">${ICON('calendar','icSm')}В календарь .ics</button><button class="act" ${info.live&&!joined?'':'disabled'} onclick="joinSalon()">${info.live?(joined?'✓ Вы уже в салоне':'✦ Войти в Velvet Prime Salon'):'Двери откроются в четверг 21:00'}</button></div>${spotHtml}${passHtml}${noteHtml}</div>`}
+function invitePlusOne(){if(!ensureProfile())return;migrate();const info=salonInfo();
+ const sel=document.getElementById('plusOneSel');const npc=NPCS.find(n=>n.id===(sel&&sel.value))||salonSpotlightPerson(info.date);
+ if(boundaryOf(rel(npc.id)).intimateBlocked){const e=document.getElementById('meetNote');if(e)e.textContent='⛔ '+npc.name+' заблокировал(а) отношения — plus-one пригласить нельзя.';return}
+ const prev=state.salonPlusOne&&state.salonPlusOne.date===info.date?state.salonPlusOne:null;
+ if(prev&&prev.personId===npc.id){const e=document.getElementById('meetNote');if(e)e.textContent='♥ '+npc.name+' уже ваш plus-one на этот салон · '+prev.code;return}
+ const code=plusOneCode(info.date,npc.id,state.founding?state.founding.serial:'velvet');
+ state.salonPlusOne={date:info.date,personId:npc.id,code,at:Date.now(),trustAwarded:!!(prev&&prev.trustAwarded)};
+ if(!state.salonRsvp||state.salonRsvp.date!==info.date)state.salonRsvp={date:info.date,at:Date.now()};
+ if(!state.salonPlusOne.trustAwarded){addTrust(rel(npc.id),3,'plus-one');state.salonPlusOne.trustAwarded=true}
+ rel(npc.id).chat.push('♥ Plus-One Velvet Pass · '+info.date+' 21:00. '+npc.name+': «Ты пригласил(а) меня в салон? Красиво. Я приду — пропуск '+code+' уже у меня».');
+ remember(npc.id,{loc:'Velvet Prime Salon',kind:'plus-one приглашение'});
+ pushPulse('City Pulse: Plus-One Velvet Pass выписан на четверг 21:00');
+ save();renderSalon();renderFounding();navBadgeUpdate();fx('date');
+ const e=document.getElementById('meetNote');if(e)e.textContent='♥ Plus-One Velvet Pass: '+npc.name+' приглашён(а) в салон '+info.date+' 21:00 · код '+code}
+function copyPlusOne(){migrate();const plus=state.salonPlusOne;if(!plus)return;const npc=NPCS.find(n=>n.id===plus.personId);
+ const text='VELVET · Plus-One Velvet Pass\n'+(npc?npc.name:'Гость')+', приглашаю в Velvet Prime Salon: '+plus.date+' · четверг 21:00 по Иерусалиму.\nКод пропуска: '+plus.code+'\nhttps://virtual-dating-city.vercel.app/';
+ const done=()=>{const e=document.getElementById('meetNote');if(e)e.textContent='✦ Приглашение plus-one скопировано — отправьте его внутри VELVET или покажите у входа.'};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(done);else done()}
+function spotlightBeat(choice){if(!ensureProfile())return;migrate();const info=salonInfo();const e=document.getElementById('meetNote');
+ if(!info.live){if(e)e.textContent='✦ Spotlight Beats начнётся в четверг в 21:00, когда откроется салон.';return}
+ if(state.salonSpotlight&&state.salonSpotlight.date===info.date){if(e)e.textContent='✦ Ваш Spotlight Beat уже сделан в этот четверг — вечер помнит его.';return}
+ const spot=salonSpotlightPerson(info.date);
+ const beats=[['аплодисменты','👏 Аплодисменты'],['тост взглядом','🥂 Тост взглядом'],['тонкий комплимент','✦ Тонкий комплимент']];
+ const beat=beats[clampInt(choice,0,2,0)];
+ state.salonSpotlight={date:info.date,personId:spot.id,choice:beat[0],at:Date.now()};
+ state.rp.mood=Math.min(100,state.rp.mood+6);state.rp.rep=Math.min(999,state.rp.rep+2);xp(15);
+ if(!boundaryOf(rel(spot.id)).intimateBlocked){addTrust(rel(spot.id),2,'spotlight');
+  rel(spot.id).chat.push('✦ Spotlight Beats · Velvet Prime Salon. '+spot.name+': «Я видел(а) твой жест — '+beat[0]+'. В свете прожектора такое не теряется. Спасибо».');
+  remember(spot.id,{loc:'Velvet Prime Salon',kind:'Spotlight Beat: '+beat[0]})}
+ pushPulse('City Pulse: Spotlight Beats — свет салона нашёл своего героя');
+ save();renderSalon();renderRP();fx('trophy');
+ if(e)e.textContent='✦ Spotlight Beat: '+beat[1]+' для '+spot.name+' · настроение +6, репутация +2, +15XP.'}
+function openMorningNote(){migrate();const e=document.getElementById('meetNote');if(!state.morningNote||!state.morningNote.date)return;
+ const info=salonInfo();const mn=morningNoteInfo(state.morningNote.date,info.today,info.hour);
+ if(state.morningNote.openedAt){if(e)e.textContent='✉ Morning-After Sealed Note уже открыта — она хранится в салоне.';return}
+ if(!mn.available){if(e)e.textContent='🔒 Записка запечатана до пятницы '+mn.unlockDate+' 10:00 по Иерусалиму.';return}
+ state.morningNote.openedAt=Date.now();
+ const author=NPCS.find(n=>n.id===state.morningNote.personId);
+ state.rp.mood=Math.min(100,state.rp.mood+8);xp(20);
+ if(author&&!boundaryOf(rel(author.id)).intimateBlocked){addTrust(rel(author.id),3,'morning-note');
+  rel(author.id).chat.push('✉ Morning-After Sealed Note · пятница 10:00. '+author.name+': «Ты открыл(а) записку. Значит, вчерашний вечер был настоящим. Продолжим историю?»')}
+ pushPulse('City Pulse: Morning-After Sealed Note открыта в пятницу 10:00');
+ save();renderSalon();renderRP();fx('date');
+ if(e)e.textContent='✉ Записка открыта: настроение +8, +20XP. Утро после салона — самое честное.'}
 function rsvpSalon(){if(!ensureProfile())return;migrate();const info=salonInfo();
- if(state.salonRsvp&&state.salonRsvp.date===info.date){const e=document.getElementById('meetNote');if(e)e.textContent='☾ Вы уже в списке гостей Velvet Prime Salon: '+info.date+' · 21:00 по Иерусалиму.';return}
+ if(state.salonRsvp&&state.salonRsvp.date===info.date&&state.salonJoinedDate!==info.date){state.salonRsvp=null;save();renderSalon();renderFounding();navBadgeUpdate();const e=document.getElementById('meetNote');if(e)e.textContent='☾ RSVP отменён. Консьерж уберёт вас из списка гостей этого четверга — вернуться можно в 1 тап.';return}
  state.salonRsvp={date:info.date,at:Date.now()};
  pushPulse('City Pulse: RSVP в Velvet Prime Salon на четверг 21:00');
- save();renderSalon();navBadgeUpdate();
+ save();renderSalon();renderFounding();navBadgeUpdate();
  const e=document.getElementById('meetNote');if(e)e.textContent='☾ RSVP подтверждён: Velvet Prime Salon, '+info.date+' · 21:00 по Иерусалиму. Консьерж ждёт вас у входа.';fx('date')}
 function joinSalon(){if(!ensureProfile())return;migrate();const info=salonInfo();const e=document.getElementById('meetNote');
  if(!info.live){if(e)e.textContent='☾ Velvet Prime Salon открывается в четверг в 21:00 по Иерусалиму. Сделайте RSVP и добавьте .ics.';return}
  if(state.salonJoinedDate===info.date){if(e)e.textContent='☾ Вы уже в Velvet Prime Salon в этот четверг. Наслаждайтесь вечером.';return}
  if(!needEnergy(10)){if(e)e.textContent='Не хватает энергии для салона (10⚡). Отдохните — салон открыт до 23:00.';return}
- state.salonJoinedDate=info.date;state.salonRsvp={date:info.date,at:Date.now()};
+ state.salonJoinedDate=info.date;state.salonRsvp={date:info.date,at:Date.now()};state.morningNote={date:info.date,personId:salonSpotlightPerson(info.date).id,openedAt:0};
  state.rp.mood=Math.min(100,state.rp.mood+10);state.rp.rep=Math.min(999,state.rp.rep+3);state.rp.stats.events++;xp(30);
  const npc=NPCS.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked).slice().sort((a,b)=>compat(b)-compat(a))[0];
  if(npc){rel(npc.id).chat.push('☾ Velvet Prime Salon · четверг 21:00. '+npc.name+': «Ты пришёл в салон. Здесь город говорит тише и честнее. Мой столик — рядом».');
@@ -2341,13 +2456,22 @@ function liveTick(){
  const h=jerusalemParts().hour;
  if(h!==lastWeatherHour){lastWeatherHour=h;try{renderWeather()}catch(e){}}
 }
-renderClock();setInterval(liveTick,30000);setInterval(()=>{if(document.hidden||curSection!=='chat'||!current)return;if(boundaryTimeoutLeft(rel(current.id))>0||document.getElementById('msg')?.disabled&&!boundaryOf(rel(current.id)).intimateBlocked)renderBoundary()},1000);
+renderClock();setInterval(liveTick,30000);
+let salonWasLive=null;
+setInterval(()=>{if(document.hidden)return;const el=document.getElementById('salonCountdown');if(!el)return;
+ const info=salonInfo();if(salonWasLive!==null&&salonWasLive!==info.live){salonWasLive=info.live;try{renderSalon()}catch(e){}return}
+ salonWasLive=info.live;const c=salonCountdown(info.today,info.hour,info.minute,info.second);const vals=[c.days,c.hours,c.minutes,c.seconds];el.querySelectorAll('b').forEach((b,i)=>{b.textContent=String(vals[i]).padStart(2,'0')})},1000);setInterval(()=>{if(document.hidden||curSection!=='chat'||!current)return;if(boundaryTimeoutLeft(rel(current.id))>0||document.getElementById('msg')?.disabled&&!boundaryOf(rel(current.id)).intimateBlocked)renderBoundary()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.19.0';const APP_BUILD='velvet-v21-gemini-neon-5';
+const APP_VERSION='1.20.0';const APP_BUILD='velvet-v22-gemini-neon-6';
 const CHANGELOG=[
+ '☾ Salon обратный отсчёт и список гостей: до четверга 21:00 по Иерусалиму — дни, часы, минуты и секунды, RSVP-список жителей и отмена в 1 тап.',
+ '✦ Spotlight Beats: в живом салоне свет падает на одного жителя — аплодисменты, тост взглядом или тонкий комплимент, один жест за вечер.',
+ '✉ Morning-After Sealed Note: после четвергового салона записка запечатана до пятницы 10:00 по Иерусалиму — потом открывается с теплом и памятью.',
+ '♥ Plus-One Velvet Pass: пригласите одного гостя в салон именным пропуском с кодом для консьержа.',
+ '🗝 Keycard переворачивается: нажмите Founding Keycard — на обороте владелец, салон, plus-one и RSVP.',
  '✦ Безопасные обновления: новая версия не прерывает чат и встречу — подождёт, сохранит черновик и покажется в спокойный момент.',
  '🗝 Founding Keycard: серийный статус основателя города. Хозяева узнают ключ, но это не pay-to-win — доверие и история не покупаются.',
  '☾ Velvet Prime Salon: каждый четверг в 21:00 по Иерусалиму — RSVP, календарь .ics и живой элитный вечер.',
@@ -2445,5 +2569,5 @@ setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.19</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.20</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="pwa.js" defer></script></body></html>
