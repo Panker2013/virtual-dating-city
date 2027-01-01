@@ -1617,8 +1617,8 @@ body.chatMode #velvetInstall,body.noNav #velvetInstall{bottom:calc(12px + var(--
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.46.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.46.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.47.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.47.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Без регистрации город, персонаж и все разделы закрыты.</small>
@@ -1666,11 +1666,13 @@ body.chatMode #velvetInstall,body.noNav #velvetInstall{bottom:calc(12px + var(--
 <label>Спорт</label><div class="grid" data-multi="sport"></div>
 <label>Еда и музыка</label><div class="grid" data-multi="taste"></div>
 </details><details class="velvetFold"><summary>Образ жизни, питомцы и цель</summary><div class="row rowLong"><div><label>Питомцы</label><select id="pets"><option>Нет</option><option>Кот</option><option>Собака</option><option>Кот и собака</option><option>Хочу питомца</option></select></div>
-<div><label>Что ищете</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option><option>Пока не знаю</option></select></div></div>
+<div><label>Что ищете</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option><option>Пока не знаю</option></select></div>
+<div><label>Возраст партнёра</label><select id="agePref"><option>Не важно</option><option>Близкий возраст</option><option>Партнёр старше</option><option>Партнёр младше</option></select></div>
+<div><label>Идеальное свидание</label><select id="dateStyle"><option>Кафе и разговор</option><option>Прогулка у моря</option><option>Театр и вино</option><option>Активный день</option><option>Домашний вечер</option><option>Сюрприз от партнёра</option></select></div></div>
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.46.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.47.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -1734,22 +1736,22 @@ body.chatMode #velvetInstall,body.noNav #velvetInstall{bottom:calc(12px + var(--
 <div id="shopModal" role="dialog" aria-modal="true" aria-label="Подтверждение покупки VELVET"><div class="shopModalCard"><div class="shopIcon" id="shopModalIcon">✦</div><h2 id="shopModalTitle">Подтверждение</h2><p><small id="shopModalText"></small></p><div class="shopConfirmMeta" id="shopModalMeta"></div><button class="cta" id="shopModalConfirm" onclick="confirmShopAction()">Подтвердить</button><button class="cta followLead" onclick="closeShopModal()">Отмена</button></div></div>
 <script src="config.js"></script>
 <script>
-const OPTIONS={languages:['Иврит','Русский','Английский','Арабский','Французский','Испанский','Украинский','Амхарский'],lifestyle:['Ранняя пташка','Сова','Люблю путешествия','Домашний уют','Активные выходные','Спокойные вечера','Люблю море','Вечерний город','Семейные пятницы','Спорт по утрам','Работаю из дома','Живу в движении'],traits:['Добрый','Весёлый','Спокойный','Романтичный','Умный','Энергичный','Надёжный','Творческий','Заботливый','Остроумный','Чуткий','Смелый','Терпеливый','Искренний','Любопытный','Мечтательный','Амбициозный','Лёгкий на подъём','Практичный'],interests:['Музыка','Кино','Путешествия','Спорт','Кофе и кафе','Танцы','Книги','Технологии','Игры','Фотография','Готовка','Природа','Рыбалка','Автомобили','Животные','Йога','Настольные игры','Мода','Искусство','Вино','Театр','Хайкинг','Серфинг','Винил','Астрономия','Волонтёрство','Комиксы','Садоводство','Яхтинг','Скалолазание','Подкасты','Фестивали'],sport:['Тренажёрный зал','Бег','Плавание','Футбол','Теннис','Йога','Велосипед','Единоборства','Серфинг','Скалолазание','Пилатес','Кроссфит','Бокс','Гребля'],taste:['Шашлык','Суши','Итальянская кухня','Вегетарианская кухня','Рок','Поп','Психоделика','Джаз','Классика','Электронная музыка','Хумус и фалафель','Морепродукты','Десерты','Кофе specialty','Инди','Хип-хоп','Латино','Чайные церемонии']};
+const OPTIONS={languages:['Иврит','Русский','Английский','Арабский','Французский','Испанский','Украинский','Амхарский','Немецкий','Итальянский','Грузинский'],lifestyle:['Ранняя пташка','Сова','Люблю путешествия','Домашний уют','Активные выходные','Спокойные вечера','Люблю море','Вечерний город','Семейные пятницы','Спорт по утрам','Работаю из дома','Живу в движении','Тихие утра','Ночные прогулки','Работаю по сменам','Люблю готовить дома'],traits:['Добрый','Весёлый','Спокойный','Романтичный','Умный','Энергичный','Надёжный','Творческий','Заботливый','Остроумный','Чуткий','Смелый','Терпеливый','Искренний','Любопытный','Мечтательный','Амбициозный','Лёгкий на подъём','Практичный','Нежный','Уверенный','Домашний'],interests:['Музыка','Кино','Путешествия','Спорт','Кофе и кафе','Танцы','Книги','Технологии','Игры','Фотография','Готовка','Природа','Рыбалка','Автомобили','Животные','Йога','Настольные игры','Мода','Искусство','Вино','Театр','Хайкинг','Серфинг','Винил','Астрономия','Волонтёрство','Комиксы','Садоводство','Яхтинг','Скалолазание','Подкасты','Фестивали','Керамика','Стендап','Аниме','Мотоциклы','Кулинарные мастер-классы','История Израиля'],sport:['Тренажёрный зал','Бег','Плавание','Футбол','Теннис','Йога','Велосипед','Единоборства','Серфинг','Скалолазание','Пилатес','Кроссфит','Бокс','Гребля','Падел','Волейбол','Танцевальный фитнес','Ходьба по набережной'],taste:['Шашлык','Суши','Итальянская кухня','Вегетарианская кухня','Рок','Поп','Психоделика','Джаз','Классика','Электронная музыка','Хумус и фалафель','Морепродукты','Десерты','Кофе specialty','Инди','Хип-хоп','Латино','Чайные церемонии','Грузинская кухня','Японская кухня','Блюз','Фанк','Израильские вина']};
 const NPCS=[
-{id:'masha',gender:'Женщина',skin:'#f2c9a4',hair:'Длинные',hairColor:'#5a3420',outfit:'#7a1f4d',body:'Стройное',style:'Вечерний',name:'Маша',age:27,city:'Тель-Авив',job:'Дизайнер',traits:['Творческий','Весёлый'],interests:['Музыка','Кино','Путешествия','Фотография'],about:'Любит вечерний город, фонтаны и честные разговоры.',languages:['Русский','Иврит'],goal:'Новые знакомства',sport:['Теннис'],taste:['Поп','Суши'],lifestyle:['Вечерний город','Сова']},
-{id:'noa',gender:'Женщина',skin:'#e8b48c',hair:'Каре',hairColor:'#17110d',outfit:'#123f4a',body:'Стройное',style:'Элегантный',name:'Ноа',age:29,city:'Холон',job:'Врач',traits:['Спокойный','Надёжный'],interests:['Книги','Природа','Кофе и кафе','Йога'],about:'Ценит спокойствие, заботу и прогулки у моря.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Йога','Плавание'],taste:['Вегетарианская кухня','Джаз'],lifestyle:['Ранняя пташка','Люблю море']},
-{id:'david',gender:'Мужчина',skin:'#d99e6a',hair:'Короткие',hairColor:'#17110d',outfit:'#101827',body:'Спортивное',style:'Элегантный',name:'Давид',age:31,city:'Рамат-Ган',job:'Предприниматель',traits:['Энергичный','Умный'],interests:['Автомобили','Технологии','Спорт','Путешествия'],about:'Строит бизнес и любит скорость, но для своих — всегда время.',languages:['Иврит','Русский','Английский'],goal:'Серьёзные отношения',sport:['Тренажёрный зал','Футбол'],taste:['Шашлык','Рок'],lifestyle:['Живу в движении','Вечерний город']},
-{id:'sofia',gender:'Женщина',skin:'#f6d2ae',hair:'Кудри',hairColor:'#c98a2d',outfit:'#5c1747',body:'Стройное',style:'Вечерний',name:'София',age:26,city:'Герцлия',job:'Фотограф',traits:['Романтичный','Творческий'],interests:['Фотография','Искусство','Вино','Танцы'],about:'Снимает закаты на набережной и верит в красивые истории.',languages:['Русский','Английский'],goal:'Новые знакомства',sport:['Велосипед'],taste:['Итальянская кухня','Джаз'],lifestyle:['Люблю море','Сова']},
-{id:'itay',gender:'Мужчина',skin:'#e0aa76',hair:'Кудри',hairColor:'#2b1a10',outfit:'#3b1030',body:'Обычное',style:'Кэжуал',name:'Итай',age:30,city:'Тель-Авив',job:'Шеф-повар',traits:['Добрый','Весёлый'],interests:['Готовка','Музыка','Кино','Животные'],about:'Готовит так, что вечер сам становится свиданием.',languages:['Иврит'],goal:'Дружба и общение',sport:['Футбол','Бег'],taste:['Шашлык','Поп'],lifestyle:['Семейные пятницы','Активные выходные']},
-{id:'lena',gender:'Женщина',skin:'#f2c9a4',hair:'Каре',hairColor:'#8a4b24',outfit:'#1d2b53',body:'Стройное',style:'Элегантный',name:'Лена',age:28,city:'Ришон-ле-Цион',job:'Архитектор',traits:['Умный','Спокойный'],interests:['Искусство','Книги','Путешествия','Кофе и кафе'],about:'Любит красивую архитектуру и глубокие разговоры.',languages:['Русский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание','Йога'],taste:['Суши','Классика'],lifestyle:['Спокойные вечера','Работаю из дома']},
-{id:'yael',gender:'Женщина',skin:'#e8b48c',hair:'Длинные',hairColor:'#17110d',outfit:'#123f4a',body:'Обычное',style:'Элегантный',name:'Яэль',age:34,city:'Бат-Ям',job:'Школьный психолог',traits:['Добрый','Спокойный'],interests:['Книги','Йога','Природа','Вино'],about:'Сабра из Бат-Яма: море утром, книги вечером, разговоры без игр и масок.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Йога','Плавание'],taste:['Вегетарианская кухня','Классика'],lifestyle:['Ранняя пташка','Люблю море']},
-{id:'alex',gender:'Мужчина',skin:'#f2c9a4',hair:'Короткие',hairColor:'#6b3f22',outfit:'#1d2b53',body:'Обычное',style:'Кэжуал',name:'Алекс',age:28,city:'Ашдод',job:'Разработчик игр',traits:['Умный','Весёлый'],interests:['Игры','Технологии','Настольные игры','Музыка'],about:'Приехал в Израиль подростком, прошёл ульпан и армию — теперь делает игры и смешит друзей на трёх языках.',languages:['Русский','Иврит','Английский'],goal:'Новые знакомства',sport:['Велосипед'],taste:['Суши','Электронная музыка'],lifestyle:['Сова','Работаю из дома']},
-{id:'omar',gender:'Мужчина',skin:'#b97743',hair:'Кудри',hairColor:'#17110d',outfit:'#3b1030',body:'Спортивное',style:'Кэжуал',name:'Омар',age:33,city:'Яффо',job:'Гид по старому Яффо',traits:['Весёлый','Энергичный'],interests:['Путешествия','Искусство','Фотография','Готовка'],about:'Яффский гид: знает каждую арку, каждого кота и где кнафе делают лучше всех.',languages:['Арабский','Иврит','Английский'],goal:'Дружба и общение',sport:['Бег','Плавание'],taste:['Шашлык','Джаз'],lifestyle:['Активные выходные','Люблю море']},
-{id:'boris',gender:'Мужчина',skin:'#e8b48c',hair:'Лысый',hairColor:'#17110d',outfit:'#101827',body:'Плотное',style:'Кэжуал',name:'Борис',age:41,city:'Холон',job:'Инженер',traits:['Надёжный','Спокойный'],interests:['Рыбалка','Автомобили','Животные','Природа'],about:'Инженер из Холона: на рассвете с удочкой у воды, вечером — надёжный и тёплый, без лишних слов.',languages:['Русский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание'],taste:['Шашлык','Рок'],lifestyle:['Ранняя пташка','Семейные пятницы']},
-{id:'tali',gender:'Женщина',skin:'#6f4429',hair:'Косы',hairColor:'#17110d',outfit:'#0f5132',body:'Обычное',style:'Кэжуал',name:'Тали',age:30,city:'Нетания',job:'Медсестра',traits:['Заботливый','Терпеливый'],interests:['Волонтёрство','Музыка','Природа','Готовка'],about:'Эфиопская израильтянка из Нетании: днём заботится о пациентах, вечером — о близких, музыке и море.',languages:['Иврит','Амхарский','Английский'],goal:'Серьёзные отношения',sport:['Бег','Йога'],taste:['Хумус и фалафель','Поп'],lifestyle:['Спорт по утрам','Семейные пятницы']},
-{id:'camille',gender:'Женщина',skin:'#f6d7b8',hair:'Волны',hairColor:'#8a4b24',outfit:'#7a1f1f',body:'Стройное',style:'Элегантный',name:'Камиль',age:32,city:'Хайфа',job:'Сомелье',traits:['Остроумный','Романтичный'],interests:['Вино','Театр','Кино','Путешествия'],about:'Француженка, переехавшая в Хайфу ради моря и любви к израильскому вину. Остроумна, тепла и не терпит скуки.',languages:['Французский','Иврит','Английский'],goal:'Новые знакомства',sport:['Велосипед','Пилатес'],taste:['Итальянская кухня','Джаз'],lifestyle:['Вечерний город','Люблю путешествия']},
-{id:'ron',gender:'Мужчина',skin:'#e0aa76',hair:'Каре',hairColor:'#2b1a10',outfit:'#8b5e3c',body:'Обычное',style:'Бохо',name:'Рон',age:35,city:'Иерусалим',job:'Учитель истории',traits:['Любопытный','Спокойный'],interests:['Книги','Астрономия','Хайкинг','Искусство'],about:'Иерусалимский учитель: знает старые камни, звёзды над пустыней и умеет слушать до конца.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Бег','Плавание'],taste:['Чайные церемонии','Классика'],lifestyle:['Спокойные вечера','Ранняя пташка']},
-{id:'nadia',gender:'Женщина',skin:'#c68863',hair:'Длинные',hairColor:'#17110d',outfit:'#5c1747',body:'Мягкое',style:'Вечерний',name:'Надия',age:38,city:'Акко',job:'Кондитер',traits:['Добрый','Искренний'],interests:['Готовка','Театр','Музыка','Природа'],about:'Кондитер из Акко: её кнафе знают в старом городе, а сердце открыто тем, кто честен и добр.',languages:['Арабский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание'],taste:['Десерты','Хумус и фалафель'],lifestyle:['Семейные пятницы','Домашний уют']}];
+{id:'masha',gender:'Женщина',skin:'#f2c9a4',hair:'Длинные',hairColor:'#5a3420',outfit:'#7a1f4d',body:'Стройное',style:'Вечерний',name:'Маша',age:27,city:'Тель-Авив',job:'Дизайнер',traits:['Творческий','Весёлый'],interests:['Музыка','Кино','Путешествия','Фотография'],about:'Любит вечерний город, фонтаны и честные разговоры.',languages:['Русский','Иврит'],goal:'Новые знакомства',sport:['Теннис'],taste:['Поп','Суши'],lifestyle:['Вечерний город','Сова'],pets:'Кот',dateStyle:'Сюрприз от партнёра'},
+{id:'noa',gender:'Женщина',skin:'#e8b48c',hair:'Каре',hairColor:'#17110d',outfit:'#123f4a',body:'Стройное',style:'Элегантный',name:'Ноа',age:29,city:'Холон',job:'Врач',traits:['Спокойный','Надёжный'],interests:['Книги','Природа','Кофе и кафе','Йога'],about:'Ценит спокойствие, заботу и прогулки у моря.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Йога','Плавание'],taste:['Вегетарианская кухня','Джаз'],lifestyle:['Ранняя пташка','Люблю море'],pets:'Нет',dateStyle:'Прогулка у моря'},
+{id:'david',gender:'Мужчина',skin:'#d99e6a',hair:'Короткие',hairColor:'#17110d',outfit:'#101827',body:'Спортивное',style:'Элегантный',name:'Давид',age:31,city:'Рамат-Ган',job:'Предприниматель',traits:['Энергичный','Умный'],interests:['Автомобили','Технологии','Спорт','Путешествия'],about:'Строит бизнес и любит скорость, но для своих — всегда время.',languages:['Иврит','Русский','Английский'],goal:'Серьёзные отношения',sport:['Тренажёрный зал','Футбол'],taste:['Шашлык','Рок'],lifestyle:['Живу в движении','Вечерний город'],pets:'Нет',dateStyle:'Театр и вино'},
+{id:'sofia',gender:'Женщина',skin:'#f6d2ae',hair:'Кудри',hairColor:'#c98a2d',outfit:'#5c1747',body:'Стройное',style:'Вечерний',name:'София',age:26,city:'Герцлия',job:'Фотограф',traits:['Романтичный','Творческий'],interests:['Фотография','Искусство','Вино','Танцы'],about:'Снимает закаты на набережной и верит в красивые истории.',languages:['Русский','Английский'],goal:'Новые знакомства',sport:['Велосипед'],taste:['Итальянская кухня','Джаз'],lifestyle:['Люблю море','Сова'],pets:'Кот',dateStyle:'Прогулка у моря'},
+{id:'itay',gender:'Мужчина',skin:'#e0aa76',hair:'Кудри',hairColor:'#2b1a10',outfit:'#3b1030',body:'Обычное',style:'Кэжуал',name:'Итай',age:30,city:'Тель-Авив',job:'Шеф-повар',traits:['Добрый','Весёлый'],interests:['Готовка','Музыка','Кино','Животные'],about:'Готовит так, что вечер сам становится свиданием.',languages:['Иврит'],goal:'Дружба и общение',sport:['Футбол','Бег'],taste:['Шашлык','Поп'],lifestyle:['Семейные пятницы','Активные выходные'],pets:'Собака',dateStyle:'Домашний вечер'},
+{id:'lena',gender:'Женщина',skin:'#f2c9a4',hair:'Каре',hairColor:'#8a4b24',outfit:'#1d2b53',body:'Стройное',style:'Элегантный',name:'Лена',age:28,city:'Ришон-ле-Цион',job:'Архитектор',traits:['Умный','Спокойный'],interests:['Искусство','Книги','Путешествия','Кофе и кафе'],about:'Любит красивую архитектуру и глубокие разговоры.',languages:['Русский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание','Йога'],taste:['Суши','Классика'],lifestyle:['Спокойные вечера','Работаю из дома'],pets:'Кот',dateStyle:'Кафе и разговор'},
+{id:'yael',gender:'Женщина',skin:'#e8b48c',hair:'Длинные',hairColor:'#17110d',outfit:'#123f4a',body:'Обычное',style:'Элегантный',name:'Яэль',age:34,city:'Бат-Ям',job:'Школьный психолог',traits:['Добрый','Спокойный'],interests:['Книги','Йога','Природа','Вино'],about:'Сабра из Бат-Яма: море утром, книги вечером, разговоры без игр и масок.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Йога','Плавание'],taste:['Вегетарианская кухня','Классика'],lifestyle:['Ранняя пташка','Люблю море'],pets:'Кот и собака',dateStyle:'Прогулка у моря'},
+{id:'alex',gender:'Мужчина',skin:'#f2c9a4',hair:'Короткие',hairColor:'#6b3f22',outfit:'#1d2b53',body:'Обычное',style:'Кэжуал',name:'Алекс',age:28,city:'Ашдод',job:'Разработчик игр',traits:['Умный','Весёлый'],interests:['Игры','Технологии','Настольные игры','Музыка','Аниме'],about:'Приехал в Израиль подростком, прошёл ульпан и армию — теперь делает игры и смешит друзей на трёх языках.',languages:['Русский','Иврит','Английский'],goal:'Новые знакомства',sport:['Велосипед'],taste:['Суши','Электронная музыка'],lifestyle:['Сова','Работаю из дома'],pets:'Кот',dateStyle:'Домашний вечер'},
+{id:'omar',gender:'Мужчина',skin:'#b97743',hair:'Кудри',hairColor:'#17110d',outfit:'#3b1030',body:'Спортивное',style:'Кэжуал',name:'Омар',age:33,city:'Яффо',job:'Гид по старому Яффо',traits:['Весёлый','Энергичный'],interests:['Путешествия','Искусство','Фотография','Готовка'],about:'Яффский гид: знает каждую арку, каждого кота и где кнафе делают лучше всех.',languages:['Арабский','Иврит','Английский'],goal:'Дружба и общение',sport:['Бег','Плавание'],taste:['Шашлык','Джаз'],lifestyle:['Активные выходные','Люблю море'],pets:'Хочу питомца',dateStyle:'Активный день'},
+{id:'boris',gender:'Мужчина',skin:'#e8b48c',hair:'Лысый',hairColor:'#17110d',outfit:'#101827',body:'Плотное',style:'Кэжуал',name:'Борис',age:41,city:'Холон',job:'Инженер',traits:['Надёжный','Спокойный'],interests:['Рыбалка','Автомобили','Животные','Природа'],about:'Инженер из Холона: на рассвете с удочкой у воды, вечером — надёжный и тёплый, без лишних слов.',languages:['Русский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание'],taste:['Шашлык','Рок'],lifestyle:['Ранняя пташка','Семейные пятницы','Тихие утра'],pets:'Собака',dateStyle:'Прогулка у моря'},
+{id:'tali',gender:'Женщина',skin:'#6f4429',hair:'Косы',hairColor:'#17110d',outfit:'#0f5132',body:'Обычное',style:'Кэжуал',name:'Тали',age:30,city:'Нетания',job:'Медсестра',traits:['Заботливый','Терпеливый'],interests:['Волонтёрство','Музыка','Природа','Готовка'],about:'Эфиопская израильтянка из Нетании: днём заботится о пациентах, вечером — о близких, музыке и море.',languages:['Иврит','Амхарский','Английский'],goal:'Серьёзные отношения',sport:['Бег','Йога'],taste:['Хумус и фалафель','Поп'],lifestyle:['Спорт по утрам','Семейные пятницы','Работаю по сменам'],pets:'Нет',dateStyle:'Кафе и разговор'},
+{id:'camille',gender:'Женщина',skin:'#f6d7b8',hair:'Волны',hairColor:'#8a4b24',outfit:'#7a1f1f',body:'Стройное',style:'Элегантный',name:'Камиль',age:32,city:'Хайфа',job:'Сомелье',traits:['Остроумный','Романтичный'],interests:['Вино','Театр','Кино','Путешествия'],about:'Француженка, переехавшая в Хайфу ради моря и любви к израильскому вину. Остроумна, тепла и не терпит скуки.',languages:['Французский','Иврит','Английский'],goal:'Новые знакомства',sport:['Велосипед','Пилатес'],taste:['Итальянская кухня','Джаз','Израильские вина'],lifestyle:['Вечерний город','Люблю путешествия'],pets:'Нет',dateStyle:'Театр и вино'},
+{id:'ron',gender:'Мужчина',skin:'#e0aa76',hair:'Каре',hairColor:'#2b1a10',outfit:'#8b5e3c',body:'Обычное',style:'Бохо',name:'Рон',age:35,city:'Иерусалим',job:'Учитель истории',traits:['Любопытный','Спокойный'],interests:['Книги','Астрономия','Хайкинг','Искусство','История Израиля'],about:'Иерусалимский учитель: знает старые камни, звёзды над пустыней и умеет слушать до конца.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Бег','Плавание'],taste:['Чайные церемонии','Классика'],lifestyle:['Спокойные вечера','Ранняя пташка'],pets:'Нет',dateStyle:'Кафе и разговор'},
+{id:'nadia',gender:'Женщина',skin:'#c68863',hair:'Длинные',hairColor:'#17110d',outfit:'#5c1747',body:'Мягкое',style:'Вечерний',name:'Надия',age:38,city:'Акко',job:'Кондитер',traits:['Добрый','Искренний'],interests:['Готовка','Театр','Музыка','Природа'],about:'Кондитер из Акко: её кнафе знают в старом городе, а сердце открыто тем, кто честен и добр.',languages:['Арабский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание'],taste:['Десерты','Хумус и фалафель'],lifestyle:['Семейные пятницы','Домашний уют'],pets:'Кот',dateStyle:'Домашний вечер'}];
 const CHAPTERS=[
 {title:'Глава 1 · Первая встреча у фонтана',text:'Вы встречаетесь в парке VELVET. Что делаете?',choices:[['Предложить прогулку вокруг фонтана',18],['Сразу позвать в кафе',12],['Спросить про любимый вечер',20]]},
 {title:'Глава 2 · Неожиданность',text:'В городе гаснет свет, остаются только фонари и музыка. Ваши действия?',choices:[['Остаться и продолжить разговор',22],['Вместе найти уютное кафе',18],['Посмеяться и устроить танец',20]]},
@@ -1960,7 +1962,9 @@ const OUTFIT_GLOW={'#101827':'rgba(57,230,255,.20)','#3b1030':'rgba(150,45,110,.
 const PROFILE_SELECTS={gender:['Мужчина','Женщина'],body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'],
  hair:Object.keys(HAIR_FILE),style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],
  pets:['Нет','Кот','Собака','Кот и собака','Хочу питомца'],
- goal:['Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю']};
+ goal:['Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'],
+ agePref:['Не важно','Близкий возраст','Партнёр старше','Партнёр младше'],
+ dateStyle:['Кафе и разговор','Прогулка у моря','Театр и вино','Активный день','Домашний вечер','Сюрприз от партнёра']};
 function profileSelect(k,v,dflt){const list=PROFILE_SELECTS[k];return list&&list.includes(v)?v:dflt}
 // Только собственные ключи карт: hair='constructor'/'__proto__' из враждебного
 // снимка раньше давал file='...man-function Object()...' и мусор в src/style.
@@ -2213,9 +2217,9 @@ const CHAR_PALETTES={
  outfit:['#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff'],
  eyes:['#4a2c17','#2e6b34','#2f6fb2','#6b7a86','#b07a1e','#6a3fa0','#1a1a1a','#2aa198'],
  accent:['#e8c87a','#39e6ff','#c44d8f','#83fd80','#f2e9d4','#111111','#b33a3a','#7a4fd0']};
-const CHAR_EYES_HEX={'Карие':'#4a2c17','Тёмно-карие':'#1a1a1a','Зелёные':'#2e6b34','Голубые':'#2f6fb2','Серые':'#6b7a86','Янтарные':'#b07a1e','Чёрные':'#1a1a1a'};
-const CHAR_FACIALHAIR_ID={'Нет':'none','Щетина':'stubble','Борода':'beard','Усы':'mustache','Борода и усы':'beard','Козлиная бородка':'beard'};
-const CHAR_TATTOO_ID={'Нет':'none','Маленькая татуировка':'shoulder','Татуировка на руке':'arm','Рукав':'arm','Татуировка на шее':'neck'};
+const CHAR_EYES_HEX={'Карие':'#4a2c17','Тёмно-карие':'#1a1a1a','Зелёные':'#2e6b34','Голубые':'#2f6fb2','Серые':'#6b7a86','Янтарные':'#b07a1e','Чёрные':'#1a1a1a','Фиолетовые':'#6a3fa0','Бирюзовые':'#2aa198'};
+const CHAR_FACIALHAIR_ID={'Нет':'none','Щетина':'stubble','Борода':'beard','Усы':'mustache','Борода и усы':'beard','Козлиная бородка':'beard','Эспаньолка':'beard','Лёгкая борода':'beard'};
+const CHAR_TATTOO_ID={'Нет':'none','Маленькая татуировка':'shoulder','Татуировка на руке':'arm','Рукав':'arm','Татуировка на шее':'neck','Татуировка на спине':'shoulder','Татуировка на запястье':'arm'};
 const CHAR_ACCESSORY_IDS=['none','glasses','sun','earrings','necklace','hat','flower','bow'];
 const CHAR_SCENES=['salon','city','jaffa','champagne','graphite'];
 function charAccessoryOf(a){
@@ -2227,38 +2231,38 @@ function charAccessoryOf(a){
  return 'none'}
 const CHAR_OPTIONS={
  gender:['Мужчина','Женщина'],
- faceShape:['Овальное','Круглое','Квадратное','Сердце','Ромб','Вытянутое'],
- skinUndertone:['Тёплый','Нейтральный','Холодный','Оливковый'],
- freckles:['Нет','Лёгкие','Заметные'],
- eyesColor:['Карие','Тёмно-карие','Зелёные','Голубые','Серые','Янтарные','Чёрные'],
- eyesShape:['Миндалевидные','Круглые','Узкие','Большие','Глубоко посаженные'],
+ faceShape:['Овальное','Круглое','Квадратное','Сердце','Ромб','Вытянутое','Треугольное'],
+ skinUndertone:['Тёплый','Нейтральный','Холодный','Оливковый','Розоватый'],
+ freckles:['Нет','Лёгкие','Заметные','На носу'],
+ eyesColor:['Карие','Тёмно-карие','Зелёные','Голубые','Серые','Янтарные','Чёрные','Фиолетовые','Бирюзовые'],
+ eyesShape:['Миндалевидные','Круглые','Узкие','Большие','Глубоко посаженные','Широко посаженные','Близко посаженные'],
  brows:['Естественные','Густые','Тонкие','Прямые','Изогнутые'],
  nose:['Прямой','Курносый','С горбинкой','Широкий','Узкий'],
- lips:['Естественные','Полные','Тонкие','Выраженная верхняя губа'],
+ lips:['Естественные','Полные','Тонкие','Выраженная верхняя губа','Сердечком'],
  hairStyle:['Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'],
- hairTexture:['Прямые','Волнистые','Кудрявые','Густые','Тонкие','Жёсткие'],
- facialHair:['Нет','Щетина','Борода','Усы','Борода и усы','Козлиная бородка'],
- makeup:['Нет','Натуральный нюд','Лёгкий','Вечерний','Яркий'],
+ hairTexture:['Прямые','Волнистые','Кудрявые','Густые','Тонкие','Жёсткие','Мелкие кудри'],
+ facialHair:['Нет','Щетина','Борода','Усы','Борода и усы','Козлиная бородка','Эспаньолка','Лёгкая борода'],
+ makeup:['Нет','Натуральный нюд','Лёгкий','Вечерний','Яркий','Стрелки','Смоки-айс'],
  body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'],
- posture:['Прямая','Расслабленная','Спортивная'],
+ posture:['Прямая','Расслабленная','Спортивная','Грациозная','Уверенная'],
  style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],
- outfitType:['Вечерний образ','Деловой костюм','Платье','Рубашка и брюки','Худи и джинсы','Джинсы и топ','Юбка и топ','Спортивный комплект','Кожаная куртка и джинсы'],
- shoes:['Кроссовки','Туфли','Ботинки','Сандалии','Лоферы','Каблуки'],
- glasses:['Нет','Очки в тонкой оправе','Очки в толстой оправе','Круглые очки','Солнцезащитные очки'],
- earrings:['Нет','Гвоздики','Кольца','Висячие серьги'],
- necklace:['Нет','Тонкая цепочка','Кулон','Жемчуг','Чокер'],
- watch:['Нет','Классические часы','Смарт-часы','Браслет'],
- hat:['Нет','Кепка','Шляпа','Панама','Берет','Бандана'],
- tattoo:['Нет','Маленькая татуировка','Татуировка на руке','Рукав','Татуировка на шее'],
- piercing:['Нет','Пирсинг уха','Пирсинг носа','Пирсинг брови','Пирсинг губы'],
- feature:['Нет','Родинка','Ямочки на щеках','Шрам','Гетерохромия'],
- smile:['Тёплая','Сдержанная','Широкая','Загадочная'],
- voice:['Тёплый','Спокойный','Энергичный','Мягкий','Низкий'],
- scent:['Нет','Цитрус','Ваниль','Древесный','Цветочный','Морской'],
- hairLength:['Короткая','Средняя','Длинная','Очень длинная'],
- jewelryMetal:['Нет','Золото','Серебро','Шампань','Чёрный металл'],
- bag:['Нет','Клатч','Сумка через плечо','Рюкзак','Портфель','Тоут'],
- hairAccessory:['Нет','Заколка','Ободок','Лента','Шпильки']};
+ outfitType:['Вечерний образ','Деловой костюм','Платье','Рубашка и брюки','Худи и джинсы','Джинсы и топ','Юбка и топ','Спортивный комплект','Кожаная куртка и джинсы','Летнее платье','Свитер и брюки','Костюм с юбкой'],
+ shoes:['Кроссовки','Туфли','Ботинки','Сандалии','Лоферы','Каблуки','Балетки','Мокасины','Сапоги'],
+ glasses:['Нет','Очки в тонкой оправе','Очки в толстой оправе','Круглые очки','Солнцезащитные очки','Очки-кошачий глаз','Очки без оправы'],
+ earrings:['Нет','Гвоздики','Кольца','Висячие серьги','Каффы','Асимметричные серьги'],
+ necklace:['Нет','Тонкая цепочка','Кулон','Жемчуг','Чокер','Колье','Подвеска с камнем'],
+ watch:['Нет','Классические часы','Смарт-часы','Браслет','Винтажные часы','Фитнес-браслет'],
+ hat:['Нет','Кепка','Шляпа','Панама','Берет','Бандана','Федора','Косынка'],
+ tattoo:['Нет','Маленькая татуировка','Татуировка на руке','Рукав','Татуировка на шее','Татуировка на спине','Татуировка на запястье'],
+ piercing:['Нет','Пирсинг уха','Пирсинг носа','Пирсинг брови','Пирсинг губы','Пирсинг хеликса'],
+ feature:['Нет','Родинка','Ямочки на щеках','Шрам','Гетерохромия','Родинка у губы','Ямочка на подбородке'],
+ smile:['Тёплая','Сдержанная','Широкая','Загадочная','Лёгкая полуулыбка','Смеющаяся'],
+ voice:['Тёплый','Спокойный','Энергичный','Мягкий','Низкий','Бархатный','Звонкий','С лёгкой хрипотцой'],
+ scent:['Нет','Цитрус','Ваниль','Древесный','Цветочный','Морской','Сандал','Мускус','Зелёный чай'],
+ hairLength:['Короткая','Средняя','До плеч','Длинная','До лопаток','Очень длинная'],
+ jewelryMetal:['Нет','Золото','Серебро','Шампань','Чёрный металл','Розовое золото','Платина'],
+ bag:['Нет','Клатч','Сумка через плечо','Рюкзак','Портфель','Тоут','Сумка-багет','Мини-сумка'],
+ hairAccessory:['Нет','Заколка','Ободок','Лента','Шпильки','Крабик','Цветок в волосах']};
 const CHAR_LABELS={gender:'Пол',faceShape:'Форма лица',skin:'Тон кожи',skinUndertone:'Подтон кожи',freckles:'Веснушки',
  eyesColor:'Цвет глаз',eyesShape:'Форма глаз',brows:'Брови',nose:'Нос',lips:'Губы',hairStyle:'Причёска',
  hairTexture:'Текстура волос',hairColor:'Цвет волос',facialHair:'Растительность на лице',makeup:'Макияж',
@@ -2297,6 +2301,14 @@ function defaultAppearance(gender){
   piercing:'Нет',feature:'Нет',smile:'Тёплая',voice:'Тёплый',scent:'Нет',
   hairLength:female?'Длинная':'Короткая',jewelryMetal:'Нет',bag:'Нет',hairAccessory:'Нет',
   eyes:'#4a2c17',accessory:'none',scene:'salon',figure:50,aura:45,groom:female?55:30,shine:40,updatedAt:0}}
+/* Реалистичная связность образа: лысая причёска не бывает «очень длинной»
+   с заколкой, а металл украшений без самих украшений — пустая сводка.
+   Применяется и после плоских override (NPC/старый клиент), иначе канон
+   NPC и зеркала профиля обходили нормализацию. */
+function charCoherence(out){
+ if(out.hairStyle==='Лысый'){out.hairLength='Короткая';out.hairAccessory='Нет'}
+ if(out.earrings==='Нет'&&out.necklace==='Нет'&&out.watch==='Нет')out.jewelryMetal='Нет';
+ return out}
 /* Нормализация: appearance (v2) поверх legacy плоских полей профиля/NPC.
    Только whitelist-поля читаются — враждебные ключи и типы не проходят. */
 function normalizeAppearance(input,legacy){
@@ -2322,7 +2334,7 @@ function normalizeAppearance(input,legacy){
   else if(accId==='hat')out.hat='Шляпа'}
  const eyesHex=charColor(src.eyes!==undefined?src.eyes:leg.eyes,CHAR_PALETTES.eyes,'');
  if(eyesHex&&src.eyesColor===undefined){
-  const byHex={'#4a2c17':'Карие','#2e6b34':'Зелёные','#2f6fb2':'Голубые','#6b7a86':'Серые','#b07a1e':'Янтарные','#6a3fa0':'Карие','#1a1a1a':'Тёмно-карие','#2aa198':'Зелёные'};
+  const byHex={'#4a2c17':'Карие','#2e6b34':'Зелёные','#2f6fb2':'Голубые','#6b7a86':'Серые','#b07a1e':'Янтарные','#6a3fa0':'Фиолетовые','#1a1a1a':'Тёмно-карие','#2aa198':'Бирюзовые'};
   out.eyesColor=byHex[eyesHex]||out.eyesColor}
  out.eyes=eyesHex||CHAR_EYES_HEX[out.eyesColor]||d.eyes;
  out.accessory=accId&&accId!=='none'&&(accId==='flower'||accId==='bow')?accId:charAccessoryOf(out);
@@ -2335,6 +2347,7 @@ function normalizeAppearance(input,legacy){
  out.hairColor=charColor(src.hairColor!==undefined?src.hairColor:leg.hairColor,CHAR_PALETTES.hairColor,d.hairColor);
  out.outfit=charColor(src.outfit!==undefined?src.outfit:leg.outfit,CHAR_PALETTES.outfit,d.outfit);
  out.accent=charColor(src.accent,CHAR_PALETTES.accent,d.accent);
+ charCoherence(out);
  const at=Number(src.updatedAt);
  out.updatedAt=Number.isFinite(at)&&at>0?Math.min(at,Date.now()+86400000):0; // штамп из далёкого будущего вечно выигрывал merge
  return out}
@@ -2351,7 +2364,7 @@ function normalizeProfileAppearance(p){
  if(flatNewer){
   const flat=normalizeAppearance(null,p);
   ['gender','body','style','hairStyle','skin','hairColor','outfit','eyes','accessory','facialHair','tattoo','scene','figure','aura','groom','shine'].forEach(k=>{app[k]=flat[k]});
-  app.updatedAt=Number(p.mergedAt)||app.updatedAt}
+  app.updatedAt=Number(p.mergedAt)||app.updatedAt;charCoherence(app)}
  p.appearance=app;
  p.appearanceUpdatedAt=app.updatedAt||Math.min(Math.max(Number(p.appearanceUpdatedAt)||0,0),Date.now()+86400000);
  p.gender=app.gender;p.body=app.body;p.hair=app.hairStyle;p.style=app.style;
@@ -2386,6 +2399,8 @@ function appearanceSummary(app){
  if(a.jewelryMetal!=='Нет')bits.push('украшения: '+a.jewelryMetal.toLowerCase());
  if(a.facialHair!=='Нет')bits.push(a.facialHair.toLowerCase());
  if(a.freckles!=='Нет')bits.push('веснушки');
+ if(a.feature!=='Нет')bits.push(a.feature.toLowerCase());
+ if(a.scent!=='Нет')bits.push('аромат: '+a.scent.toLowerCase());
  return bits.join(' · ')}
 /* Короткая сводка аксессуаров для существующей колонки profiles.accessory (<=60). */
 function accessorySummary(app){
@@ -2417,8 +2432,8 @@ function randomAppearance(seed,gender){
  app.faceShape=pick(CHAR_OPTIONS.faceShape);
  app.skin=charWeighted(rng,CHAR_PALETTES.skin.map((c,i)=>[c,[2,3,4,6,6,5,5,4,3,3,2,1][i]||2]));
  app.skinUndertone=pick(CHAR_OPTIONS.skinUndertone);
- app.freckles=charWeighted(rng,[['Нет',70],['Лёгкие',22],['Заметные',8]]);
- app.eyesColor=charWeighted(rng,[['Карие',38],['Тёмно-карие',22],['Зелёные',12],['Голубые',14],['Серые',8],['Янтарные',4],['Чёрные',2]]);
+ app.freckles=charWeighted(rng,[['Нет',68],['Лёгкие',20],['Заметные',7],['На носу',5]]);
+ app.eyesColor=charWeighted(rng,[['Карие',36],['Тёмно-карие',21],['Зелёные',11],['Голубые',13],['Серые',8],['Янтарные',4],['Чёрные',2],['Фиолетовые',2],['Бирюзовые',3]]);
  app.eyesShape=pick(CHAR_OPTIONS.eyesShape);
  app.brows=pick(CHAR_OPTIONS.brows);app.nose=pick(CHAR_OPTIONS.nose);app.lips=pick(CHAR_OPTIONS.lips);
  app.hairStyle=charWeighted(rng,female
@@ -2427,36 +2442,36 @@ function randomAppearance(seed,gender){
  app.hairTexture=app.hairStyle==='Кудри'||app.hairStyle==='Афро'?'Кудрявые'
   :app.hairStyle==='Волны'?'Волнистые':pick(CHAR_OPTIONS.hairTexture);
  app.hairColor=charWeighted(rng,CHAR_PALETTES.hairColor.map((c,i)=>[c,[18,14,16,12,10,6,5,5,4,3,2,2,1,1,1,1,1][i]||1]));
- app.facialHair=female?charWeighted(rng,[['Нет',97],['Щетина',3]])
-  :charWeighted(rng,[['Нет',42],['Щетина',24],['Борода',18],['Усы',5],['Борода и усы',8],['Козлиная бородка',3]]);
- app.makeup=female?charWeighted(rng,[['Нет',24],['Натуральный нюд',30],['Лёгкий',28],['Вечерний',13],['Яркий',5]])
+ app.facialHair=female?'Нет'
+  :charWeighted(rng,[['Нет',40],['Щетина',23],['Борода',17],['Усы',5],['Борода и усы',7],['Козлиная бородка',3],['Эспаньолка',2],['Лёгкая борода',3]]);
+ app.makeup=female?charWeighted(rng,[['Нет',22],['Натуральный нюд',28],['Лёгкий',26],['Вечерний',11],['Яркий',4],['Стрелки',6],['Смоки-айс',3]])
   :charWeighted(rng,[['Нет',92],['Натуральный нюд',5],['Лёгкий',3]]);
  app.body=charWeighted(rng,[['Стройное',24],['Обычное',30],['Спортивное',20],['Атлетичное',8],['Мускулистое',4],['Мягкое',7],['Плотное',5],['Худощавое',2]]);
  app.posture=pick(CHAR_OPTIONS.posture);
  app.style=charWeighted(rng,[['Элегантный',20],['Кэжуал',30],['Спортивный',12],['Вечерний',10],['Уличный',10],['Классика',8],['Деловой',5],['Бохо',2],['Минимализм',2],['Рок',1]]);
- app.outfitType=female?charWeighted(rng,[['Платье',24],['Вечерний образ',16],['Джинсы и топ',20],['Юбка и топ',12],['Худи и джинсы',10],['Рубашка и брюки',8],['Деловой костюм',5],['Спортивный комплект',4],['Кожаная куртка и джинсы',1]])
-  :charWeighted(rng,[['Рубашка и брюки',24],['Худи и джинсы',22],['Деловой костюм',16],['Вечерний образ',12],['Спортивный комплект',10],['Кожаная куртка и джинсы',8],['Джинсы и топ',8]]);
+ app.outfitType=female?charWeighted(rng,[['Платье',20],['Вечерний образ',14],['Джинсы и топ',18],['Юбка и топ',10],['Худи и джинсы',9],['Рубашка и брюки',7],['Деловой костюм',4],['Спортивный комплект',4],['Кожаная куртка и джинсы',1],['Летнее платье',8],['Свитер и брюки',3],['Костюм с юбкой',2]])
+  :charWeighted(rng,[['Рубашка и брюки',22],['Худи и джинсы',20],['Деловой костюм',15],['Вечерний образ',11],['Спортивный комплект',10],['Кожаная куртка и джинсы',8],['Джинсы и топ',6],['Свитер и брюки',8]]);
  app.outfit=pick(CHAR_PALETTES.outfit);app.accent=pick(CHAR_PALETTES.accent);
- app.shoes=female?charWeighted(rng,[['Туфли',26],['Кроссовки',30],['Каблуки',16],['Ботинки',12],['Сандалии',8],['Лоферы',8]])
-  :charWeighted(rng,[['Кроссовки',38],['Туфли',22],['Ботинки',18],['Лоферы',12],['Сандалии',10]]);
- app.glasses=charWeighted(rng,[['Нет',68],['Очки в тонкой оправе',14],['Очки в толстой оправе',8],['Круглые очки',5],['Солнцезащитные очки',5]]);
- app.earrings=female?charWeighted(rng,[['Нет',34],['Гвоздики',28],['Кольца',22],['Висячие серьги',16]])
-  :charWeighted(rng,[['Нет',84],['Гвоздики',10],['Кольца',6]]);
- app.necklace=charWeighted(rng,[['Нет',58],['Тонкая цепочка',20],['Кулон',12],['Жемчуг',5],['Чокер',5]]);
- app.watch=charWeighted(rng,[['Нет',44],['Классические часы',26],['Смарт-часы',20],['Браслет',10]]);
- app.hat=charWeighted(rng,[['Нет',78],['Кепка',10],['Шляпа',4],['Панама',3],['Берет',3],['Бандана',2]]);
- app.tattoo=charWeighted(rng,[['Нет',72],['Маленькая татуировка',14],['Татуировка на руке',8],['Рукав',4],['Татуировка на шее',2]]);
- app.piercing=charWeighted(rng,[['Нет',82],['Пирсинг уха',10],['Пирсинг носа',5],['Пирсинг брови',2],['Пирсинг губы',1]]);
- app.feature=charWeighted(rng,[['Нет',62],['Родинка',16],['Ямочки на щеках',14],['Шрам',6],['Гетерохромия',2]]);
+ app.shoes=female?charWeighted(rng,[['Туфли',22],['Кроссовки',27],['Каблуки',14],['Ботинки',10],['Сандалии',8],['Лоферы',7],['Балетки',8],['Сапоги',4]])
+  :charWeighted(rng,[['Кроссовки',36],['Туфли',20],['Ботинки',17],['Лоферы',11],['Сандалии',9],['Мокасины',7]]);
+ app.glasses=charWeighted(rng,[['Нет',66],['Очки в тонкой оправе',13],['Очки в толстой оправе',7],['Круглые очки',5],['Солнцезащитные очки',5],['Очки-кошачий глаз',2],['Очки без оправы',2]]);
+ app.earrings=female?charWeighted(rng,[['Нет',32],['Гвоздики',26],['Кольца',20],['Висячие серьги',14],['Каффы',5],['Асимметричные серьги',3]])
+  :charWeighted(rng,[['Нет',82],['Гвоздики',10],['Кольца',6],['Каффы',2]]);
+ app.necklace=charWeighted(rng,[['Нет',56],['Тонкая цепочка',19],['Кулон',11],['Жемчуг',5],['Чокер',4],['Колье',3],['Подвеска с камнем',2]]);
+ app.watch=charWeighted(rng,[['Нет',42],['Классические часы',24],['Смарт-часы',19],['Браслет',9],['Винтажные часы',3],['Фитнес-браслет',3]]);
+ app.hat=charWeighted(rng,[['Нет',76],['Кепка',10],['Шляпа',4],['Панама',3],['Берет',3],['Бандана',2],['Федора',1],['Косынка',1]]);
+ app.tattoo=charWeighted(rng,[['Нет',70],['Маленькая татуировка',13],['Татуировка на руке',7],['Рукав',4],['Татуировка на шее',2],['Татуировка на спине',2],['Татуировка на запястье',2]]);
+ app.piercing=charWeighted(rng,[['Нет',81],['Пирсинг уха',10],['Пирсинг носа',5],['Пирсинг брови',2],['Пирсинг губы',1],['Пирсинг хеликса',1]]);
+ app.feature=charWeighted(rng,[['Нет',58],['Родинка',15],['Ямочки на щеках',13],['Шрам',5],['Гетерохромия',2],['Родинка у губы',4],['Ямочка на подбородке',3]]);
  app.smile=pick(CHAR_OPTIONS.smile);app.voice=pick(CHAR_OPTIONS.voice);
- app.scent=charWeighted(rng,[['Нет',30],['Цитрус',16],['Ваниль',14],['Древесный',14],['Цветочный',14],['Морской',12]]);
+ app.scent=charWeighted(rng,[['Нет',28],['Цитрус',15],['Ваниль',13],['Древесный',13],['Цветочный',13],['Морской',11],['Сандал',3],['Мускус',2],['Зелёный чай',2]]);
  app.hairLength=app.hairStyle==='Лысый'||app.hairStyle==='Пикси'||app.hairStyle==='Полубокс'||app.hairStyle==='Андеркат'?'Короткая'
-  :charWeighted(rng,female?[['Средняя',34],['Длинная',44],['Очень длинная',14],['Короткая',8]]
-   :[['Короткая',58],['Средняя',30],['Длинная',10],['Очень длинная',2]]);
- app.jewelryMetal=charWeighted(rng,[['Нет',36],['Золото',28],['Серебро',20],['Шампань',10],['Чёрный металл',6]]);
- app.bag=female?charWeighted(rng,[['Нет',22],['Клатч',22],['Сумка через плечо',30],['Тоут',16],['Рюкзак',10]])
+  :charWeighted(rng,female?[['Средняя',24],['До плеч',22],['Длинная',30],['До лопаток',10],['Очень длинная',8],['Короткая',6]]
+   :[['Короткая',56],['Средняя',28],['До плеч',8],['Длинная',6],['Очень длинная',2]]);
+ app.jewelryMetal=charWeighted(rng,[['Нет',34],['Золото',26],['Серебро',19],['Шампань',9],['Чёрный металл',5],['Розовое золото',5],['Платина',2]]);
+ app.bag=female?charWeighted(rng,[['Нет',20],['Клатч',20],['Сумка через плечо',28],['Тоут',14],['Рюкзак',9],['Сумка-багет',6],['Мини-сумка',3]])
   :charWeighted(rng,[['Нет',40],['Рюкзак',28],['Портфель',18],['Сумка через плечо',14]]);
- app.hairAccessory=female?charWeighted(rng,[['Нет',62],['Заколка',16],['Ободок',10],['Лента',7],['Шпильки',5]])
+ app.hairAccessory=female?charWeighted(rng,[['Нет',58],['Заколка',15],['Ободок',9],['Лента',6],['Шпильки',4],['Крабик',6],['Цветок в волосах',2]])
   :'Нет';
  app.eyes=CHAR_EYES_HEX[app.eyesColor]||'#4a2c17';
  app.accessory=charAccessoryOf(app);
@@ -2483,7 +2498,7 @@ function npcAppearance(n){
  const app=normalizeAppearance({...gen,...(n.appearance||{})},n);
  if(!n.appearance){const flat=normalizeAppearance(null,n);
   ['gender','body','style','hairStyle','skin','hairColor','outfit'].forEach(k=>{app[k]=flat[k]});
-  app.accessory=charAccessoryOf(app)} // канон NPC не перерисовываем генератором
+  app.accessory=charAccessoryOf(app);charCoherence(app)} // канон NPC не перерисовываем генератором
  npcAppearanceCache.set(key,app);
  return app}
 /* Совместимость по образу: маленький честный бонус (макс +6), не лукизм —
@@ -2500,6 +2515,8 @@ function appearanceCompatBonus(profile,npc){
  if(a.glasses!=='Нет'&&b.glasses!=='Нет')bonus+=1;
  if(a.tattoo!=='Нет'&&b.tattoo!=='Нет')bonus+=1;
  if(a.scent!=='Нет'&&a.scent===b.scent)bonus+=1;
+ if(a.jewelryMetal!=='Нет'&&a.jewelryMetal===b.jewelryMetal)bonus+=1;
+ if(a.bag!=='Нет'&&a.bag===b.bag)bonus+=1;
  return Math.min(6,bonus)}
 // CHARACTER-MODEL-END
 /* --- Расширенная кастомизация: селекты лица/образа в «Внешность и стиль» ---
@@ -2576,12 +2593,12 @@ buildAppearanceForm();
    Только значения из OPTIONS и в капах формы (traits<=4, interests<=8);
    внешность пресет не трогает, всё можно поправить вручную после. */
 const PERSONALITY_PRESETS=[
- {name:'Романтик вечера',traits:['Романтичный','Чуткий','Искренний'],interests:['Музыка','Кино','Вино','Танцы'],lifestyle:['Вечерний город','Спокойные вечера'],sport:['Йога'],taste:['Джаз','Итальянская кухня']},
+ {name:'Романтик вечера',traits:['Романтичный','Чуткий','Искренний'],interests:['Музыка','Кино','Вино','Танцы'],lifestyle:['Вечерний город','Спокойные вечера'],sport:['Йога'],taste:['Джаз','Итальянская кухня','Израильские вина']},
  {name:'Исследователь',traits:['Любопытный','Смелый','Лёгкий на подъём'],interests:['Путешествия','Хайкинг','Фотография','Фестивали'],lifestyle:['Люблю путешествия','Активные выходные'],sport:['Бег','Велосипед'],taste:['Морепродукты','Хумус и фалафель']},
- {name:'Домашний уют',traits:['Добрый','Заботливый','Терпеливый'],interests:['Готовка','Книги','Животные','Садоводство'],lifestyle:['Домашний уют','Семейные пятницы'],sport:['Йога','Плавание'],taste:['Десерты','Чайные церемонии']},
+ {name:'Домашний уют',traits:['Добрый','Заботливый','Терпеливый'],interests:['Готовка','Книги','Животные','Садоводство','Кулинарные мастер-классы'],lifestyle:['Домашний уют','Семейные пятницы'],sport:['Йога','Плавание'],taste:['Десерты','Чайные церемонии']},
  {name:'Спорт и драйв',traits:['Энергичный','Амбициозный','Смелый'],interests:['Спорт','Серфинг','Автомобили','Музыка'],lifestyle:['Спорт по утрам','Живу в движении'],sport:['Тренажёрный зал','Серфинг','Бег'],taste:['Шашлык','Хип-хоп']},
  {name:'Творческая душа',traits:['Творческий','Мечтательный','Остроумный'],interests:['Искусство','Театр','Винил','Фотография'],lifestyle:['Сова','Вечерний город'],sport:['Велосипед'],taste:['Инди','Кофе specialty']},
- {name:'Спокойная гавань',traits:['Спокойный','Надёжный','Практичный'],interests:['Природа','Книги','Кофе и кафе','Астрономия'],lifestyle:['Ранняя пташка','Люблю море'],sport:['Плавание','Пилатес'],taste:['Классика','Вегетарианская кухня']}];
+ {name:'Спокойная гавань',traits:['Спокойный','Надёжный','Практичный','Нежный'],interests:['Природа','Книги','Кофе и кафе','Астрономия'],lifestyle:['Ранняя пташка','Люблю море'],sport:['Плавание','Пилатес'],taste:['Классика','Вегетарианская кухня']}];
 function applyPersonalityPreset(i){
  const pr=PERSONALITY_PRESETS[i];if(!pr)return false;
  const caps={traits:4,interests:8,lifestyle:6,sport:8,taste:10};
@@ -2953,7 +2970,7 @@ function enterCity(){migrate();const u=authUser();if(!u){charError('Сначал
  // записывает в профиль и на сервер произвольные строки (XSS/контакты).
  const pickValid=(k,max)=>picked(k).filter(v=>OPTIONS[k].includes(v)).slice(0,max);
  const lk=currentLook();const appNow=Date.now();const app=(typeof readAppearanceForm==='function'&&document.getElementById('char-faceShape'))?{...readAppearanceForm(),updatedAt:appNow}:null;
- state.profile={name,gender:lk.gender,age:Math.round(age),height:clampInt(val('height'),140,220,178),body:lk.body,hair:lk.hair,style:lk.style,profession:fields.profession,city:fields.city,district:fields.district,languages:pickValid('languages',4),lifestyle:pickValid('lifestyle',6),traits:pickValid('traits',4),interests:pickValid('interests',8),sport:pickValid('sport',8),taste:pickValid('taste',10),pets:profileSelect('pets',val('pets'),'Нет'),goal:profileSelect('goal',val('goal'),'Новые знакомства'),about:fields.about,skin:lk.skin,hairColor:lk.hairColor,outfit:lk.outfit,eyes:lk.eyes,accessory:lk.accessory,facialHair:lk.facialHair,tattoo:lk.tattoo,scene:lk.scene,figure:lk.figure,aura:lk.aura,groom:lk.groom,shine:lk.shine,appearance:app||undefined,appearanceUpdatedAt:app?appNow:0,guestMerged:!!guestBefore,mergedAt:Date.now(),updatedAt:Date.now(),ownerId:u.id,characterId:(guestBefore&&typeof guestBefore.characterId==='string'&&guestBefore.characterId.slice(0,90))||crypto.randomUUID(),createdAt:clampN(guestBefore&&guestBefore.createdAt,0,9e15,0)||Date.now()};
+ state.profile={name,gender:lk.gender,age:Math.round(age),height:clampInt(val('height'),140,220,178),body:lk.body,hair:lk.hair,style:lk.style,profession:fields.profession,city:fields.city,district:fields.district,languages:pickValid('languages',4),lifestyle:pickValid('lifestyle',6),traits:pickValid('traits',4),interests:pickValid('interests',8),sport:pickValid('sport',8),taste:pickValid('taste',10),pets:profileSelect('pets',val('pets'),'Нет'),goal:profileSelect('goal',val('goal'),'Новые знакомства'),agePref:profileSelect('agePref',val('agePref'),'Не важно'),dateStyle:profileSelect('dateStyle',val('dateStyle'),'Кафе и разговор'),about:fields.about,skin:lk.skin,hairColor:lk.hairColor,outfit:lk.outfit,eyes:lk.eyes,accessory:lk.accessory,facialHair:lk.facialHair,tattoo:lk.tattoo,scene:lk.scene,figure:lk.figure,aura:lk.aura,groom:lk.groom,shine:lk.shine,appearance:app||undefined,appearanceUpdatedAt:app?appNow:0,guestMerged:!!guestBefore,mergedAt:Date.now(),updatedAt:Date.now(),ownerId:u.id,characterId:(guestBefore&&typeof guestBefore.characterId==='string'&&guestBefore.characterId.slice(0,90))||crypto.randomUUID(),createdAt:clampN(guestBefore&&guestBefore.createdAt,0,9e15,0)||Date.now()};
  // merge гостя в досье: RP, трофеи, XP, монеты и отношения не сбрасываются
  state.coins=Math.max(state.coins,kept.coins);charError('');clearCharDraft();save();renderAuth();showCity();
  showSection('city');
@@ -2972,7 +2989,7 @@ function quickEnter(){if(!state.profile){const n=document.getElementById('name')
 // compat() звали десятки раз на рендер (venues/stories/meetings/shop sig),
 // каждый раз с Set-ами и фильтрами. Кэш по ссылке профиля + его массивам:
 // анкета пересоздаётся объектом при редактировании/merge, кэш сам сгорает.
-const compatCache={profile:null,refs:null,city:'',goal:'',scores:new Map()};
+const compatCache={profile:null,sig:'',scores:new Map()};
 /* Дополняющие черты: не только «похожие», но и пары, которые уравновешивают
    друг друга (спокойный+энергичный, мечтательный+надёжный...). +3 за пару, кап +6. */
 const TRAIT_COMPLEMENT=[['Спокойный','Энергичный'],['Мечтательный','Надёжный'],['Творческий','Практичный'],
@@ -2983,13 +3000,39 @@ function traitComplementBonus(pTraits,nTraits){
  TRAIT_COMPLEMENT.forEach(([a,b])=>{if((mine.has(a)&&theirs.has(b))||(mine.has(b)&&theirs.has(a)))hits++});
  return Math.min(6,hits*3)}
 function lifestyleShared(p,n){return (n.lifestyle||[]).filter(x=>(p.lifestyle||[]).includes(x))}
+/* Созвучные цели: не одинаковые, но не противоречат (знакомства/дружба/
+   «пока не знаю») — частичный бонус вместо нуля и ложного «трения». */
+function goalHarmonyBonus(a,b){
+ if(!a||!b||a===b)return 0;
+ const pair=[a,b].sort().join('|');
+ return {'Дружба и общение|Новые знакомства':4,'Дружба и общение|Пока не знаю':3,
+  'Новые знакомства|Пока не знаю':3}[pair]||0}
+/* Предпочтение по возрасту — только бонус за совпадение, никогда фильтр
+   и не штраф: решает история, а не разница в годах. Оба — взрослые 18+. */
+function agePrefBonus(p,n){
+ const pref=p&&p.agePref,mine=Number(p&&p.age),theirs=Number(n&&n.age);
+ if(!pref||pref==='Не важно'||!Number.isFinite(mine)||!Number.isFinite(theirs))return 0;
+ const diff=theirs-mine;
+ if(pref==='Близкий возраст')return Math.abs(diff)<=5?4:Math.abs(diff)<=10?2:0;
+ if(pref==='Партнёр старше')return diff>=2&&diff<=15?4:diff>0?2:0;
+ if(pref==='Партнёр младше')return diff<=-2&&diff>=-15?4:diff<0?2:0;
+ return 0}
+function dateStyleBonus(p,n){return p&&n&&p.dateStyle&&n.dateStyle&&p.dateStyle===n.dateStyle?4:0}
+function petsBonus(p,n){
+ const a=p&&p.pets,b=n&&n.pets;
+ if(!a||!b||a==='Нет'||b==='Нет')return 0;
+ if(a===b)return 3;
+ if(a==='Хочу питомца'||b==='Хочу питомца')return 2;
+ if(a==='Кот и собака'||b==='Кот и собака')return 2;
+ return 1}
 function compat(n){if(!state.profile)return 60;const p=state.profile;
- const refs=[p.interests,p.traits,p.languages,p.sport,p.taste,p.lifestyle];
- const appSig=(p.appearanceUpdatedAt||0)+'|'+p.style+'|'+((p.appearance&&p.appearance.outfitType)||'');
- if(compatCache.profile!==p||compatCache.city!==p.city||compatCache.goal!==p.goal||compatCache.appSig!==appSig
-  ||!compatCache.refs||refs.some((r,i)=>r!==compatCache.refs[i])){
-  compatCache.profile=p;compatCache.refs=refs;compatCache.city=p.city;compatCache.goal=p.goal;compatCache.appSig=appSig;
-  compatCache.scores.clear()}
+ const app=p.appearance||{};
+ const sig=[(p.interests||[]).join(','),(p.traits||[]).join(','),(p.languages||[]).join(','),
+  (p.sport||[]).join(','),(p.taste||[]).join(','),(p.lifestyle||[]).join(','),
+  p.city||'',p.goal||'',p.age||'',p.agePref||'',p.dateStyle||'',p.pets||'',p.style||'',
+  app.style||'',app.outfitType||'',app.glasses||'',app.tattoo||'',app.scent||'',app.jewelryMetal||'',app.bag||''].join('|');
+ if(compatCache.profile!==p||compatCache.sig!==sig){
+  compatCache.profile=p;compatCache.sig=sig;compatCache.scores.clear()}
  const hit=compatCache.scores.get(n.id);if(hit!==undefined)return hit;
  const mine=new Set([...(p.interests||[]),...(p.traits||[])]);
  const shared=[...(n.interests||[]),...(n.traits||[])].filter(x=>mine.has(x)).length;
@@ -3000,7 +3043,8 @@ function compat(n){if(!state.profile)return 60;const p=state.profile;
  score+=traitComplementBonus(p.traits,n.traits);
  score+=Math.min(6,lifestyleShared(p,n).length*3);
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())score+=8;
- if(p.goal&&n.goal&&p.goal===n.goal)score+=8;
+ if(p.goal&&n.goal&&p.goal===n.goal)score+=8;else score+=goalHarmonyBonus(p.goal,n.goal);
+ score+=agePrefBonus(p,n)+dateStyleBonus(p,n)+petsBonus(p,n);
  if(typeof appearanceCompatBonus==='function')score+=appearanceCompatBonus(p,n);
  score=Math.max(35,Math.min(97,Math.round(score)));
  compatCache.scores.set(n.id,score);return score}
@@ -3012,6 +3056,10 @@ function compatWhy(n){if(!state.profile)return 'Создайте персона�
  if(traitComplementBonus(p.traits,n.traits)>0)why.push('характеры дополняют друг друга');
  const sharedLife=lifestyleShared(p,n);if(sharedLife.length)why.push('общий ритм жизни: '+sharedLife.join(', ').toLowerCase());
  if(p.goal&&n.goal===p.goal)why.push('одна цель: '+String(p.goal).toLowerCase());
+ else if(goalHarmonyBonus(p.goal,n.goal)>0)why.push('цели созвучны: '+String(p.goal).toLowerCase()+' и '+String(n.goal).toLowerCase());
+ if(agePrefBonus(p,n)>0)why.push('возраст по вашему предпочтению');
+ if(dateStyleBonus(p,n)>0)why.push('один идеальный формат свидания: '+String(p.dateStyle).toLowerCase());
+ if(petsBonus(p,n)>0)why.push(p.pets===n.pets?'общий мир питомцев: '+String(p.pets).toLowerCase():'тёплое отношение к питомцам у обоих');
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())why.push('один город: '+n.city);
  if(typeof appearanceCompatBonus==='function'&&appearanceCompatBonus(p,n)>0)why.push('искра стиля: '+(p.style||'').toLowerCase());
  return (why.length?'Почему '+compat(n)+'%: '+why.join(' · ')+'.':'Совместимость '+compat(n)+'%: миры разные — история покажет, станет ли это искрой.')+' '+compatBreakdown(n)}
@@ -3047,7 +3095,7 @@ function rel(id){return state.rel[id]||(state.rel[id]={trust:0,chapter:0,chat:[]
 
 function openPerson(id){const person=NPCS.find(n=>n.id===id);if(!person)return;current=person;
  document.getElementById('personBox').hidden=false;showSection('chat',false);
- setHtmlIfChanged(document.getElementById('person'),`<div class="card"><div class="personModel profileModel">${modelSVG(current)}</div><div><h2>${esc(current.name)}, ${current.age}</h2><small>${esc(current.job)} · ${esc(current.city)}<br>${esc(current.about)}<br><span style="color:var(--champagne)">Сейчас: ${npcMood(current)}</span><br><small>✦ ${esc(compatWhy(current))}</small></small></div><div class="ring">${compat(current)}%<small>ИИ-совместимость</small></div></div>`);
+ setHtmlIfChanged(document.getElementById('person'),`<div class="card"><div class="personModel profileModel">${modelSVG(current)}</div><div><h2>${esc(current.name)}, ${current.age}</h2><small>${esc(current.job)} · ${esc(current.city)}<br>${esc(current.about)}<br>Питомцы: ${esc(current.pets||'Нет')} · Идеальное свидание: ${esc((current.dateStyle||'Кафе и разговор').toLowerCase())}<br><span style="color:var(--champagne)">Сейчас: ${npcMood(current)}</span><br><small>✦ ${esc(compatWhy(current))}</small></small></div><div class="ring">${compat(current)}%<small>ИИ-совместимость</small></div></div>`);
  const r0=rel(id);const now=Date.now();const GREET_COOLDOWN=12*60*60*1000;
  if(PERSONA[id]&&!boundaryOf(r0).intimateBlocked&&(!r0.greetedAt||now-r0.greetedAt>GREET_COOLDOWN)&&!r0.chat.length){r0.chat.push(current.name+': '+PERSONA[id].greet);r0.greetedAt=now}
  else if(!boundaryOf(r0).intimateBlocked&&r0.memory&&r0.memory.loc&&r0.memory.loc!==curLoc&&r0.memoryLineLoc!==curLoc){r0.memoryLineLoc=curLoc;
@@ -3961,8 +4009,13 @@ function compatBreakdown(n){if(!state.profile)return '';const p=state.profile;
  const life=lifestyleShared(p,n);if(life.length)parts.push('ритм жизни +'+Math.min(6,life.length*3));
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())parts.push('один город +8');
  if(p.goal&&n.goal&&p.goal===n.goal)parts.push('одна цель +8');
+ else if(goalHarmonyBonus(p.goal,n.goal)>0)parts.push('созвучные цели +'+goalHarmonyBonus(p.goal,n.goal));
+ if(agePrefBonus(p,n)>0)parts.push('возрастное предпочтение +'+agePrefBonus(p,n));
+ if(dateStyleBonus(p,n)>0)parts.push('формат свидания +'+dateStyleBonus(p,n));
+ if(petsBonus(p,n)>0)parts.push('питомцы +'+petsBonus(p,n));
+ if(typeof appearanceCompatBonus==='function'&&appearanceCompatBonus(p,n)>0)parts.push('искра стиля +'+appearanceCompatBonus(p,n));
  let spark='';
- if(p.goal&&n.goal&&p.goal!==n.goal)spark='Трение: цели разные ('+String(p.goal).toLowerCase()+' и '+String(n.goal).toLowerCase()+') — обсудите честно в истории.';
+ if(p.goal&&n.goal&&p.goal!==n.goal&&!goalHarmonyBonus(p.goal,n.goal))spark='Трение: цели разные ('+String(p.goal).toLowerCase()+' и '+String(n.goal).toLowerCase()+') — обсудите честно в истории.';
  else if(p.city&&n.city&&p.city.trim().toLowerCase()!==n.city.trim().toLowerCase())spark='Искра с дорогой: разные города ('+p.city+' и '+n.city+') — встречи будут событием.';
  else if(!sharedL.length)spark='Искра: общего языка пока нет — история и жесты скажут больше слов.';
  else if(sharedI.length)spark='Искра: начните с общего — '+sharedI[0].toLowerCase()+'.';
@@ -3991,7 +4044,12 @@ function npcReply(n,t){
  if(/шабат|пятниц|суббот/.test(low))return 'Пятница в Израиле — особый ритм: рынок утром, семья вечером, город выдыхает. А твоя пятница какая?';
  if(/пробк|парковк|аялон|машин/.test(low))return 'Пробки и парковка — наш национальный спорт. Зато вечер после дороги ценится вдвойне.';
  if(/жар|мазган|кондиционер|медуз/.test(low))return 'Жара, мазган и медузы у берега — израильское лето как оно есть. Вечером всё равно красиво.';
- if(/кот|собак|животн|питом/.test(low))return 'Животные не умеют притворяться — за это я их и люблю. Расскажи про своих.';
+ if(/кот|собак|животн|питом/.test(low))return n.pets==='Кот'?'У меня дома кот — главный хозяин квартиры, честно. Животные не умеют притворяться, за это я их и люблю. А у тебя кто живёт?'
+  :n.pets==='Собака'?'У меня собака — утренние прогулки и самая честная радость дома. А у тебя есть питомец?'
+  :n.pets==='Кот и собака'?'У меня дома кот и собака — целый маленький город со своими законами. А у тебя кто живёт?'
+  :n.pets==='Хочу питомца'?'Я мечтаю о питомце — пока только мечтаю, но уже представляю утренние прогулки. А у тебя есть кто-то дома?'
+  :'Животные не умеют притворяться — за это я их и люблю. Расскажи про своих.';
+ if(/идеальное свидание|формат свидания/.test(low)&&n.dateStyle)return 'Моё идеальное свидание — '+String(n.dateStyle).toLowerCase()+'. А твоё? Только сначала наша история в городе — шаг за шагом, по правилам VELVET.';
  if(/груст|плохо|тяжело|один|скуча/.test(low))return 'Я рядом. Не надо быть сильным каждую минуту — расскажи, как есть. Здесь можно.';
  if(/книг|чита/.test(low))return 'Книги — мой способ путешествовать, не выезжая из города. Что читаешь сейчас?';
  if(/спорт|бег|зал|плава|футбол|теннис|йог/.test(low))return 'Движение — это жизнь, особенно у моря. Может, как-нибудь вместе: прогулка считается.';
@@ -4192,6 +4250,8 @@ function migrate(){
    p.style=_sel(p.style,['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],'Элегантный');
    p.pets=_sel(p.pets,['Нет','Кот','Собака','Кот и собака','Хочу питомца'],'Нет');
    p.goal=_sel(p.goal,['Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'],'Новые знакомства');
+   p.agePref=_sel(p.agePref,['Не важно','Близкий возраст','Партнёр старше','Партнёр младше'],'Не важно');
+   p.dateStyle=_sel(p.dateStyle,['Кафе и разговор','Прогулка у моря','Театр и вино','Активный день','Домашний вечер','Сюрприз от партнёра'],'Кафе и разговор');
    p.updatedAt=clampN(p.updatedAt,0,Date.now()+86400000,0);
    if(typeof lookFrom==='function'){const _lk=lookFrom(p);
     p.skin=_lk.skin;p.hairColor=_lk.hairColor;p.outfit=_lk.outfit;p.eyes=_lk.eyes;
@@ -4208,7 +4268,7 @@ function migrate(){
    p.guestMerged=!!p.guestMerged;
    // Неизвестные ключи враждебного снимка не живут в state/sync вечно
    // (мегабайтный profile.evil раздувал каждый save и упирался в guard).
-   const _pk=new Set(['name','gender','age','height','body','hair','style','profession','city','district','languages','lifestyle','traits','interests','sport','taste','pets','goal','about','skin','hairColor','outfit','eyes','accessory','facialHair','tattoo','scene','figure','aura','groom','shine','appearance','appearanceUpdatedAt','guestMerged','mergedAt','updatedAt','ownerId','characterId','createdAt']);
+   const _pk=new Set(['name','gender','age','height','body','hair','style','profession','city','district','languages','lifestyle','traits','interests','sport','taste','pets','goal','agePref','dateStyle','about','skin','hairColor','outfit','eyes','accessory','facialHair','tattoo','scene','figure','aura','groom','shine','appearance','appearanceUpdatedAt','guestMerged','mergedAt','updatedAt','ownerId','characterId','createdAt']);
    Object.keys(p).forEach(k=>{if(!_pk.has(k))delete p[k]})}}
  if(!state.rp||typeof state.rp!=='object'||Array.isArray(state.rp))state.rp={};
  const rp=state.rp;
@@ -5737,7 +5797,7 @@ async function authLogout(){
 function fillFormFromProfile(){const p=state.profile;if(!p){restoreCharDraft();return}
  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==undefined&&v!==null)e.value=v};
  set('name',p.name==='Гость'?'':p.name);set('gender',p.gender);set('age',p.age);set('height',p.height);set('body',p.body);set('hair',p.hair);set('style',p.style);
- set('profession',p.profession);set('city',p.city);set('district',p.district);set('pets',p.pets);set('goal',p.goal);set('about',p.about);
+ set('profession',p.profession);set('city',p.city);set('district',p.district);set('pets',p.pets);set('goal',p.goal);set('agePref',p.agePref);set('dateStyle',p.dateStyle);set('about',p.about);
  look=lookFrom(p);syncLookUI();
  if(typeof applyAppearanceToForm==='function'&&typeof normalizeAppearance==='function')
   applyAppearanceToForm(normalizeAppearance(p.appearance,p));
@@ -5900,8 +5960,9 @@ window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.46.0';const APP_BUILD='velvet-v50-max';
+const APP_VERSION='1.47.0';const APP_BUILD='velvet-v51-max';
 const CHANGELOG=[
+ '✦ VELVET 1.47.0 · персонажи ещё реальнее: возраст партнёра и идеальное свидание в анкете, питомцы и формат свидания у всех 14 жителей, кастомизация шире (глаза, причёски, одежда, украшения), совместимость честнее и объясняется, PWA надёжнее офлайн и при обновлениях, кэш чистится сам.',
  '✦ VELVET 1.46.0 · ещё реальнее персонажи: 14 жителей города, максимум кастомизации (длина волос, металл украшений, сумка, аксессуар для волос, языки/характер/увлечения шире), пресеты характера, умная совместимость, предпросмотр без искажений на всех экранах, редактор без лагов, кэш чистится сам.',
  '✦ VELVET 1.45.0 · максимально реальные персонажи: элитный редактор, лицо/глаза/волосы/кожа/тело/стиль/одежда/аксессуары, пресеты и случайный образ, живой предпросмотр без мерцания, черновик не теряется, клавиатура и шапка идеально, кэш чистится сам.',
  '✦ VELVET 1.43.0 · максимум с Gemini: навигация в 5 вкладок (Город·Места·Встречи·Истории·Профиль), рестораны и бары сегментом, музыка кнопкой в шапке; контакты с обратными омоглифами не проходят, кнопка церемонии честная (70 с предупреждением, ревность ниже 45), комплимент — не свидание, email подтверждается до города, модалки с Escape и фокусом, погода шапки только ваша, синхронизация легче и надёжнее.',
@@ -6055,5 +6116,5 @@ setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.46.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.47.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js"></script><script src="pwa.js" defer></script></body></html>

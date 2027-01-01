@@ -76,8 +76,12 @@
   var kbTouch = (navigator.maxTouchPoints || 0) > 0 &&
     window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
   function kbEditable(el) {
-    return !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ||
-      (el.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|file|color)$/.test(el.type || 'text')));
+    // SELECT открывает нативный пикер, а не клавиатуру: kbOpen прятал
+    // навигацию под пикером без причины. readonly/disabled/hidden поля
+    // клавиатуру тоже не поднимают — навигация не должна исчезать.
+    if (!el || el.disabled || el.readOnly) return false;
+    return el.tagName === 'TEXTAREA' ||
+      (el.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|file|color|reset|image|hidden)$/.test(el.type || 'text'));
   }
   function kbReveal() {
     var el = document.activeElement;
@@ -147,12 +151,16 @@
       else if (bannerTries++ < 60) setTimeout(showBanner, 5000);
     }, 2800);
   }
+  var iosReturnFocus = null;
   function showIosSheet() {
+    iosReturnFocus = document.activeElement;
     iosSheet.classList.add('show'); iosSheet.removeAttribute('aria-hidden'); iosSheet.inert = false;
     var c = document.getElementById('velvetIosClose'); if (c) c.focus();
   }
   function hideIosSheet() {
     iosSheet.classList.remove('show'); iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
+    if (iosReturnFocus && iosReturnFocus.focus) iosReturnFocus.focus();
+    iosReturnFocus = null;
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
@@ -258,13 +266,32 @@
         : 'Этот браузер не поддерживает уведомления.');
       return;
     }
-    Promise.resolve(Notification.requestPermission()).then(function (perm) {
+    // Уже разрешено: повторный requestPermission ничего не даёт, а тап по
+    // колокольчику выглядел мёртвым. Подтверждаем и дожимаем push-подписку.
+    if (Notification.permission === 'granted') {
+      subscribePush();
+      notify('Уведомления VELVET включены ✦', 'Сообщим о новых главах истории, сообщениях и событиях города.');
+      return;
+    }
+    // Запрещено в настройках: браузер запрос больше не покажет, молчание
+    // читается как поломка. Честно ведём в настройки.
+    if (Notification.permission === 'denied') {
+      alert(isIOS
+        ? 'Уведомления VELVET запрещены. Включите их: Настройки iPhone → Уведомления → VELVET → «Допуск уведомлений».'
+        : 'Уведомления VELVET запрещены в настройках браузера. Разрешите уведомления для этого сайта в настройках сайта (значок замка/настроек в адресной строке) и нажмите колокольчик снова.');
+      return;
+    }
+    var done = function (perm) {
       updateBell();
       if (perm === 'granted') {
         subscribePush();
         notify('Уведомления VELVET включены ✦', 'Сообщим о новых главах истории, сообщениях и событиях города.');
       }
-    });
+    };
+    try {
+      var req = Notification.requestPermission(done); // старый Safari: только callback, без промиса
+      if (req && req.then) req.then(done).catch(function () { updateBell(); });
+    } catch (e) { updateBell(); }
   }
   document.getElementById('velvetNotifyBtn').addEventListener('click', requestNotifications);
 
@@ -280,7 +307,8 @@
     var on = 'Notification' in window && Notification.permission === 'granted';
     bell.classList.toggle('on', on);
     bell.setAttribute('aria-pressed', on ? 'true' : 'false');
-    bell.title = on ? 'Уведомления включены' : 'Включить уведомления';
+    var denied = 'Notification' in window && Notification.permission === 'denied';
+    bell.title = on ? 'Уведомления включены' : denied ? 'Уведомления запрещены — нажмите, подскажем, как включить' : 'Включить уведомления';
   }
   var header = document.querySelector('header');
   if (header) header.appendChild(bell);
@@ -355,6 +383,37 @@
     // pwa.js подключён с defer (DOM уже распарсен): регистрируем SW сразу,
     // а не по window load — load ждёт все картинки и откладывал проверку
     // обновления/precache на медленной сети. Регистрация рендер не блокирует.
+    // Fallback, если модалки обновления из index.html нет: баннер с кнопкой.
+    // В busy-момент не теряем обновление, а повторяем показ позже.
+    function showUpdateFallback(worker) {
+      if (window.velvetUpdateBusy && window.velvetUpdateBusy()) {
+        setTimeout(function () { if (registration && registration.waiting === worker) showUpdateFallback(worker); }, 30000);
+        return;
+      }
+      var p = banner.querySelector('p');
+      if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Обновить VELVET», чтобы обновить город.';
+      var btn = document.getElementById('velvetInstallBtn');
+      btn.textContent = 'Обновить VELVET';
+      // Без мгновенного reload: он гонялся с активацией и мог
+      // перезагрузить старую версию. Reload — по controllerchange,
+      // таймер только страховка, если событие потерялось.
+      updateMode = true;
+      var applying = false;
+      btn.onclick = function () {
+        if (applying) return; // двойной тап не шлёт SKIP_WAITING/reload дважды
+        // Баннер мог висеть, пока игрок зашёл в чат/встречу:
+        // обновление не прерывает их (конфликт deferred update).
+        if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { hideBanner(false); setTimeout(function () { if (registration && registration.waiting === worker) showUpdateFallback(worker); }, 30000); return; }
+        applying = true;
+        hideBanner(false);
+        try { if (window.velvetSaveUpdateRestore) window.velvetSaveUpdateRestore(); } catch (e) {}
+        worker.postMessage({ type: 'SKIP_WAITING' });
+        setTimeout(function () {
+          if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) location.reload();
+        }, 2500);
+      };
+      (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
+    }
     var announcedWaiting = null; // один waiting-воркер объявляем один раз (updatefound + reg.update гоняются)
     (function () {
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
@@ -370,6 +429,7 @@
             if (announcedWaiting !== reg.waiting) {
               announcedWaiting = reg.waiting;
               if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
+              else showUpdateFallback(reg.waiting);
             }
           } else if (navigator.serviceWorker.controller) {
             // Добить старые кэши при каждом запуске (см. PURGE_CACHES в sw.js).
@@ -388,12 +448,31 @@
         setInterval(checkUpdate, 5 * 60 * 1000);
         document.addEventListener('visibilitychange', function () { checkUpdate(false); });
         window.addEventListener('focus', function () { checkUpdate(false); });
-        window.addEventListener('online', function () { checkUpdate(false); });
+        // online — форсим: троттл 5 мин пропускал именно момент возврата
+        // сети, и обновление ждало следующего интервала/фокуса.
+        window.addEventListener('online', function () { checkUpdate(true); });
         // Возврат из bfcache: страница заморожена со старой версией/высотой.
         window.addEventListener('pageshow', function (e) {
           if (e.persisted) { syncViewportHeight(); checkUpdate(true); }
         });
         if ('Notification' in window && Notification.permission === 'granted') subscribePush();
+        // Hero/salon намеренно вне precache (лёгкая установка), но после
+        // авто-чистки runtime первый офлайн-экран встречал SVG-заглушку.
+        // Догреваем в runtime на idle: не блокирует старт, не жрёт трафик
+        // на saveData/2G, SW сам положит в кэш и не дёрнет сеть повторно
+        // внутри окна ревалидации.
+        (function warmRuntime() {
+          var conn = navigator.connection || {};
+          if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
+          var warm = function () {
+            if (document.hidden || !navigator.onLine) return;
+            ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp'].forEach(function (u) {
+              fetch(u).then(function (r) { if (r && r.body && r.body.cancel) r.body.cancel(); }).catch(function () {});
+            });
+          };
+          if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 8000 });
+          else setTimeout(warm, 4000);
+        })();
         reg.addEventListener('updatefound', function () {
           var worker = reg.installing;
           if (!worker) return;
@@ -403,31 +482,7 @@
               if (announcedWaiting === worker) return; // уже объявили через reg.update()
               announcedWaiting = worker;
               if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
-              else if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) {
-                var p = banner.querySelector('p');
-                if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Обновить VELVET», чтобы обновить город.';
-                var btn = document.getElementById('velvetInstallBtn');
-                btn.textContent = 'Обновить VELVET';
-                // Без мгновенного reload: он гонялся с активацией и мог
-                // перезагрузить старую версию. Reload — по controllerchange,
-                // таймер только страховка, если событие потерялось.
-                updateMode = true;
-                var applying = false;
-                btn.onclick = function () {
-                  if (applying) return; // двойной тап не шлёт SKIP_WAITING/reload дважды
-                  // Баннер мог висеть, пока игрок зашёл в чат/встречу:
-                  // обновление не прерывает их (конфликт deferred update).
-                  if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { hideBanner(false); return; }
-                  applying = true;
-                  hideBanner(false);
-                  try { if (window.velvetSaveUpdateRestore) window.velvetSaveUpdateRestore(); } catch (e) {}
-                  worker.postMessage({ type: 'SKIP_WAITING' });
-                  setTimeout(function () {
-                    if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) location.reload();
-                  }, 2500);
-                };
-                (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
-              }
+              else showUpdateFallback(worker);
               if (window.velvetNotify && !(window.velvetUpdateBusy && window.velvetUpdateBusy())) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».');
             }
           });

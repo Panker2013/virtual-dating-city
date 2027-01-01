@@ -31,9 +31,10 @@ function ceremonyState(r, now) {
   const stage = reasons.length ? 'locked'
     : (r.cipherYou && r.cipherPartner) ? 'both'
     : r.cipherYou ? 'you' : r.cipherPartner ? 'partner' : 'ready';
+  const stamp = v => (Number.isFinite(v) && v > 0 ? v : 0);
   const expiresAt = Math.min(
-    r.cipherYou && r.cipherYouAt ? r.cipherYouAt + CIPHER_TTL_MS : Infinity,
-    r.cipherPartner && r.cipherPartnerAt ? r.cipherPartnerAt + CIPHER_TTL_MS : Infinity);
+    r.cipherYou && stamp(r.cipherYouAt) ? stamp(r.cipherYouAt) + CIPHER_TTL_MS : Infinity,
+    r.cipherPartner && stamp(r.cipherPartnerAt) ? stamp(r.cipherPartnerAt) + CIPHER_TTL_MS : Infinity);
   return { stage, need, trust, chapter, jealousy, warnings, reasons,
     expiresAt: Number.isFinite(expiresAt) ? expiresAt : 0 };
 }
@@ -44,6 +45,11 @@ function applyCeremonyExpiry(r, now) {
   now = now || Date.now();
   const out = { expiredYou: false, expiredPartner: false, legacyStamped: false, withdrawn: false, withdrawnPartner: false };
   if (!r || r.exchanged) return out;
+  // Нечисловой/битый штамп (hostile снимок до migrate) не делает согласие
+  // вечным: NaN-сравнения ниже иначе никогда не истекали бы. Битый штамп
+  // = legacy без штампа: льготные 72ч от сейчас, как у старых подтверждений.
+  for (const k of ['cipherYouAt', 'cipherPartnerAt', 'cipherWithdrawnAt', 'cipherPartnerWithdrawnAt'])
+    if (!Number.isFinite(r[k]) || r[k] < 0) r[k] = 0;
   if (r.cipherYou && !r.cipherYouAt) { r.cipherYouAt = now; out.legacyStamped = true; }
   if (r.cipherPartner && !r.cipherPartnerAt) { r.cipherPartnerAt = now; out.legacyStamped = true; }
   // Штамп из будущего (быстрые часы второго устройства, merge берёт max)
@@ -121,16 +127,19 @@ const WEEKLY_POOL = [
   ['w-gifts', 'Тёплые жесты', 'Сделайте 3 подарка', 'gifts', 3, 200],
   ['w-jobs', 'Дело недели', 'Выполните 5 дел или работ', 'jobs', 5, 180],
   ['w-chapters', 'Истории недели', 'Пройдите 3 главы совместных историй', 'chapters', 3, 300]];
-function weeklyQuests(wk) {
-  // Все 20 сочетаний 3 из 6, шаг по абсолютной неделе гарантирует, что
-  // соседние недели не повторяют набор. Прежняя формула (n, n+2, n+4)
-  // давала только 2 набора по чётности и повторяла набор на стыке W53->W01.
-  const m = /^(\d{4})-W(\d{2})$/.exec(String(wk));
-  const abs = m ? Number(m[1]) * 53 + Number(m[2]) : 0;
+const WEEKLY_COMBOS = (() => { // все 20 сочетаний 3 из 6 — один раз, не на каждый рендер
   const combos = [];
   for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++)
     for (let c = b + 1; c < 6; c++) combos.push([a, b, c]);
-  const pick = combos[(abs * 7 + Math.floor(abs / 20) * 3) % combos.length];
+  return combos;
+})();
+function weeklyQuests(wk) {
+  // Шаг по абсолютной неделе гарантирует, что соседние недели не повторяют
+  // набор. Прежняя формула (n, n+2, n+4) давала только 2 набора по чётности
+  // и повторяла набор на стыке W53->W01.
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(wk));
+  const abs = m ? Number(m[1]) * 53 + Number(m[2]) : 0;
+  const pick = WEEKLY_COMBOS[(abs * 7 + Math.floor(abs / 20) * 3) % WEEKLY_COMBOS.length];
   return pick.map(i => WEEKLY_POOL[i]);
 }
 
@@ -160,16 +169,20 @@ function weatherEntryFor(client, at, now, weathers, hour) {
 
 function dateCapCheck(dayLimits, partnerId) {
   const d = (dayLimits && dayLimits.dates) || { total: 0, by: {} };
-  if ((d.total || 0) >= DATE_CAPS.total)
+  // Отрицательные/битые счётчики враждебного снимка не дают запас свиданий.
+  const total = Math.max(0, clamp(d.total, 0, 999, 0));
+  const mine = Math.max(0, clamp((d.by || {})[partnerId], 0, 999, 0));
+  if (total >= DATE_CAPS.total)
     return { ok: false, reason: 'Дневной лимит свиданий: ' + DATE_CAPS.total + ' в день. Город ценит качество, а не спам. Завтра — новые вечера.' };
-  if (((d.by || {})[partnerId] || 0) >= DATE_CAPS.perPartner)
+  if (mine >= DATE_CAPS.perPartner)
     return { ok: false, reason: 'С этим человеком сегодня уже было ' + DATE_CAPS.perPartner + ' свидания. Дайте истории подышать — напишите сообщение или приходите завтра.' };
   return { ok: true, reason: '' };
 }
 /* Мини-игра: раунд, уже оплаченный сегодня, второй раз XP/доверие не даёт
    (закрывает фарм «выбрал — сбросил — выбрал снова»). */
 function miniSuppress(mini, rewardedRounds, rewardedDate, todayStr) {
-  return rewardedDate === todayStr && mini && mini.round < (rewardedRounds || 0);
+  return rewardedDate === todayStr && !!mini && Number.isFinite(mini.round)
+    && mini.round < clamp(rewardedRounds, 0, 99, 0);
 }
 
 /* Эпилог: что было дальше, по финалу и пути пары. */
@@ -218,7 +231,19 @@ const TOPIC_LINES = {
     work: 'Экскурсии, арки и истории. Арабский, иврит, английский — в Яффо все языки дома.' },
   boris: { coffee: 'Кофе крепкий, разговоры честные. В Холоне так принято, и мне это нравится.',
     sea: 'Рассвет, удочка, кофе из термоса. Тишина у воды — лучший отдых, покажу тебе.',
-    work: 'Машину чиню сам, слово держу сам. Старая школа — зато надёжно.' } };
+    work: 'Машину чиню сам, слово держу сам. Старая школа — зато надёжно.' },
+  tali: { coffee: 'Кофе у нас дома — церемония: зёрна жарят при гостях, и никто не спешит. У фонтана тоже не спеши, ладно?',
+    sea: 'Пробежка вдоль моря в Нетании на рассвете — и смена уже не страшна. Хочешь, однажды побежим рядом?',
+    work: 'В больнице я учусь главному: забота — это действие. После смены волонтёрю по пятницам — добро возвращается.' },
+  camille: { coffee: 'Эспрессо, как во Франции, и вид на море, как в Хайфе. Ты умеешь выбирать места с вкусом.',
+    sea: 'Хайфа на закате — мой театр под открытым небом. Бокал вина, набережная и ты: сцена готова.',
+    work: 'Винодельни Галилеи, дегустации, театр вечером. Франция дала вкус, Израиль — сердце.' },
+  ron: { coffee: 'Тихое кафе и чай. В Иерусалиме разговоры не торопят — старые камни учат терпению.',
+    sea: 'Море — это хорошо, но звёзды над пустыней Мицпе-Рамон лучше любого кино. Покажу однажды.',
+    work: 'Ученики спрашивают про любовь в истории. Я улыбаюсь: всё настоящее строится медленно.' },
+  nadia: { coffee: 'Кнафе ещё тёплый, кофе с кардамоном — в старом Акко так встречают своих. Ты уже почти свой.',
+    sea: 'Море в Акко утром, стены старого города и тишина. Тепло здесь передаётся по наследству.',
+    work: 'Готовлю с утра для людей, вечером — театр и музыка. Искренность важнее красивых слов.' } };
 const EXCHANGED_LINES = {
   masha: 'Теперь по-настоящему: фонтан, эскизник и ты в кадре. Публичное место, закат — я уже рисую этот вечер.',
   noa: 'Спокойно и по-настоящему: прогулка у моря в Холоне, кофе после. Расскажи близким, куда идёшь, — я сделаю так же.',
@@ -229,7 +254,11 @@ const EXCHANGED_LINES = {
   yael: 'Море в Бат-Яме утром — моё место. Теперь покажу его тебе. Без масок, по-настоящему.',
   alex: 'Настолки в пятницу с друзьями — святое, и ты теперь в команде. Сначала кофе и набережная, договорились?',
   omar: 'Покажу Яффо на рассвете, такого ты не видел. Кнафе после — за мой счёт, свой человек.',
-  boris: 'Рыбалка на рассвете или шашлык в субботу с друзьями — выбирай. Слово даю: будет надёжно и тепло.' };
+  boris: 'Рыбалка на рассвете или шашлык в субботу с друзьями — выбирай. Слово даю: будет надёжно и тепло.',
+  tali: 'По-настоящему и с заботой: море в Нетании на рассвете, потом эфиопский кофе у нас дома. Расскажи близким, куда идёшь, — я сделаю так же.',
+  camille: 'Santé за настоящую встречу: Хайфа, закат у моря и бутылка, которую я берегла для особого вечера. Место публичное, вкус — безупречный.',
+  ron: 'Настоящая встреча — как хорошая история: смотровая площадка в Иерусалиме, чай и звёзды. Я вожу туда только своих. Ты теперь свой.',
+  nadia: 'От сердца: старый Акко, тёплый кнафе и прогулка у моря. Рецепт, который даю только семье, теперь и твой.' };
 const JEALOUSY_LINES = [
   'Мне нужно немного спокойствия. Город большой, а я хочу верить, что наш вечер — настоящий. Дай мне время, и ревность остынет.',
   'Честно: мне тревожно, когда ты пропадаешь среди всех этих людей. Один тёплый разговор сейчас важнее десяти свиданий.',
@@ -267,12 +296,17 @@ function appendOnce(box, key, html) {
   if (!box || !/^[a-z0-9-]{1,40}$/.test(key || '')) return;
   const sig = sigOf(html);
   const old = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
-  if (old && old.getAttribute('data-sig') === sig) return;
+  // Точное сравнение с прошлым фрагментом: 32-битная подпись могла совпасть
+  // у изменившегося блока той же длины, и UI молча оставался устаревшим.
+  if (old && old._rpbHtml === html) return;
+  if (old && old._rpbHtml === undefined && old.getAttribute('data-sig') === sig) return;
   if (old && old.remove) old.remove();
   if (!html) return;
   const frag = '<span data-rpb="' + key + '" data-sig="' + sig + '" style="display:contents">' + html + '</span>';
   if (box.insertAdjacentHTML) box.insertAdjacentHTML('beforeend', frag);
   else box.innerHTML += frag;
+  const node = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
+  if (node) node._rpbHtml = html;
 }
 function ownProfile() { try { return ensureProfile(); } catch (e) { return false; } }
 function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
@@ -288,7 +322,12 @@ function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
  'openMorningNote', 'arriveMeeting', 'cancelMeeting', 'rebookCold',
  'acceptRendezvous', 'resetMini', 'copyPlusOne', 'askSkipMusic',
  'downloadMeetingICS', 'setLoc', 'toggleMusic',
- 'downloadSalonICS', 'quickMeeting', 'followLead'].forEach(name => {
+ 'downloadSalonICS', 'quickMeeting', 'followLead',
+ // v1.47: площадки/салон/код церемонии — ядро их тоже гардит, второй рубеж
+ // на случай вызова не из UI при истёкшей сессии.
+ 'goVenue', 'venueMeet', 'venueOrder', 'planMeeting', 'invitePlusOne',
+ 'joinSalon', 'rsvpSalon', 'orderTrack', 'spotlightBeat',
+ 'copyCipher', 'copySerial'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
@@ -328,11 +367,11 @@ root.velvetWithdrawCipher = function () {
   const r = curRel(); if (!r || r.exchanged) return;
   r.cipherYou = false; r.cipherYouAt = 0; r.cipherWithdrawnAt = Date.now();
   r.chat.push('✦ Вы отозвали своё подтверждение Mutual Cipher. Согласие должно быть свободным — церемония подождёт, контакты остаются закрыты.');
-  save(); renderChat(); exchange();
+  save(); renderChat(); if (typeof exchange === 'function') exchange();
 };
 const exchangeGuarded = root.exchange;
 root.exchange = function () {
-  if (!ownProfile()) return;
+  if (typeof exchangeGuarded !== 'function' || !ownProfile()) return;
   if (!current) return exchangeGuarded.apply(this, arguments);
   const r = ceremonyPrep(true);
   const out = exchangeGuarded.apply(this, arguments);
@@ -349,7 +388,7 @@ root.exchange = function () {
 root.exchange._rpB = true;
 const confirmGuarded = root.confirmCipher;
 root.confirmCipher = function (who) {
-  if (!ownProfile()) return;
+  if (typeof confirmGuarded !== 'function' || !ownProfile()) return;
   const r = current ? ceremonyPrep(true) : null;
   const prevYouAt = r ? (r.cipherYouAt || 0) : 0;
   const prevPartnerAt = r ? (r.cipherPartnerAt || 0) : 0;
@@ -406,7 +445,7 @@ root.renderStory._rpB = true;
 /* --- анти-фарм: свидания, мини-игра, отдых, повторы в чате --- */
 const dateActGuarded = root.dateAct;
 root.dateAct = function (kind) {
-  if (!ownProfile()) return;
+  if (typeof dateActGuarded !== 'function' || !ownProfile()) return;
   if (kind === 'Комплимент') return dateActGuarded.apply(this, arguments); // комплимент — не свидание, кап не тратит
   if (!current) return dateActGuarded.apply(this, arguments);
   migrate();
@@ -427,7 +466,7 @@ root.dateAct._rpB = true;
 
 const miniPickGuarded = root.miniPick;
 root.miniPick = function () {
-  if (!ownProfile()) return;
+  if (typeof miniPickGuarded !== 'function' || !ownProfile()) return;
   if (!current) return miniPickGuarded.apply(this, arguments);
   const r = rel(current.id);
   const ms = (typeof miniState === 'function') ? miniState() : r.mini;
@@ -448,7 +487,7 @@ root.miniPick._rpB = true;
 
 const doJobGuarded = root.doJob;
 root.doJob = function (i) {
-  if (!ownProfile()) return;
+  if (typeof doJobGuarded !== 'function' || !ownProfile()) return;
   const j = (typeof JOBS !== 'undefined') ? JOBS[i] : null;
   if (!j || j[1] >= 0) return doJobGuarded.apply(this, arguments);
   migrate();
@@ -463,13 +502,20 @@ root.doJob._rpB = true;
 
 const sendMsgGuarded = root.sendMsg;
 root.sendMsg = function () {
-  if (!ownProfile()) return;
+  if (typeof sendMsgGuarded !== 'function' || !ownProfile()) return;
   const input = el('msg');
   if (input && current) {
     const t = input.value.trim();
     if (t.length >= 4) {
-      const mine = rel(current.id).chat.filter(m => typeof m === 'string' && m.startsWith('Вы: ')).slice(-2);
-      if (mine.length === 2 && mine.every(m => m.slice(4) === t))
+      // Последние две свои реплики — обратным сканом без аллокаций массива
+      // на каждое сообщение (чат до 200 строк, sendMsg — горячий путь).
+      const chat = rel(current.id).chat || [];
+      let found = 0, same = true;
+      for (let i = chat.length - 1; i >= 0 && found < 2; i--) {
+        const m = chat[i];
+        if (typeof m === 'string' && m.startsWith('Вы: ')) { found++; if (m.slice(4) !== t) same = false; }
+      }
+      if (found === 2 && same)
         return note('✦ ' + current.name + ' уже слышал(а) это дважды. Скажите что-то настоящее — доверие растёт от живых слов, а не повторов.');
     }
   }
@@ -480,7 +526,7 @@ root.sendMsg._rpB = true;
 /* --- события: бонус идеального времени и погоды --- */
 const doEventGuarded = root.doEvent;
 root.doEvent = function (i) {
-  if (!ownProfile()) return;
+  if (typeof doEventGuarded !== 'function' || !ownProfile()) return;
   migrate();
   const before = state.rp.stats.events;
   const out = doEventGuarded.apply(this, arguments);
@@ -505,7 +551,8 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
     const low = String(t || '').toLowerCase();
     const r = rel(n.id);
     jealousyDecay(r, today());
-    const turn = r.chat.filter(m => typeof m === 'string' && m.startsWith('Вы: ')).length;
+    let turn = 0;
+    for (const m of r.chat || []) if (typeof m === 'string' && m.startsWith('Вы: ')) turn++;
     let line = null;
     if (typeof subtleHint === 'function' && subtleHint(t)) line = null; // тонкие намёки — ядру
     else if (r.exchanged && turn % 2 === 1) line = EXCHANGED_LINES[n.id] || null;
@@ -535,7 +582,11 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       }
     }
     if (!line) line = npcReplyOrig(n, t);
-    const lastPartner = r.chat.filter(m => typeof m === 'string' && m.startsWith(n.name + ': ')).pop();
+    let lastPartner = null;
+    for (let i = (r.chat || []).length - 1; i >= 0; i--) {
+      const m = r.chat[i];
+      if (typeof m === 'string' && m.startsWith(n.name + ': ')) { lastPartner = m; break; }
+    }
     if (lastPartner && lastPartner.slice(n.name.length + 2) === line) {
       const lines = (typeof PERSONA !== 'undefined' && PERSONA[n.id] && PERSONA[n.id].lines) || [];
       const alt = lines.find(x => x !== line);

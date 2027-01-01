@@ -1,5 +1,9 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v50-max';
+// COORDINATOR (v1.47): bump to 'velvet-v51-max' TOGETHER with APP_VERSION/
+// APP_BUILD in index.html at merge — not alone here, or version sync tests and
+// the in-app build label diverge. Any sw.js byte change already triggers the
+// update check; the bump is what purges v50 runtime assets on activate.
+const VERSION = 'velvet-v51-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -8,7 +12,7 @@ const RUNTIME = VERSION + '-runtime'; // версионный: при обнов
 const PRECACHE = [
   '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js', '/rp-pass-b.js',
   '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp', '/assets/velvet-texture.webp',
-  '/icons/icon-192.png', '/icons/favicon-32.png', // favicon: офлайн-страница и push-badge без сети
+  '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png', // favicon: офлайн-страница и push-badge без сети
   // Модели кастомизации: 12 x ~10КБ. Предпросмотр персонажа и карточки
   // жителей мгновенны и офлайн, смена пола/причёски без сети и мерцания.
   '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
@@ -162,6 +166,14 @@ self.addEventListener('fetch', (event) => {
             const shell = await matchOwn(url.pathname==='/offline.html' ? '/offline.html' : '/index.html');
             if (shell) return shell;
           }
+          // Deep-link без расширения (/city, /chat/...): на Vercel это 404,
+          // а город — SPA на одном index. Онлайн-404 не должен быть тупиком
+          // при живом кэше оболочки (офлайн-путь ниже и так отдаёт shell).
+          // Пути с расширением не трогаем: честный 404 файла не маскируем.
+          if (res && !res.ok && !/\.[a-z0-9]+$/i.test(url.pathname)) {
+            const shell = await matchOwn('/index.html');
+            if (shell) return shell;
+          }
           if (res && res.ok && !shellOk && isShellPage) {
             const shell = await matchOwn('/index.html');
             if (shell) return shell;
@@ -313,12 +325,18 @@ self.addEventListener('notificationclick', (event) => {
   const target = safePushUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if ('focus' in client) {
-          // navigate может упасть (неконтролируемая вкладка): цель не теряем.
-          return client.navigate(target).then(() => client.focus())
-            .catch(() => self.clients.openWindow(target));
-        }
+      // Видимая/фокусная вкладка первой: тап по пушу не должен будить
+      // забытую фоновую копию города вместо той, где игрок сейчас.
+      const client = clients.find((c) => c.focused || c.visibilityState === 'visible') || clients[0];
+      if (client && 'focus' in client) {
+        let here = '';
+        try { const u = new URL(client.url); here = u.pathname + u.search; } catch (e) {}
+        // Уже на целевом экране: только фокус. navigate перезагрузил бы
+        // город и прервал чат/черновик ради того же самого экрана.
+        if (here === target) return client.focus();
+        // navigate может упасть (неконтролируемая вкладка): цель не теряем.
+        return client.navigate(target).then(() => client.focus())
+          .catch(() => self.clients.openWindow(target));
       }
       return self.clients.openWindow(target);
     })

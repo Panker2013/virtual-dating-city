@@ -2506,7 +2506,8 @@ begin
                    'body','posture','style','outfitType','outfit','accent','shoes',
                    'glasses','earrings','necklace','watch','hat','tattoo',
                    'piercing','feature','smile','voice','scent','eyes','accessory',
-                   'scene','figure','aura','groom','shine','updatedAt'))
+                   'scene','figure','aura','groom','shine','updatedAt',
+                   'hairLength','jewelryMetal','bag','hairAccessory'))
          or ((prof->'appearance') ? 'v'
              and (prof->'appearance'->>'v') <> '2')
          or exists (select 1 from jsonb_each(prof->'appearance') as f(k, v)
@@ -2792,3 +2793,521 @@ do $$ begin
                                  'groom','shine','updatedAt'))));
 exception when duplicate_object then null;
 end $$;
+
+-- =====================================================================
+-- VELVET v1.47 проход C (серверные guard-ы): ЗАГОТОВКА, НЕ применено
+-- автоматически и НЕ применено на прод этим проходом. Идемпотентно,
+-- применяется ПОВЕРХ всего файла выше, финальный раздел побеждает.
+--
+-- ПОРЯДОК ПРИМЕНЕНИЯ (координатор, вручную):
+--   0. НЕ применять файл частично и не останавливаться на середине:
+--      ранние разделы исторически создают anon_all/guest_state, которые
+--      закрываются только поздними разделами (v1.40+ и финальный sweep
+--      ниже). Частичное применение = открытый anon. Только целиком.
+--   1. Staging/копия проекта: прогнать ВЕСЬ файл сверху вниз одним
+--      запуском SQL Editor, затем проверки из п.4 тестовым аккаунтом.
+--   2. Прод: бэкап (Dashboard backup / pg_dump), тихое время, тот же
+--      весь файл целиком. Live-клиент пишет только app_state+profiles
+--      в формах migrate() — guard-ы ниже их не режут (см. preflight).
+--   3. RPC экономики НЕ открывать: execute остаётся отозван у
+--      public/anon/authenticated (финальный sweep). Открытие — только
+--      отдельным релизом вместе с переключением клиента на RPC и
+--      сидингом кошельков service-role из app_state.coins, иначе
+--      claim/grant без доказательства прохождения печатают монеты.
+--   4. Проверка после: anon select из app_state/profiles = отказ;
+--      authenticated чужая строка = пусто/отказ; exchanged без
+--      chapter 3 + trust 60/70 + обоих cipher = отказ; повторный
+--      claim/spend/grant тем же ключом = replay без второго начисления.
+-- Preflight перед продом (вручную, не DDL):
+--   select count(*) from public.app_state where user_id is null;
+--   -- гостевые строки прототипа anon после применения не прочитает:
+--   -- живые сначала мигрировать в аккаунты service-role.
+--   select device_id from public.app_state
+--    where pg_column_size(state) > 450000;
+--   -- oversized state клиент ужимает trimStateCopy; если при этом
+--   -- срезаются permanent claimIds (quest-/trophy-), delta-guard v3
+--   -- отклонит sync (анти ре-клейм) — такие строки чистить вручную.
+-- Экономика до переключения на RPC остаётся клиент-авторитетной:
+-- guard-ы ограничивают невозможное и монотонное, но повторные sync
+-- по +10000 монет/+35 доверия внутри капов сервер не отличает от игры.
+-- =====================================================================
+
+-- --- 1. Delta-guard v3: v2 + восстановленная терминальность границ.
+-- Регрессия v2: при переписывании потерялись проверки v1
+-- intimateWarnings не уменьшаются и intimateBlocked терминален —
+-- прямым PostgREST предупреждения сбрасывались 3->0 и блок снимался.
+-- Плюс: cipher-флаги на первом INSERT невозможны (церемония требует
+-- главу 3, а initial chapter<=1), удаление rel с доверием/предупреж-
+-- дениями/блоком запрещено, штамп exchangedTrust неизменен после
+-- церемонии, permanent claimIds (quest-/trophy-) не удаляются
+-- (иначе награда забирается второй раз), stats и bagLedger монотонны
+-- (merge клиента берёт max, уменьшение — только прямая правка). ---
+create or replace function public.velvet_guard_app_state_delta()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  rel_key text; rel_new jsonb; rel_old jsonb;
+  new_rel jsonb; old_rel jsonb;
+  n_ch numeric; o_ch numeric; n_tr numeric; o_tr numeric;
+  n_warn numeric; o_warn numeric;
+  n_ex boolean; o_ex boolean; n_block boolean; o_block boolean;
+begin
+  new_rel := case when jsonb_typeof(new.state->'rel') = 'object'
+                  then new.state->'rel' else '{}'::jsonb end;
+  old_rel := case when tg_op = 'UPDATE'
+                   and jsonb_typeof(old.state->'rel') = 'object'
+                  then old.state->'rel' else '{}'::jsonb end;
+  if auth.uid() is null then
+    return new; -- service-role: сидинг/миграции
+  end if;
+  if tg_op = 'INSERT' then
+    if new.user_id is not null and exists (
+      select 1 from public.app_state s where s.user_id = new.user_id) then
+      return new; -- upsert-конфликт: дальше BEFORE UPDATE
+    end if;
+    if case when jsonb_typeof(new.state->'coins') = 'number'
+            then (new.state->>'coins')::numeric else 0 end > 10000 then
+      raise exception 'initial state too rich';
+    end if;
+    for rel_key, rel_new in select key, value from jsonb_each(new_rel) loop
+      if jsonb_typeof(rel_new) = 'object' then
+        if coalesce(case when jsonb_typeof(rel_new->'exchanged') = 'boolean'
+                         then (rel_new->>'exchanged')::boolean end, false) then
+          raise exception 'contacts exchanged on initial state';
+        end if;
+        if coalesce(case when jsonb_typeof(rel_new->'cipherYou') = 'boolean'
+                         then (rel_new->>'cipherYou')::boolean end, false)
+           or coalesce(case when jsonb_typeof(rel_new->'cipherPartner') = 'boolean'
+                            then (rel_new->>'cipherPartner')::boolean end, false) then
+          raise exception 'cipher confirmation on initial state';
+        end if;
+        if coalesce(case when jsonb_typeof(rel_new->'chapter') = 'number'
+                         then (rel_new->>'chapter')::numeric end, 0) > 1
+           or coalesce(case when jsonb_typeof(rel_new->'trust') = 'number'
+                            then (rel_new->>'trust')::numeric end, 0) > 35 then
+          raise exception 'initial relationship too advanced';
+        end if;
+      end if;
+    end loop;
+    return new;
+  end if;
+  -- UPDATE отношений: глава +1 максимум и никогда назад, доверие +35
+  -- максимум, exchanged только после глав предыдущего снимка и при
+  -- доверии церемонии 60/70, предупреждения и блок не откатываются.
+  for rel_key, rel_new in select key, value from jsonb_each(new_rel) loop
+    if jsonb_typeof(rel_new) <> 'object' then continue; end if; -- тип отклонит guard v4
+    rel_old := case when jsonb_typeof(old_rel->rel_key) = 'object'
+                    then old_rel->rel_key else '{}'::jsonb end;
+    n_ch := coalesce(case when jsonb_typeof(rel_new->'chapter') = 'number'
+                          then (rel_new->>'chapter')::numeric end, 0);
+    o_ch := coalesce(case when jsonb_typeof(rel_old->'chapter') = 'number'
+                          then (rel_old->>'chapter')::numeric end, 0);
+    n_tr := coalesce(case when jsonb_typeof(rel_new->'trust') = 'number'
+                          then (rel_new->>'trust')::numeric end, 0);
+    o_tr := coalesce(case when jsonb_typeof(rel_old->'trust') = 'number'
+                          then (rel_old->>'trust')::numeric end, 0);
+    n_warn := coalesce(case when jsonb_typeof(rel_new->'intimateWarnings') = 'number'
+                            then (rel_new->>'intimateWarnings')::numeric end, 0);
+    o_warn := coalesce(case when jsonb_typeof(rel_old->'intimateWarnings') = 'number'
+                            then (rel_old->>'intimateWarnings')::numeric end, 0);
+    n_ex := coalesce(case when jsonb_typeof(rel_new->'exchanged') = 'boolean'
+                          then (rel_new->>'exchanged')::boolean end, false);
+    o_ex := coalesce(case when jsonb_typeof(rel_old->'exchanged') = 'boolean'
+                          then (rel_old->>'exchanged')::boolean end, false);
+    n_block := coalesce(case when jsonb_typeof(rel_new->'intimateBlocked') = 'boolean'
+                             then (rel_new->>'intimateBlocked')::boolean end, false);
+    o_block := coalesce(case when jsonb_typeof(rel_old->'intimateBlocked') = 'boolean'
+                             then (rel_old->>'intimateBlocked')::boolean end, false);
+    if n_ch - o_ch > 1 then
+      raise exception 'chapter jump too large';
+    end if;
+    if n_ch < o_ch then
+      raise exception 'chapter cannot go backwards';
+    end if;
+    if n_tr - o_tr > 35 then
+      raise exception 'trust jump too large';
+    end if;
+    if n_warn < o_warn then
+      raise exception 'intimate warnings cannot decrease';
+    end if;
+    if o_block and not n_block then
+      raise exception 'intimate block is terminal';
+    end if;
+    if n_ex and not o_ex then
+      if o_ch < 3 then
+        raise exception 'contacts exchanged before story completed';
+      end if;
+      if n_tr < case when n_warn > 0 then 70 else 60 end then
+        raise exception 'contacts exchanged before trust 60/70';
+      end if;
+    end if;
+    if o_ex and not n_ex then
+      raise exception 'contacts exchanged is terminal';
+    end if;
+    -- Штамп церемонии — доказательство, а не редактируемое поле.
+    if o_ex and (rel_new->'exchangedTrust') is distinct from (rel_old->'exchangedTrust') then
+      raise exception 'exchanged trust stamp is immutable';
+    end if;
+  end loop;
+  -- Удаление отношения с прогрессом — тот же откат, что chapter назад.
+  for rel_key, rel_old in select key, value from jsonb_each(old_rel) loop
+    if jsonb_typeof(rel_old) = 'object' and not (new_rel ? rel_key)
+       and (coalesce(case when jsonb_typeof(rel_old->'chapter') = 'number'
+                          then (rel_old->>'chapter')::numeric end, 0) > 0
+            or coalesce(case when jsonb_typeof(rel_old->'trust') = 'number'
+                             then (rel_old->>'trust')::numeric end, 0) > 0
+            or coalesce(case when jsonb_typeof(rel_old->'intimateWarnings') = 'number'
+                             then (rel_old->>'intimateWarnings')::numeric end, 0) > 0
+            or coalesce(case when jsonb_typeof(rel_old->'exchanged') = 'boolean'
+                             then (rel_old->>'exchanged')::boolean end, false)
+            or coalesce(case when jsonb_typeof(rel_old->'intimateBlocked') = 'boolean'
+                             then (rel_old->>'intimateBlocked')::boolean end, false)) then
+      raise exception 'relationship with progress cannot be deleted';
+    end if;
+  end loop;
+  -- Permanent надгробия наград не удаляются: quest-/trophy- claim без
+  -- надгробия забирается второй раз. Датированные клиент ротирует
+  -- (последние 200) — их удаление здесь не запрещаем.
+  if jsonb_typeof(old.state->'claimIds') = 'array'
+     and jsonb_typeof(new.state->'claimIds') = 'array'
+     and exists (select 1
+                   from jsonb_array_elements_text(old.state->'claimIds') as c(id)
+                  where (c.id like 'quest-%' or c.id like 'trophy-%')
+                    and not (new.state->'claimIds' @> to_jsonb(c.id))) then
+    raise exception 'permanent claim tombstone cannot be deleted';
+  end if;
+  -- Статистика и журнал сумки монотонны (merge = max по обеим сторонам).
+  if jsonb_typeof(old.state->'rp'->'stats') = 'object'
+     and jsonb_typeof(new.state->'rp'->'stats') = 'object'
+     and exists (select 1 from jsonb_each(old.state->'rp'->'stats') as s(k, v)
+                  where jsonb_typeof(s.v) = 'number'
+                    and coalesce(case
+                          when jsonb_typeof(new.state->'rp'->'stats'->s.k) = 'number'
+                          then (new.state->'rp'->'stats'->>s.k)::numeric end, 0)
+                        < (s.v #>> '{}')::numeric) then
+    raise exception 'rp stats cannot decrease';
+  end if;
+  if jsonb_typeof(old.state->'bagLedger') = 'object'
+     and jsonb_typeof(new.state->'bagLedger') = 'object'
+     and exists (select 1 from jsonb_each(old.state->'bagLedger') as b(k, v)
+                  where jsonb_typeof(b.v) = 'object'
+                    and (coalesce(case
+                           when jsonb_typeof(new.state->'bagLedger'->b.k->'bought') = 'number'
+                           then (new.state->'bagLedger'->b.k->>'bought')::numeric end, 0)
+                         < coalesce(case when jsonb_typeof(b.v->'bought') = 'number'
+                                         then (b.v->>'bought')::numeric end, 0)
+                      or coalesce(case
+                           when jsonb_typeof(new.state->'bagLedger'->b.k->'gifted') = 'number'
+                           then (new.state->'bagLedger'->b.k->>'gifted')::numeric end, 0)
+                         < coalesce(case when jsonb_typeof(b.v->'gifted') = 'number'
+                                         then (b.v->>'gifted')::numeric end, 0))) then
+    raise exception 'bag ledger cannot decrease';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state_delta()
+  from public, anon, authenticated;
+drop trigger if exists app_state_delta_guard on public.app_state;
+create trigger app_state_delta_guard before insert or update on public.app_state
+  for each row execute function public.velvet_guard_app_state_delta();
+
+-- --- 2. Guard строки profiles v5: v4 + первая строка не рождается
+-- богатой. Раньше INSERT profiles допускал coins до 999999 (delta-
+-- check ловил только UPDATE), хотя app_state initial капался 10000.
+-- Upsert-конфликт существующей строки пропускаем, как в app_state:
+-- её проверит UPDATE-ветка с delta-капом. ---
+create or replace function public.velvet_guard_profile()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
+    raise exception 'device_id must match account';
+  end if;
+  if char_length(new.device_id) > 80
+     or char_length(new.name) not between 1 and 40
+     or (new.age is not null and new.age not between 18 and 99)
+     or (new.height is not null and new.height not between 140 and 220)
+     or new.coins not between 0 and 999999
+     or char_length(coalesce(new.about, '')) > 300
+     or char_length(coalesce(new.profession, '')) > 60
+     or char_length(coalesce(new.city, '')) > 60
+     or char_length(coalesce(new.district, '')) > 60
+     or char_length(coalesce(new.pets, '')) > 60
+     or char_length(coalesce(new.goal, '')) > 60
+     or char_length(coalesce(new.gender, '')) > 40
+     or char_length(coalesce(new.body, '')) > 40
+     or char_length(coalesce(new.style, '')) > 40
+     or char_length(coalesce(new.skin, '')) > 40
+     or char_length(coalesce(new.hair_style, '')) > 40
+     or char_length(coalesce(new.hair_color, '')) > 40
+     or char_length(coalesce(new.outfit_color, '')) > 40 then
+    raise exception 'profile field out of bounds';
+  end if;
+  if (new.gender is not null and new.gender not in ('Мужчина','Женщина'))
+     or (new.body is not null and new.body not in
+           ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+     or (new.hair_style is not null and new.hair_style not in
+           ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+     or (new.style is not null and new.style not in
+           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+     or (new.pets is not null and new.pets not in
+           ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
+     or (new.goal is not null and new.goal not in
+           ('Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'))
+     or (new.skin is not null and new.skin not in
+           ('#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76','#d99e6a','#c98a5a','#c68863','#b97743','#8a532e','#6f4429'))
+     or (new.hair_color is not null and new.hair_color not in
+           ('#17110d','#2b1a10','#3a2415','#5a3420','#6b3f22','#8a4b24','#a85b2a','#c98a2d','#f2d16b','#e8e2d4','#9aa3ad','#b33a3a','#e58bb1','#ff7ab6','#39e6ff','#2ec4b6','#7a4fd0'))
+     or (new.outfit_color is not null and new.outfit_color not in
+           ('#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff')) then
+    raise exception 'profile customization not in whitelist';
+  end if;
+  if cardinality(coalesce(new.languages, '{}')) > 4
+     or cardinality(coalesce(new.lifestyle, '{}')) > 6
+     or cardinality(coalesce(new.sport, '{}')) > 8
+     or cardinality(coalesce(new.traits, '{}')) > 4
+     or cardinality(coalesce(new.interests, '{}')) > 8
+     or exists (select 1 from unnest(coalesce(new.languages, '{}')
+                   || coalesce(new.lifestyle, '{}')
+                   || coalesce(new.sport, '{}')
+                   || coalesce(new.traits, '{}')
+                   || coalesce(new.interests, '{}')) as e
+                where char_length(e) > 40) then
+    raise exception 'profile list out of bounds';
+  end if;
+  if auth.uid() is not null then
+    if tg_op = 'INSERT' and new.vip then
+      raise exception 'vip is granted by server only';
+    end if;
+    if tg_op = 'INSERT' and new.coins > 10000
+       and not (new.user_id is not null and exists (
+         select 1 from public.profiles p where p.user_id = new.user_id)) then
+      raise exception 'initial profile too rich';
+    end if;
+    if tg_op = 'UPDATE' then
+      if new.vip is distinct from old.vip then
+        raise exception 'vip is granted by server only';
+      end if;
+      if abs(new.coins - old.coins) > 10000 then
+        raise exception 'coin delta too large for one sync';
+      end if;
+      if old.user_id is distinct from new.user_id then
+        raise exception 'profile owner is immutable';
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_profile()
+  from public, anon, authenticated;
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before insert or update on public.profiles
+  for each row execute function public.velvet_guard_profile();
+
+-- --- 3. Guard relationships v2: терминальность и супер-логика на
+-- уровне строки, а не только RPC. Раньше: INSERT с warnings/block/
+-- jealousy/штампами проходил, chapter откатывался назад, warnings
+-- уменьшались, блок снимался, переход в exchanged не проверял
+-- trust 60/70/jealousy/block (constraint допускал trust_at_exchange
+-- null). RPC (definer) все проверки ниже проходят: rel_ensure пишет
+-- нули, chapter +1/+12, gift +<=10, cipher/exchange штампуют trust. ---
+create or replace function public.velvet_guard_relationship()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if tg_op = 'INSERT' and auth.uid() is not null then
+    if new.chapter <> 0 or new.trust <> 0 or new.contacts_exchanged
+       or new.cipher_you or new.cipher_partner
+       or new.intimate_warnings <> 0 or new.intimate_blocked
+       or coalesce(new.jealousy, 0) <> 0
+       or new.exchanged_at is not null or new.trust_at_exchange is not null then
+      raise exception 'relationship must start from zero';
+    end if;
+  end if;
+  if tg_op = 'UPDATE' then
+    if old.contacts_exchanged and not new.contacts_exchanged then
+      raise exception 'contacts exchange is terminal';
+    end if;
+    if new.chapter < old.chapter then
+      raise exception 'chapter cannot go backwards';
+    end if;
+    if new.chapter - old.chapter > 1 then
+      raise exception 'chapter jump too large';
+    end if;
+    if new.trust - old.trust > 25 then
+      raise exception 'trust jump too large';
+    end if;
+    if new.intimate_warnings < old.intimate_warnings then
+      raise exception 'intimate warnings cannot decrease';
+    end if;
+    if old.intimate_blocked and not new.intimate_blocked then
+      raise exception 'intimate block is terminal';
+    end if;
+    if old.user_id is distinct from new.user_id or old.npc_id <> new.npc_id
+       or old.device_id <> new.device_id then
+      raise exception 'relationship identity is immutable';
+    end if;
+    if old.contacts_exchanged
+       and (new.trust_at_exchange is distinct from old.trust_at_exchange
+            or new.exchanged_at is distinct from old.exchanged_at
+            or not new.cipher_you or not new.cipher_partner) then
+      raise exception 'contacts exchange is terminal';
+    end if;
+    if new.contacts_exchanged and not old.contacts_exchanged then
+      if new.chapter < 3 or not new.cipher_you or not new.cipher_partner
+         or new.intimate_blocked or new.intimate_warnings >= 3
+         or coalesce(new.jealousy, 0) >= 45
+         or coalesce(new.trust_at_exchange, 0)
+              < case when new.intimate_warnings > 0 then 70 else 60 end then
+        raise exception 'story, trust 60/70, jealousy below 45 and mutual cipher required';
+      end if;
+    end if;
+  end if;
+  if new.contacts_exchanged and new.exchanged_at is null then
+    new.exchanged_at := now();
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_relationship()
+  from public, anon, authenticated;
+drop trigger if exists relationships_guard on public.relationships;
+create trigger relationships_guard before insert or update on public.relationships
+  for each row execute function public.velvet_guard_relationship();
+
+-- --- 4. Глава RPC идемпотентна по ключу. Раньше повторный вызов
+-- (ретрай сети при переключении клиента) двигал следующую главу:
+-- защита была только темп 45с и replay на главе 3. Новая сигнатура
+-- (npc, key default null): вызов с одним аргументом совместим,
+-- с ключом повтор = replay без продвижения, ключ чужой главы/партнёра
+-- = отказ, как в spend/grant/gift. Старую сигнатуру убираем, чтобы
+-- при открытии RPC не осталось неидемпотентного пути. ---
+drop function if exists public.velvet_chapter_complete(text);
+create or replace function public.velvet_chapter_complete(
+  p_npc_id text, p_idempotency_key text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); r public.relationships;
+  inserted int; prev_meta jsonb;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  if p_idempotency_key is not null
+     and char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required';
+  end if;
+  perform public.velvet_rel_ensure(p_npc_id);
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if p_idempotency_key is not null then
+    insert into public.velvet_claims(user_id, claim_key, amount, meta)
+      values (uid, 'chapter:' || p_idempotency_key, 0,
+              jsonb_build_object('npc_id', p_npc_id, 'chapter', r.chapter + 1))
+      on conflict (user_id, claim_key) do nothing;
+    get diagnostics inserted = row_count;
+    if inserted = 0 then
+      select meta into prev_meta from public.velvet_claims
+        where user_id = uid and claim_key = 'chapter:' || p_idempotency_key;
+      if prev_meta->>'npc_id' is distinct from p_npc_id then
+        raise exception 'idempotency key reused for another operation';
+      end if;
+      return jsonb_build_object('ok', true, 'replay', true,
+        'chapter', r.chapter, 'trust', r.trust);
+    end if;
+  end if;
+  if r.chapter >= 3 then
+    return jsonb_build_object('ok', true, 'replay', true, 'chapter', r.chapter, 'trust', r.trust);
+  end if;
+  if r.last_chapter_at is not null
+     and r.last_chapter_at > now() - interval '45 seconds' then
+    raise exception 'chapter too fast';
+  end if;
+  update public.relationships
+    set chapter = chapter + 1, trust = least(100, trust + 12),
+        last_chapter_at = now()
+    where id = r.id returning * into r;
+  return jsonb_build_object('ok', true, 'replay', false, 'chapter', r.chapter, 'trust', r.trust);
+end $$;
+revoke execute on function public.velvet_chapter_complete(text, text)
+  from public, anon, authenticated;
+
+-- --- 5. NPC-whitelist финально: 14 жителей, включая tali/camille/
+-- ron/nadia, одной точкой правды для RPC и constraint-ов таблиц.
+-- NOT VALID: старые строки DDL не блокируют, новые записи проверяются. ---
+create or replace function public.velvet_npc_exists(p_npc_id text)
+returns boolean language sql immutable set search_path = public as $$
+  select p_npc_id in ('masha','noa','david','sofia','yael','itay','lena','alex','omar','boris','tali','camille','ron','nadia')
+$$;
+do $$
+declare c record;
+begin
+  for c in select * from (values
+    ('relationships','relationships_npc_whitelist_v147',
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'',''tali'',''camille'',''ron'',''nadia'')'),
+    ('messages','messages_npc_whitelist_v147',
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'',''tali'',''camille'',''ron'',''nadia'')'),
+    ('velvet_trust_caps','trust_caps_npc_whitelist_v147',
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'',''tali'',''camille'',''ron'',''nadia'')')
+  ) as v(tbl, con, expr) loop
+    if not exists (select 1 from pg_constraint where conname = c.con) then
+      execute format('alter table public.%I add constraint %I check (%s) not valid', c.tbl, c.con, c.expr);
+    end if;
+  end loop;
+end $$;
+
+-- --- 6. Финальный sweep привилегий: anon закрыт полностью, RPC
+-- закрыты клиентским ролям, authenticated — ровно клиентский минимум.
+-- Ловит и то, что ранние разделы/ручные правки в Dashboard могли
+-- раздать обратно: политики anon/public на таблицах VELVET сносятся,
+-- execute всех velvet_* функций отзывается у клиентских ролей.
+-- Гостевого режима нет: anon не читает и не пишет ничего. ---
+do $$
+declare p record;
+begin
+  for p in
+    select policyname, tablename from pg_policies
+     where schemaname = 'public'
+       and tablename in ('profiles','relationships','messages','inventory',
+                         'transactions','app_state','velvet_wallets',
+                         'velvet_ledger','velvet_claims','velvet_bag',
+                         'velvet_trust_caps')
+       and ('anon' = any(roles) or 'public' = any(roles))
+  loop
+    execute format('drop policy if exists %I on public.%I', p.policyname, p.tablename);
+  end loop;
+end $$;
+alter table public.profiles enable row level security;
+alter table public.relationships enable row level security;
+alter table public.messages enable row level security;
+alter table public.inventory enable row level security;
+alter table public.transactions enable row level security;
+alter table public.app_state enable row level security;
+alter table public.velvet_wallets enable row level security;
+alter table public.velvet_ledger enable row level security;
+alter table public.velvet_claims enable row level security;
+alter table public.velvet_bag enable row level security;
+alter table public.velvet_trust_caps enable row level security;
+revoke all on public.app_state, public.profiles,
+  public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  from anon, authenticated;
+grant select, insert, update on public.app_state to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  to authenticated;
+do $$
+declare f record;
+begin
+  for f in
+    select format('%I.%I(%s)', n.nspname, p.proname,
+                  pg_get_function_identity_arguments(p.oid)) as sig
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname like 'velvet\_%'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+alter default privileges in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges in schema public
+  revoke execute on functions from public, anon, authenticated;
