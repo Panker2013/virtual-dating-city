@@ -2068,3 +2068,75 @@ create trigger profiles_guard before insert or update on public.profiles
 -- отклонять их следующий sync. Экономика остаётся клиент-авторитетной
 -- до переключения на RPC (grant/spend/claim закрыты от authenticated):
 -- guard-ы ограничивают невозможное, но не заменяют серверный кошелёк.
+
+-- ============================================================
+-- VELVET v1.43.0 guard-стопор (файл, НЕ применён на прод):
+-- INSERT богатый/exchanged и UPDATE chapter+1/trust+35.
+-- Отдельный триггер, guard v4 выше не переписываем.
+-- service-role (auth.uid() is null) не блокируем: сидинг/миграции.
+-- Upsert merge-duplicates: BEFORE INSERT срабатывает и при конфликте,
+-- поэтому существующая строка пропускается — её проверит UPDATE-ветка.
+-- ============================================================
+create or replace function public.velvet_guard_app_state_delta()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  rel_key text; rel_new jsonb; rel_old jsonb;
+begin
+  if auth.uid() is null then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    if new.user_id is not null and exists (
+      select 1 from public.app_state s where s.user_id = new.user_id) then
+      return new; -- upsert-конфликт: дальше BEFORE UPDATE
+    end if;
+    -- Первая строка аккаунта не может родиться богатой или с контактами:
+    -- старт 600 монет, первая глава и дневной кап доверия 35.
+    if coalesce((new.state->>'coins')::numeric, 0) > 10000 then
+      raise exception 'initial state too rich';
+    end if;
+    for rel_key, rel_new in select key, value
+        from jsonb_each(coalesce(new.state->'rel', '{}'::jsonb)) loop
+      if coalesce((rel_new->>'exchanged')::boolean, false) then
+        raise exception 'contacts exchanged on initial state';
+      end if;
+      if coalesce((rel_new->>'chapter')::numeric, 0) > 1
+         or coalesce((rel_new->>'trust')::numeric, 0) > 35 then
+        raise exception 'initial relationship too advanced';
+      end if;
+    end loop;
+    return new;
+  end if;
+  -- UPDATE: глава растёт максимум на 1, доверие — максимум на дневной
+  -- кап 35 за один sync; exchanged включается только если главы уже
+  -- были пройдены в предыдущем снимке (церемония после истории).
+  for rel_key, rel_new in select key, value
+      from jsonb_each(coalesce(new.state->'rel', '{}'::jsonb)) loop
+    rel_old := coalesce(old.state->'rel'->rel_key, '{}'::jsonb);
+    if coalesce((rel_new->>'chapter')::numeric, 0)
+       - coalesce((rel_old->>'chapter')::numeric, 0) > 1 then
+      raise exception 'chapter jump too large';
+    end if;
+    if coalesce((rel_new->>'trust')::numeric, 0)
+       - coalesce((rel_old->>'trust')::numeric, 0) > 35 then
+      raise exception 'trust jump too large';
+    end if;
+    if coalesce((rel_new->>'exchanged')::boolean, false)
+       and not coalesce((rel_old->>'exchanged')::boolean, false)
+       and coalesce((rel_old->>'chapter')::numeric, 0) < 3 then
+      raise exception 'contacts exchanged before story completed';
+    end if;
+    if coalesce((rel_old->>'exchanged')::boolean, false)
+       and not coalesce((rel_new->>'exchanged')::boolean, false) then
+      raise exception 'contacts exchanged is terminal';
+    end if;
+  end loop;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state_delta()
+  from public, anon, authenticated;
+drop trigger if exists app_state_delta_guard on public.app_state;
+create trigger app_state_delta_guard before insert or update on public.app_state
+  for each row execute function public.velvet_guard_app_state_delta();
+-- Проверка перед применением вручную: строки с coins>10000 на первом
+-- sync и exchanged без chapter>=3 в старом снимке будут отклоняться.

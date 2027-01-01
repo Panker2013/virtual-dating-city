@@ -271,7 +271,11 @@
       location.reload();
     }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (!hadController || autoReloaded) return;
+      // Первая установка (claim) контроллера не было: это не обновление,
+      // reload не нужен — но hadController обязан стать true, иначе
+      // следующее обновление в этой же сессии никогда не перезагрузит.
+      if (!hadController) { hadController = true; return; }
+      if (autoReloaded) return;
       applyUpdateReload();
     });
     document.addEventListener('visibilitychange', function () {

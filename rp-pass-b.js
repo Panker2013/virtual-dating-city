@@ -407,6 +407,7 @@ root.renderStory._rpB = true;
 const dateActGuarded = root.dateAct;
 root.dateAct = function (kind) {
   if (!ownProfile()) return;
+  if (kind === 'Комплимент') return dateActGuarded.apply(this, arguments); // комплимент — не свидание, кап не тратит
   if (!current) return dateActGuarded.apply(this, arguments);
   migrate();
   const cap = dateCapCheck(state.rp.dayLimits, current.id);

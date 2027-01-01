@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v46-max';
+const VERSION = 'velvet-v47-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -24,7 +24,7 @@ const matchOwn = async (request, opts) => {
   }
   return null;
 };
-// Номер сборки из имени кэша (velvet-v46-max-shell -> 45); null — legacy без номера.
+// Номер сборки из имени кэша (velvet-v47-max-shell -> 47); null — legacy без номера.
 const cacheBuild = (name) => { const m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
 const OWN_BUILD = cacheBuild(VERSION);
 // Авто-чистка НЕ трогает кэши сборки новее своей: precache устанавливающейся/
@@ -52,6 +52,13 @@ const typeOkFor = (pathname, res) => {
   return true;
 };
 // Оболочка города — сотни КБ даже в gzip; явный крошечный content-length = пустой/обрезанный ответ.
+// Redirected-ответ нельзя отдавать на navigation (браузер отклоняет) и
+// класть в precache как оболочку: пересобираем обычный Response с тем же
+// телом/заголовками, но без флага redirected.
+const unredirect = (res) => {
+  if (!res || !res.redirected) return res;
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
+};
 const shellBodyOk = (res) => {
   const len = res && res.headers && res.headers.get && res.headers.get('content-length');
   return len === null || len === undefined || len === '' || +len >= 4096;
@@ -70,7 +77,7 @@ self.addEventListener('install', (event) => {
           // (старый SW продолжит отдавать живой город), остальные — пропуск.
           if (!res || !res.ok || !typeOkFor(u, res) || (u === '/index.html' && !shellBodyOk(res)))
             throw new Error('precache ' + u);
-          return cache.put(u, res);
+          return cache.put(u, unredirect(res));
         }).catch((err) => { if (u === '/index.html') throw err; }))))
       // БЕЗ skipWaiting на install: обновление ждёт в waiting, пока игрок
       // сам не нажмёт «Обновить сейчас» (SKIP_WAITING ниже) или не закроет
@@ -136,6 +143,7 @@ self.addEventListener('fetch', (event) => {
           // Пустой/не-HTML 200 оболочки (битый деплой) — тот же тупик, что 500:
           // не кэшируем его поверх живого города и не показываем пустой экран.
           const shellOk = res && res.ok && typeOkFor('/index.html', res) && shellBodyOk(res);
+          res = unredirect(res);
           if (shellOk && isShellPage) {
             const copy = res.clone();
             // waitUntil: без него SW могут остановить до записи свежей
@@ -185,6 +193,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request,{cache:'no-cache',signal:ctl.signal}).then(async (res) => {
         clearTimeout(timer);
+        res = unredirect(res);
         if (res && res.status === 200 && typeOkFor(url.pathname, res)) {
           const copy = res.clone();
           event.waitUntil(caches.open(SHELL).then((c) => c.put(url.pathname, copy)).catch(() => {}));
@@ -215,17 +224,20 @@ self.addEventListener('fetch', (event) => {
   if (!cacheFirst) return;
   event.respondWith(
     matchOwn(request, { ignoreSearch: true }).then((cached) => {
-      if (cached && cacheFirst && !url.pathname.startsWith('/assets/')) return cached; // assets: SWR, заменённая картинка дойдёт без бампа
+      // Иконки тоже SWR (как assets): заменённая иконка доходит без бампа
+      // версии, а не живёт cache-first вечно. Шрифты — cache-first.
+      if (cached && cacheFirst && !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/icons/')) return cached;
       // Скролл по карточкам не должен дёргать сеть на каждую картинку:
       // ассет из кэша ревалидируем максимум раз в REVAL_MS (свежий precache
       // при обновлении SW всё равно подтянется cache:'reload' в install).
-      if (cached && url.pathname.startsWith('/assets/')) {
+      if (cached && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))) {
         const last = lastReval.get(url.pathname) || 0;
         if (Date.now() - last < REVAL_MS) return cached;
         if (lastReval.size > 200) lastReval.clear(); // карта не растёт от чужих путей
         lastReval.set(url.pathname, Date.now());
       }
       const network = fetch(request,{cache:'no-cache'}).then((res) => {
+        res = unredirect(res);
         // HTML-заглушку (200 вместо картинки при кривом деплое) в кэш не
         // кладём и живую кэшированную картинку ею не перекрываем: иначе
         // битая картинка живёт до следующей ревалидации. Тип проверяем и
