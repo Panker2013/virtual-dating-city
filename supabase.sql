@@ -444,7 +444,7 @@ create policy trust_caps_select_own on public.velvet_trust_caps for select to au
 -- npc_id не проходят, иначе трофеи/mini фармятся выдуманными именами.
 create or replace function public.velvet_npc_exists(p_npc_id text)
 returns boolean language sql immutable set search_path = public as $$
-  select p_npc_id in ('masha','noa','david','sofia','yael','itay','lena','alex','omar','boris')
+  select p_npc_id in ('masha','noa','david','sofia','yael','itay','lena','alex','omar','boris','tali','camille','ron','nadia')
 $$;
 revoke execute on function public.velvet_npc_exists(text) from public, anon;
 revoke execute on function public.velvet_npc_exists(text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
@@ -997,7 +997,7 @@ begin
       || ' and cardinality(coalesce(sport,''{}'')) <= 20 and cardinality(coalesce(habits,''{}'')) <= 20'
       || ' and cardinality(coalesce(food,''{}'')) <= 20 and cardinality(coalesce(music,''{}'')) <= 20'),
     ('velvet_trust_caps','trust_caps_npc_whitelist',
-      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'')'),
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'',''tali'',''camille'',''ron'',''nadia'')'),
     ('velvet_trust_caps','trust_caps_source_whitelist',
       'source in (''story'',''chat'',''gift'',''dating'',''compliment'',''loc'',''venue'',''mini'',''plan'',''sealed'',''plus-one'',''spotlight'',''morning-note'')')
   ) as v(tbl, con, expr) loop
@@ -1429,9 +1429,9 @@ declare c record;
 begin
   for c in select * from (values
     ('relationships','relationships_npc_whitelist',
-      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'')'),
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'',''tali'',''camille'',''ron'',''nadia'')'),
     ('messages','messages_npc_whitelist',
-      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'')'),
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'',''tali'',''camille'',''ron'',''nadia'')'),
     ('relationships','relationships_device_len','char_length(device_id) between 8 and 120'),
     ('messages','messages_device_len','char_length(device_id) between 8 and 120'),
     ('inventory','inventory_device_len','char_length(device_id) between 8 and 120'),
@@ -1496,7 +1496,7 @@ begin
   if jsonb_typeof(new.state->'rel') = 'object'
      and exists (select 1 from jsonb_object_keys(new.state->'rel') as k
                  where k not in ('masha','noa','david','sofia','yael','itay',
-                                 'lena','alex','omar','boris')) then
+                                 'lena','alex','omar','boris','tali','camille','ron','nadia')) then
     raise exception 'unknown relationship key';
   end if;
   if jsonb_typeof(new.state->'transactions') = 'array'
@@ -2021,11 +2021,11 @@ begin
      or char_length(coalesce(new.outfit_color, '')) > 40 then
     raise exception 'profile field out of bounds';
   end if;
-  if cardinality(coalesce(new.languages, '{}')) > 20
-     or cardinality(coalesce(new.lifestyle, '{}')) > 20
-     or cardinality(coalesce(new.sport, '{}')) > 20
-     or cardinality(coalesce(new.traits, '{}')) > 20
-     or cardinality(coalesce(new.interests, '{}')) > 20
+  if cardinality(coalesce(new.languages, '{}')) > 4
+     or cardinality(coalesce(new.lifestyle, '{}')) > 6
+     or cardinality(coalesce(new.sport, '{}')) > 8
+     or cardinality(coalesce(new.traits, '{}')) > 4
+     or cardinality(coalesce(new.interests, '{}')) > 8
      or exists (select 1 from unnest(coalesce(new.languages, '{}')
                    || coalesce(new.lifestyle, '{}')
                    || coalesce(new.sport, '{}')
@@ -2465,10 +2465,97 @@ begin
              ('#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff')) then
       raise exception 'profile customization not in whitelist';
     end if;
+    -- Плоские зеркала образа: клиент пишет только whitelist-значения
+    -- (lookFrom/migrate), произвольные строки/числа — прямой PostgREST.
+    if (prof ? 'eyes' and prof->>'eyes' not in
+          ('#4a2c17','#2e6b34','#2f6fb2','#6b7a86','#b07a1e','#6a3fa0','#1a1a1a','#2aa198'))
+       or (prof ? 'accessory' and prof->>'accessory' not in
+          ('none','glasses','sun','earrings','necklace','hat','flower','bow'))
+       or (prof ? 'facialHair' and prof->>'facialHair' not in
+          ('none','stubble','beard','mustache'))
+       or (prof ? 'tattoo' and prof->>'tattoo' not in
+          ('none','arm','shoulder','neck'))
+       or (prof ? 'scene' and prof->>'scene' not in
+          ('salon','city','jaffa','champagne','graphite'))
+       or exists (select 1 from jsonb_each(prof) as f(k, v)
+                  where f.k in ('figure','aura','groom','shine')
+                    and (jsonb_typeof(f.v) <> 'number'
+                         or (f.v #>> '{}')::numeric <> trunc((f.v #>> '{}')::numeric)
+                         or (f.v #>> '{}')::numeric not between 0 and 100))
+       or exists (select 1 from jsonb_each(prof) as f(k, v)
+                  where f.k in ('updatedAt','mergedAt','appearanceUpdatedAt','createdAt')
+                    and (jsonb_typeof(f.v) <> 'number'
+                         or (f.v #>> '{}')::numeric < 0
+                         or (f.v #>> '{}')::numeric >
+                              extract(epoch from now() + interval '1 day') * 1000)) then
+      raise exception 'profile look fields out of bounds';
+    end if;
     if prof ? 'appearance'
        and (jsonb_typeof(prof->'appearance') <> 'object'
             or length((prof->'appearance')::text) > 4096) then
       raise exception 'profile appearance out of bounds';
+    end if;
+    if jsonb_typeof(prof->'appearance') = 'object' then
+      -- Только известные ключи v2 и whitelist-значения: normalizeAppearance
+      -- на клиенте не пропускает ничего другого, мусор внутри appearance
+      -- (контакты/XSS-строки/мегабайты) сервером не принимается.
+      if exists (select 1 from jsonb_object_keys(prof->'appearance') as k
+                 where k not in ('v','gender','faceShape','skin','skinUndertone',
+                   'freckles','eyesColor','eyesShape','brows','nose','lips',
+                   'hairStyle','hairTexture','hairColor','facialHair','makeup',
+                   'body','posture','style','outfitType','outfit','accent','shoes',
+                   'glasses','earrings','necklace','watch','hat','tattoo',
+                   'piercing','feature','smile','voice','scent','eyes','accessory',
+                   'scene','figure','aura','groom','shine','updatedAt'))
+         or ((prof->'appearance') ? 'v'
+             and (prof->'appearance'->>'v') <> '2')
+         or exists (select 1 from jsonb_each(prof->'appearance') as f(k, v)
+                    where f.k in ('figure','aura','groom','shine')
+                      and (jsonb_typeof(f.v) <> 'number'
+                           or (f.v #>> '{}')::numeric <> trunc((f.v #>> '{}')::numeric)
+                           or (f.v #>> '{}')::numeric not between 0 and 100))
+         or ((prof->'appearance') ? 'updatedAt'
+             and (jsonb_typeof(prof->'appearance'->'updatedAt') <> 'number'
+                  or (prof->'appearance'->>'updatedAt')::numeric < 0
+                  or (prof->'appearance'->>'updatedAt')::numeric >
+                       extract(epoch from now() + interval '1 day') * 1000))
+         or ((prof->'appearance') ? 'gender'
+             and prof->'appearance'->>'gender' not in ('Мужчина','Женщина'))
+         or ((prof->'appearance') ? 'hairStyle'
+             and prof->'appearance'->>'hairStyle' not in
+               ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+         or ((prof->'appearance') ? 'body'
+             and prof->'appearance'->>'body' not in
+               ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+         or ((prof->'appearance') ? 'style'
+             and prof->'appearance'->>'style' not in
+               ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+         or ((prof->'appearance') ? 'scene'
+             and prof->'appearance'->>'scene' not in
+               ('salon','city','jaffa','champagne','graphite'))
+         or ((prof->'appearance') ? 'accessory'
+             and prof->'appearance'->>'accessory' not in
+               ('none','glasses','sun','earrings','necklace','hat','flower','bow'))
+         or ((prof->'appearance') ? 'skin'
+             and prof->'appearance'->>'skin' not in
+               ('#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76','#d99e6a','#c98a5a','#c68863','#b97743','#8a532e','#6f4429'))
+         or ((prof->'appearance') ? 'hairColor'
+             and prof->'appearance'->>'hairColor' not in
+               ('#17110d','#2b1a10','#3a2415','#5a3420','#6b3f22','#8a4b24','#a85b2a','#c98a2d','#f2d16b','#e8e2d4','#9aa3ad','#b33a3a','#e58bb1','#ff7ab6','#39e6ff','#2ec4b6','#7a4fd0'))
+         or ((prof->'appearance') ? 'outfit'
+             and prof->'appearance'->>'outfit' not in
+               ('#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff'))
+         or ((prof->'appearance') ? 'eyes'
+             and prof->'appearance'->>'eyes' not in
+               ('#4a2c17','#2e6b34','#2f6fb2','#6b7a86','#b07a1e','#6a3fa0','#1a1a1a','#2aa198'))
+         or ((prof->'appearance') ? 'accent'
+             and prof->'appearance'->>'accent' not in
+               ('#e8c87a','#39e6ff','#c44d8f','#83fd80','#f2e9d4','#111111','#b33a3a','#7a4fd0'))
+         or exists (select 1 from jsonb_each(prof->'appearance') as f(k, v)
+                    where jsonb_typeof(f.v) = 'string'
+                      and char_length(f.v #>> '{}') > 40) then
+        raise exception 'profile appearance fields out of bounds';
+      end if;
     end if;
   end if;
   if new.state ? 'meetings' then
@@ -2479,7 +2566,7 @@ begin
                      or coalesce(m->>'id','') !~ '^[A-Za-z0-9-]{1,64}$'
                      or coalesce(m->>'personId','') not in
                           ('masha','noa','david','sofia','yael','itay',
-                           'lena','alex','omar','boris')
+                           'lena','alex','omar','boris','tali','camille','ron','nadia')
                      or coalesce(m->>'status','') not in
                           ('назначена','отменена','состоялась','cold','archived')
                      or char_length(coalesce(m->>'place','')) > 80
@@ -2636,11 +2723,11 @@ begin
            ('#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff')) then
     raise exception 'profile customization not in whitelist';
   end if;
-  if cardinality(coalesce(new.languages, '{}')) > 20
-     or cardinality(coalesce(new.lifestyle, '{}')) > 20
-     or cardinality(coalesce(new.sport, '{}')) > 20
-     or cardinality(coalesce(new.traits, '{}')) > 20
-     or cardinality(coalesce(new.interests, '{}')) > 20
+  if cardinality(coalesce(new.languages, '{}')) > 4
+     or cardinality(coalesce(new.lifestyle, '{}')) > 6
+     or cardinality(coalesce(new.sport, '{}')) > 8
+     or cardinality(coalesce(new.traits, '{}')) > 4
+     or cardinality(coalesce(new.interests, '{}')) > 8
      or exists (select 1 from unnest(coalesce(new.languages, '{}')
                    || coalesce(new.lifestyle, '{}')
                    || coalesce(new.sport, '{}')
@@ -2692,6 +2779,16 @@ do $$ begin
     add constraint profiles_appearance_shape
     check (appearance is null
            or (jsonb_typeof(appearance) = 'object'
-               and length(appearance::text) <= 4096));
+               and length(appearance::text) <= 4096
+               and not exists (select 1 from jsonb_object_keys(appearance) as k
+                               where k not in ('v','gender','faceShape','skin',
+                                 'skinUndertone','freckles','eyesColor','eyesShape',
+                                 'brows','nose','lips','hairStyle','hairTexture',
+                                 'hairColor','facialHair','makeup','body','posture',
+                                 'style','outfitType','outfit','accent','shoes',
+                                 'glasses','earrings','necklace','watch','hat',
+                                 'tattoo','piercing','feature','smile','voice',
+                                 'scent','eyes','accessory','scene','figure','aura',
+                                 'groom','shine','updatedAt'))));
 exception when duplicate_object then null;
 end $$;

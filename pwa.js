@@ -16,7 +16,9 @@
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 132px);overflow-y:auto;z-index:55;' +
+    // bottom от --navH (уже включает safe-area-bottom): баннер ровно над
+    // навигацией на любом телефоне, без пустой полосы и налезания на nav.
+    '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(var(--navH,59px) + 13px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 132px);overflow-y:auto;z-index:55;' +
     'background:linear-gradient(165deg,rgba(255,244,214,.06),rgba(255,255,255,.01) 45%,rgba(92,23,71,.38)),#17101f;border:1px solid rgba(232,200,122,.55);' +
     'border-radius:24px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
     'transform:translateY(calc(100% + 120px));visibility:hidden;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .3s,visibility 0s .45s;max-width:560px;margin:auto}' +
