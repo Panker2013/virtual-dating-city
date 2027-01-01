@@ -57,13 +57,43 @@
       var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
       // visualViewport resize стреляет и при скролле (URL-бар): пишем CSS-var
       // только при реальном изменении, иначе лишняя перерисовка на каждый жест.
-      if (h && h !== vvLastH) { vvLastH = h; document.documentElement.style.setProperty('--vvH', h + 'px'); }
+      if (h && h !== vvLastH) { vvLastH = h; document.documentElement.style.setProperty('--vvH', h + 'px');
+        if (document.body && document.body.classList.contains('kbOpen')) setTimeout(kbReveal, 60); }
     });
   }
   syncViewportHeight();
   window.addEventListener('resize', syncViewportHeight);
   window.addEventListener('orientationchange', function () { syncViewportHeight(); setTimeout(syncViewportHeight, 300); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+
+  /* Клавиатура на тач-устройствах: body.kbOpen прячет нижнюю навигацию и
+     прижимает плеер/тост над клавиатурой (CSS в index.html), иначе на Android
+     (interactive-widget=resizes-content) nav сидит прямо над клавиатурой и
+     съедает форму, а на iOS поле ввода может остаться под клавиатурой.
+     На десктопе с мышью класс не ставится: навигация на месте. */
+  var kbTouch = (navigator.maxTouchPoints || 0) > 0 &&
+    window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+  function kbEditable(el) {
+    return !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ||
+      (el.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|file|color)$/.test(el.type || 'text')));
+  }
+  function kbReveal() {
+    var el = document.activeElement;
+    if (!kbEditable(el) || !el.getBoundingClientRect) return;
+    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
+    var r = el.getBoundingClientRect();
+    if (vh && (r.bottom > vh - 8 || r.top < 64)) el.scrollIntoView({ block: 'nearest' });
+  }
+  document.addEventListener('focusin', function (e) {
+    if (!kbTouch || !kbEditable(e.target)) return;
+    document.body.classList.add('kbOpen');
+    setTimeout(kbReveal, 280); // после анимации клавиатуры
+  });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      if (!kbEditable(document.activeElement)) document.body.classList.remove('kbOpen');
+    }, 60);
+  });
 
   /* ---------- install banner ---------- */
   var banner = document.createElement('div');
@@ -109,6 +139,7 @@
       return;
     }
     setTimeout(function () {
+      if (updateMode || dismissedRecently() || isStandalone) return;
       if (document.body.classList.contains('hasProfile') &&
           !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
       else if (bannerTries++ < 60) setTimeout(showBanner, 5000);
@@ -180,7 +211,7 @@
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
     var opts = { body: body, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'velvet', vibrate: [80, 40, 80] };
-    if (registration && registration.showNotification) registration.showNotification(title, opts);
+    if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
     else { try { new Notification(title, opts); } catch (e) {} }
   }
   window.velvetNotify = notify;
@@ -198,11 +229,22 @@
     try { localStorage.removeItem('velvet-push-sub'); } catch (e) {}
     if (!registration || !('PushManager' in window) || !window.VAPID_PUBLIC_KEY) return;
     if (typeof window.VAPID_PUBLIC_KEY !== 'string' || !/^[A-Za-z0-9_-]{80,120}$/.test(window.VAPID_PUBLIC_KEY)) return;
+    var wantKey = urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY);
     registration.pushManager.getSubscription().then(function (sub) {
-      if (sub) return sub;
+      if (sub) {
+        // Ротация VAPID: старая подписка с чужим ключом push не получит.
+        var cur = sub.options && sub.options.applicationServerKey;
+        var curBytes = cur ? new Uint8Array(cur) : null;
+        var same = !!curBytes && curBytes.length === wantKey.length &&
+          curBytes.every(function (b, i) { return b === wantKey[i]; });
+        if (same) return sub;
+        return sub.unsubscribe().then(function () {
+          return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: wantKey });
+        });
+      }
       return registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY)
+        applicationServerKey: wantKey
       });
     }).catch(function () {});
   }

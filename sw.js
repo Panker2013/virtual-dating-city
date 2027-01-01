@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v48-max';
+const VERSION = 'velvet-v49-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -8,7 +8,13 @@ const RUNTIME = VERSION + '-runtime'; // версионный: при обнов
 const PRECACHE = [
   '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js', '/rp-pass-b.js',
   '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp', '/assets/velvet-texture.webp',
-  '/icons/icon-192.png', '/icons/favicon-32.png' // favicon: офлайн-страница и push-badge без сети
+  '/icons/icon-192.png', '/icons/favicon-32.png', // favicon: офлайн-страница и push-badge без сети
+  // Модели кастомизации: 12 x ~10КБ. Предпросмотр персонажа и карточки
+  // жителей мгновенны и офлайн, смена пола/причёски без сети и мерцания.
+  '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
+  '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp',
+  '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp',
+  '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'
 ];
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
@@ -24,7 +30,7 @@ const matchOwn = async (request, opts) => {
   }
   return null;
 };
-// Номер сборки из имени кэша (velvet-v48-max-shell -> 47); null — legacy без номера.
+// Номер сборки из имени кэша (velvet-v49-max-shell -> 47); null — legacy без номера.
 const cacheBuild = (name) => { const m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
 const OWN_BUILD = cacheBuild(VERSION);
 // Авто-чистка НЕ трогает кэши сборки новее своей: precache устанавливающейся/
@@ -227,6 +233,9 @@ self.addEventListener('fetch', (event) => {
       // Иконки тоже SWR (как assets): заменённая иконка доходит без бампа
       // версии, а не живёт cache-first вечно. Шрифты — cache-first.
       if (cached && cacheFirst && !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/icons/')) return cached;
+      // Модели персонажа — cache-first как шрифты: свежесть через VERSION
+      // bump + precache reload, а не SWR-запрос на каждое предпросмотр/карточку.
+      if (cached && url.pathname.startsWith('/assets/models/')) return cached;
       // Скролл по карточкам не должен дёргать сеть на каждую картинку:
       // ассет из кэша ревалидируем максимум раз в REVAL_MS (свежий precache
       // при обновлении SW всё равно подтянется cache:'reload' в install).
@@ -253,21 +262,21 @@ self.addEventListener('fetch', (event) => {
           const putP = caches.open(target).then(async (c) => {
             await c.put(url.pathname, copy);
             if (target !== RUNTIME) return; // shell/precache не триммим никогда
-            if (++runtimePuts % 10) return; // keys() на каждую картинку — лишняя работа при скролле
+            if (++runtimePuts % 10 !== 1) return; // keys() раз в 10 записей, но и на первой после рестарта SW (счётчик сбрасывается, кэш мог перерасти в прошлой жизни)
             const keys = await c.keys();
             // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
             if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-60).map((k)=>c.delete(k)));
           }).catch(() => {});
           try { event.waitUntil(putP); } catch (e) { /* put уже запущен */ }
         }
-        if (cached && (!res || !res.ok || !typeOk)) return cached;
+        if (cached && (!res || !res.ok || !typeOk)) { lastReval.delete(url.pathname); return cached; }
         if (!cached && res && (!res.ok || !typeOk) &&
             (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')))
           return imagePlaceholder();
         return res;
-      }).catch(() => cached || (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')
+      }).catch(() => { lastReval.delete(url.pathname); return cached || (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')
         ? imagePlaceholder()
-        : new Response('', { status: 504 })));
+        : new Response('', { status: 504 })); });
       // SWR-ревалидация под waitUntil: при отдаче из кэша сеть иначе
       // обрывается остановкой SW и кэш никогда не обновляется.
       if (cached) event.waitUntil(network.catch(() => {}));

@@ -422,7 +422,10 @@ header .velvetBell.on{background:linear-gradient(160deg,rgba(122,31,77,.7),rgba(
 [data-velvet-section]:not(.sectionOff){animation:screenIn .25s ease-out both}
 @keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 #myModel{width:100%;height:100%}
-.modelWrap{position:relative;display:block;width:100%;height:100%;transform-origin:50% 100%;border-radius:inherit}
+.modelWrap{position:relative;display:block;width:100%;height:100%;transform-origin:50% 100%;border-radius:inherit;transition:transform .18s ease-out}
+#myModel{width:100%;height:100%;contain:layout paint}
+#myModel .model{transition:filter .18s ease-out}
+@media (prefers-reduced-motion:reduce){.modelWrap,#myModel .model{transition:none}}
 .modelWrap::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 42px var(--glow,rgba(232,200,122,.25));pointer-events:none}
 .modelWrap .model{width:100%;height:100%;object-fit:cover;object-position:center 10%;display:block}
 .modelStage .model{animation:kenburns 16s ease-in-out infinite alternate;transform-origin:50% 100%}
@@ -1345,7 +1348,7 @@ main.wrap>.glass:last-child{margin-bottom:0}
    ровно внутри высоты шапки, как у аккаунта/звука/колокольчика */
 @media(orientation:landscape) and (max-height:500px){#versionPill::after{inset:-3px 0}}
 
-/* ===== v1.44.0 MAX (Gemini P0/P1 + аудиты логики/визуала/скорости) ===== */
+/* ===== v1.45.0 MAX (Gemini P0/P1 + аудиты логики/визуала/скорости) ===== */
 /* P0 визуал: header>*{position:static!important} ломал ::after кнопок шапки —
    расширенная tap-зона versionPill/fx/bell позиционировалась от header и
    перехватывала тап колокольчика. Кнопкам шапки — relative. */
@@ -1429,6 +1432,97 @@ main.wrap>.glass{margin-bottom:0}
    раньше main был уже на свои боковые отступы и края не совпадали. */
 @media(min-width:768px){main.wrap{max-width:868px}}
 @media(min-width:1100px){main.wrap{max-width:1008px}}
+
+/* ===== v1.45 PASS B ELITE VISUAL/PWA (версия НЕ бампнута, config.js не тронут) =====
+   Реальные дефекты: клавиатура держала навигацию/плеер поверх формы на Android
+   (resizes-content) и поле могло остаться под клавиатурой на iOS; на планшете
+   пилюли шапки были 40px против иконок 44px; CTA музыки уезжала вниз на свой
+   margin 24px и была выше громкости; кнопки мини-плеера разной высоты, а
+   длинный трек резался без многоточия; глифы в табах профиля вместо SVG.
+   Бренд: чёрный графит, бархат фиолет-бордо, шампань, циан только акцент.
+   Шапка строго ниже острова, фон сплошной до верха, низ впритык. */
+/* клавиатура (класс ставит pwa.js только на тач-устройствах при фокусе поля):
+   навигация уходит вниз, контент и плавающие панели впритык над клавиатурой,
+   пустой полосы под формой нет; мини-плеер и тост не висят на высоте nav. */
+body.kbOpen .velvetNav{transform:translateY(calc(120% + var(--sab)))!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+body.kbOpen main.wrap{padding-bottom:calc(16px + var(--sab))!important;scroll-padding-bottom:18px}
+body.kbOpen.hasMini main.wrap{padding-bottom:calc(92px + var(--sab))!important}
+body.kbOpen.hasMini.noNav main.wrap{padding-bottom:calc(16px + var(--sab))!important}
+body.kbOpen #miniPlayer{bottom:calc(12px + var(--sab))!important}
+body.kbOpen #velvetToast{bottom:calc(12px + var(--sab))}
+body.kbOpen.hasMini #velvetToast{bottom:calc(92px + var(--sab))}
+body.kbOpen.hasMini.noNav #velvetToast{bottom:calc(12px + var(--sab))}
+body.kbOpen #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* шапка планшет/десктоп: пилюли вровень с иконками 44px (было 40 против 44),
+   эмблема 40px в том же ряду; landscape-телефон остаётся компактным 38px. */
+@media(min-width:431px){#versionPill,#clockPill,#coins,header .acct{height:44px;min-height:44px}}
+@media(min-width:601px){header>img{width:40px;height:40px}}
+@media(orientation:landscape) and (max-height:500px){#versionPill,#clockPill,#coins,header .acct{height:38px;min-height:38px}}
+/* музыка: CTA без чужого верхнего отступа, громкость той же высоты 56px;
+   на узком экране громкость отдельной ровной строкой, а не обрубком справа. */
+.musicControls{align-items:stretch}
+.musicControls .cta{margin:0;min-height:56px}
+.musicVol{min-height:56px}
+@media(max-width:560px){.musicVol{flex:1 1 200px;justify-content:space-between}}
+/* мини-плеер: обе кнопки ровно 48px, название и подпись с многоточием в одну
+   строку каждая (раньше резались краем), на 320px плеер компактнее. */
+#miniPlayer .act{height:48px;padding:0 14px}
+.miniMain b,.miniMain small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.miniMain br{display:none}
+@media(max-width:360px){#miniPlayer{gap:8px;padding:10px}#miniPlayer .act{padding:0 10px}.miniDisc{width:40px;height:40px}}
+/* иконки табов профиля: SVG в шампани вровень с текстом, без лишнего отступа */
+.profileTabs .ic{width:19px;height:19px;margin:0;flex:none}
+/* планшет: навигация крупнее и элитнее при той же высоте бара и tap 48px */
+@media(min-width:768px){.velvetNav button,.velvetNav button span{font-size:11.5px}.velvetNav .icNav{width:22px;height:22px}}
+/* сплеш landscape: эмблема по центру рамки на любой ширине, не у левого края */
+.emblemWrap{display:grid;place-items:center}
+#splash img{width:100%;height:100%}
+
+/* ===== v1.45 CHARACTER EDITOR ELITE (версия НЕ бампнута, config.js не тронут) =====
+   Живой предпросмотр липкий под шапкой: персонаж виден, пока крутятся
+   пресеты, цвета, аксессуары и слайдеры. Бренд бархат/шампань/графит,
+   циан только акцент спортивного стиля. Tap от 44px, 320-430, landscape
+   и планшет без налезаний, равные высоты кнопок. */
+#createBox .modelStage{position:sticky;top:8px;z-index:6;height:min(430px,54dvh);min-height:320px;margin:14px 0 12px}
+#createBox .modelName{left:12px;right:12px;bottom:12px;padding:10px 14px}
+.lookBar{margin:0 0 16px}
+.lookPresets{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.lookPresets::-webkit-scrollbar{display:none}
+.lookPreset{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:8px 14px 8px 9px;border-radius:999px;border:1px solid rgba(232,200,122,.5);background:linear-gradient(160deg,rgba(232,200,122,.12),rgba(92,23,71,.38)),#1c1326;color:#f6ead0;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+.lookPreset:active{transform:translateY(1px)}
+.lookPresetDot{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid rgba(232,200,122,.75);box-shadow:inset 0 2px 6px rgba(255,244,214,.35),0 6px 14px rgba(0,0,0,.45)}
+.lookActions{margin-top:2px}
+.lookActions .act{min-height:52px;height:100%}
+.lookAccGrid{margin-bottom:6px}
+.lookSliders{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:10px}
+.lookRange label{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lookRange output{color:#f3d68b;font-weight:900;font-variant-numeric:tabular-nums}
+.lookRange input{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none;accent-color:#e8c87a;cursor:pointer}
+@media(max-width:430px){.lookSliders{grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:500px){#createBox .modelStage{height:min(300px,64dvh);min-height:240px}}
+.lookLayer{position:absolute;inset:0;pointer-events:none}
+.lookTint,.lookScene,.lookAura,.lookStyle,.lookShine,.lookGroom,.lookEye,.lookOverlay{position:absolute;pointer-events:none}
+.lookTint{inset:0;mix-blend-mode:soft-light;opacity:.85;-webkit-mask-image:linear-gradient(180deg,transparent 24%,#000 46%);mask-image:linear-gradient(180deg,transparent 24%,#000 46%)}
+.lookScene{inset:0;mix-blend-mode:soft-light;opacity:.9}
+.lookScene-salon{background:radial-gradient(70% 52% at 50% 30%,rgba(196,77,143,.55),transparent 70%),linear-gradient(180deg,transparent 55%,rgba(42,14,36,.65))}
+.lookScene-city{background:radial-gradient(60% 40% at 82% 16%,rgba(110,205,240,.42),transparent 70%),radial-gradient(55% 38% at 14% 24%,rgba(122,31,77,.55),transparent 70%),linear-gradient(180deg,transparent 60%,rgba(6,10,24,.7))}
+.lookScene-jaffa{background:radial-gradient(75% 48% at 50% 22%,rgba(232,164,90,.65),transparent 72%),linear-gradient(180deg,transparent 52%,rgba(92,35,20,.6))}
+.lookScene-champagne{background:radial-gradient(72% 50% at 50% 28%,rgba(246,226,168,.7),transparent 72%),linear-gradient(180deg,transparent 58%,rgba(120,90,30,.45))}
+.lookScene-graphite{background:radial-gradient(66% 46% at 50% 30%,rgba(190,200,220,.34),transparent 72%),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.72))}
+.lookAura{inset:0;mix-blend-mode:screen}
+.lookStyle{inset:10px;border-radius:18px;border:1px solid transparent}
+.lookStyle-elegant{border-color:rgba(232,200,122,.4)}
+.lookStyle-evening{border-color:rgba(196,77,143,.45);box-shadow:inset 0 -70px 90px rgba(42,14,36,.55)}
+.lookStyle-casual{border-color:rgba(232,200,122,.18)}
+.lookStyle-sport{border-color:var(--cyan);box-shadow:inset 0 -4px 0 rgba(110,205,240,.35)}
+.lookStyle-street{background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(232,200,122,.05) 46px 48px)}
+.lookStyle-boho{border-color:rgba(232,164,90,.4);box-shadow:inset 0 0 70px rgba(150,90,30,.3)}
+.lookStyle-minimal{border-color:rgba(246,234,208,.22)}
+.lookShine{inset:0;background:radial-gradient(34% 20% at 50% 9%,rgba(255,244,214,.75),transparent 72%);mix-blend-mode:screen}
+.lookGroom{inset:0;background:radial-gradient(7% 3.4% at 44.6% 15.6%,rgba(224,110,130,.65),transparent 72%),radial-gradient(7% 3.4% at 55.4% 15.6%,rgba(224,110,130,.65),transparent 72%),radial-gradient(4.6% 1.7% at 50% 16.7%,rgba(190,70,95,.8),transparent 72%);mix-blend-mode:soft-light}
+.lookEye{top:12.3%;width:2.2%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;opacity:.8}
+.lookOverlay{inset:0;width:100%;height:100%}
+.sw[aria-pressed="true"]{border-color:#e8c87a;box-shadow:0 0 0 3px rgba(232,200,122,.85),0 8px 18px rgba(0,0,0,.45)}
 </style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)</script></head><body class="noNav">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -1482,8 +1576,8 @@ main.wrap>.glass{margin-bottom:0}
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.44.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.44.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.45.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.45.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Без регистрации город, персонаж и все разделы закрыты.</small>
@@ -1498,17 +1592,30 @@ main.wrap>.glass{margin-bottom:0}
 <div class="authStatus" id="authStatus" aria-live="polite">Зарегистрируйтесь или войдите: без аккаунта VELVET ничего не открывает.</div>
 </section>
 <section class="glass sectionOff" id="createBox" data-velvet-section="character"><button class="act backBtn" onclick="showSection(state.profile?'profile':'auth')">← Назад</button><h2 id="createTitle">Создание персонажа</h2><p id="oneCharNote"><small>После регистрации персонаж закрепляется за аккаунтом: создать второго нельзя, этого можно редактировать.</small></p><small>Как в реальной жизни: внешность, характер, профессия, город, языки, образ жизни и увлечения. По ним ИИ считает совместимость.</small>
-<div class="modelStage" aria-label="Ваша виртуальная модель"><div id="myModel"></div><div class="modelName"><b id="modelName">Ваш персонаж</b><br><small id="modelDesc">Модель меняется от каждого выбора: пол, кожа, причёска, волосы, одежда и телосложение.</small></div></div>
-<label>Имя</label><input id="name" placeholder="Ваше имя" maxlength="40">
+<div class="modelStage" aria-label="Живой предпросмотр вашего персонажа"><div id="myModel"></div><div class="modelName"><b id="modelName">Ваш персонаж</b><br><small id="modelDesc" aria-live="polite">Живой предпросмотр: лицо, глаза, волосы, кожа, тело, стиль, одежда и аксессуары меняются сразу.</small></div></div>
+<div class="lookBar"><label>Готовые образы · пресеты</label><div class="lookPresets" id="lookPresets" role="group" aria-label="Пресеты внешности"></div>
+<div class="venueBtns lookActions"><button type="button" class="act" onclick="randomLook()">Случайный образ</button><button type="button" class="act" onclick="resetLook()">Сбросить образ</button></div></div>
+<label>Имя</label><input id="name" placeholder="Ваше имя" maxlength="40" autocomplete="off">
 <div class="row"><div><label>Пол</label><select id="gender"><option>Мужчина</option><option>Женщина</option></select></div>
-<div><label>Возраст</label><input id="age" type="number" min="18" max="99" value="28"></div>
-<div><label>Рост, см</label><input id="height" type="number" min="140" max="220" value="178"></div></div>
-<details class="velvetFold"><summary>Внешность и стиль</summary><div class="row rowLong"><div><label>Телосложение</label><select id="body"><option>Спортивное</option><option>Стройное</option><option>Обычное</option><option>Плотное</option></select></div>
-<div><label>Причёска</label><select id="hair"><option>Короткие</option><option>Длинные</option><option>Каре</option><option>Кудри</option><option>Ирокез</option><option>Лысый</option></select></div>
-<div><label>Стиль одежды</label><select id="style"><option>Элегантный</option><option>Кэжуал</option><option>Спортивный</option><option>Вечерний</option><option>Уличный</option></select></div></div>
+<div><label>Возраст</label><input id="age" type="number" inputmode="numeric" min="18" max="99" value="28"></div>
+<div><label>Рост, см</label><input id="height" type="number" inputmode="numeric" min="140" max="220" value="178"></div></div>
+<details class="velvetFold" open><summary>Внешность и стиль</summary><div class="row rowLong"><div><label>Телосложение</label><select id="body"><option>Спортивное</option><option>Атлетичное</option><option>Стройное</option><option>Миниатюрное</option><option>Обычное</option><option>Плотное</option></select></div>
+<div><label>Причёска</label><select id="hair"><option>Короткие</option><option>Длинные</option><option>Волны</option><option>Хвост</option><option>Каре</option><option>Пучок</option><option>Кудри</option><option>Ирокез</option><option>Лысый</option></select></div>
+<div><label>Стиль одежды</label><select id="style"><option>Элегантный</option><option>Вечерний</option><option>Кэжуал</option><option>Спортивный</option><option>Уличный</option><option>Бохо</option><option>Минимализм</option></select></div></div>
 <label>Тон кожи</label><div class="swatches" data-color="skin"></div>
 <label>Цвет волос</label><div class="swatches" data-color="hairColor"></div>
 <label>Цвет одежды</label><div class="swatches" data-color="outfit"></div>
+<label>Цвет глаз</label><div class="swatches" data-color="eyes"></div>
+<label>Аксессуар</label><div class="grid lookAccGrid" id="lookAccessory" role="group" aria-label="Аксессуар персонажа"></div>
+<div class="row rowLong"><div><label>Борода и щетина</label><select id="facialHair"><option value="none">Нет</option><option value="stubble">Лёгкая щетина</option><option value="beard">Борода</option><option value="mustache">Усы</option></select></div>
+<div><label>Татуировка</label><select id="tattoo"><option value="none">Нет</option><option value="arm">На руке</option><option value="shoulder">На плече</option><option value="neck">На шее</option></select></div>
+<div><label>Сцена портрета</label><select id="scene"><option value="salon">Бархатный салон</option><option value="city">Ночной город</option><option value="jaffa">Закат в Яффо</option><option value="champagne">Шампань</option><option value="graphite">Чёрный графит</option></select></div></div>
+<div class="lookSliders">
+<div class="lookRange"><label for="lookFigure">Фигура <output id="lookFigureOut">50</output></label><input type="range" id="lookFigure" min="0" max="100" value="50" aria-label="Фигура: стройнее или шире"></div>
+<div class="lookRange"><label for="lookAura">Аура салона <output id="lookAuraOut">45</output></label><input type="range" id="lookAura" min="0" max="100" value="45" aria-label="Аура и свечение портрета"></div>
+<div class="lookRange"><label for="lookGroom">Макияж и ухоженность <output id="lookGroomOut">35</output></label><input type="range" id="lookGroom" min="0" max="100" value="35" aria-label="Макияж и ухоженность"></div>
+<div class="lookRange"><label for="lookShine">Блеск волос <output id="lookShineOut">40</output></label><input type="range" id="lookShine" min="0" max="100" value="40" aria-label="Блеск волос"></div>
+</div>
 </details><details class="velvetFold"><summary>Работа, город и языки</summary><div class="row"><div><label>Профессия</label><input id="profession" placeholder="Предприниматель" maxlength="60"></div>
 <div><label>Город</label><input id="city" placeholder="Холон" maxlength="40"></div><div><label>Район</label><input id="district" placeholder="Центр" maxlength="40"></div></div>
 <label>Языки</label><div class="grid" data-multi="languages"></div>
@@ -1521,8 +1628,8 @@ main.wrap>.glass{margin-bottom:0}
 <div><label>Что ищете</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option><option>Пока не знаю</option></select></div></div>
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
-<div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')">✦ Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')">♨ Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')">☾ Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.44.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Charter</button></div>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.45.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -1541,13 +1648,13 @@ main.wrap>.glass{margin-bottom:0}
 <div id="locPanel"></div>
 <div id="people"></div></section>
 
-<section class="glass sectionOff" id="cityGate" data-velvet-section="city"><div class="sectionHead"><div><span class="kicker">✦ Город</span><h2>Ночной город ждёт</h2></div></div><small>Сначала аккаунт и персонаж — и город откроется.</small><button class="cta followLead" onclick="showSection('character')">Создать персонажа</button></section>
+<section class="glass sectionOff" id="cityGate" data-velvet-section="city"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-city"></use></svg>Город</span><h2>Ночной город ждёт</h2></div></div><small>Сначала аккаунт и персонаж — и город откроется.</small><button class="cta followLead" onclick="showSection('character')">Создать персонажа</button></section>
 <section class="glass sectionOff" id="restaurantsBox" data-velvet-section="restaurants"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-flame"></use></svg>Рестораны · מסעדות</span><h2>Рестораны Израиля</h2></div><span class="badge">Элитно · вечер</span></div><div class="placesSeg" role="tablist" aria-label="Места: рестораны и бары"><button type="button" role="tab" data-places-seg="restaurants" class="on" aria-selected="true" onclick="showSection('restaurants')">Рестораны</button><button type="button" role="tab" data-places-seg="bars" class="" aria-selected="false" onclick="showSection('bars')">Бары</button></div><small>Каменные арки Яффо, террасы Тель-Авива, хумус, рыба на гриле, кнафе и вино. Выберите заведение, закажите из меню или назначьте здесь встречу — человек из этого места уже ждёт.</small><div class="venueGrid" id="venueRestaurants"></div><p><small class="venueNote"></small></p></section>
 <section class="glass sectionOff" id="barsBox" data-velvet-section="bars"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Бары · ברים</span><h2>Бары и лаунжи</h2></div><span class="badge">Ночь · бархат</span></div><div class="placesSeg" role="tablist" aria-label="Места: рестораны и бары"><button type="button" role="tab" data-places-seg="restaurants" class="" aria-selected="false" onclick="showSection('restaurants')">Рестораны</button><button type="button" role="tab" data-places-seg="bars" class="on" aria-selected="true" onclick="showSection('bars')">Бары</button></div><small>Крыша над морем, винные бары в каменных улочках, коктейли на закате и баухаус-вечер. Тонкие намёки, красивые разговоры — и никаких грубых слов: партнёр предупреждает 1/3, 2/3, 3/3 и блокирует.</small><div class="venueGrid" id="venueBars"></div><p><small class="venueNote"></small></p></section>
 <section class="glass sectionOff" id="meetingsBox" data-velvet-section="meetings"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-heart"></use></svg>Встречи · פגישות</span><h2>Встречи в городе</h2></div><span class="badge">По локациям</span></div><small>VELVET никогда не оставляет вечер пустым: Tomorrow’s Rendezvous автоматически бронирует завтра в 20:00 по Иерусалиму с самым совместимым открытым человеком. Активные приглашения всегда сверху. Контакты и настоящая жизнь — только после совместной истории и взаимного согласия.</small>
 <div id="salonBox"></div><div id="ritualBox"></div><label>С кем</label><select id="meetPerson"></select>
 <div class="row rowLong"><div><label>Где</label><select id="meetPlace"></select></div><div><label>Когда</label><select id="meetTime"><option>Сегодня · 19:30</option><option>Сегодня · 21:00</option><option>Завтра · 18:30</option><option>Завтра · 20:00</option><option>Пятница · закат</option><option>Суббота · вечер</option></select></div></div>
-<button class="cta" onclick="planMeeting()">♥ Назначить встречу</button><p><small id="meetNote" aria-live="polite"></small></p>
+<button class="cta" onclick="planMeeting()"><svg class="ic icCta" aria-hidden="true"><use href="#i-heart"></use></svg>Назначить встречу</button><p><small id="meetNote" aria-live="polite"></small></p>
 <label>Ваши встречи и приглашения</label><div id="plannedMeetings"></div>
 <label>Идеи встреч по локациям</label><div class="venueGrid" id="meetingIdeas"></div></section>
 <section class="glass sectionOff" id="storiesBox" data-velvet-section="stories"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-book"></use></svg>Истории · סיפורים</span><h2>Ваши истории</h2></div><span class="badge">3 главы · доверие 60</span></div><small>Каждая пара проходит совместную историю из трёх глав. Здесь видны глава, доверие и счётчик предупреждений о границах: 0/3 — всё чисто, 3/3 — партнёр заблокировал чат и отношения.</small><div id="storyList"></div></section>
@@ -1561,8 +1668,8 @@ main.wrap>.glass{margin-bottom:0}
 <label>Мини-игра свидания · «Поймай настроение»</label><div id="miniGame"></div>
 <div id="sealedBox"></div><div id="cipherBox"></div>
 <p><small id="notice" aria-live="polite"></small></p></section>
-<section class="glass sectionOff" id="musicBoxWrap" data-velvet-section="music"><div class="sectionHead"><div><span class="kicker">♪ Музыка · מוזיקה</span><h2>Музыка VELVET</h2></div><span class="badge">Заказ трека · очередь</span></div><small>Бар, ресторан, салон и город играют каждый свою очередь. Закажите трек за монеты — он встанет в список заказов и заиграет только после того, как текущий доиграет до конца. Перекрытия нет никогда: чужой заказ нельзя пропустить, свой — только платно.</small><div id="musicBox"></div></section>
-<section class="glass sectionOff" id="shopBox" data-velvet-section="profile" data-profile-pane="shop"><div class="sectionHead"><div><span class="kicker">✦ Бутик · בוטיק</span><h2>Бутик VELVET</h2></div><span class="badge">Элитно · максимум</span></div>
+<section class="glass sectionOff" id="musicBoxWrap" data-velvet-section="music"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-music"></use></svg>Музыка · מוזיקה</span><h2>Музыка VELVET</h2></div><span class="badge">Заказ трека · очередь</span></div><small>Бар, ресторан, салон и город играют каждый свою очередь. Закажите трек за монеты — он встанет в список заказов и заиграет только после того, как текущий доиграет до конца. Перекрытия нет никогда: чужой заказ нельзя пропустить, свой — только платно.</small><div id="musicBox"></div></section>
+<section class="glass sectionOff" id="shopBox" data-velvet-section="profile" data-profile-pane="shop"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик · בוטיק</span><h2>Бутик VELVET</h2></div><span class="badge">Элитно · максимум</span></div>
 <div class="shopHero"><b>Подарки, машины, дома и членство</b><br><small>Покупайте за монеты ◆ с подтверждением каждой покупки. Подарки лежат в инвентаре и дарятся партнёру. Машина и дом отображаются в профиле и поднимают Prestige, а хозяева и жители замечают красивые покупки. Членство и пакеты — элитный статус и монеты, но не pay-to-win: доверие, главы, контакты и согласие не покупаются.</small>
 <div class="shopBalance" id="shopBalance"></div></div>
 <div class="shopTabs" id="shopTabs"></div>
@@ -1785,27 +1892,597 @@ let typingFor=null; // placeholder «печатает…» живёт тольк
 const deviceId=(()=>{try{let id=localStorage.getItem('velvet-device');if(!id||typeof id!=='string'||!/^[A-Za-z0-9-]{8,64}$/.test(id)){ // враждебный мегабайтный id уходил в заголовок x-velvet-device каждого запроса
 id=(crypto.randomUUID?crypto.randomUUID():'dev-'+Date.now()+'-'+Math.random().toString(36).slice(2));safeSet('velvet-device',id)}return id}catch(e){return 'dev-ephemeral-'+Math.random().toString(36).slice(2)}})();
 
-const COLORS={skin:['#f6d7b8','#f2c9a4','#e8b48c','#d99e6a','#b97743','#8a532e'],hairColor:['#17110d','#3a2415','#6b3f22','#c98a2d','#e8e2d4','#b33a3a','#39e6ff','#7a4fd0'],outfit:['#101827','#3b1030','#7a1f4d','#123f4a','#1d2b53','#5c1747','#e8c87a','#f2e9d4']};
-let look={skin:'#f2c9a4',hairColor:'#3a2415',outfit:'#101827'};
-const HAIR_FILE={'Короткие':'short','Длинные':'long','Каре':'bob','Кудри':'curly','Ирокез':'mohawk','Лысый':'bald'};
-const SKIN_FILTER={'#f6d7b8':'brightness(1.10) saturate(.88)','#f2c9a4':'brightness(1.03)','#e8b48c':'brightness(.97) sepia(.12)','#d99e6a':'brightness(.90) sepia(.24) saturate(1.08)','#b97743':'brightness(.78) sepia(.38) saturate(1.12)','#8a532e':'brightness(.66) sepia(.48) saturate(1.15)'};
-const HAIR_FILTER={'#17110d':'',' #3a2415':'sepia(.18)','#3a2415':'sepia(.18)','#6b3f22':'sepia(.34) saturate(1.2)','#c98a2d':'sepia(.55) saturate(1.55) brightness(1.12)','#e8e2d4':'grayscale(.55) brightness(1.28)','#b33a3a':'hue-rotate(-18deg) saturate(1.5)','#39e6ff':'hue-rotate(145deg) saturate(1.35)','#7a4fd0':'hue-rotate(58deg) saturate(1.35)'};
-const OUTFIT_GLOW={'#101827':'rgba(57,230,255,.20)','#3b1030':'rgba(150,45,110,.34)','#7a1f4d':'rgba(220,60,130,.32)','#123f4a':'rgba(57,230,255,.30)','#1d2b53':'rgba(80,130,255,.30)','#5c1747':'rgba(190,60,150,.34)','#e8c87a':'rgba(232,200,122,.38)','#f2e9d4':'rgba(255,244,214,.30)'};
-function modelSVG(o){
- const female=o.gender==='Женщина';
- const file='assets/models/'+(female?'woman':'man')+'-'+(HAIR_FILE[o.hair]||'short')+'.webp';
- const scale=o.body==='Плотное'?1.07:o.body==='Спортивное'?1.03:o.body==='Стройное'?.97:1;
- const filter=[SKIN_FILTER[o.skin]||'',HAIR_FILTER[o.hairColor]||''].join(' ');
- const glow=OUTFIT_GLOW[o.outfit]||'rgba(232,200,122,.28)';
- return `<span class="modelWrap" style="--glow:${glow};transform:scaleX(${scale})"><img class="model" src="${file}" alt="Реалистичная 3D-модель персонажа" width="432" height="600" loading="lazy" decoding="async" style="filter:${filter}"></span>`;
-}
-function currentLook(){return{gender:val('gender'),body:val('body'),hair:val('hair'),style:val('style'),...look}}
-function renderMyModel(){const o=currentLook();setHtmlIfChanged(document.getElementById('myModel'),modelSVG(o));
- document.getElementById('modelName').textContent=(val('name')||'Ваш персонаж')+', '+val('age');
- document.getElementById('modelDesc').textContent=o.gender+' · '+o.hair+' · '+o.style+' стиль · '+o.body.toLowerCase()+' телосложение · рост '+val('height')+' см';}
-document.querySelectorAll('[data-color]').forEach(box=>{const key=box.dataset.color;COLORS[key].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw'+(look[key]===c?' on':'');b.style.background=c;b.title=c;b.onclick=()=>{look[key]=c;box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));renderMyModel()};box.appendChild(b)})});
-['name','gender','age','height','body','hair','style'].forEach(id=>document.getElementById(id).addEventListener('input',renderMyModel));
+const COLORS={skin:['#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76','#d99e6a','#c98a5a','#c68863','#b97743','#8a532e','#6f4429'],hairColor:['#17110d','#2b1a10','#3a2415','#5a3420','#6b3f22','#8a4b24','#a85b2a','#c98a2d','#f2d16b','#e8e2d4','#9aa3ad','#b33a3a','#e58bb1','#ff7ab6','#39e6ff','#2ec4b6','#7a4fd0'],outfit:['#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff'],eyes:['#4a2c17','#2e6b34','#2f6fb2','#6b7a86','#b07a1e','#6a3fa0','#1a1a1a','#2aa198']};
+const COLOR_LABEL={skin:'Тон кожи',hairColor:'Цвет волос',outfit:'Цвет одежды',eyes:'Цвет глаз'};
+function lookDefaults(){return{skin:'#f2c9a4',hairColor:'#3a2415',outfit:'#101827',eyes:'#4a2c17',accessory:'none',facialHair:'none',tattoo:'none',scene:'salon',figure:50,aura:45,groom:35,shine:40}}
+let look=lookDefaults();
+const HAIR_FILE={'Короткие':'short','Длинные':'long','Волны':'curly','Хвост':'long','Каре':'bob','Боб':'bob','Пикси':'short','Пучок':'bob','Кудри':'curly','Афро':'curly','Косы':'long','Дреды':'long','Андеркат':'mohawk','Полубокс':'short','Каскад':'long','С чёлкой':'bob','Ирокез':'mohawk','Лысый':'bald'};
+const SKIN_FILTER={'#f8e3c8':'brightness(1.14) saturate(.82)','#f6d7b8':'brightness(1.10) saturate(.88)','#f6d2ae':'brightness(1.07) saturate(.92)','#f2c9a4':'brightness(1.03)','#e8b48c':'brightness(.97) sepia(.12)','#e0aa76':'brightness(.93) sepia(.18) saturate(1.04)','#d99e6a':'brightness(.90) sepia(.24) saturate(1.08)','#c98a5a':'brightness(.84) sepia(.32) saturate(1.10)','#c68863':'brightness(.82) sepia(.34) saturate(1.10)','#b97743':'brightness(.78) sepia(.38) saturate(1.12)','#8a532e':'brightness(.66) sepia(.48) saturate(1.15)','#6f4429':'brightness(.56) sepia(.55) saturate(1.18)'};
+const HAIR_FILTER={'#17110d':'','#2b1a10':'sepia(.10)','#3a2415':'sepia(.18)','#5a3420':'sepia(.26) saturate(1.1)','#6b3f22':'sepia(.34) saturate(1.2)','#8a4b24':'sepia(.44) saturate(1.35)','#a85b2a':'sepia(.5) saturate(1.45) brightness(1.05)','#c98a2d':'sepia(.55) saturate(1.55) brightness(1.12)','#f2d16b':'sepia(.62) saturate(1.7) brightness(1.3)','#e8e2d4':'grayscale(.55) brightness(1.28)','#9aa3ad':'grayscale(.8) brightness(1.12)','#b33a3a':'hue-rotate(-18deg) saturate(1.5)','#e58bb1':'hue-rotate(-32deg) saturate(1.15) brightness(1.16)','#ff7ab6':'hue-rotate(-38deg) saturate(1.7) brightness(1.15)','#39e6ff':'hue-rotate(145deg) saturate(1.35)','#2ec4b6':'hue-rotate(105deg) saturate(1.4)','#7a4fd0':'hue-rotate(58deg) saturate(1.35)'};
+const OUTFIT_GLOW={'#101827':'rgba(57,230,255,.20)','#3b1030':'rgba(150,45,110,.34)','#7a1f4d':'rgba(220,60,130,.32)','#123f4a':'rgba(57,230,255,.30)','#1d2b53':'rgba(80,130,255,.30)','#5c1747':'rgba(190,60,150,.34)','#e8c87a':'rgba(232,200,122,.38)','#f2e9d4':'rgba(255,244,214,.30)','#0f5132':'rgba(46,160,110,.30)','#7a2a5e':'rgba(196,106,154,.34)'};
+const PROFILE_SELECTS={gender:['Мужчина','Женщина'],body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'],
+ hair:Object.keys(HAIR_FILE),style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],
+ pets:['Нет','Кот','Собака','Кот и собака','Хочу питомца'],
+ goal:['Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю']};
+function profileSelect(k,v,dflt){const list=PROFILE_SELECTS[k];return list&&list.includes(v)?v:dflt}
+// Только собственные ключи карт: hair='constructor'/'__proto__' из враждебного
+// снимка раньше давал file='...man-function Object()...' и мусор в src/style.
+const ownVal=(m,k)=>Object.prototype.hasOwnProperty.call(m,k)?m[k]:undefined;
+const LOOK_ACCESSORIES=[['none','Без аксессуара'],['glasses','Очки'],['sun','Солнцезащитные'],['earrings','Серьги'],['necklace','Колье'],['hat','Шляпа'],['flower','Цветок'],['bow','Бант']];
+const LOOK_PRESETS=[
+ {name:'Бархатная леди',gender:'Женщина',body:'Стройное',hair:'Длинные',style:'Вечерний',look:{skin:'#f2c9a4',hairColor:'#17110d',outfit:'#7a1f4d',eyes:'#4a2c17',accessory:'earrings',scene:'salon',figure:42,aura:60,groom:65,shine:70}},
+ {name:'Ночной джентльмен',gender:'Мужчина',body:'Спортивное',hair:'Короткие',style:'Элегантный',look:{skin:'#e8b48c',hairColor:'#17110d',outfit:'#101827',eyes:'#4a2c17',accessory:'none',facialHair:'stubble',scene:'graphite',figure:58,aura:40,groom:30,shine:35}},
+ {name:'Яффский художник',gender:'Мужчина',body:'Обычное',hair:'Кудри',style:'Бохо',look:{skin:'#d99e6a',hairColor:'#3a2415',outfit:'#0f5132',eyes:'#2e6b34',accessory:'necklace',facialHair:'beard',tattoo:'arm',scene:'jaffa',figure:50,aura:55,groom:25,shine:45}},
+ {name:'Шампань',gender:'Женщина',body:'Стройное',hair:'Волны',style:'Элегантный',look:{skin:'#f6d7b8',hairColor:'#c98a2d',outfit:'#e8c87a',eyes:'#2f6fb2',accessory:'necklace',scene:'champagne',figure:40,aura:75,groom:70,shine:85}},
+ {name:'Неон города',gender:'Женщина',body:'Атлетичное',hair:'Ирокез',style:'Уличный',look:{skin:'#e8b48c',hairColor:'#39e6ff',outfit:'#1d2b53',eyes:'#2aa198',accessory:'sun',tattoo:'shoulder',scene:'city',figure:55,aura:80,groom:45,shine:60}},
+ {name:'Классика',gender:'Мужчина',body:'Обычное',hair:'Каре',style:'Минимализм',look:{skin:'#f2c9a4',hairColor:'#6b3f22',outfit:'#f2e9d4',eyes:'#6b7a86',accessory:'glasses',scene:'salon',figure:48,aura:35,groom:20,shine:30}}];
+function lookNum(v,d){if(v===null||v===''||typeof v==='boolean')return d;const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):d}
+function lookFrom(src){const d=lookDefaults(),o=(src&&typeof src==='object')?src:{};
+ const col=k=>COLORS[k].includes(o[k])?o[k]:d[k];
+ const one=(k,list)=>list.includes(o[k])?o[k]:d[k];
+ return{skin:col('skin'),hairColor:col('hairColor'),outfit:col('outfit'),eyes:col('eyes'),
+  accessory:one('accessory',LOOK_ACCESSORIES.map(a=>a[0])),
+  facialHair:one('facialHair',['none','stubble','beard','mustache']),
+  tattoo:one('tattoo',['none','arm','shoulder','neck']),
+  scene:one('scene',['salon','city','jaffa','champagne','graphite']),
+  figure:lookNum(o.figure,d.figure),aura:lookNum(o.aura,d.aura),
+  groom:lookNum(o.groom,d.groom),shine:lookNum(o.shine,d.shine)}}
+function lookAccessorySvg(o){const a=o.accessory;if(!a||a==='none')return '';
+ const gold='fill:none;stroke:#e8c87a;stroke-width:.45;stroke-linecap:round';
+ if(a==='glasses')return `<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g style="${gold}"><circle cx="46.5" cy="13.4" r="3.1"/><circle cx="53.5" cy="13.4" r="3.1"/><path d="M49.6 13.2h.8M43.4 13 40 11.8M56.6 13 60 11.8"/></g></svg>`;
+ if(a==='sun')return `<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M42.8 11.6h14.4l-.9 4.1a3.4 3.4 0 0 1-6.6.2l-.7-1.6-.7 1.6a3.4 3.4 0 0 1-6.6-.2z" fill="#0b0c14" fill-opacity=".86" stroke="#e8c87a" stroke-width=".4"/><path d="M42.8 12 40 10.8M57.2 12 60 10.8" style="${gold}"/></svg>`;
+ if(a==='earrings')return `<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="#f3d68b"><circle cx="41.6" cy="16.2" r=".55"/><circle cx="58.4" cy="16.2" r=".55"/><path d="M41.6 16.8v2.4M58.4 16.8v2.4" style="${gold}"/><circle cx="41.6" cy="19.8" r=".8"/><circle cx="58.4" cy="19.8" r=".8"/></g></svg>`;
+ if(a==='necklace')return `<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M42.5 20.5Q50 27 57.5 20.5" style="${gold}"/><circle cx="50" cy="26.2" r="1.05" fill="#f3d68b"/></svg>`;
+ if(a==='hat')return `<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="8.2" rx="11.5" ry="2.1" fill="#241631" stroke="#e8c87a" stroke-width=".4"/><path d="M43.5 8.1Q44 3.4 50 3.2Q56 3.4 56.5 8.1Q50 6.7 43.5 8.1z" fill="#2a1838" stroke="#e8c87a" stroke-width=".4"/></svg>`;
+ if(a==='flower')return `<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="#e58bb1"><circle cx="59" cy="8.2" r="1.25"/><circle cx="57.8" cy="9.5" r="1.25"/><circle cx="60.2" cy="9.5" r="1.25"/><circle cx="59" cy="10.2" r="1.1"/></g><circle cx="59" cy="9.4" r=".75" fill="#f3d68b"/></svg>`;
+ if(a==='bow')return `<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="#7a1f4d" stroke="#e8c87a" stroke-width=".35"><path d="M58.6 8.6 54.8 6.2v4.8zM58.6 8.6l3.8-2.4v4.8z"/><circle cx="58.6" cy="8.6" r=".85" fill="#f3d68b"/></g></svg>`;
+ return ''}
+function lookFaceSvg(o){let out='';
+ if(o.gender==='Мужчина'&&(o.facialHair==='beard'||o.facialHair==='stubble'))
+  out+=`<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M43.2 15.2Q50 20.8 56.8 15.2Q56.2 19.4 50 20.2Q43.8 19.4 43.2 15.2z" fill="#20140d" fill-opacity="${o.facialHair==='beard'?.52:.28}"/></svg>`;
+ if(o.gender==='Мужчина'&&o.facialHair==='mustache')
+  out+=`<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M46.8 16.4Q50 15.4 53.2 16.4Q50 17.6 46.8 16.4z" fill="#20140d" fill-opacity=".55"/></svg>`;
+ if(o.tattoo==='arm')out+=`<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M63.5 36q2.4 3 .4 6q-2 3 .6 6M62.2 39q2.8.6 3.4 3" fill="none" stroke="#17110d" stroke-width=".55" stroke-opacity=".55" stroke-linecap="round"/></svg>`;
+ if(o.tattoo==='shoulder')out+=`<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60.5 27.5q3.4-1.6 5.4 1q-2.8 2.2-5.4-1zM61.4 30.4q2.6-.8 4 .8" fill="none" stroke="#17110d" stroke-width=".55" stroke-opacity=".55" stroke-linecap="round"/></svg>`;
+ if(o.tattoo==='neck')out+=`<svg class="lookOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M55.4 19.6q1.8 1.2 1.2 3.2M54.2 20.8q1.4.8 1.2 2.2" fill="none" stroke="#17110d" stroke-width=".5" stroke-opacity=".55" stroke-linecap="round"/></svg>`;
+ return out}
+function lookOverlays(o){
+ const outfit=COLORS.outfit.includes(o.outfit)?o.outfit:'#101827';
+ const eyes=COLORS.eyes.includes(o.eyes)?o.eyes:'';
+ const aura=lookNum(o.aura,35),groom=lookNum(o.groom,0),shine=lookNum(o.shine,0);
+ const scene=['salon','city','jaffa','champagne','graphite'].includes(o.scene)?o.scene:'';
+ const styleCls={'Элегантный':'elegant','Вечерний':'evening','Кэжуал':'casual','Спортивный':'sport','Уличный':'street','Бохо':'boho','Минимализм':'minimal'}[o.style]||'elegant';
+ return '<span class="lookLayer" aria-hidden="true">'
+  +`<span class="lookTint" style="background:${outfit}"></span>`
+  +(scene?`<span class="lookScene lookScene-${scene}"></span>`:'')
+  +`<span class="lookAura" style="background:radial-gradient(58% 42% at 50% 34%,${outfit},transparent 72%);opacity:${(aura/160).toFixed(2)}"></span>`
+  +`<span class="lookStyle lookStyle-${styleCls}"></span>`
+  +(shine?`<span class="lookShine" style="opacity:${(shine/130).toFixed(2)}"></span>`:'')
+  +(groom?`<span class="lookGroom" style="opacity:${(groom/115).toFixed(2)}"></span>`:'')
+  +(eyes?`<span class="lookEye" style="left:45.4%;background:radial-gradient(circle,${eyes} 0 34%,transparent 72%);box-shadow:0 0 7px ${eyes}"></span><span class="lookEye" style="left:52.4%;background:radial-gradient(circle,${eyes} 0 34%,transparent 72%);box-shadow:0 0 7px ${eyes}"></span>`:'')
+  +lookFaceSvg(o)+lookAccessorySvg(o)+'</span>'}
 
+function modelParts(o){
+ const file='assets/models/'+(o.gender==='Женщина'?'woman':'man')+'-'+(ownVal(HAIR_FILE,o.hair)||'short')+'.webp';
+ const bodyScale=o.body==='Плотное'?1.07:o.body==='Мускулистое'?1.06:o.body==='Атлетичное'?1.05:o.body==='Спортивное'?1.03:o.body==='Мягкое'?1.02:o.body==='Стройное'?.97:o.body==='Миниатюрное'?.94:o.body==='Худощавое'?.92:1;
+ const fig=.93+lookNum(o.figure,50)/100*.17;
+ const h=Number(o.height),sy=Number.isFinite(h)&&h>0?.97+(Math.max(140,Math.min(220,h))-140)/80*.06:1;
+ const scale='scaleX('+(bodyScale*fig).toFixed(3)+') scaleY('+sy.toFixed(3)+')';
+ const g=lookNum(o.groom,0);
+ const filter=[ownVal(SKIN_FILTER,o.skin)||'',ownVal(HAIR_FILTER,o.hairColor)||'',
+  'saturate('+(1+g/500).toFixed(3)+') contrast('+(1+g/650).toFixed(3)+') brightness('+(1+g/1100).toFixed(3)+')'].join(' ').trim();
+ const glow=ownVal(OUTFIT_GLOW,o.outfit)||(o.appearance&&/^#[0-9a-f]{6}$/i.test(o.appearance.accent||'')?o.appearance.accent+'55':'rgba(232,200,122,.28)');
+ return{file,scale,filter,glow,overlays:lookOverlays(o)}}
+function modelSVG(o){
+ // Полный образ: у игрока — profile.appearance, у NPC — детерминированный
+ // npcAppearance (кэш); оверлеи аксессуаров/глаз/сцены получают те же поля.
+ let app=null;
+ if(typeof normalizeAppearance==='function')
+  app=o.appearance?normalizeAppearance(o.appearance,o)
+   :(o.id&&typeof npcAppearance==='function'?npcAppearance(o):null);
+ const oo=app?{...o,eyes:app.eyes,accessory:app.accessory,scene:app.scene,
+  facialHair:CHAR_FACIALHAIR_ID[app.facialHair]||'none',tattoo:CHAR_TATTOO_ID[app.tattoo]||'none',
+  figure:app.figure,aura:app.aura,groom:app.groom,shine:app.shine,appearance:app}:o;
+ const m=modelParts(oo);
+ const e=typeof esc==='function'?esc:v=>String(v).replace(/["<>]/g,'');
+ const attrs=app?` data-face="${e(app.faceShape)}" data-eyes="${e(app.eyesColor)}" data-glasses="${e(app.glasses)}" data-hat="${e(app.hat)}" data-outfit-type="${e(app.outfitType)}" title="${e(appearanceSummary(app))}"`:'';
+ return `<span class="modelWrap"${attrs} style="--glow:${m.glow};transform:${m.scale}"><img class="model" src="${m.file}" alt="Реалистичная 3D-модель персонажа" width="432" height="600" loading="lazy" decoding="async" style="filter:${m.filter}">${m.overlays}</span>`;
+}
+function currentLook(){return{
+ gender:profileSelect('gender',val('gender'),'Мужчина'),
+ body:profileSelect('body',val('body'),'Обычное'),
+ hair:profileSelect('hair',val('hair'),'Короткие'),
+ style:profileSelect('style',val('style'),'Элегантный'),
+ height:val('height'),...lookFrom(look),
+ appearance:(typeof readAppearanceForm==='function'&&document.getElementById('char-faceShape'))?readAppearanceForm():undefined}}
+/* Предпросмотр без лагов: один постоянный img-узел, меняем только
+   изменившиеся src/filter/transform/glow; серия вводов/тапов схлопывается
+   в один rAF. Раньше каждый input пересобирал innerHTML и img декодировался
+   заново (мерцание при смене причёски/цвета на телефоне). */
+let myModelRaf=0,myModelEls=null,myModelShown={};
+function renderMyModel(){
+ if(myModelRaf)return;
+ if(typeof requestAnimationFrame==='undefined'){renderMyModelNow();return}
+ myModelRaf=requestAnimationFrame(()=>{myModelRaf=0;renderMyModelNow()})}
+function renderMyModelNow(){const host=document.getElementById('myModel');if(!host)return;
+ const o=currentLook(),m=modelParts(o);
+ if(!myModelEls||!myModelEls.wrap||!host.contains(myModelEls.wrap)){
+  host.innerHTML=modelSVG(o);
+  myModelEls={wrap:host.firstElementChild,img:host.querySelector('img')};
+  if(myModelEls.img){myModelEls.img.loading='eager';myModelEls.img.fetchPriority='high'}
+  myModelShown={}}
+ if(myModelEls.img&&myModelShown.file!==m.file){myModelEls.img.src=m.file;myModelShown.file=m.file}
+ if(myModelEls.img&&myModelShown.filter!==m.filter){myModelEls.img.style.filter=m.filter;myModelShown.filter=m.filter}
+ if(myModelEls.wrap&&myModelShown.glow!==m.glow){myModelEls.wrap.style.setProperty('--glow',m.glow);myModelShown.glow=m.glow}
+ if(myModelEls.wrap&&myModelShown.scale!==m.scale){myModelEls.wrap.style.transform=m.scale;myModelShown.scale=m.scale}
+ if(myModelEls.wrap&&myModelShown.overlays!==m.overlays){
+  const old=myModelEls.wrap.querySelector('.lookLayer');if(old)old.remove();
+  myModelEls.wrap.insertAdjacentHTML('beforeend',m.overlays);myModelShown.overlays=m.overlays}
+ const name=(val('name').slice(0,40)||'Ваш персонаж')+', '+val('age').slice(0,3);
+ const acc=(LOOK_ACCESSORIES.find(a=>a[0]===o.accessory)||[])[1];
+ const desc=o.gender+' · '+o.hair+' · '+o.style+' стиль · '+o.body.toLowerCase()+' телосложение · рост '+val('height').slice(0,3)+' см'+(acc&&o.accessory!=='none'?' · '+acc.toLowerCase():'')+(o.appearance&&typeof appearanceSummary==='function'?' · '+appearanceSummary(o.appearance):'');
+ if(typeof syncAppearanceSummary==='function')syncAppearanceSummary(o);
+ if(myModelShown.name!==name){document.getElementById('modelName').textContent=name;myModelShown.name=name}
+ if(myModelShown.desc!==desc){document.getElementById('modelDesc').textContent=desc;myModelShown.desc=desc}
+ scheduleCharDraft()}
+/* Черновик кастомизации: выборы не теряются при перезагрузке/обновлении
+   PWA до нажатия «Создать». Ключ по аккаунту, восстановление — только
+   своему владельцу и только если черновик новее сохранённого профиля. */
+let charDraftTimer=0,charDraftUid='';
+function charDraftOwner(){try{const u=typeof authUser==='function'?authUser():null;return u?u.id:''}catch(e){return ''}}
+function scheduleCharDraft(){
+ const uid=charDraftOwner();if(!uid)return;
+ charDraftUid=uid;
+ if(charDraftTimer)return;
+ charDraftTimer=setTimeout(()=>{charDraftTimer=0;saveCharDraft()},350)}
+function saveCharDraft(){
+ const uid=charDraftUid;
+ if(!uid||charDraftOwner()!==uid)return; // аккаунт сменился, пока тикал дебаунс
+ const box=document.getElementById('createBox');if(!box)return;
+ const fields={};
+ box.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{
+  if(/^[A-Za-z][A-Za-z0-9_-]{0,40}$/.test(e.id))fields[e.id]=String(e.value||'').slice(0,300)});
+ const multi={};
+ box.querySelectorAll('[data-multi]').forEach(b=>{
+  multi[b.dataset.multi]=[...b.querySelectorAll('.chip.on')].map(x=>x.textContent).slice(0,20)});
+ try{localStorage.setItem('velvet-char-draft-'+uid,
+  JSON.stringify({at:Date.now(),fields,multi,look:currentLook()}))}catch(e){}}
+function restoreCharDraft(){
+ const uid=charDraftOwner();if(!uid)return false;
+ let d=null;
+ try{const raw=localStorage.getItem('velvet-char-draft-'+uid);
+  if(!raw||raw.length>20000)return false;d=JSON.parse(raw)}catch(e){return false}
+ if(!d||typeof d!=='object'||Array.isArray(d)||!Number.isFinite(d.at))return false;
+ const prof=(typeof state!=='undefined'&&state)?state.profile:null;
+ if(prof&&(prof.updatedAt||0)>=d.at)return false; // профиль новее черновика
+ const box=document.getElementById('createBox');if(!box)return false;
+ if(d.fields&&typeof d.fields==='object')Object.entries(d.fields).forEach(([id,v])=>{
+  if(typeof v!=='string'||!/^[A-Za-z][A-Za-z0-9_-]{0,40}$/.test(id))return;
+  const e=document.getElementById(id);
+  if(e&&box.contains(e))e.value=v.slice(0,300)});
+ if(d.multi&&typeof d.multi==='object')box.querySelectorAll('[data-multi]').forEach(b=>{
+  const vals=Array.isArray(d.multi[b.dataset.multi])?d.multi[b.dataset.multi]:[];
+  b.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on',vals.includes(ch.textContent)))});
+ if(d.look&&typeof d.look==='object'){look=lookFrom(d.look);syncLookUI()}
+ renderMyModel();return true}
+function clearCharDraft(){
+ const uid=charDraftOwner();if(!uid)return;
+ if(charDraftTimer){clearTimeout(charDraftTimer);charDraftTimer=0}
+ try{localStorage.removeItem('velvet-char-draft-'+uid)}catch(e){}}
+document.querySelectorAll('[data-color]').forEach(box=>{const key=box.dataset.color;COLORS[key].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='sw'+(look[key]===c?' on':'');b.style.background=c;b.title=(COLOR_LABEL[key]||key)+' '+c;b.setAttribute('aria-label',(COLOR_LABEL[key]||key)+' '+c);b.setAttribute('aria-pressed',look[key]===c?'true':'false');b.onclick=()=>{look[key]=c;syncLookUI();renderMyModel()};box.appendChild(b)})});
+function syncLookUI(){
+ document.querySelectorAll('[data-color]').forEach(box=>{const key=box.dataset.color;
+  [...box.children].forEach((b,i)=>{const on=COLORS[key][i]===look[key];
+   b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})});
+ document.querySelectorAll('#lookAccessory [data-acc]').forEach(b=>{
+  const on=b.dataset.acc===look.accessory;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ [['facialHair',look.facialHair],['tattoo',look.tattoo],['scene',look.scene]].forEach(([id,v])=>{
+  const e=document.getElementById(id);if(e&&v)e.value=v});
+ [['lookFigure','figure'],['lookAura','aura'],['lookGroom','groom'],['lookShine','shine']].forEach(([id,key])=>{
+  const e=document.getElementById(id),out=document.getElementById(id+'Out');
+  if(e)e.value=lookNum(look[key],50);if(out)out.textContent=lookNum(look[key],50)})}
+function applyLookPreset(i){const pr=LOOK_PRESETS[i];if(!pr)return;
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
+ set('gender',pr.gender);set('body',pr.body);set('hair',pr.hair);set('style',pr.style);
+ look=lookFrom({...lookDefaults(),...pr.look});syncLookUI();renderMyModel();
+ try{velvetToast('Образ «'+pr.name+'» применён. Настройте детали под себя.')}catch(e){}}
+function randomLook(){const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
+ set('gender',pick(['Женщина','Мужчина']));
+ set('body',pick(PROFILE_SELECTS.body));set('hair',pick(Object.keys(HAIR_FILE)));
+ set('style',pick(PROFILE_SELECTS.style));
+ set('height',String(158+Math.floor(Math.random()*38)));
+ look={skin:pick(COLORS.skin),hairColor:pick(COLORS.hairColor),outfit:pick(COLORS.outfit),eyes:pick(COLORS.eyes),
+  accessory:pick(LOOK_ACCESSORIES)[0],facialHair:pick(['none','none','stubble','beard','mustache']),
+  tattoo:pick(['none','none','arm','shoulder','neck']),
+  scene:pick(['salon','city','jaffa','champagne','graphite']),
+  figure:25+Math.floor(Math.random()*55),aura:25+Math.floor(Math.random()*65),
+  groom:10+Math.floor(Math.random()*75),shine:15+Math.floor(Math.random()*80)};
+ syncLookUI();renderMyModel();
+ try{velvetToast('Случайный образ готов. Ещё раз — другой вариант.')}catch(e){}}
+function resetLook(){look=lookDefaults();syncLookUI();renderMyModel();
+ try{velvetToast('Образ сброшен к классике VELVET.')}catch(e){}}
+(function buildLookEditor(){
+ const presets=document.getElementById('lookPresets');
+ if(presets)LOOK_PRESETS.forEach((pr,i)=>{const b=document.createElement('button');
+  b.type='button';b.className='lookPreset';
+  b.innerHTML='<span class="lookPresetDot" style="background:linear-gradient(140deg,'+pr.look.outfit+','+pr.look.hairColor+')"></span>'+pr.name;
+  b.onclick=()=>applyLookPreset(i);presets.appendChild(b)});
+ const accBox=document.getElementById('lookAccessory');
+ if(accBox)LOOK_ACCESSORIES.forEach(([id,label])=>{const b=document.createElement('button');
+  b.type='button';b.className='chip'+(look.accessory===id?' on':'');
+  b.dataset.acc=id;b.textContent=label;
+  b.setAttribute('aria-pressed',look.accessory===id?'true':'false');
+  b.onclick=()=>{look.accessory=id;syncLookUI();renderMyModel()};accBox.appendChild(b)});
+ [['facialHair','facialHair'],['tattoo','tattoo'],['scene','scene']].forEach(([id,key])=>{
+  const e=document.getElementById(id);
+  if(e)e.addEventListener('change',()=>{look[key]=e.value;renderMyModel()})});
+ [['lookFigure','figure'],['lookAura','aura'],['lookGroom','groom'],['lookShine','shine']].forEach(([id,key])=>{
+  const e=document.getElementById(id);if(!e)return;
+  e.addEventListener('input',()=>{look[key]=Number(e.value);
+   const out=document.getElementById(id+'Out');if(out)out.textContent=e.value;renderMyModel()})});
+ syncLookUI()})();
+
+['name','gender','age','height','body','hair','style'].forEach(id=>document.getElementById(id).addEventListener('input',renderMyModel));
+// CHARACTER-MODEL-START
+/* ===== VELVET CHARACTER MAX: расширенная модель персонажа =====
+   Один источник правды — profile.appearance (v2): лицо, глаза, кожа, волосы,
+   тело, стиль, одежда и аксессуары. Плоские поля профиля (gender/body/hair/
+   style/skin/hairColor/outfit) — зеркала для старого кода, NPC, модели и
+   серверной строки профиля; нормализация держит их синхронными.
+   Старые профили без appearance мигрируют из плоских полей без потери образа,
+   враждебный снимок (чужие типы/значения/__proto__) приводится к whitelist. */
+const CHAR_PALETTES={
+ skin:['#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76','#d99e6a','#c98a5a','#c68863','#b97743','#8a532e','#6f4429'],
+ hairColor:['#17110d','#2b1a10','#3a2415','#5a3420','#6b3f22','#8a4b24','#a85b2a','#c98a2d','#f2d16b','#e8e2d4','#9aa3ad','#b33a3a','#e58bb1','#ff7ab6','#39e6ff','#2ec4b6','#7a4fd0'],
+ outfit:['#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff'],
+ eyes:['#4a2c17','#2e6b34','#2f6fb2','#6b7a86','#b07a1e','#6a3fa0','#1a1a1a','#2aa198'],
+ accent:['#e8c87a','#39e6ff','#c44d8f','#83fd80','#f2e9d4','#111111','#b33a3a','#7a4fd0']};
+const CHAR_EYES_HEX={'Карие':'#4a2c17','Тёмно-карие':'#1a1a1a','Зелёные':'#2e6b34','Голубые':'#2f6fb2','Серые':'#6b7a86','Янтарные':'#b07a1e','Чёрные':'#1a1a1a'};
+const CHAR_FACIALHAIR_ID={'Нет':'none','Щетина':'stubble','Борода':'beard','Усы':'mustache','Борода и усы':'beard','Козлиная бородка':'beard'};
+const CHAR_TATTOO_ID={'Нет':'none','Маленькая татуировка':'shoulder','Татуировка на руке':'arm','Рукав':'arm','Татуировка на шее':'neck'};
+const CHAR_ACCESSORY_IDS=['none','glasses','sun','earrings','necklace','hat','flower','bow'];
+const CHAR_SCENES=['salon','city','jaffa','champagne','graphite'];
+function charAccessoryOf(a){
+ if(a.glasses==='Солнцезащитные очки')return 'sun';
+ if(a.glasses!=='Нет')return 'glasses';
+ if(a.earrings!=='Нет')return 'earrings';
+ if(a.necklace!=='Нет')return 'necklace';
+ if(a.hat!=='Нет')return 'hat';
+ return 'none'}
+const CHAR_OPTIONS={
+ gender:['Мужчина','Женщина'],
+ faceShape:['Овальное','Круглое','Квадратное','Сердце','Ромб','Вытянутое'],
+ skinUndertone:['Тёплый','Нейтральный','Холодный','Оливковый'],
+ freckles:['Нет','Лёгкие','Заметные'],
+ eyesColor:['Карие','Тёмно-карие','Зелёные','Голубые','Серые','Янтарные','Чёрные'],
+ eyesShape:['Миндалевидные','Круглые','Узкие','Большие','Глубоко посаженные'],
+ brows:['Естественные','Густые','Тонкие','Прямые','Изогнутые'],
+ nose:['Прямой','Курносый','С горбинкой','Широкий','Узкий'],
+ lips:['Естественные','Полные','Тонкие','Выраженная верхняя губа'],
+ hairStyle:['Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'],
+ hairTexture:['Прямые','Волнистые','Кудрявые','Густые','Тонкие','Жёсткие'],
+ facialHair:['Нет','Щетина','Борода','Усы','Борода и усы','Козлиная бородка'],
+ makeup:['Нет','Натуральный нюд','Лёгкий','Вечерний','Яркий'],
+ body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'],
+ posture:['Прямая','Расслабленная','Спортивная'],
+ style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],
+ outfitType:['Вечерний образ','Деловой костюм','Платье','Рубашка и брюки','Худи и джинсы','Джинсы и топ','Юбка и топ','Спортивный комплект','Кожаная куртка и джинсы'],
+ shoes:['Кроссовки','Туфли','Ботинки','Сандалии','Лоферы','Каблуки'],
+ glasses:['Нет','Очки в тонкой оправе','Очки в толстой оправе','Круглые очки','Солнцезащитные очки'],
+ earrings:['Нет','Гвоздики','Кольца','Висячие серьги'],
+ necklace:['Нет','Тонкая цепочка','Кулон','Жемчуг','Чокер'],
+ watch:['Нет','Классические часы','Смарт-часы','Браслет'],
+ hat:['Нет','Кепка','Шляпа','Панама','Берет','Бандана'],
+ tattoo:['Нет','Маленькая татуировка','Татуировка на руке','Рукав','Татуировка на шее'],
+ piercing:['Нет','Пирсинг уха','Пирсинг носа','Пирсинг брови','Пирсинг губы'],
+ feature:['Нет','Родинка','Ямочки на щеках','Шрам','Гетерохромия'],
+ smile:['Тёплая','Сдержанная','Широкая','Загадочная'],
+ voice:['Тёплый','Спокойный','Энергичный','Мягкий','Низкий'],
+ scent:['Нет','Цитрус','Ваниль','Древесный','Цветочный','Морской']};
+const CHAR_LABELS={gender:'Пол',faceShape:'Форма лица',skin:'Тон кожи',skinUndertone:'Подтон кожи',freckles:'Веснушки',
+ eyesColor:'Цвет глаз',eyesShape:'Форма глаз',brows:'Брови',nose:'Нос',lips:'Губы',hairStyle:'Причёска',
+ hairTexture:'Текстура волос',hairColor:'Цвет волос',facialHair:'Растительность на лице',makeup:'Макияж',
+ body:'Телосложение',posture:'Осанка',style:'Стиль одежды',outfitType:'Образ',outfit:'Цвет одежды',
+ accent:'Акцентный цвет',shoes:'Обувь',glasses:'Очки',earrings:'Серьги',necklace:'Украшение на шею',
+ watch:'Часы / браслет',hat:'Головной убор',tattoo:'Татуировки',piercing:'Пирсинг',feature:'Особая примета',
+ smile:'Улыбка',voice:'Голос',scent:'Аромат'};
+const CHAR_COLOR_NAMES={skin:{'#f8e3c8':'Фарфоровая','#f6d7b8':'Очень светлая','#f6d2ae':'Светлая тёплая','#f2c9a4':'Светлая','#e8b48c':'Смуглая светлая','#e0aa76':'Средняя тёплая','#d99e6a':'Средняя','#c98a5a':'Средняя тёплая','#c68863':'Средняя глубокая','#b97743':'Глубокая','#8a532e':'Тёмная','#6f4429':'Очень тёмная'},
+ hairColor:{'#17110d':'Чёрный','#2b1a10':'Тёмно-каштановый','#3a2415':'Каштановый','#5a3420':'Шоколадный','#6b3f22':'Русый тёмный','#8a4b24':'Рыжевато-каштановый','#a85b2a':'Медный','#c98a2d':'Рыжий / медовый','#f2d16b':'Светлый блонд','#e8e2d4':'Платиновый / седина','#9aa3ad':'Пепельный','#b33a3a':'Красный','#e58bb1':'Нежно-розовый','#ff7ab6':'Розовый','#39e6ff':'Циан','#2ec4b6':'Бирюзовый','#7a4fd0':'Фиолетовый'},
+ outfit:{'#101827':'Графит','#111111':'Чёрный','#3b1030':'Бархатный сливовый','#5c1747':'Фиолетово-бордовый','#7a1f4d':'Малиновый бархат','#7a2a5e':'Сливовый','#7a1f1f':'Бордо','#123f4a':'Тёмная бирюза','#0f5132':'Тёмный изумруд','#14532d':'Изумруд','#1d2b53':'Тёмно-синий','#1e3a8a':'Синий','#8b5e3c':'Коричневый','#e8c87a':'Шампань','#d4af37':'Золото','#ff8fab':'Розовый','#f2e9d4':'Кремовый','#ffffff':'Белый'},
+ accent:{'#e8c87a':'Шампань','#39e6ff':'Циан','#c44d8f':'Малиновый','#83fd80':'Неоновый нефрит','#f2e9d4':'Кремовый','#111111':'Чёрный','#b33a3a':'Красный','#7a4fd0':'Фиолетовый'}};
+const CHAR_ALIASES={gender:{male:'Мужчина',man:'Мужчина',m:'Мужчина','м':'Мужчина',female:'Женщина',woman:'Женщина',f:'Женщина','ж':'Женщина'},
+ hairStyle:{short:'Короткие',long:'Длинные',bob:'Каре',curly:'Кудри',mohawk:'Ирокез',bald:'Лысый','Волнистые':'Волны',wavy:'Волны',ponytail:'Хвост',bun:'Пучок'},
+ body:{slim:'Стройное',normal:'Обычное',sport:'Спортивное',athletic:'Атлетичное',plus:'Плотное'},
+ style:{elegant:'Элегантный',casual:'Кэжуал',sport:'Спортивный',evening:'Вечерний',street:'Уличный'},
+ facialHair:{none:'Нет',stubble:'Щетина',beard:'Борода',mustache:'Усы'},
+ tattoo:{none:'Нет',arm:'Татуировка на руке',shoulder:'Маленькая татуировка',neck:'Татуировка на шее'}};
+function charPick(value,options,fallback,aliases){
+ if(typeof value!=='string')return fallback;
+ const v=value.trim();
+ if(options.includes(v))return v;
+ const a=aliases&&(aliases[v]||aliases[v.toLowerCase()]);
+ return a&&options.includes(a)?a:fallback}
+function charColor(value,palette,fallback){
+ if(typeof value!=='string')return fallback;
+ const v=value.trim().toLowerCase();
+ return palette.includes(v)?v:fallback}
+function defaultAppearance(gender){
+ const female=gender==='Женщина';
+ return {v:2,gender:female?'Женщина':'Мужчина',faceShape:'Овальное',skin:'#f2c9a4',skinUndertone:'Тёплый',
+  freckles:'Нет',eyesColor:'Карие',eyesShape:'Миндалевидные',brows:'Естественные',nose:'Прямой',lips:'Естественные',
+  hairStyle:female?'Длинные':'Короткие',hairTexture:'Прямые',hairColor:'#3a2415',
+  facialHair:'Нет',makeup:female?'Лёгкий':'Нет',body:female?'Стройное':'Обычное',posture:'Прямая',
+  style:'Элегантный',outfitType:female?'Вечерний образ':'Деловой костюм',outfit:'#101827',accent:'#e8c87a',
+  shoes:'Туфли',glasses:'Нет',earrings:'Нет',necklace:'Нет',watch:'Нет',hat:'Нет',tattoo:'Нет',
+  piercing:'Нет',feature:'Нет',smile:'Тёплая',voice:'Тёплый',scent:'Нет',
+  eyes:'#4a2c17',accessory:'none',scene:'salon',figure:50,aura:45,groom:female?55:30,shine:40,updatedAt:0}}
+/* Нормализация: appearance (v2) поверх legacy плоских полей профиля/NPC.
+   Только whitelist-поля читаются — враждебные ключи и типы не проходят. */
+function normalizeAppearance(input,legacy){
+ const src=(input&&typeof input==='object'&&!Array.isArray(input))?input:{};
+ const leg=(legacy&&typeof legacy==='object'&&!Array.isArray(legacy))?legacy:{};
+ const gender=charPick(src.gender!==undefined?src.gender:leg.gender,CHAR_OPTIONS.gender,'Мужчина',CHAR_ALIASES.gender);
+ const d=defaultAppearance(gender);
+ const out={v:2,gender};
+ Object.keys(CHAR_OPTIONS).forEach(k=>{
+  if(k==='gender')return;
+  let v=src[k];
+  if(v===undefined&&k==='hairStyle')v=leg.hair;
+  if(v===undefined&&(k==='body'||k==='style'||k==='facialHair'||k==='tattoo'))v=leg[k];
+  out[k]=charPick(v,CHAR_OPTIONS[k],d[k],CHAR_ALIASES[k])});
+ // Визуальные поля редактора образа: глаза-цвет, аксессуар, сцена, слайдеры.
+ const accId=CHAR_ACCESSORY_IDS.includes(src.accessory)?src.accessory
+  :CHAR_ACCESSORY_IDS.includes(leg.accessory)?leg.accessory:null;
+ if(accId&&src.glasses===undefined&&leg.glasses===undefined){
+  if(accId==='glasses')out.glasses='Очки в тонкой оправе';
+  else if(accId==='sun')out.glasses='Солнцезащитные очки';
+  else if(accId==='earrings')out.earrings='Гвоздики';
+  else if(accId==='necklace')out.necklace='Кулон';
+  else if(accId==='hat')out.hat='Шляпа'}
+ const eyesHex=charColor(src.eyes!==undefined?src.eyes:leg.eyes,CHAR_PALETTES.eyes,'');
+ if(eyesHex&&src.eyesColor===undefined){
+  const byHex={'#4a2c17':'Карие','#2e6b34':'Зелёные','#2f6fb2':'Голубые','#6b7a86':'Серые','#b07a1e':'Янтарные','#6a3fa0':'Карие','#1a1a1a':'Тёмно-карие','#2aa198':'Зелёные'};
+  out.eyesColor=byHex[eyesHex]||out.eyesColor}
+ out.eyes=eyesHex||CHAR_EYES_HEX[out.eyesColor]||d.eyes;
+ out.accessory=accId&&accId!=='none'&&(accId==='flower'||accId==='bow')?accId:charAccessoryOf(out);
+ out.scene=CHAR_SCENES.includes(src.scene)?src.scene:CHAR_SCENES.includes(leg.scene)?leg.scene:d.scene;
+ ['figure','aura','groom','shine'].forEach(k=>{
+  const n=Number(src[k]!==undefined?src[k]:leg[k]);
+  out[k]=Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):d[k]});
+ out.skin=charColor(src.skin!==undefined?src.skin:leg.skin,CHAR_PALETTES.skin,d.skin);
+ out.hairColor=charColor(src.hairColor!==undefined?src.hairColor:leg.hairColor,CHAR_PALETTES.hairColor,d.hairColor);
+ out.outfit=charColor(src.outfit!==undefined?src.outfit:leg.outfit,CHAR_PALETTES.outfit,d.outfit);
+ out.accent=charColor(src.accent,CHAR_PALETTES.accent,d.accent);
+ const at=Number(src.updatedAt);
+ out.updatedAt=Number.isFinite(at)&&at>0?Math.min(at,9e15):0;
+ return out}
+/* Профиль: appearance — источник правды, плоские поля — зеркала. Если старый
+   клиент правил плоские поля позже appearance (mergedAt новее), зеркала
+   побеждают для своих полей, расширенные поля не теряются. */
+function normalizeProfileAppearance(p){
+ if(!p||typeof p!=='object'||Array.isArray(p))return p;
+ const raw=(p.appearance&&typeof p.appearance==='object'&&!Array.isArray(p.appearance))?p.appearance:null;
+ let app=normalizeAppearance(raw,p);
+ if(!raw)app.updatedAt=Number(p.mergedAt)||Number(p.updatedAt)||0; // legacy: образ из плоских полей того же времени
+ const flatNewer=raw&&(Number(p.mergedAt)||0)>(app.updatedAt||0)+1000; // старый клиент правил позже, не тот же save
+ if(flatNewer){
+  const flat=normalizeAppearance(null,p);
+  ['gender','body','style','hairStyle','skin','hairColor','outfit','eyes','accessory','facialHair','tattoo','scene','figure','aura','groom','shine'].forEach(k=>{app[k]=flat[k]});
+  app.updatedAt=Number(p.mergedAt)||app.updatedAt}
+ p.appearance=app;
+ p.appearanceUpdatedAt=app.updatedAt||Number(p.appearanceUpdatedAt)||0;
+ p.gender=app.gender;p.body=app.body;p.hair=app.hairStyle;p.style=app.style;
+ p.skin=app.skin;p.hairColor=app.hairColor;p.outfit=app.outfit;
+ p.eyes=app.eyes;p.accessory=app.accessory;
+ p.facialHair=CHAR_FACIALHAIR_ID[app.facialHair]||'none';
+ p.tattoo=CHAR_TATTOO_ID[app.tattoo]||'none';
+ p.scene=app.scene;p.figure=app.figure;p.aura=app.aura;p.groom=app.groom;p.shine=app.shine;
+ return p}
+/* Merge двух устройств: новее appearance побеждает целиком; при равных
+   штампах локальный образ дополняется недостающим из второго, не наоборот. */
+function mergeAppearance(localProfile,remoteProfile){
+ const lp=(localProfile&&typeof localProfile==='object')?localProfile:null;
+ const rp=(remoteProfile&&typeof remoteProfile==='object')?remoteProfile:null;
+ if(!lp&&!rp)return defaultAppearance('Мужчина');
+ if(!lp)return normalizeAppearance(rp.appearance,rp);
+ if(!rp)return normalizeAppearance(lp.appearance,lp);
+ const la=normalizeAppearance(lp.appearance,lp),ra=normalizeAppearance(rp.appearance,rp);
+ const lt=Math.max(la.updatedAt||0,Number(lp.appearanceUpdatedAt)||0);
+ const rt=Math.max(ra.updatedAt||0,Number(rp.appearanceUpdatedAt)||0);
+ if(rt>lt)return ra;
+ if(lt>rt)return la;
+ const d=defaultAppearance(la.gender);const out={...la};
+ Object.keys(out).forEach(k=>{if((out[k]===d[k]||out[k]==='Нет')&&ra[k]!==d[k]&&ra[k]!=='Нет')out[k]=ra[k]});
+ out.updatedAt=Math.max(lt,rt);
+ return normalizeAppearance(out,lp)}
+function appearanceSummary(app){
+ const a=normalizeAppearance(app,app);
+ const bits=[a.faceShape.toLowerCase()+' лицо',a.eyesColor.toLowerCase()+' глаза',a.hairStyle.toLowerCase()+' волосы',
+  a.style.toLowerCase()+' стиль',a.outfitType.toLowerCase()];
+ ['glasses','earrings','necklace','watch','hat','tattoo','piercing'].forEach(k=>{if(a[k]!=='Нет')bits.push(a[k].toLowerCase())});
+ if(a.facialHair!=='Нет')bits.push(a.facialHair.toLowerCase());
+ if(a.freckles!=='Нет')bits.push('веснушки');
+ return bits.join(' · ')}
+/* Короткая сводка аксессуаров для существующей колонки profiles.accessory (<=60). */
+function accessorySummary(app){
+ const a=normalizeAppearance(app,app);
+ const short={glasses:'очки',earrings:'серьги',necklace:'цепочка',watch:'часы',hat:'головной убор',tattoo:'тату',piercing:'пирсинг'};
+ const bits=Object.keys(short).filter(k=>a[k]!=='Нет').map(k=>short[k]);
+ return bits.join('; ').slice(0,60)}
+/* Случайный генератор: реалистичные веса (яркие цвета/тату/пирсинг редки),
+   seed даёт детерминированный образ — NPC и тесты стабильны. */
+function charSeedHash(seed){
+ const s=String(seed===undefined||seed===null?'velvet':seed);let h=2166136261;
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return h>>>0}
+function charRng(seed){
+ let a=charSeedHash(seed);
+ return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+  return ((t^t>>>14)>>>0)/4294967296}}
+function charWeighted(rng,pairs){
+ let total=0;pairs.forEach(p=>{total+=p[1]});
+ let x=rng()*total;
+ for(const p of pairs){x-=p[1];if(x<0)return p[0]}
+ return pairs[pairs.length-1][0]}
+function randomAppearance(seed,gender){
+ const rng=typeof seed==='function'?seed:charRng(seed);
+ const g=charPick(gender,CHAR_OPTIONS.gender,rng()<0.5?'Женщина':'Мужчина',CHAR_ALIASES.gender);
+ const female=g==='Женщина';
+ const pick=arr=>arr[Math.floor(rng()*arr.length)];
+ const app=defaultAppearance(g);
+ app.faceShape=pick(CHAR_OPTIONS.faceShape);
+ app.skin=charWeighted(rng,CHAR_PALETTES.skin.map((c,i)=>[c,[2,3,4,6,6,5,5,4,3,3,2,1][i]||2]));
+ app.skinUndertone=pick(CHAR_OPTIONS.skinUndertone);
+ app.freckles=charWeighted(rng,[['Нет',70],['Лёгкие',22],['Заметные',8]]);
+ app.eyesColor=charWeighted(rng,[['Карие',38],['Тёмно-карие',22],['Зелёные',12],['Голубые',14],['Серые',8],['Янтарные',4],['Чёрные',2]]);
+ app.eyesShape=pick(CHAR_OPTIONS.eyesShape);
+ app.brows=pick(CHAR_OPTIONS.brows);app.nose=pick(CHAR_OPTIONS.nose);app.lips=pick(CHAR_OPTIONS.lips);
+ app.hairStyle=charWeighted(rng,female
+  ?[['Длинные',22],['Каре',16],['Боб',10],['Кудри',12],['Волны',12],['Каскад',8],['Хвост',6],['Пучок',4],['С чёлкой',5],['Пикси',3],['Косы',1],['Афро',1]]
+  :[['Короткие',30],['Полубокс',16],['Андеркат',10],['Кудри',10],['Волны',8],['Каре',4],['Длинные',5],['Хвост',2],['Дреды',1],['Ирокез',2],['Лысый',8],['Афро',2],['С чёлкой',2]]);
+ app.hairTexture=app.hairStyle==='Кудри'||app.hairStyle==='Афро'?'Кудрявые'
+  :app.hairStyle==='Волны'?'Волнистые':pick(CHAR_OPTIONS.hairTexture);
+ app.hairColor=charWeighted(rng,CHAR_PALETTES.hairColor.map((c,i)=>[c,[18,14,16,12,10,6,5,5,4,3,2,2,1,1,1,1,1][i]||1]));
+ app.facialHair=female?charWeighted(rng,[['Нет',97],['Щетина',3]])
+  :charWeighted(rng,[['Нет',42],['Щетина',24],['Борода',18],['Усы',5],['Борода и усы',8],['Козлиная бородка',3]]);
+ app.makeup=female?charWeighted(rng,[['Нет',24],['Натуральный нюд',30],['Лёгкий',28],['Вечерний',13],['Яркий',5]])
+  :charWeighted(rng,[['Нет',92],['Натуральный нюд',5],['Лёгкий',3]]);
+ app.body=charWeighted(rng,[['Стройное',24],['Обычное',30],['Спортивное',20],['Атлетичное',8],['Мускулистое',4],['Мягкое',7],['Плотное',5],['Худощавое',2]]);
+ app.posture=pick(CHAR_OPTIONS.posture);
+ app.style=charWeighted(rng,[['Элегантный',20],['Кэжуал',30],['Спортивный',12],['Вечерний',10],['Уличный',10],['Классика',8],['Деловой',5],['Бохо',2],['Минимализм',2],['Рок',1]]);
+ app.outfitType=female?charWeighted(rng,[['Платье',24],['Вечерний образ',16],['Джинсы и топ',20],['Юбка и топ',12],['Худи и джинсы',10],['Рубашка и брюки',8],['Деловой костюм',5],['Спортивный комплект',4],['Кожаная куртка и джинсы',1]])
+  :charWeighted(rng,[['Рубашка и брюки',24],['Худи и джинсы',22],['Деловой костюм',16],['Вечерний образ',12],['Спортивный комплект',10],['Кожаная куртка и джинсы',8],['Джинсы и топ',8]]);
+ app.outfit=pick(CHAR_PALETTES.outfit);app.accent=pick(CHAR_PALETTES.accent);
+ app.shoes=female?charWeighted(rng,[['Туфли',26],['Кроссовки',30],['Каблуки',16],['Ботинки',12],['Сандалии',8],['Лоферы',8]])
+  :charWeighted(rng,[['Кроссовки',38],['Туфли',22],['Ботинки',18],['Лоферы',12],['Сандалии',10]]);
+ app.glasses=charWeighted(rng,[['Нет',68],['Очки в тонкой оправе',14],['Очки в толстой оправе',8],['Круглые очки',5],['Солнцезащитные очки',5]]);
+ app.earrings=female?charWeighted(rng,[['Нет',34],['Гвоздики',28],['Кольца',22],['Висячие серьги',16]])
+  :charWeighted(rng,[['Нет',84],['Гвоздики',10],['Кольца',6]]);
+ app.necklace=charWeighted(rng,[['Нет',58],['Тонкая цепочка',20],['Кулон',12],['Жемчуг',5],['Чокер',5]]);
+ app.watch=charWeighted(rng,[['Нет',44],['Классические часы',26],['Смарт-часы',20],['Браслет',10]]);
+ app.hat=charWeighted(rng,[['Нет',78],['Кепка',10],['Шляпа',4],['Панама',3],['Берет',3],['Бандана',2]]);
+ app.tattoo=charWeighted(rng,[['Нет',72],['Маленькая татуировка',14],['Татуировка на руке',8],['Рукав',4],['Татуировка на шее',2]]);
+ app.piercing=charWeighted(rng,[['Нет',82],['Пирсинг уха',10],['Пирсинг носа',5],['Пирсинг брови',2],['Пирсинг губы',1]]);
+ app.feature=charWeighted(rng,[['Нет',62],['Родинка',16],['Ямочки на щеках',14],['Шрам',6],['Гетерохромия',2]]);
+ app.smile=pick(CHAR_OPTIONS.smile);app.voice=pick(CHAR_OPTIONS.voice);
+ app.scent=charWeighted(rng,[['Нет',30],['Цитрус',16],['Ваниль',14],['Древесный',14],['Цветочный',14],['Морской',12]]);
+ app.eyes=CHAR_EYES_HEX[app.eyesColor]||'#4a2c17';
+ app.accessory=charAccessoryOf(app);
+ app.scene=pick(CHAR_SCENES);
+ app.figure=25+Math.floor(rng()*55);app.aura=25+Math.floor(rng()*65);
+ app.groom=app.makeup==='Нет'?10+Math.floor(rng()*30):40+Math.floor(rng()*50);
+ app.shine=15+Math.floor(rng()*80);
+ app.updatedAt=0;
+ return normalizeAppearance(app,null)}
+function randomCharacter(seed,gender){
+ const rng=typeof seed==='function'?seed:charRng(seed);
+ const appearance=randomAppearance(rng,gender);
+ const female=appearance.gender==='Женщина';
+ const height=Math.round((female?152:162)+rng()*(female?32:38));
+ return {appearance,height:Math.max(140,Math.min(220,height))}}
+/* NPC тоже получают полный образ: плоские поля NPC сохраняются, расширенные
+   детерминированно дополняются по id — жители не беднее игроков. */
+const npcAppearanceCache=new Map();
+function npcAppearance(n){
+ if(!n||typeof n!=='object')return defaultAppearance('Мужчина');
+ const key=String(n.id||n.name||'npc');
+ if(npcAppearanceCache.has(key))return npcAppearanceCache.get(key);
+ const gen=randomAppearance('velvet-npc-'+key,n.gender);
+ const app=normalizeAppearance({...gen,...(n.appearance||{})},n);
+ if(!n.appearance){const flat=normalizeAppearance(null,n);
+  ['gender','body','style','hairStyle','skin','hairColor','outfit'].forEach(k=>{app[k]=flat[k]});
+  app.accessory=charAccessoryOf(app)} // канон NPC не перерисовываем генератором
+ npcAppearanceCache.set(key,app);
+ return app}
+/* Совместимость по образу: маленький честный бонус (макс +6), не лукизм —
+   решает история и интересы, образ только добавляет искру стиля. */
+function appearanceCompatBonus(profile,npc){
+ if(!profile||!npc)return 0;
+ const a=normalizeAppearance(profile.appearance,profile);
+ const b=npcAppearance(npc);
+ let bonus=0;
+ if(a.style===b.style)bonus+=2;
+ else if((a.style==='Элегантный'&&b.style==='Вечерний')||(a.style==='Вечерний'&&b.style==='Элегантный')
+  ||(a.style==='Кэжуал'&&b.style==='Уличный')||(a.style==='Уличный'&&b.style==='Кэжуал'))bonus+=1;
+ if(a.outfitType===b.outfitType)bonus+=1;
+ if(a.glasses!=='Нет'&&b.glasses!=='Нет')bonus+=1;
+ if(a.tattoo!=='Нет'&&b.tattoo!=='Нет')bonus+=1;
+ if(a.scent!=='Нет'&&a.scent===b.scent)bonus+=1;
+ return Math.min(6,bonus)}
+// CHARACTER-MODEL-END
+/* --- Расширенная кастомизация: селекты лица/образа в «Внешность и стиль» ---
+   Цвета, аксессуар, борода, тату, сцена и слайдеры уже даёт визуальный
+   редактор (look) — здесь только недостающие поля модели, без дублей. */
+const CHAR_FORM_FIELDS=['faceShape','skinUndertone','freckles','eyesColor','eyesShape','brows','nose','lips',
+ 'hairTexture','makeup','posture','outfitType','shoes','watch','piercing','feature','smile','voice','scent'];
+function buildAppearanceForm(){
+ const hairEl=document.getElementById('hair');if(!hairEl||document.getElementById('appearanceBox'))return;
+ // Существующие селекты расширяем теми же каталогами, что и модель.
+ [['body',CHAR_OPTIONS.body],['hair',CHAR_OPTIONS.hairStyle],['style',CHAR_OPTIONS.style]].forEach(([id,opts])=>{
+  const sel=document.getElementById(id);if(!sel)return;
+  const have=new Set([...sel.options].map(o=>o.value));
+  opts.forEach(v=>{if(!have.has(v)){const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)}})});
+ const box=document.createElement('div');box.id='appearanceBox';
+ box.innerHTML='<div class="row rowLong">'
+  +CHAR_FORM_FIELDS.map(f=>'<div><label for="char-'+f+'">'+CHAR_LABELS[f]+'</label><select id="char-'+f+'" data-char-field="'+f+'">'
+    +CHAR_OPTIONS[f].map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></div>').join('')
+  +'<div><label for="char-accent">'+CHAR_LABELS.accent+'</label><select id="char-accent" data-char-field="accent">'
+  +CHAR_PALETTES.accent.map(c=>'<option value="'+c+'">'+esc(CHAR_COLOR_NAMES.accent[c]||c)+'</option>').join('')+'</select></div>'
+  +'</div><p><small id="appearanceSummary"></small></p>';
+ const details=hairEl.closest('details')||hairEl.parentElement;
+ if(details)details.appendChild(box);
+ box.addEventListener('change',()=>{
+  const app=readAppearanceForm();
+  if(look.eyes!==app.eyes){look.eyes=app.eyes;syncLookUI()}
+  renderMyModel()});
+ // Кнопки визуального редактора дополняем расширенными полями модели:
+ // случайный образ — реалистичный генератор, сброс — дефолт по полу.
+ document.querySelectorAll('button[onclick="randomLook()"]').forEach(b=>b.addEventListener('click',()=>{
+  setTimeout(()=>{const rc=randomCharacter('velvet-'+Date.now()+'-'+Math.random(),val('gender'));
+   const cur=readAppearanceForm();
+   applyAppearanceToForm({...rc.appearance,gender:cur.gender,body:cur.body,hairStyle:cur.hairStyle,
+    style:cur.style,skin:cur.skin,hairColor:cur.hairColor,outfit:cur.outfit,eyes:cur.eyes,
+    accessory:cur.accessory,facialHair:cur.facialHair,tattoo:cur.tattoo,scene:cur.scene,
+    figure:cur.figure,aura:cur.aura,groom:cur.groom,shine:cur.shine});
+   renderMyModel();scheduleCharDraft()},0)}));
+ document.querySelectorAll('button[onclick="resetLook()"]').forEach(b=>b.addEventListener('click',()=>{
+  setTimeout(()=>{applyAppearanceToForm(defaultAppearance(val('gender')));renderMyModel();scheduleCharDraft()},0)}));
+ applyAppearanceToForm(normalizeAppearance(null,{gender:val('gender'),body:val('body'),hair:val('hair'),
+  style:val('style'),skin:look.skin,hairColor:look.hairColor,outfit:look.outfit,eyes:look.eyes,
+  accessory:look.accessory,facialHair:look.facialHair,tattoo:look.tattoo,scene:look.scene,
+  figure:look.figure,aura:look.aura,groom:look.groom,shine:look.shine}))}
+function readAppearanceForm(){
+ const raw={gender:val('gender'),body:val('body'),hairStyle:val('hair'),style:val('style'),
+  skin:look.skin,hairColor:look.hairColor,outfit:look.outfit,eyes:look.eyes,
+  accessory:look.accessory,facialHair:look.facialHair,tattoo:look.tattoo,scene:look.scene,
+  figure:look.figure,aura:look.aura,groom:look.groom,shine:look.shine};
+ CHAR_FORM_FIELDS.forEach(f=>{const e=document.getElementById('char-'+f);if(e)raw[f]=e.value});
+ const acc=document.getElementById('char-accent');if(acc)raw.accent=acc.value;
+ return normalizeAppearance(raw,null)}
+function applyAppearanceToForm(app){
+ const a=normalizeAppearance(app,app);
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v};
+ set('gender',a.gender);set('body',a.body);set('hair',a.hairStyle);set('style',a.style);
+ CHAR_FORM_FIELDS.forEach(f=>set('char-'+f,a[f]));
+ set('char-accent',a.accent);
+ look={...look,skin:a.skin,hairColor:a.hairColor,outfit:a.outfit,eyes:a.eyes,accessory:a.accessory,
+  facialHair:CHAR_FACIALHAIR_ID[a.facialHair]||'none',tattoo:CHAR_TATTOO_ID[a.tattoo]||'none',
+  scene:a.scene,figure:a.figure,aura:a.aura,groom:a.groom,shine:a.shine};
+ if(typeof syncLookUI==='function')syncLookUI();
+ const sum=document.getElementById('appearanceSummary');
+ if(sum)sum.textContent='✦ '+appearanceSummary(a);
+ return a}
+function syncAppearanceSummary(o){
+ const sum=document.getElementById('appearanceSummary');
+ if(sum&&o&&o.appearance)sum.textContent='✦ '+appearanceSummary(o.appearance);
+ const ec=document.getElementById('char-eyesColor');
+ if(ec&&o&&o.appearance&&ec.value!==o.appearance.eyesColor)ec.value=o.appearance.eyesColor}
+buildAppearanceForm();
+
+{const box=document.getElementById('createBox');
+ if(box){box.addEventListener('input',scheduleCharDraft);box.addEventListener('change',scheduleCharDraft)}}
 // Сессия из localStorage — недоверенный ввод: битая форма (user строкой,
 // expires_at строкой/в далёком будущем, токен числом) раньше давала
 // stateKey 'velvet-state-undefined' и вечно «живую» сессию без refresh.
@@ -1831,7 +2508,10 @@ function sanitizeAuthSession(a){
   for(const ch of b64){if(ch==='=')break;const idx=alpha.indexOf(ch);if(idx<0)return 0;
    val=(val<<6)|idx;bits+=6;
    if(bits>=8){bits-=8;out+=String.fromCharCode((val>>bits)&255)}}
-  const payload=JSON.parse(out);
+  // JWT payload — UTF-8: байты как latin1-символы ломали JSON.parse на
+  // не-ASCII клеймах (имя/email в metadata) и валидная сессия умирала.
+  let text=out;try{text=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(out,ch=>ch.charCodeAt(0)))}catch(e){}
+  const payload=JSON.parse(text);
   return payload&&Number.isFinite(+payload.exp)&&+payload.exp>0?+payload.exp*1000:0}catch(e){return 0}})();
  if(!jwtExpMs)return null;
  const out={access_token:a.access_token};
@@ -1858,17 +2538,18 @@ const SYNC_MAX_BYTES=450000;
 function trimStateCopy(src,maxBytes){
  // Копия для sync: локальный state не теряем, на сервер уходит <=450КБ.
  const copy=JSON.parse(JSON.stringify(src||{}));
- const bodyOf=()=>JSON.stringify(copy);
+ // Размер считаем один раз на стадию: раньше bodyOf()+utf8Bytes по
+ // 450КБ телу звались до 9 раз на один oversized sync.
+ let bytes=utf8Bytes(JSON.stringify(copy));
+ const over=()=>bytes>maxBytes;
  for(const n of [100,50,20,10,5,0]){
-  if(utf8Bytes(bodyOf())<=maxBytes)break;
+  if(!over())break;
   Object.values(copy.rel||{}).forEach(r=>{if(r&&Array.isArray(r.chat))r.chat=n?r.chat.slice(-n):[]});
-  if(copy.rp&&Array.isArray(copy.rp.pulse))copy.rp.pulse=copy.rp.pulse.slice(-6)}
- if(utf8Bytes(bodyOf())>maxBytes&&Array.isArray(copy.transactions))
-  copy.transactions=copy.transactions.slice(-100);
- if(utf8Bytes(bodyOf())>maxBytes&&Array.isArray(copy.meetings))
-  copy.meetings=copy.meetings.slice(-30);
- if(utf8Bytes(bodyOf())>maxBytes&&Array.isArray(copy.claimIds))
-  copy.claimIds=copy.claimIds.slice(-200);
+  if(copy.rp&&Array.isArray(copy.rp.pulse))copy.rp.pulse=copy.rp.pulse.slice(-6);
+  bytes=utf8Bytes(JSON.stringify(copy))}
+ if(over()&&Array.isArray(copy.transactions)){copy.transactions=copy.transactions.slice(-100);bytes=utf8Bytes(JSON.stringify(copy))}
+ if(over()&&Array.isArray(copy.meetings)){copy.meetings=copy.meetings.slice(-30);bytes=utf8Bytes(JSON.stringify(copy))}
+ if(over()&&Array.isArray(copy.claimIds))copy.claimIds=copy.claimIds.slice(-200);
  return copy}
 function save(){try{migrate()}catch(e){}state.updatedAt=Date.now();
  const trim=n=>{Object.values(state.rel||{}).forEach(r=>{if(r&&Array.isArray(r.chat)&&r.chat.length>n)r.chat=r.chat.slice(-n)});if(state.rp&&Array.isArray(state.rp.pulse))state.rp.pulse=state.rp.pulse.slice(-12)};
@@ -1876,9 +2557,10 @@ function save(){try{migrate()}catch(e){}state.updatedAt=Date.now();
  let body=JSON.stringify(state);
  // Размер считаем в байтах UTF-8 (кириллица — 2 байта/символ, length
  // врал вдвое): локальная копия и sync укладываются в 450КБ.
- if(utf8Bytes(body)>SYNC_MAX_BYTES){trim(50);body=JSON.stringify(state)}
- if(utf8Bytes(body)>SYNC_MAX_BYTES){trim(10);body=JSON.stringify(state)}
- if(utf8Bytes(body)>SYNC_MAX_BYTES){trim(0);body=JSON.stringify(state)}
+ const overCap=b=>b.length*3>SYNC_MAX_BYTES&&utf8Bytes(b)>SYNC_MAX_BYTES; // <=150К символов заведомо <=450КБ: скан не нужен
+ if(overCap(body)){trim(50);body=JSON.stringify(state)}
+ if(overCap(body)){trim(10);body=JSON.stringify(state)}
+ if(overCap(body)){trim(0);body=JSON.stringify(state)}
  if(!safeSet(stateKey(),body)){trim(50); // quota: ужимаем чат и пробуем ещё раз
   if(!safeSet(stateKey(),JSON.stringify(state))){trim(10);safeSet(stateKey(),JSON.stringify(state))}}
  try{renderRP()}catch(e){}
@@ -1894,7 +2576,11 @@ let syncBusy=false,syncAgain=false,lastSyncSig='',lastSyncUser='',syncFails=0,sy
 // Сигнатура тела без timestamp-полей: save() меняет updatedAt на каждый тап,
 // и без дедупа активная игра слала полный state POST каждые ~1.2с, даже если
 // по сути ничего не изменилось (повторный рендер, тик, тот же тап).
-function syncSigOf(body){return body.replace(/"updatedAt":\d+/,'"updatedAt":0').replace(/"updated_at":"[^"]+"/,'"updated_at":""')}
+function syncSigOf(body){const b=body.replace(/"updatedAt":\d+/,'"updatedAt":0').replace(/"updated_at":"[^"]+"/,'"updated_at":""');
+ // Сигнатура — два 32-битных хэша+длина, а не копия тела до 450КБ в памяти
+ // на всю сессию (lastSyncSig/lastProfileSig).
+ let h1=2166136261,h2=5381;for(let i=0;i<b.length;i++){const c=b.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=(Math.imul(h2,33)^c)|0}
+ return b.length+':'+(h1>>>0).toString(36)+':'+(h2>>>0).toString(36)}
 function sync(){if(syncBusy){syncAgain=true;return syncPromise}syncPromise=syncOnce();return syncPromise}
 async function syncOnce(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;const u=authUser();if(!u)return;
  // Стартовая save() планирует sync ещё до bindAccount: чужой/гостевой
@@ -1940,9 +2626,9 @@ function flushSync(){if(syncTimer){clearTimeout(syncTimer);syncTimer=0}syncDeadl
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSync()});
 window.addEventListener('pagehide',flushSync);
 window.addEventListener('online',()=>{syncFails=0;flushSync()});
-let lastProfileSig='',lastProfileUser='',profileSyncBusy=false;
-async function syncProfileRow(u){if(profileSyncBusy)return;profileSyncBusy=true;
- try{const p=state.profile;if(!p||p.ownerId!==u.id)return;const row={user_id:u.id,device_id:'user:'+u.id,name:p.name||'Гость',gender:p.gender,age:p.age,height:p.height,body:p.body,skin:p.skin,hair_style:p.hair,hair_color:p.hairColor,outfit_color:p.outfit,style:p.style,profession:p.profession,city:p.city,district:p.district,languages:p.languages||[],lifestyle:p.lifestyle||[],sport:p.sport||[],traits:p.traits||[],interests:p.interests||[],pets:p.pets,goal:p.goal,about:p.about,coins:state.coins,updated_at:new Date().toISOString()};
+let lastProfileSig='',lastProfileUser='',profileSyncBusy=false,profileSyncAgain=false,profileSyncRetryTimer=0,profileSyncFails=0;
+async function syncProfileRow(u){if(profileSyncBusy){profileSyncAgain=true;return}profileSyncBusy=true;let failed=false;
+ try{const p=state.profile;if(!p||p.ownerId!==u.id)return;const row={user_id:u.id,device_id:'user:'+u.id,name:p.name||'Гость',gender:p.gender,age:p.age,height:p.height,body:p.body,skin:p.skin,hair_style:p.hair,hair_color:p.hairColor,outfit_color:p.outfit,style:p.style,profession:p.profession,city:p.city,district:p.district,languages:p.languages||[],lifestyle:p.lifestyle||[],sport:p.sport||[],traits:p.traits||[],interests:p.interests||[],pets:p.pets,goal:p.goal,about:p.about,accessory:(typeof accessorySummary==='function'?accessorySummary(p.appearance||p):''),coins:state.coins,updated_at:new Date().toISOString()};
  // Профиль меняется редко, а upsert шёл после каждого sync: дедуп по
  // сигнатуре без updated_at, запоминаем только после успешного ответа.
  const body=JSON.stringify(row),sig=syncSigOf(body);
@@ -1952,7 +2638,11 @@ async function syncProfileRow(u){if(profileSyncBusy)return;profileSyncBusy=true;
  // иначе строка профиля молча отставала от app_state до следующего входа.
  if(r&&r.status===401&&await refreshSession())
   r=await fetchTimeout(window.SUPABASE_URL+'/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body});
- if(r&&r.ok){lastProfileSig=sig;lastProfileUser=u.id}}catch(e){}finally{profileSyncBusy=false}}
+ if(r&&r.ok){lastProfileSig=sig;lastProfileUser=u.id;profileSyncFails=0}else failed=true}catch(e){failed=true}finally{profileSyncBusy=false;
+  if(profileSyncAgain){profileSyncAgain=false;syncProfileRow(u)}
+  else if(failed&&++profileSyncFails<=3&&authUser()&&authUser().id===u.id&&!profileSyncRetryTimer){
+   // Строка профиля не отстаёт молча: повтор через 30с тем же путём.
+   profileSyncRetryTimer=setTimeout(()=>{profileSyncRetryTimer=0;syncProfileRow(u)},30000)}}}
 
 function mergeStates(local,remote){
  // Spread враждебного снимка создаёт собственный __proto__/constructor:
@@ -1962,7 +2652,16 @@ function mergeStates(local,remote){
  const out=JSON.parse(JSON.stringify(remote||{}));const loc=JSON.parse(JSON.stringify(local||{}));
  const mergedLedger=mergeLedger(out,loc);out.transactions=mergedLedger.transactions;out.coins=mergedLedger.coins;out.claimIds=mergedLedger.claimIds;
  out.updatedAt=Math.max(Number(out.updatedAt)||0,Number(loc.updatedAt)||0);
- out.profile=(loc.profile&&loc.profile.name&&loc.profile.name!=='Гость')?{...(out.profile||{}),...loc.profile}:(out.profile||loc.profile||null);
+ // Профиль: новее по updatedAt побеждает целиком (правка внешности на
+ // другом устройстве не затирается старым локальным снимком); legacy без
+ // updatedAt — прежнее поведение, локальный поверх серверного.
+ out.profile=(()=>{const rp=out.profile,lp=loc.profile;
+  if(rp&&lp&&rp.name&&lp.name&&rp.name!=='Гость'&&lp.name!=='Гость'
+     &&(Number(rp.updatedAt)||0)>(Number(lp.updatedAt)||0))return{...lp,...rp};
+  return (lp&&lp.name&&lp.name!=='Гость')?{...(rp||{}),...lp}:(rp||lp||null)})();
+ if(out.profile&&typeof mergeAppearance==='function'){
+  out.profile.appearance=mergeAppearance(loc.profile,out.profile);
+  if(typeof normalizeProfileAppearance==='function')normalizeProfileAppearance(out.profile)}
  out.inventory=[...new Set([...(Array.isArray(out.inventory)?out.inventory:[]),...(Array.isArray(loc.inventory)?loc.inventory:[])])];
  // Сумка расходуемая: журнал куплено/подарено сливается по максимуму с обеих
  // сторон (legacy-снимок без журнала: куплено = его остаток). «Более свежий
@@ -2078,15 +2777,22 @@ function mergeStates(local,remote){
 let loadRemotePromise=null,loadRemoteUser='';
 function loadRemote(){const u=authUser();
  if(loadRemotePromise&&u&&loadRemoteUser===u.id)return loadRemotePromise;
- loadRemoteUser=u?u.id:'';loadRemotePromise=loadRemoteOnce().finally(()=>{loadRemotePromise=null});
- return loadRemotePromise}
+ loadRemoteUser=u?u.id:'';
+ // finally только свой promise: смена аккаунта во время запроса раньше
+ // стирала dedup нового аккаунта и плодила параллельный loadRemote.
+ const p=loadRemoteOnce().finally(()=>{if(loadRemotePromise===p)loadRemotePromise=null});
+ loadRemotePromise=p;return loadRemotePromise}
 async function loadRemoteOnce(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;
  // Без гостевого режима и без anon-доступа к app_state: гостевую строку
  // не читаем (и не подмешиваем в аккаунт при истёкшей сессии).
  const u=authUser();if(!u)return;const key='user:'+u.id;
- try{let r=await fetchTimeout(window.SUPABASE_URL+'/rest/v1/app_state?device_id=eq.'+encodeURIComponent(key)+'&select=state',{headers:authHeaders()});
-  if(r.status===401&&await refreshSession())
-   r=await fetchTimeout(window.SUPABASE_URL+'/rest/v1/app_state?device_id=eq.'+encodeURIComponent(key)+'&select=state',{headers:authHeaders()});
+ // Дедлайн покрывает и тело: fetchTimeout снимал таймер после заголовков,
+ // зависший r.json() вешал loadRemotePromise (и bindAccount) навсегда.
+ const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+ const to=ctl?setTimeout(()=>ctl.abort(),10000):null;
+ try{const get=()=>fetch(window.SUPABASE_URL+'/rest/v1/app_state?device_id=eq.'+encodeURIComponent(key)+'&select=state',{headers:authHeaders(),signal:ctl?ctl.signal:undefined});
+  let r=await get();
+  if(r.status===401&&await refreshSession())r=await get();
   if(!r.ok)return;
   if(+(r.headers&&r.headers.get('content-length'))>2000000)return; // state >2МБ не наш: не парсим в память телефона
   const j=await r.json();if(!Array.isArray(j))return;
@@ -2099,8 +2805,8 @@ async function loadRemoteOnce(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_K
    if(u&&state.profile&&state.profile.ownerId&&state.profile.ownerId!==u.id){state=remote}
    else state=mergeStates(state,remote);
    if(u&&state.profile&&!state.profile.ownerId)state.profile.ownerId=u.id;
-   migrate();save();fillFormFromProfile();renderAuth();if(state.profile)showCity()}}catch(e){}}
-document.querySelectorAll('[data-multi]').forEach(box=>{const key=box.dataset.multi,max=+box.dataset.max||99;OPTIONS[key].forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=v;b.onclick=()=>{if(!b.classList.contains('on')&&box.querySelectorAll('.on').length>=max)return;b.classList.toggle('on')};box.appendChild(b)})});
+   migrate();save();fillFormFromProfile();renderAuth();if(state.profile)showCity()}}catch(e){}finally{if(to)clearTimeout(to)}}
+document.querySelectorAll('[data-multi]').forEach(box=>{const key=box.dataset.multi,max=+box.dataset.max||99;OPTIONS[key].forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=v;b.onclick=()=>{if(!b.classList.contains('on')&&box.querySelectorAll('.on').length>=max)return;b.classList.toggle('on');scheduleCharDraft()};box.appendChild(b)})});
 function picked(k){return[...document.querySelectorAll('[data-multi="'+k+'"] .on')].map(x=>x.textContent)}
 function val(id){return document.getElementById(id).value.trim()}
 
@@ -2118,9 +2824,13 @@ function enterCity(){migrate();const u=authUser();if(!u){charError('Сначал
  for(const [k,v] of Object.entries({...fields,joined:Object.values(fields).join(' ')})){if(v&&looksLikeContact(v)){charError('Charter of the Veil: в поле анкеты нельзя указывать телефон, адрес, соцсети или @ник. Контакты открываются только после совместной истории и взаимного согласия.');showSection('character');return false}
   if(v&&intimateLevel(v)==='explicit'){charError('Границы VELVET: в имени и био — только элегантность и тонкие намёки. Грубое или явное в анкете запрещено и не сохраняется.');showSection('character');return false}}
  const guestBefore=state.profile;const kept={trophies:(state.rp.trophies||[]).length,level:state.rp.level,xp:state.rp.xp,coins:state.coins};
- state.profile={...(guestBefore||{}),name,gender:val('gender'),age:Math.round(age),height:clampInt(val('height'),140,220,178),body:val('body'),hair:val('hair'),style:val('style'),profession:fields.profession,city:fields.city,district:fields.district,languages:picked('languages'),lifestyle:picked('lifestyle'),traits:picked('traits'),interests:picked('interests'),sport:picked('sport'),taste:picked('taste'),pets:val('pets'),goal:val('goal'),about:fields.about,...look,guestMerged:!!guestBefore,mergedAt:Date.now(),ownerId:u.id,characterId:(guestBefore&&guestBefore.characterId)||crypto.randomUUID(),createdAt:(guestBefore&&guestBefore.createdAt)||Date.now()};
+ // Селекты/чипы/цвета — только whitelist: подменённый DOM или снимок не
+ // записывает в профиль и на сервер произвольные строки (XSS/контакты).
+ const pickValid=(k,max)=>picked(k).filter(v=>OPTIONS[k].includes(v)).slice(0,max);
+ const lk=currentLook();const appNow=Date.now();const app=(typeof readAppearanceForm==='function'&&document.getElementById('char-faceShape'))?{...readAppearanceForm(),updatedAt:appNow}:null;
+ state.profile={name,gender:lk.gender,age:Math.round(age),height:clampInt(val('height'),140,220,178),body:lk.body,hair:lk.hair,style:lk.style,profession:fields.profession,city:fields.city,district:fields.district,languages:pickValid('languages',4),lifestyle:pickValid('lifestyle',6),traits:pickValid('traits',4),interests:pickValid('interests',8),sport:pickValid('sport',8),taste:pickValid('taste',10),pets:profileSelect('pets',val('pets'),'Нет'),goal:profileSelect('goal',val('goal'),'Новые знакомства'),about:fields.about,skin:lk.skin,hairColor:lk.hairColor,outfit:lk.outfit,eyes:lk.eyes,accessory:lk.accessory,facialHair:lk.facialHair,tattoo:lk.tattoo,scene:lk.scene,figure:lk.figure,aura:lk.aura,groom:lk.groom,shine:lk.shine,appearance:app||undefined,appearanceUpdatedAt:app?appNow:0,guestMerged:!!guestBefore,mergedAt:Date.now(),updatedAt:Date.now(),ownerId:u.id,characterId:(guestBefore&&typeof guestBefore.characterId==='string'&&guestBefore.characterId.slice(0,90))||crypto.randomUUID(),createdAt:clampN(guestBefore&&guestBefore.createdAt,0,9e15,0)||Date.now()};
  // merge гостя в досье: RP, трофеи, XP, монеты и отношения не сбрасываются
- state.coins=Math.max(state.coins,kept.coins);charError('');save();renderAuth();showCity();
+ state.coins=Math.max(state.coins,kept.coins);charError('');clearCharDraft();save();renderAuth();showCity();
  showSection('city');
  if(guestBefore)document.getElementById('hello').textContent+=' Досье объединено с гостевым входом: трофеев '+kept.trophies+', уровень '+kept.level+', XP '+kept.xp+' — всё сохранено.';
  return true}
@@ -2140,9 +2850,10 @@ function quickEnter(){if(!state.profile){const n=document.getElementById('name')
 const compatCache={profile:null,refs:null,city:'',goal:'',scores:new Map()};
 function compat(n){if(!state.profile)return 60;const p=state.profile;
  const refs=[p.interests,p.traits,p.languages,p.sport,p.taste];
- if(compatCache.profile!==p||compatCache.city!==p.city||compatCache.goal!==p.goal
+ const appSig=(p.appearanceUpdatedAt||0)+'|'+p.style+'|'+((p.appearance&&p.appearance.outfitType)||'');
+ if(compatCache.profile!==p||compatCache.city!==p.city||compatCache.goal!==p.goal||compatCache.appSig!==appSig
   ||!compatCache.refs||refs.some((r,i)=>r!==compatCache.refs[i])){
-  compatCache.profile=p;compatCache.refs=refs;compatCache.city=p.city;compatCache.goal=p.goal;
+  compatCache.profile=p;compatCache.refs=refs;compatCache.city=p.city;compatCache.goal=p.goal;compatCache.appSig=appSig;
   compatCache.scores.clear()}
  const hit=compatCache.scores.get(n.id);if(hit!==undefined)return hit;
  const mine=new Set([...(p.interests||[]),...(p.traits||[])]);
@@ -2153,6 +2864,7 @@ function compat(n){if(!state.profile)return 60;const p=state.profile;
  let score=38+shared*7+Math.min(12,langs*6)+Math.min(10,sport*5)+Math.min(10,taste*5);
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())score+=8;
  if(p.goal&&n.goal&&p.goal===n.goal)score+=8;
+ if(typeof appearanceCompatBonus==='function')score+=appearanceCompatBonus(p,n);
  score=Math.max(35,Math.min(97,Math.round(score)));
  compatCache.scores.set(n.id,score);return score}
 function compatWhy(n){if(!state.profile)return 'Создайте персонажа — и VELVET объяснит совместимость по интересам, языкам и цели.';
@@ -2162,6 +2874,7 @@ function compatWhy(n){if(!state.profile)return 'Создайте персона�
  const sharedL=(n.languages||[]).filter(x=>(p.languages||[]).includes(x));if(sharedL.length)why.push('общий язык: '+sharedL.join(', ').toLowerCase());
  if(p.goal&&n.goal===p.goal)why.push('одна цель: '+String(p.goal).toLowerCase());
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())why.push('один город: '+n.city);
+ if(typeof appearanceCompatBonus==='function'&&appearanceCompatBonus(p,n)>0)why.push('искра стиля: '+(p.style||'').toLowerCase());
  return (why.length?'Почему '+compat(n)+'%: '+why.join(' · ')+'.':'Совместимость '+compat(n)+'%: миры разные — история покажет, станет ли это искрой.')+' '+compatBreakdown(n)}
 function renderLocTabs(){setHtmlIfChanged(document.getElementById('locTabs'),Object.keys(LOCATIONS).map(k=>`<button class="chip tab ${k===curLoc?'on':''}" data-loc="${k}" onclick="setLoc('${k}')">${k}</button>`).join(''))}
 let locNoteText='',locNoteLoc='';
@@ -2737,13 +3450,17 @@ function clientTz(){const now=Date.now();
  try{clientTzCache=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem'}
  catch(e){clientTzCache='Asia/Jerusalem'}
  clientTzAt=now;return clientTzCache}
+// Свежесть — от момента наблюдения Open-Meteo, а не от fetch: наблюдение
+// возрастом до 90 мин раньше показывалось ещё 90 мин как «текущее» (до 3ч).
+function weatherObservedAt(){return clientWeather&&Number.isFinite(clientWeather.observedAt)&&clientWeather.observedAt>0?clientWeather.observedAt:clientWeatherAt}
+function weatherFresh(ms){return !!(clientWeather&&Date.now()-weatherObservedAt()<ms)}
 function weatherIsLocal(){return !!(clientWeather&&clientWeather.source!=='fallback'&&(clientWeather.source==='geo'||clientWeather.tz===clientTz()))}
 function clientPlaceLabel(){if(weatherIsLocal()&&clientWeather.place)return clientWeather.place;
  const tz=clientTz();if(tz==='Asia/Jerusalem')return 'Израиль';
  return tz.split('/').pop().replace(/_/g,' ')}
 function daypartNow(d=new Date()){const h=d.getHours();
  return h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night'}
-function applyDaypart(){try{const fresh=clientWeather&&Date.now()-(clientWeatherAt||0)<90*60*1000;
+function applyDaypart(){try{const fresh=weatherFresh(90*60*1000);
  // isDay доверяем только погоде клиента (гео или та же таймзона): погода
  // города профиля в другой таймзоне не должна делать день ночью у клиента.
  const localW=fresh&&(clientWeather.source==='geo'||clientWeather.tz===clientTz());
@@ -2760,7 +3477,7 @@ function weatherDescRu(code,isDay){
  if(code>=95)return 'Гроза';
  return 'Погода города'}
 function realWeatherEntry(){
- if(!clientWeather||Date.now()-(clientWeatherAt||0)>90*60*1000)return null;const c=clientWeather;
+ if(!weatherFresh(90*60*1000))return null;const c=clientWeather;
  const pick=name=>{const w=WEATHERS.find(x=>x.name===name);return w?{...w,temp:Math.round(c.temp)}:null};
  if((c.code>=51&&c.code<=67)||(c.code>=80&&c.code<=82)||c.code>=95)return pick('Лёгкий дождь');
  if(c.code===45||c.code===48)return pick('Туман с моря');
@@ -2773,7 +3490,11 @@ async function fetchWeatherAt(lat,lon,place,source){
  lat=+lat;lon=+lon;
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
  // Ручной запрос («Моя погода») во время авто-запроса не теряется, а встаёт в очередь.
- if(clientWeatherBusy){clientWeatherPending=[lat,lon,place,source];return}
+ if(clientWeatherBusy){
+  // Ручная гео-погода в очереди не затирается авто-fallback-ом.
+  if(!clientWeatherPending||source==='geo'||clientWeatherPending[3]!=='geo')
+   clientWeatherPending=[lat,lon,place,source];
+  return}
  clientWeatherBusy=true;clientWeatherTryAt=Date.now();
  let to=null;
  try{
@@ -2816,7 +3537,8 @@ async function syncClientWeather(force){
 async function syncClientWeatherInner(force){
  const now=Date.now();
  if(clientWeatherBusy)return;
- if(!force&&clientWeather&&now-clientWeatherAt<30*60*1000)return;
+ if(!force&&clientWeather&&now-weatherObservedAt()<30*60*1000)return;
+ if(!force&&clientWeather&&clientWeatherTryAt&&now-clientWeatherTryAt<10*60*1000)return; // наблюдение старое, но только что тянули: не спамим Open-Meteo
  // Бэкофф после неудачи: liveTick зовёт sync каждые 30с, а Open-Meteo и
  // геолокацию нельзя дёргать чаще раза в 5 минут, пока сеть/сервис лежат.
  if(!force&&clientWeatherTryAt&&now-clientWeatherTryAt<5*60*1000*Math.min(6,Math.pow(2,Math.min(3,Math.max(0,clientWeatherFails-1)))))return;
@@ -2834,23 +3556,25 @@ async function syncClientWeatherInner(force){
     clientWeatherAt=c.at;applyDaypart();return}}catch(e){}}
  // 1) геолокация, только если разрешение уже выдано (без внезапного промпта)
  try{if(navigator.permissions&&navigator.geolocation){
-   const st=await navigator.permissions.query({name:'geolocation'});
-   if(st.state==='granted'){navigator.geolocation.getCurrentPosition(
+   // permissions.query без дедлайна мог повесить _busy навсегда.
+   const st=await Promise.race([navigator.permissions.query({name:'geolocation'}),
+     new Promise(res=>setTimeout(()=>res(null),3000))]);
+   if(st&&st.state==='granted'){navigator.geolocation.getCurrentPosition(
      pos=>fetchWeatherAt(pos.coords.latitude,pos.coords.longitude,'Рядом с вами','geo'),
      ()=>syncWeatherFallback(),{timeout:6000,maximumAge:30*60*1000});return}}}catch(e){}
- syncWeatherFallback();
+ await syncWeatherFallback(); // не-awaited fallback отпускал _busy и двоил геокодинг
 }
 async function syncWeatherFallback(){
  const city=state&&state.profile&&state.profile.city;
  const key=city?String(city).trim().toLowerCase():'';
  if(key&&CITY_COORDS[key]){const c=CITY_COORDS[key];fetchWeatherAt(c[0],c[1],c[2],'profile');return}
  if(key){ // бесплатный геокодинг Open-Meteo по городу профиля
-  try{const ctl=typeof AbortController!=='undefined'?new AbortController():null;
-   const to=ctl?setTimeout(()=>ctl.abort(),6000):null;
-   const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(city),ctl?{signal:ctl.signal}:undefined);
-   if(to)clearTimeout(to);if(!r.ok)throw new Error('geocoding '+r.status);
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  const to=ctl?setTimeout(()=>ctl.abort(),6000):null;
+  try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&name='+encodeURIComponent(String(city).slice(0,60)),ctl?{signal:ctl.signal}:undefined);
+   if(!r.ok)throw new Error('geocoding '+r.status);
    const j=await r.json(),g=j&&j.results&&j.results[0];
-   if(g&&Number.isFinite(+g.latitude)&&Number.isFinite(+g.longitude)){fetchWeatherAt(+g.latitude,+g.longitude,String(g.name||city).slice(0,60),'profile');return}}catch(e){}}
+   if(g&&Number.isFinite(+g.latitude)&&Math.abs(+g.latitude)<=90&&Number.isFinite(+g.longitude)&&Math.abs(+g.longitude)<=180){fetchWeatherAt(+g.latitude,+g.longitude,String(g.name||city).slice(0,60),'profile');return}}catch(e){}finally{if(to)clearTimeout(to)}}
  const c=CITY_COORDS['тель-авив'];fetchWeatherAt(c[0],c[1],c[2],'fallback');
 }
 function requestMyWeather(){
@@ -2878,9 +3602,9 @@ function renderWeather(){const w=weatherNow(),e=document.getElementById('weather
  const part={dawn:'рассвет',day:'день',dusk:'закат',night:'ночь'}[daypartNow(now)];
  const place=clientPlaceLabel();
  let head,detail;
- if(clientWeather&&Date.now()-(clientWeatherAt||0)<90*60*1000){const c=clientWeather;
+ if(weatherFresh(90*60*1000)){const c=clientWeather;
   head=weatherDescRu(c.code,c.isDay)+' · '+Math.round(c.temp)+'°C · '+(c.place||place)+(weatherIsLocal()?' '+hh+':'+mm:'');
-  detail='Ощущается как '+Math.round(c.feels)+'°C · ветер '+Math.round(c.wind)+' км/ч · влажность '+Math.round(c.humidity)+'% · у вас '+part+'. '+w.text+' ';
+  detail='Ощущается как '+Math.round(c.feels)+'°C · ветер '+Math.round(c.wind)+' км/ч · влажность '+Math.round(c.humidity)+'%'+(weatherIsLocal()?' · у вас '+part:'')+'. '+w.text+' ';
  }else{
   head=w.name+' · '+w.temp+'°C · '+place+' '+hh+':'+mm;
   detail='У вас '+part+'. '+w.text+' ';
@@ -3290,14 +4014,33 @@ function migrate(){
   if(typeof state.profile!=='object'||Array.isArray(state.profile))state.profile=null;
   else{const p=state.profile;
    ['languages','lifestyle','traits','interests','sport','taste'].forEach(k=>{
-    if(Array.isArray(p[k])&&p[k].length<=20&&p[k].every(x=>typeof x==='string'&&x.length<=40))return; // уже нормализован
-    p[k]=Array.isArray(p[k])?p[k].filter(x=>typeof x==='string').slice(0,20).map(x=>x.slice(0,40)):[]});
+    const cap=k==='traits'?4:k==='interests'?8:20;
+    const allowed=(typeof OPTIONS!=='undefined'&&OPTIONS[k])?OPTIONS[k]:null;
+    if(Array.isArray(p[k])&&p[k].length<=cap&&p[k].every(x=>typeof x==='string'&&x.length<=40&&(!allowed||allowed.includes(x))))return; // уже нормализован
+    p[k]=Array.isArray(p[k])?p[k].filter(x=>typeof x==='string'&&(!allowed||allowed.includes(x))).slice(0,cap).map(x=>x.slice(0,40)):[]});
    p.name=typeof p.name==='string'?p.name.slice(0,40):'Гость';
    p.age=clampInt(p.age,18,99,28);p.height=clampInt(p.height,140,220,178);
-   ['gender','body','hair','style','profession','city','district','pets','goal','about'].forEach(k=>{p[k]=typeof p[k]==='string'?p[k].slice(0,k==='about'?300:60):''});
+   ['profession','city','district','about'].forEach(k=>{p[k]=typeof p[k]==='string'?p[k].slice(0,k==='about'?300:60):''});
+   // Селекты кастомизации — whitelist, как в форме: враждебный снимок не
+   // тащит произвольные gender/hair/style в рендер, синк и серверный guard.
+   if(typeof normalizeProfileAppearance==='function')normalizeProfileAppearance(p);
+   const _sel=(v,list,dflt)=>list.includes(v)?v:dflt;
+   p.gender=_sel(p.gender,['Мужчина','Женщина'],'Мужчина');
+   p.body=_sel(p.body,['Спортивное','Атлетичное','Стройное','Миниатюрное','Обычное','Плотное'],'Обычное');
+   p.hair=_sel(p.hair,['Короткие','Длинные','Волны','Хвост','Каре','Пучок','Кудри','Ирокез','Лысый'],'Короткие');
+   p.style=_sel(p.style,['Элегантный','Вечерний','Кэжуал','Спортивный','Уличный','Бохо','Минимализм'],'Элегантный');
+   p.pets=_sel(p.pets,['Нет','Кот','Собака','Кот и собака','Хочу питомца'],'Нет');
+   p.goal=_sel(p.goal,['Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'],'Новые знакомства');
+   p.updatedAt=clampN(p.updatedAt,0,9e15,0);
+   if(typeof lookFrom==='function'){const _lk=lookFrom(p);
+    p.skin=_lk.skin;p.hairColor=_lk.hairColor;p.outfit=_lk.outfit;p.eyes=_lk.eyes;
+    p.accessory=_lk.accessory;p.facialHair=_lk.facialHair;p.tattoo=_lk.tattoo;p.scene=_lk.scene;
+    p.figure=_lk.figure;p.aura=_lk.aura;p.groom=_lk.groom;p.shine=_lk.shine}
    if(!COLORS.skin.includes(p.skin))p.skin='#f2c9a4';
    if(!COLORS.hairColor.includes(p.hairColor))p.hairColor='#3a2415';
    if(!COLORS.outfit.includes(p.outfit))p.outfit='#101827';
+   // Расширенный образ: старые профили мигрируют из плоских полей, зеркала синхронны.
+   if(typeof normalizeProfileAppearance==='function')normalizeProfileAppearance(p);
    p.ownerId=typeof p.ownerId==='string'?p.ownerId.slice(0,90):null;
    p.characterId=typeof p.characterId==='string'?p.characterId.slice(0,90):''}}
  if(!state.rp||typeof state.rp!=='object'||Array.isArray(state.rp))state.rp={};
@@ -4666,10 +5409,16 @@ function velvetResetRenderCaches(){
  ['gender','body','hair','style'].forEach(id=>{
   const e=document.getElementById(id);if(e)e.selectedIndex=0});
  document.querySelectorAll('[data-multi] .chip.on').forEach(b=>b.classList.remove('on'));
- look={skin:'#f2c9a4',hairColor:'#3a2415',outfit:'#101827'};
- document.querySelectorAll('[data-color]').forEach(box=>{const key=box.dataset.color;
-  [...box.children].forEach((b,i)=>b.classList.toggle('on',COLORS[key][i]===look[key]))});
+ look=typeof lookDefaults==='function'?lookDefaults():{skin:'#f2c9a4',hairColor:'#3a2415',outfit:'#101827'};
+ if(typeof syncLookUI==='function')syncLookUI();
+ if(typeof applyAppearanceToForm==='function'&&typeof defaultAppearance==='function')applyAppearanceToForm(defaultAppearance('Мужчина'));
  try{renderMyModel()}catch(e){}
+ // Погода города профиля прошлого аккаунта не переживает смену/выход:
+ // geo-погода устройства остаётся, profile/fallback сбрасываем и тянем заново.
+ try{if(typeof clientWeather!=='undefined'&&clientWeather&&clientWeather.source!=='geo'){
+   clientWeather=null;clientWeatherAt=0;clientWeatherTryAt=0;clientWeatherFails=0;clientWeatherPending=null;
+   try{localStorage.removeItem('velvet-weather')}catch(e){}
+   if(typeof syncClientWeather==='function')setTimeout(()=>syncClientWeather(true),0)}}catch(e){}
  try{renderWeather()}catch(e){}}
 async function bindAccount(mergeGuest){
  const u=authUser();if(!u)return;
@@ -4817,14 +5566,16 @@ async function authLogout(){
  document.getElementById('personBox').hidden=true;document.getElementById('cityBox').hidden=true;const gate=document.getElementById('cityGate');if(gate)gate.hidden=false;authMsg('Вы вышли из аккаунта. Персонаж сохранён за аккаунтом и вернётся при входе.','ok');showSection('auth',false);
  authBusy=false;authRefreshButton();
 }
-function fillFormFromProfile(){const p=state.profile;if(!p)return;
+function fillFormFromProfile(){const p=state.profile;if(!p){restoreCharDraft();return}
  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==undefined&&v!==null)e.value=v};
  set('name',p.name==='Гость'?'':p.name);set('gender',p.gender);set('age',p.age);set('height',p.height);set('body',p.body);set('hair',p.hair);set('style',p.style);
  set('profession',p.profession);set('city',p.city);set('district',p.district);set('pets',p.pets);set('goal',p.goal);set('about',p.about);
- if(p.skin)look.skin=p.skin;if(p.hairColor)look.hairColor=p.hairColor;if(p.outfit)look.outfit=p.outfit;
- document.querySelectorAll('[data-color]').forEach(box=>{const key=box.dataset.color;[...box.children].forEach((b,i)=>b.classList.toggle('on',COLORS[key][i]===look[key]))});
+ look=lookFrom(p);syncLookUI();
+ if(typeof applyAppearanceToForm==='function'&&typeof normalizeAppearance==='function')
+  applyAppearanceToForm(normalizeAppearance(p.appearance,p));
  ['languages','lifestyle','traits','interests','sport','taste'].forEach(k=>{const vals=p[k]||[];document.querySelectorAll('[data-multi="'+k+'"] .chip').forEach(b=>b.classList.toggle('on',vals.includes(b.textContent)))});
  renderMyModel();
+ restoreCharDraft(); // несохранённая правка новее профиля — поверх формы
 }
 function renderAuth(){authRenderLinks();authRefreshButton();const u=authUser();
  const g=document.getElementById('authGuest'),a=document.getElementById('authUser'),btn=document.getElementById('acctBtn');
@@ -4892,6 +5643,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||!authNeedC
 // Перезагрузка подхватывает актуальную сессию чисто (state уже сохранён
 // локально на каждый save; черновик чата сохраняем как при обновлении).
 window.addEventListener('storage',e=>{
+ // Другая вкладка того же аккаунта сохранила state: сливаем, а не
+ // затираем её прогресс следующим save этой вкладки. Ping-pong нет:
+ // save только если слияние реально изменило контент без updatedAt.
+ try{const u=authUser();
+  if(u&&e.key==='velvet-state-'+u.id&&e.newValue&&e.newValue.length<=2000000){
+   const incoming=JSON.parse(e.newValue);
+   const owner=incoming&&((incoming.profile&&incoming.profile.ownerId)||incoming.accountId);
+   if(incoming&&typeof incoming==='object'&&!Array.isArray(incoming)&&(!owner||owner===u.id)
+      &&(Number(incoming.updatedAt)||0)>(Number(state.updatedAt)||0)){
+    const before=syncSigOf(JSON.stringify(state));
+    state=mergeStates(state,incoming);
+    if(state.profile&&!state.profile.ownerId)state.profile.ownerId=u.id;
+    state.accountId=u.id;migrate();
+    if(syncSigOf(JSON.stringify(state))!==before){
+     save();renderAuth();fillFormFromProfile();
+     if(current){try{renderChat();renderStory()}catch(err){}}}}
+   return}}catch(err){}
  if(e.key!=='velvet-auth')return;
  const next=sanitizeAuthSession((()=>{try{return JSON.parse(e.newValue||'null')}catch(err){return null}})());
  const curId=authSession&&authSession.user?authSession.user.id:'';
@@ -4932,7 +5700,7 @@ function renderClock(force){
   const t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   // Температура в шапке — только свежая (<90 мин, как в погодной плашке):
   // устаревшая не выдаётся за текущую погоду клиента.
-  const freshW=clientWeather&&weatherIsLocal()&&Date.now()-(clientWeatherAt||0)<90*60*1000; // шапка: только локальная погода, fallback Тель-Авива не выдаём за вашу
+  const freshW=weatherIsLocal()&&weatherFresh(90*60*1000); // шапка: только локальная погода, fallback Тель-Авива не выдаём за вашу
   const temp=freshW?' · '+Math.round(clientWeather.temp)+'°':'';
   const place=clientPlaceLabel();
   const key=place+t+temp;if(!force&&key===clockShown)return;clockShown=key;
@@ -4946,7 +5714,7 @@ function liveTick(){
  applyDaypart();renderClock();navBadgeUpdate();
  const h=new Date().getHours();
  if(h!==lastWeatherHour){lastWeatherHour=h;try{renderWeather()}catch(e){}}
- if(Date.now()-clientWeatherAt>30*60*1000)syncClientWeather();
+ if(Date.now()-weatherObservedAt()>30*60*1000)syncClientWeather();
 }
 applyDaypart();syncClientWeather();
 renderClock();
@@ -4964,9 +5732,9 @@ window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.44.0';const APP_BUILD='velvet-v48-max';
+const APP_VERSION='1.45.0';const APP_BUILD='velvet-v49-max';
 const CHANGELOG=[
- '✦ VELVET 1.44.0 · до талого с Gemini: чат без ложных банов и обходов контактов, шапка ровная чёткая на всех телефонах, низ без пустой полосы, панели бархат/шампань, синхронизация быстрее и без чужих данных, погода честная, кэш чистится сам.',
+ '✦ VELVET 1.45.0 · максимально реальные персонажи: элитный редактор, лицо/глаза/волосы/кожа/тело/стиль/одежда/аксессуары, пресеты и случайный образ, живой предпросмотр без мерцания, черновик не теряется, клавиатура и шапка идеально, кэш чистится сам.',
  '✦ VELVET 1.43.0 · максимум с Gemini: навигация в 5 вкладок (Город·Места·Встречи·Истории·Профиль), рестораны и бары сегментом, музыка кнопкой в шапке; контакты с обратными омоглифами не проходят, кнопка церемонии честная (70 с предупреждением, ревность ниже 45), комплимент — не свидание, email подтверждается до города, модалки с Escape и фокусом, погода шапки только ваша, синхронизация легче и надёжнее.',
  '✦ VELVET 1.42.0 · город ровнее и быстрее: шапка и панели чёткие, сессия и state защищены, обновление без прерывания чата.',
  '✦ VELVET 1.41.0 · до талого с Gemini: контакты и церемония 60/70 крепче, награды не сгорают, погода по времени клиента, шапка и панели чёткие без просвечивания, landscape splash, сессия и state защищены, загрузка быстрее, кэш чистится сам.',
@@ -5050,8 +5818,8 @@ function renderVersion(){const pill=document.getElementById('versionPill');
   pill.title=velvetPendingUpdate?'Обновление готово и ждёт спокойного момента':'Версия и обновления VELVET'}
  const sv=document.getElementById('splashVersion');if(sv)sv.textContent='VELVET v'+APP_VERSION;
  const vl=document.getElementById('versionLine');if(vl)vl.textContent='Версия '+APP_VERSION+' · сборка '+APP_BUILD;
- const cl=document.getElementById('changeList');if(cl)cl.innerHTML=CHANGELOG.map(x=>'<li>'+esc(x)+'</li>').join('');
- const uc=document.getElementById('updateChanges');if(uc)uc.innerHTML=CHANGELOG.slice(0,6).map(x=>'<li>'+esc(x)+'</li>').join('');
+ const cl=document.getElementById('changeList');if(cl)setHtmlIfChanged(cl,CHANGELOG.map(x=>'<li>'+esc(x)+'</li>').join(''));
+ const uc=document.getElementById('updateChanges');if(uc)setHtmlIfChanged(uc,CHANGELOG.slice(0,6).map(x=>'<li>'+esc(x)+'</li>').join(''));
  const ut=document.getElementById('updateTitle');if(ut)ut.textContent='VELVET v'+APP_VERSION}
 function velvetShowUpdate(opts,force){opts=opts||{};if(opts.ready&&window.velvetWaitingWorker)velvetWaitingWorker=window.velvetWaitingWorker;
  if(!force&&velvetUpdateBusy())return velvetDeferUpdate(opts);
@@ -5070,6 +5838,8 @@ async function velvetCheckUpdate(){renderVersion();const st=document.getElementB
  try{const reg=window.velvetSWRegistration||(navigator.serviceWorker?await navigator.serviceWorker.getRegistration():null);
   if(!reg){say('Вы на последней версии '+APP_VERSION+'.');return}
   window.velvetSWRegistration=reg;await reg.update();
+  if(reg.installing&&navigator.serviceWorker&&navigator.serviceWorker.controller){
+   say('✦ Обновление уже скачивается — через несколько секунд город предложит обновиться.');return}
   if(reg.waiting){velvetWaitingWorker=reg.waiting;
    if(velvetUpdateBusy()){velvetDeferUpdate({ready:true});say('✦ Новая версия готова и подождёт конца чата/встречи.');return}
    velvetShowUpdate({ready:true},true);say('✦ Новая версия готова — нажмите «Обновить сейчас».');return}
@@ -5079,9 +5849,13 @@ function velvetSaveUpdateRestore(){try{save()}catch(e){}
  try{const msg=document.getElementById('msg');const wrap=document.querySelector('main.wrap');
   sessionStorage.setItem('velvet-update-restore',JSON.stringify({
    section:typeof curSection!=='undefined'?curSection:'city',
+   uid:(typeof authUser==='function'&&authUser())?authUser().id:'',
    personId:typeof current!=='undefined'&&current?current.id:'',
    draft:msg?msg.value:'',scroll:wrap?wrap.scrollTop:0,at:Date.now()}))}catch(e){}}
-async function velvetApplyUpdate(){const st=document.getElementById('updateModalStatus');
+let velvetApplyBusy=false;
+async function velvetApplyUpdate(){if(velvetApplyBusy)return;velvetApplyBusy=true;
+ try{return await velvetApplyUpdateOnce()}finally{velvetApplyBusy=false}}
+async function velvetApplyUpdateOnce(){const st=document.getElementById('updateModalStatus');
  if(velvetUpdateBusy()){velvetDeferUpdate({ready:true});velvetCloseUpdate();
   const us=document.getElementById('updateStatus');if(us)us.textContent='✦ Обновление отложено до спокойного момента: чат и встреча не прерываются.';
   return}
@@ -5102,11 +5876,15 @@ setTimeout(()=>{try{const seen=localStorage.getItem('velvet-seen-version');
 setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if(!raw)return;
  sessionStorage.removeItem('velvet-update-restore');const r=JSON.parse(raw);
  if(!r||Date.now()-(r.at||0)>10*60*1000||!state.profile)return;
+ // Черновик/экран прошлого аккаунта не восстанавливаем новому.
+ const _u=(typeof authUser==='function')?authUser():null;
+ if(r.uid&&(!_u||_u.id!==r.uid))return;
+ if(state.profile.ownerId&&_u&&state.profile.ownerId!==_u.id)return;
  if(r.personId&&NPCS.some(n=>n.id===r.personId))openPerson(r.personId);
  else if(r.section&&SECTION_ORDER.includes(r.section))showSection(r.section,false);
  const msg=document.getElementById('msg');if(msg&&r.draft)msg.value=String(r.draft).slice(0,1000);
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.44.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.45.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js"></script><script src="pwa.js" defer></script></body></html>

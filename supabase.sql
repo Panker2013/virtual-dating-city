@@ -2408,3 +2408,290 @@ create index if not exists velvet_ledger_user_kind_time
 -- Проверка перед применением вручную: отношений с chapter>0, которых нет
 -- в последнем app_state.rel аккаунта, delta-guard v2 не пропустит при
 -- следующем sync, если клиентский снимок их потерял (merge их хранит).
+
+-- ============================================================
+-- VELVET v1.45 проход C + кастомизация: ЗАГОТОВКА, НЕ применено
+-- автоматически. Идемпотентно, поверх файла, сначала staging.
+-- Клиент совместим: migrate()/enterCity() уже whitelist-ят селекты,
+-- цвета, multi-чипы и капы ниже; легитимный sync не режется.
+-- RPC по-прежнему закрыты от authenticated.
+-- ============================================================
+
+-- --- 1. Extras-guard app_state: поля, которые guard v4 не проверял.
+-- Раньше прямым PostgREST писались: rp.level/vipUntil/trophies без капов,
+-- meetings не-массивом или с чужими personId/status, bagLedger без
+-- проверки, accountId чужого аккаунта (loadRemote потом отбрасывал
+-- собственный remote), profile height/цвета вне палитры формы.
+-- Отдельный триггер, guard v4 не переписываем. Касты типобезопасны:
+-- jsonb_typeof проверяется до ::numeric в каждой ветке. ---
+create or replace function public.velvet_guard_app_state_extras()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  rp jsonb; prof jsonb;
+begin
+  if jsonb_typeof(new.state) <> 'object' then
+    return new; -- тип отклонит guard v4
+  end if;
+  if new.user_id is not null
+     and new.state ? 'accountId'
+     and jsonb_typeof(new.state->'accountId') = 'string'
+     and new.state->>'accountId' <> new.user_id::text then
+    raise exception 'state accountId mismatch';
+  end if;
+  prof := new.state->'profile';
+  if jsonb_typeof(prof) = 'object' then
+    if prof ? 'height'
+       and (jsonb_typeof(prof->'height') <> 'number'
+            or (prof->>'height')::numeric <> trunc((prof->>'height')::numeric)
+            or (prof->>'height')::numeric not between 140 and 220) then
+      raise exception 'profile height out of bounds';
+    end if;
+    if (prof ? 'gender' and prof->>'gender' not in ('Мужчина','Женщина'))
+       or (prof ? 'body' and prof->>'body' not in
+             ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+       or (prof ? 'hair' and prof->>'hair' not in
+             ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+       or (prof ? 'style' and prof->>'style' not in
+             ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+       or (prof ? 'pets' and prof->>'pets' not in
+             ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
+       or (prof ? 'goal' and prof->>'goal' not in
+             ('Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'))
+       or (prof ? 'skin' and prof->>'skin' not in
+             ('#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76','#d99e6a','#c98a5a','#c68863','#b97743','#8a532e','#6f4429'))
+       or (prof ? 'hairColor' and prof->>'hairColor' not in
+             ('#17110d','#2b1a10','#3a2415','#5a3420','#6b3f22','#8a4b24','#a85b2a','#c98a2d','#f2d16b','#e8e2d4','#9aa3ad','#b33a3a','#e58bb1','#ff7ab6','#39e6ff','#2ec4b6','#7a4fd0'))
+       or (prof ? 'outfit' and prof->>'outfit' not in
+             ('#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff')) then
+      raise exception 'profile customization not in whitelist';
+    end if;
+    if prof ? 'appearance'
+       and (jsonb_typeof(prof->'appearance') <> 'object'
+            or length((prof->'appearance')::text) > 4096) then
+      raise exception 'profile appearance out of bounds';
+    end if;
+  end if;
+  if new.state ? 'meetings' then
+    if jsonb_typeof(new.state->'meetings') <> 'array'
+       or jsonb_array_length(new.state->'meetings') > 100
+       or exists (select 1 from jsonb_array_elements(new.state->'meetings') as m
+                  where jsonb_typeof(m) <> 'object'
+                     or coalesce(m->>'id','') !~ '^[A-Za-z0-9-]{1,64}$'
+                     or coalesce(m->>'personId','') not in
+                          ('masha','noa','david','sofia','yael','itay',
+                           'lena','alex','omar','boris')
+                     or coalesce(m->>'status','') not in
+                          ('назначена','отменена','состоялась','cold','archived')
+                     or char_length(coalesce(m->>'place','')) > 80
+                     or char_length(coalesce(m->>'loc','')) > 40
+                     or char_length(coalesce(m->>'time','')) > 40
+                     or char_length(coalesce(m->>'kind','')) > 30) then
+      raise exception 'meetings out of bounds';
+    end if;
+  end if;
+  if new.state ? 'bagLedger' then
+    if jsonb_typeof(new.state->'bagLedger') <> 'object'
+       or exists (select 1 from jsonb_each(new.state->'bagLedger') as b(k, v)
+                  where b.k not in ('coffee','roses','chocolate','knafeh',
+                                    'perfume','jewelry')
+                     or jsonb_typeof(b.v) <> 'object'
+                     or (b.v ? 'bought' and (jsonb_typeof(b.v->'bought') <> 'number'
+                          or (b.v->>'bought')::numeric <> trunc((b.v->>'bought')::numeric)
+                          or (b.v->>'bought')::numeric not between 0 and 99999))
+                     or (b.v ? 'gifted' and (jsonb_typeof(b.v->'gifted') <> 'number'
+                          or (b.v->>'gifted')::numeric <> trunc((b.v->>'gifted')::numeric)
+                          or (b.v->>'gifted')::numeric not between 0 and 99999))) then
+      raise exception 'bagLedger out of bounds';
+    end if;
+  end if;
+  rp := new.state->'rp';
+  if new.state ? 'rp' and jsonb_typeof(rp) <> 'object' then
+    raise exception 'rp must be an object';
+  end if;
+  if jsonb_typeof(rp) = 'object' then
+    if exists (select 1 from jsonb_each(rp) as f(k, v)
+               where (f.k = 'level' and (jsonb_typeof(f.v) <> 'number'
+                       or (f.v #>> '{}')::numeric <> trunc((f.v #>> '{}')::numeric)
+                       or (f.v #>> '{}')::numeric not between 1 and 999))
+                  or (f.k in ('xp','veilWarnings') and (jsonb_typeof(f.v) <> 'number'
+                       or (f.v #>> '{}')::numeric <> trunc((f.v #>> '{}')::numeric)
+                       or (f.v #>> '{}')::numeric not between 0 and 99999))
+                  or (f.k in ('energy','mood') and (jsonb_typeof(f.v) <> 'number'
+                       or (f.v #>> '{}')::numeric not between 0 and 100))
+                  or (f.k = 'rep' and (jsonb_typeof(f.v) <> 'number'
+                       or (f.v #>> '{}')::numeric not between 0 and 999))
+                  or (f.k = 'vip' and jsonb_typeof(f.v) <> 'boolean')
+                  or (f.k = 'vipUntil' and (jsonb_typeof(f.v) <> 'number'
+                       or (f.v #>> '{}')::numeric < 0
+                       or (f.v #>> '{}')::numeric >
+                            extract(epoch from now() + interval '366 days') * 1000))
+                  or (f.k = 'home' and f.v #>> '{}' not in
+                        ('Нет дома','Студия','Квартира','Дом у моря','Пентхаус','Вилла Velvet'))
+                  or (f.k = 'car' and f.v #>> '{}' not in
+                        ('Нет машины','Мотоцикл','Автомобиль','Кабриолет',
+                         'Спорткар Velvet GT','Лимузин Velvet'))) then
+      raise exception 'rp field out of bounds';
+    end if;
+    if rp ? 'trophies'
+       and (jsonb_typeof(rp->'trophies') <> 'array'
+            or jsonb_array_length(rp->'trophies') > 500) then
+      raise exception 'trophies out of bounds';
+    end if;
+    if rp ? 'pulse'
+       and (jsonb_typeof(rp->'pulse') <> 'array'
+            or jsonb_array_length(rp->'pulse') > 12
+            or exists (select 1 from jsonb_array_elements(rp->'pulse') as e
+                       where jsonb_typeof(e) <> 'string'
+                          or char_length(e #>> '{}') > 200)) then
+      raise exception 'pulse out of bounds';
+    end if;
+    if rp ? 'questsDone' then
+      if jsonb_typeof(rp->'questsDone') <> 'object'
+         or exists (select 1 from jsonb_each(rp->'questsDone') as q(k, v)
+                    where q.k not in ('q0','q1','q2','q3','q4','q5','q6','q7',
+                                      'q8','q9','q10','q11','q12','q13')
+                       or jsonb_typeof(q.v) <> 'boolean') then
+        raise exception 'questsDone out of bounds';
+      end if;
+    end if;
+    if rp ? 'stats' then
+      if jsonb_typeof(rp->'stats') <> 'object'
+         or exists (select 1 from jsonb_each(rp->'stats') as st(k, v)
+                    where st.k not in ('chats','gifts','dates','chapters',
+                                       'jobs','events','buys')
+                       or jsonb_typeof(st.v) <> 'number'
+                       or (st.v #>> '{}')::numeric <> trunc((st.v #>> '{}')::numeric)
+                       or (st.v #>> '{}')::numeric not between 0 and 999999) then
+        raise exception 'rp stats out of bounds';
+      end if;
+    end if;
+  end if;
+  if new.state ? 'purchaseNoticed' then
+    if jsonb_typeof(new.state->'purchaseNoticed') <> 'object'
+       or (select count(*) from jsonb_object_keys(new.state->'purchaseNoticed')) > 64 then
+      raise exception 'purchaseNoticed out of bounds';
+    end if;
+  end if;
+  if new.state ? 'founding'
+     and jsonb_typeof(new.state->'founding') = 'object'
+     and new.state->'founding' ? 'serial'
+     and coalesce(new.state->'founding'->>'serial','')
+           !~ '^VK-[0-9]{4}-[A-Z0-9]{6}-[A-Z0-9]$' then
+    raise exception 'founding serial out of bounds';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state_extras()
+  from public, anon, authenticated;
+drop trigger if exists app_state_extras_guard on public.app_state;
+create trigger app_state_extras_guard before insert or update on public.app_state
+  for each row execute function public.velvet_guard_app_state_extras();
+
+-- --- 2. Guard строки profiles v4: v3 + whitelist кастомизации.
+-- syncProfileRow шлёт только значения формы; чужие строки в
+-- gender/body/hair_style/style/pets/goal и цвета вне палитры —
+-- только прямой PostgREST. NULL-поля legacy не режем. ---
+create or replace function public.velvet_guard_profile()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
+    raise exception 'device_id must match account';
+  end if;
+  if char_length(new.device_id) > 80
+     or char_length(new.name) not between 1 and 40
+     or (new.age is not null and new.age not between 18 and 99)
+     or (new.height is not null and new.height not between 140 and 220)
+     or new.coins not between 0 and 999999
+     or char_length(coalesce(new.about, '')) > 300
+     or char_length(coalesce(new.profession, '')) > 60
+     or char_length(coalesce(new.city, '')) > 60
+     or char_length(coalesce(new.district, '')) > 60
+     or char_length(coalesce(new.pets, '')) > 60
+     or char_length(coalesce(new.goal, '')) > 60
+     or char_length(coalesce(new.gender, '')) > 40
+     or char_length(coalesce(new.body, '')) > 40
+     or char_length(coalesce(new.style, '')) > 40
+     or char_length(coalesce(new.skin, '')) > 40
+     or char_length(coalesce(new.hair_style, '')) > 40
+     or char_length(coalesce(new.hair_color, '')) > 40
+     or char_length(coalesce(new.outfit_color, '')) > 40 then
+    raise exception 'profile field out of bounds';
+  end if;
+  if (new.gender is not null and new.gender not in ('Мужчина','Женщина'))
+     or (new.body is not null and new.body not in
+           ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+     or (new.hair_style is not null and new.hair_style not in
+           ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+     or (new.style is not null and new.style not in
+           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+     or (new.pets is not null and new.pets not in
+           ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
+     or (new.goal is not null and new.goal not in
+           ('Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'))
+     or (new.skin is not null and new.skin not in
+           ('#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76','#d99e6a','#c98a5a','#c68863','#b97743','#8a532e','#6f4429'))
+     or (new.hair_color is not null and new.hair_color not in
+           ('#17110d','#2b1a10','#3a2415','#5a3420','#6b3f22','#8a4b24','#a85b2a','#c98a2d','#f2d16b','#e8e2d4','#9aa3ad','#b33a3a','#e58bb1','#ff7ab6','#39e6ff','#2ec4b6','#7a4fd0'))
+     or (new.outfit_color is not null and new.outfit_color not in
+           ('#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff')) then
+    raise exception 'profile customization not in whitelist';
+  end if;
+  if cardinality(coalesce(new.languages, '{}')) > 20
+     or cardinality(coalesce(new.lifestyle, '{}')) > 20
+     or cardinality(coalesce(new.sport, '{}')) > 20
+     or cardinality(coalesce(new.traits, '{}')) > 20
+     or cardinality(coalesce(new.interests, '{}')) > 20
+     or exists (select 1 from unnest(coalesce(new.languages, '{}')
+                   || coalesce(new.lifestyle, '{}')
+                   || coalesce(new.sport, '{}')
+                   || coalesce(new.traits, '{}')
+                   || coalesce(new.interests, '{}')) as e
+                where char_length(e) > 40) then
+    raise exception 'profile list out of bounds';
+  end if;
+  if auth.uid() is not null then
+    if tg_op = 'INSERT' and new.vip then
+      raise exception 'vip is granted by server only';
+    end if;
+    if tg_op = 'UPDATE' then
+      if new.vip is distinct from old.vip then
+        raise exception 'vip is granted by server only';
+      end if;
+      if abs(new.coins - old.coins) > 10000 then
+        raise exception 'coin delta too large for one sync';
+      end if;
+      if old.user_id is distinct from new.user_id then
+        raise exception 'profile owner is immutable';
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_profile()
+  from public, anon, authenticated;
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before insert or update on public.profiles
+  for each row execute function public.velvet_guard_profile();
+-- Проверка перед применением вручную:
+--   select device_id from public.app_state
+--    where state->'profile'->>'hair' not in
+--      ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый');
+--   select user_id, gender, hair_style, skin from public.profiles
+--    where gender not in ('Мужчина','Женщина');
+-- Строки-нарушители сначала почистить service-role, иначе guard
+-- отклонит их следующий sync профиля.
+
+-- --- VELVET CHARACTER MAX: расширенный образ персонажа (appearance v2) ---
+-- Полный образ уже синкается внутри app_state.state.profile.appearance;
+-- колонка profiles.appearance — заготовка для публичной карточки/поиска.
+-- Клиент колонку НЕ шлёт, пока координатор не применит этот SQL: неизвестная
+-- колонка в PostgREST upsert ломает синк строки профиля целиком.
+alter table public.profiles add column if not exists appearance jsonb;
+do $$ begin
+  alter table public.profiles
+    add constraint profiles_appearance_shape
+    check (appearance is null
+           or (jsonb_typeof(appearance) = 'object'
+               and length(appearance::text) <= 4096));
+exception when duplicate_object then null;
+end $$;
