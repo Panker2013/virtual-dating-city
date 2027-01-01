@@ -1,24 +1,19 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// COORDINATOR (v1.49): bump to 'velvet-v53-max' TOGETHER with APP_VERSION/
-// APP_BUILD in index.html at merge — not alone here, or version sync tests and
-// the in-app build label diverge. Any sw.js byte change already triggers the
-// update check; the bump is what purges v52 runtime assets on activate.
-const VERSION = 'velvet-v53-max';
+// v1.50: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
+// (1.50.0 / velvet-v54-max). Бамп чистит runtime-кэши v53 при активации;
+// обновление ждёт согласия игрока (без skipWaiting на install, ниже).
+const VERSION = 'velvet-v54-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
-// Лёгкий precache: только оболочка + splash/эмблема первого экрана.
-// hero/texture/локации/модели подтянутся lazy в runtime-кэш при первом показе
-// (cache-first ниже), а не тормозят установку и обновление у всех игроков.
+// Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
+// экрана/офлайн-страницы. splash-bg/texture/hero/локации/модели (12 x ~8КБ)
+// НЕ в precache: с выросшей оболочкой v1.50 они раздували установку и
+// обновление за бюджет; догреваются в runtime-кэш на idle из pwa.js
+// (warmRuntime, без saveData/2G) и дальше отдаются cache-first ниже.
 const PRECACHE = [
   '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js', '/rp-pass-b.js',
-  '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp', '/assets/velvet-texture.webp',
-  '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png', // favicon: офлайн-страница и push-badge без сети
-  // Модели кастомизации: 12 x ~10КБ. Предпросмотр персонажа и карточки
-  // жителей мгновенны и офлайн, смена пола/причёски без сети и мерцания.
-  '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
-  '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp',
-  '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp',
-  '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'
+  '/assets/velvet-emblem-v2.webp',
+  '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png' // favicon: офлайн-страница и push-badge без сети
 ];
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
@@ -312,7 +307,9 @@ self.addEventListener('fetch', (event) => {
 /* Web Push: works once a server sends pushes with VAPID keys (see README).
    Payload JSON: {title, body, url, tag} — all optional. */
 const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') &&
-  !u.startsWith('//') && !u.includes('\\') && !/[\u0000-\u0020\u007f]/.test(u)) ? u : '/?source=push';
+  !u.startsWith('//') && !u.includes('\\') && !/[\u0000-\u0020\u007f]/.test(u) &&
+  // Push не ведёт на служебные файлы: config.js/sw.js — не экраны города.
+  !/^\/(?:config|sw)\.js(?:[?#]|$)/.test(u)) ? u : '/?source=push';
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }

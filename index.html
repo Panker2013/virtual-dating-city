@@ -1582,6 +1582,173 @@ body.chatMode #velvetInstall,body.noNav #velvetInstall{bottom:calc(12px + var(--
    планшете. Под открытой модалкой оба прячутся, после — возвращаются. */
 body.velvetModalOpen #velvetToast{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* ===== v1.50.0 VISUAL/PWA pass B (config.js не тронут) =====
+   Иконки/сплеши каталога icons/ сверены по размерам (manifest+index+sw+
+   pwa+offline+vercel, сирот и битых ссылок нет), шапка чёткая ниже острова,
+   низ впритык, 5 вкладок, tap>=44, fullscreen PWA, кэш чистится сам.
+   Точечно: iOS-шит установки не виднеется по краям модалки на планшете
+   (как тост/баннер с v1.48), nav без scale-блюра текста при нажатии,
+   reduced-motion гасит анимации баннера/nav/плеера. */
+body.velvetModalOpen #velvetIos{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.velvetNav button:active{transform:none}
+@media(prefers-reduced-motion:reduce){#velvetInstall,.velvetNav,#miniPlayer{transition:none!important}}
+/* ===== v1.50 LIVE PLACES: живые места, кто сейчас здесь =====
+   Графит+бархат+шампань, циан только live-точка. Полоса присутствия на
+   карточках заведений/локаций, элит-карточки людей с портретом по образу,
+   действия сеткой 2x2, tap>=44, 320-430 без выпирания. Шапка/nav не тронуты. */
+.liveStrip{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border:1px solid rgba(232,200,122,.38);border-radius:16px;background:linear-gradient(160deg,rgba(232,200,122,.10),rgba(92,23,71,.30));color:#f6ead0;font-family:inherit;text-align:left;cursor:pointer}
+.liveStrip:active{transform:scale(.99)}
+.liveFaces{display:flex;flex:none}
+.liveFace{width:38px;height:48px;border-radius:12px;overflow:hidden;border:1px solid rgba(232,200,122,.55);background:#0a0b12;margin-left:-10px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.liveFace:first-child{margin-left:0}
+.liveFace .modelWrap,.liveFace .model{width:100%;height:100%;display:block}
+.liveFace .model{object-fit:cover;object-position:center 8%}
+.liveFace.me{border-color:#39e6ff}
+.liveStripText{flex:1;min-width:0;line-height:1.35}
+.liveStripText b{color:#f0d9a0}
+.liveStripText small{display:block;color:#e8dcc0;overflow-wrap:break-word}
+.liveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#39e6ff;box-shadow:0 0 10px rgba(57,230,255,.9);margin-right:6px;vertical-align:1px}
+.liveGo{flex:none;color:var(--champagne);font-weight:800}
+.liveHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.liveHead h3{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;color:#f6ead0}
+.liveCount{border:1px solid rgba(232,200,122,.45);border-radius:999px;padding:5px 11px;color:#f0d9a0;background:rgba(92,23,71,.35);font-size:13px;font-weight:700}
+.liveCard{display:flex;gap:13px;padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(165deg,rgba(232,200,122,.07),rgba(92,23,71,.24)),linear-gradient(180deg,#17121f,#0b0912);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);max-width:100%}
+.liveCard .personModel{width:92px;height:140px;flex:none}
+.liveCard.me{border-color:rgba(57,230,255,.55)}
+.liveBody{flex:1;min-width:0}
+.liveBody b{font-size:19px;color:#f6ead0;overflow-wrap:break-word}
+.liveHere{color:#bffcff;font-weight:700}
+.liveActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.liveActs button{min-height:48px;padding:9px 6px;font-size:14px}
+.liveActs button:disabled{opacity:.5}
+@media(max-width:430px){.liveCard{gap:10px;padding:12px}.liveCard .personModel{width:78px;height:122px}.liveActs button{font-size:13px}}
+@media(max-width:340px){.liveCard .personModel{width:66px;height:104px}.liveFace{width:32px;height:42px}}
+#livePlaceModal{position:fixed;inset:0;z-index:72;display:none;place-items:center;background:rgba(4,5,9,.86);padding:calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+#livePlaceModal.show{display:grid}
+#livePlaceModal:focus{outline:none}
+.livePlaceCard{width:100%;max-width:480px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:24px;padding:16px;background:radial-gradient(420px 260px at 50% 0%,rgba(92,23,71,.5),transparent 70%),linear-gradient(180deg,#17121f,#07080e);box-shadow:0 40px 90px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.1)}
+.livePlaceCard .liveHero{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(232,200,122,.3)}
+.livePlaceCard .liveHero img{width:100%;height:150px;object-fit:cover;display:block}
+.livePlaceCard .liveHero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,12,.05) 30%,rgba(6,7,12,.94))}
+.livePlaceCard .liveHeroText{position:absolute;z-index:2;left:14px;right:14px;bottom:10px}
+.livePlaceCard .liveHeroText h3{margin:2px 0;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;line-height:1.05;color:#f6ead0;text-shadow:0 3px 18px rgba(0,0,0,.9)}
+.livePlaceCard .cta{min-height:52px}
+@media(prefers-reduced-motion:reduce){.liveStrip:active{transform:none}}
+/* живая зона-сцена: фон локации, персонажи ходят по полу, тап = общение */
+.liveZone{position:relative;height:340px;border-radius:20px;overflow:hidden;border:1px solid rgba(232,200,122,.42);background:#0a0b12;box-shadow:0 24px 54px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);touch-action:manipulation;outline:none}
+.liveZone:focus-visible{box-shadow:0 0 0 2px #39e6ff,0 24px 54px rgba(0,0,0,.55)}
+.liveZoneBg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;display:block;will-change:transform;filter:saturate(1.08) contrast(1.05)}
+.liveZoneShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,12,.18) 0%,rgba(6,7,12,0) 38%,rgba(20,10,24,.34) 62%,rgba(6,7,12,.88) 100%)}
+.liveZoneGlow{position:absolute;inset:0;pointer-events:none;will-change:transform;background:radial-gradient(46% 34% at 50% 30%,rgba(232,200,122,.20),rgba(232,200,122,0) 70%),radial-gradient(38% 30% at 82% 16%,rgba(92,23,71,.42),rgba(92,23,71,0) 72%),radial-gradient(30% 24% at 14% 20%,rgba(57,230,255,.10),rgba(57,230,255,0) 70%)}
+.liveZoneVignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(88% 78% at 50% 46%,rgba(0,0,0,0) 58%,rgba(3,4,8,.52) 100%);box-shadow:inset 0 0 0 1px rgba(232,200,122,.16),inset 0 -42px 54px rgba(3,4,8,.55)}
+.liveCharShadow{display:block;width:52px;height:13px;margin:-7px auto 0;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),rgba(0,0,0,0) 72%);pointer-events:none}
+.liveZoneFloor{position:absolute;left:-10%;right:-10%;bottom:-6%;height:52%;background:radial-gradient(60% 90% at 50% 100%,rgba(92,23,71,.5),rgba(6,7,12,0) 70%),linear-gradient(180deg,rgba(232,200,122,0),rgba(232,200,122,.10));border-top:1px solid rgba(232,200,122,.22);transform:perspective(420px) rotateX(38deg);transform-origin:bottom;pointer-events:none}
+.liveZoneTitle{position:absolute;z-index:30;left:14px;right:14px;top:10px;pointer-events:none;text-shadow:0 3px 16px rgba(0,0,0,.95)}
+.liveZoneTitle h3{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;line-height:1.05;color:#f6ead0}
+.liveZoneTitle small{color:#f0e4c8}
+.liveChar{position:absolute;left:0;top:0;width:74px;min-height:44px;padding:0;border:0;background:none;font-family:inherit;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+.liveCharImg{position:relative;display:block;width:64px;height:102px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(232,200,122,.62);background:linear-gradient(180deg,#241631,#0a0b12);box-shadow:0 16px 34px rgba(0,0,0,.66),inset 0 1px 0 rgba(255,244,214,.28),inset 0 -18px 24px rgba(92,23,71,.34)}
+.liveCharImg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(165deg,rgba(255,244,214,.16),rgba(255,255,255,0) 42%,rgba(6,7,12,.26));box-shadow:inset 0 0 0 1px rgba(255,244,214,.10)}
+.liveCharImg .modelWrap,.liveCharImg .model{width:100%;height:100%;display:block}
+.liveCharImg .model{object-fit:cover;object-position:center 6%}
+.liveCharName{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:rgba(6,7,12,.78);border:1px solid rgba(232,200,122,.4);color:#f6ead0;font-size:12px;font-weight:700;line-height:1.3;max-width:100%;overflow-wrap:break-word}
+.liveChar.sel .liveCharImg{border-color:#39e6ff;box-shadow:0 0 0 2px rgba(57,230,255,.65),0 0 26px rgba(57,230,255,.34),0 16px 34px rgba(0,0,0,.66)}
+.liveChar.me .liveCharImg{box-shadow:0 0 0 1px rgba(57,230,255,.5),0 0 30px rgba(92,23,71,.65),0 16px 34px rgba(0,0,0,.66)}
+.liveChar.me{cursor:default}
+.liveChar.me .liveCharImg{border-color:rgba(57,230,255,.85)}
+.liveZoneHint{position:absolute;z-index:30;left:12px;right:12px;bottom:8px;text-align:center;color:#e8dcc0;font-size:12px;text-shadow:0 2px 10px rgba(0,0,0,.95);pointer-events:none}
+.liveMoveRow{display:flex;align-items:center;gap:8px;margin:10px 0 2px}
+.liveMoveRow button{width:52px;height:52px;flex:none;border-radius:16px;border:1px solid rgba(232,200,122,.45);background:linear-gradient(160deg,rgba(232,200,122,.14),rgba(92,23,71,.4));color:#f6ead0;font-size:20px;font-family:inherit;cursor:pointer}
+.liveMoveRow button:active{transform:scale(.96)}
+.liveMoveRow small{flex:1;min-width:0;color:#e8dcc0;line-height:1.4}
+.liveSel{margin-top:6px}
+.liveSayRow{display:flex;gap:8px;margin-top:10px}
+.liveSayRow input{flex:1;min-width:0;min-height:52px}
+.liveSayRow button{min-height:52px;flex:none}
+.liveSayLog{margin-top:10px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(6,7,12,.5);line-height:1.5;overflow-wrap:break-word}
+@media(max-width:430px){.liveZone{height:318px}.liveChar{width:66px}.liveCharImg{width:56px;height:92px}}
+@media(max-width:340px){.liveZone{height:292px}.liveChar{width:58px}.liveCharImg{width:48px;height:80px}.liveCharName{font-size:11px;padding:2px 6px}}
+@media(prefers-reduced-motion:reduce){.liveMoveRow button:active{transform:none}}
+/* v1.50 graphics max: elite generated assets (boutique/gifts/accessories/GT night),
+   лёгкие webp вне precache, тёмные оверлеи под текст, бренд: графит/бархат/шампань/циан-акцент */
+.shopHero{background-image:radial-gradient(520px 240px at 85% 0%,rgba(196,77,143,.12),transparent 62%),linear-gradient(100deg,rgba(10,8,16,.93) 0%,rgba(16,11,22,.82) 52%,rgba(13,10,20,.68) 100%),url('assets/velvet-boutique.webp');background-size:auto,auto,cover;background-position:center,center,center 58%;box-shadow:var(--shadow-panel),inset 0 0 0 1px rgba(232,200,122,.28),inset 0 1px 0 rgba(255,244,214,.16)}
+.shopHero b,.shopHero small{text-shadow:0 2px 14px rgba(0,0,0,.92)}
+.shopModalCard{background-image:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.38),transparent 70%),linear-gradient(180deg,rgba(17,12,24,.86),rgba(10,8,16,.94)),url('assets/velvet-gifts.webp');background-size:auto,auto,cover;background-position:center,center,center 62%;box-shadow:0 40px 90px rgba(0,0,0,.85),inset 0 0 0 1px rgba(232,200,122,.30),inset 0 1px 0 rgba(255,244,214,.16)}
+.trophyCard{background-image:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.34),transparent 70%),linear-gradient(180deg,rgba(17,12,24,.84),rgba(9,8,15,.94)),url('assets/velvet-gt-night.webp');background-size:auto,auto,cover;background-position:center,center,center 66%;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(232,200,122,.30),inset 0 1px 0 rgba(255,244,214,.14)}
+.shopCard .shopIcon,.invCard .shopIcon{background-image:radial-gradient(circle at 32% 26%,rgba(20,14,28,.34),rgba(42,14,36,.62) 72%),url('assets/velvet-accessories.webp');background-size:auto,cover;background-position:center,center 42%;box-shadow:inset 0 1px 0 rgba(255,244,214,.22),inset 0 -10px 20px rgba(0,0,0,.5),0 10px 24px rgba(0,0,0,.45)}
+.shopCard .shopIcon svg,.invCard .shopIcon svg{filter:drop-shadow(0 2px 8px rgba(0,0,0,.9))}
+.venueCard .vimg img{filter:saturate(1.07) contrast(1.04)}
+@media(hover:hover) and (pointer:fine){.shopCard{transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .35s}.shopCard:hover{transform:translateY(-3px);border-color:rgba(232,200,122,.62)}}
+@media(prefers-reduced-motion:reduce){.shopCard{transition:none}.shopCard:hover{transform:none}}
+
+/* ===== VELVET BOUTIQUE MAX v1.50: бархат/шампань/свет, элитные карточки ===== */
+.shopTabs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;scrollbar-width:none}
+.shopTabs::-webkit-scrollbar{display:none}
+.shopTabs .chip{flex:0 0 auto;min-height:44px;scroll-snap-align:start;border-radius:999px;padding:10px 16px;white-space:nowrap;background:linear-gradient(180deg,rgba(232,200,122,.10),rgba(92,23,71,.22));border:1px solid rgba(232,200,122,.35)}
+.shopTabs .chip.on{background:linear-gradient(180deg,#f0d9a0,#c9a24f);color:#241631;border-color:#f0d9a0;box-shadow:0 8px 24px rgba(232,200,122,.35)}
+.shopTabs .chip.on .ic{color:#241631}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:14px}
+.shopCard{position:relative;overflow:hidden;border-radius:24px;padding:18px 16px 16px;min-height:0;
+ background:radial-gradient(300px 170px at 50% -10%,rgba(240,217,160,.20),transparent 62%),radial-gradient(340px 220px at 85% 110%,rgba(196,77,143,.22),transparent 65%),linear-gradient(165deg,#241631 0%,#150e20 55%,#0b0714 100%);
+ border:1px solid rgba(232,200,122,.42);box-shadow:0 22px 48px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,244,214,.16),inset 0 -18px 34px rgba(0,0,0,.45)}
+.shopCard::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,244,214,.09) 45%,transparent 60%);transform:translateX(-70%);transition:transform .8s ease}
+.shopCard:hover::before,.shopCard:active::before{transform:translateX(70%)}
+.shopCard .shopIcon{width:84px;height:84px;font-size:40px;margin:2px auto 4px;border-radius:999px;
+ background:radial-gradient(circle at 32% 24%,rgba(255,244,214,.34),rgba(232,200,122,.16) 38%,rgba(92,23,71,.55) 72%,rgba(36,22,49,.9));
+ border:1px solid rgba(240,217,160,.65);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 26px rgba(232,200,122,.22),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -12px 22px rgba(0,0,0,.5)}
+.shopCard h3{text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;letter-spacing:.02em;color:#f6ead0}
+.shopCard small{text-align:center;color:#d8cbb2;line-height:1.45}
+.shopCard .shopMeta{text-align:center;color:#cdbf9f}
+.shopCard .shopPrice{text-align:center;font-size:22px;color:#f0d9a0;text-shadow:0 2px 14px rgba(232,200,122,.35)}
+.shopCard .shopPrice s{color:#9c8b6d;font-size:15px;margin-right:7px;text-shadow:none}
+.shopCard .act{min-height:48px;border-radius:14px}
+.rarBadge{align-self:center;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid}
+.rar-common{color:#cfc4ae;border-color:rgba(207,196,174,.45);background:rgba(207,196,174,.08)}
+.rar-rare{color:#9be9ff;border-color:rgba(57,230,255,.55);background:rgba(57,230,255,.10);box-shadow:0 0 16px rgba(57,230,255,.16)}
+.rar-epic{color:#f0a8d8;border-color:rgba(196,77,143,.65);background:rgba(122,31,77,.28);box-shadow:0 0 18px rgba(196,77,143,.25)}
+.rar-legendary{color:#241631;border-color:#f0d9a0;background:linear-gradient(180deg,#ffeec2,#d9b45f);box-shadow:0 6px 22px rgba(232,200,122,.45)}
+.shopCard.rar-legendary{border-color:rgba(240,217,160,.9);box-shadow:0 24px 54px rgba(0,0,0,.65),0 0 34px rgba(232,200,122,.20),inset 0 1px 0 rgba(255,244,214,.25)}
+.shopCard.rar-epic{border-color:rgba(196,77,143,.62)}
+.shopBadges{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.shopBadge{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;color:#ffeec2;background:rgba(122,31,77,.45);border:1px solid rgba(232,200,122,.45)}
+.shopBadge.deal{color:#241631;background:linear-gradient(180deg,#ffeec2,#d9b45f)}
+.shopWishBtn{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;min-height:44px;border-radius:999px;display:grid;place-items:center;background:rgba(11,7,20,.55);border:1px solid rgba(232,200,122,.45);color:#d8cbb2;z-index:2}
+.shopWishBtn.on{color:#ff7ab6;border-color:rgba(255,122,182,.75);box-shadow:0 0 18px rgba(255,122,182,.35)}
+.shopWishBtn .ic{width:20px;height:20px}
+#shopDeals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:14px 0}
+.dealHead{grid-column:1/-1;display:flex;align-items:center;gap:9px;color:#f0d9a0;font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;letter-spacing:.04em}
+#giftHint{border:1px solid rgba(232,200,122,.45);border-radius:18px;padding:13px 15px;margin:12px 0;line-height:1.55;
+ background:radial-gradient(420px 160px at 90% 0%,rgba(196,77,143,.20),transparent 60%),linear-gradient(160deg,rgba(36,22,49,.92),rgba(13,9,22,.95));color:#f0e4c8}
+#giftHint b{color:#ffeec2}
+.giftHistRow{display:flex;gap:11px;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(232,200,122,.16)}
+.giftHistRow .shopIcon{width:46px;height:46px;font-size:22px;flex:none}
+#giftPartner{min-height:48px;width:100%;border-radius:14px}
+.invCard .act{min-height:48px}
+@media(max-width:430px){.shopGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .shopCard{padding:14px 11px 12px;border-radius:20px}.shopCard .shopIcon{width:66px;height:66px}
+ .shopCard h3{font-size:19px}.shopCard small{font-size:12.5px}.shopCard .shopPrice{font-size:19px}
+ #shopDeals{grid-template-columns:1fr}}
+@media(max-width:340px){.shopGrid{grid-template-columns:1fr 1fr;gap:8px}.shopCard h3{font-size:17px}}
+
+/* цвета по темам ниш + ровные надписи/размеры карточек */
+.shopCard{--cat:#e8c87a}
+.shopCard .shopIcon{color:var(--cat);border-color:color-mix(in srgb,var(--cat) 65%,transparent);
+ box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--cat) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -12px 22px rgba(0,0,0,.5)}
+.shopCard::after{content:"";position:absolute;top:0;left:14%;right:14%;height:2px;border-radius:999px;
+ background:linear-gradient(90deg,transparent,var(--cat),transparent);opacity:.85}
+.shopTabs .chip .ic{color:var(--cat,#e8c87a)}
+.shopTabs .chip{border-color:color-mix(in srgb,var(--cat,#e8c87a) 45%,transparent)}
+.shopCard h3{min-height:2.15em;display:flex;align-items:center;justify-content:center;
+ text-wrap:balance;overflow-wrap:break-word}
+.shopCard small{min-height:3.9em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.shopCard .shopMeta{min-height:2.5em;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.shopCard .shopBadges{min-height:1.5em;align-content:center}
+.shopCard .shopPrice{margin-top:auto;padding-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shopCard .act{width:100%;font-size:15px;font-weight:800;letter-spacing:.01em}
+.shopCard .act+.act{margin-top:8px}
+.rarBadge{white-space:nowrap}
+@media(max-width:430px){.shopCard small{min-height:4.2em}.shopCard .shopMeta{min-height:2.8em;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.shopCard::before{transition:none}}
 </style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)</script></head><body class="noNav">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -1599,6 +1766,14 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5v-5a6 6 0 0 1 12 0v5l1.6 3H4.4zM10 21a2.2 2.2 0 0 0 4 0"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5L4.5 14H11l-1 7.5L18.5 10H12z"/></symbol>
 <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9.5H4zM12 11v9.5M3 7.5h18V11H3zM12 7.5c-4.5 0-5.5-4.5-2.8-4.5C11.5 3 12 7.5 12 7.5zm0 0c4.5 0 5.5-4.5 2.8-4.5C12.5 3 12 7.5 12 7.5z"/></symbol>
+<symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.2"/><path d="M12 9.2V12l2 1.4M9.5 7 10 3.5h4L14.5 7M9.5 17l.5 3.5h4l.5-3.5"/></symbol>
+<symbol id="i-glasses" viewBox="0 0 24 24"><circle cx="7" cy="14" r="3.4"/><circle cx="17" cy="14" r="3.4"/><path d="M10.4 13.4c1-.7 2.2-.7 3.2 0M3.6 13 2.5 8.5M20.4 13l1.1-4.5"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8.5h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8zM8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5M9 12.5h.01M15 12.5h.01"/></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M3.5 12 20.5 4.5 14 20.5l-2.8-5.7zM11.2 14.8 20.5 4.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7.5" y="3" width="9" height="18" rx="2.4"/><path d="M11 17.8h2"/></symbol>
+<symbol id="i-cake" viewBox="0 0 24 24"><path d="M4.5 21h15M5.5 21v-6.5h13V21M5.5 17.5c1.8 1.4 3.2-1.2 5 0s3.2-1.2 5 0 2.6-.6 3-.6M12 14.5v-3M12 8.2c1 1.2 1 2.3 0 3.3-1-1-1-2.1 0-3.3z"/></symbol>
+<symbol id="i-menorah" viewBox="0 0 24 24"><path d="M12 21v-6M8.5 21h7M12 15c-4.5 0-7-2.6-7-6.5M12 15c4.5 0 7-2.6 7-6.5M8.2 15.8C6.4 14.6 5.8 12.4 6 10M15.8 15.8c1.8-1.2 2.4-3.4 2.2-5.8M5 8.5V6M8 9.8V7.3M12 8V5.5M16 9.8V7.3M19 8.5V6"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M4 16.5 5.6 9.8A2 2 0 0 1 7.5 8.3h9a2 2 0 0 1 1.9 1.5L20 16.5M4 16.5h16M4 16.5V19m16-2.5V19M7 19h.01M17 19h.01M7.5 13.5h.01M16.5 13.5h.01"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5M10 20v-5h4v5"/></symbol>
 <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18.5h16M4.5 18.5 3.5 8l5.5 4L12 5.5 15 12l5.5-4-1 10.5z"/></symbol>
@@ -1635,8 +1810,8 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.49.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.49.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.50.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.50.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Без регистрации город, персонаж и все разделы закрыты.</small>
@@ -1690,7 +1865,7 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.49.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.50.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -1731,13 +1906,14 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 <p><small id="notice" aria-live="polite"></small></p></section>
 <section class="glass sectionOff" id="musicBoxWrap" data-velvet-section="music"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-music"></use></svg>Музыка · מוזיקה</span><h2>Музыка VELVET</h2></div><span class="badge">Заказ трека · очередь</span></div><small>Бар, ресторан, салон и город играют каждый свою очередь. Закажите трек за монеты — он встанет в список заказов и заиграет только после того, как текущий доиграет до конца. Перекрытия нет никогда: чужой заказ нельзя пропустить, свой — только платно.</small><div id="musicBox"></div></section>
 <section class="glass sectionOff" id="shopBox" data-velvet-section="profile" data-profile-pane="shop"><div class="sectionHead"><div><span class="kicker"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик · בוטיק</span><h2>Бутик VELVET</h2></div><span class="badge">Элитно · максимум</span></div>
-<div class="shopHero"><b>Подарки, машины, дома и членство</b><br><small>Покупайте за монеты ◆ с подтверждением каждой покупки. Подарки лежат в инвентаре и дарятся партнёру. Машина и дом отображаются в профиле и поднимают Prestige, а хозяева и жители замечают красивые покупки. Членство и пакеты — элитный статус и монеты, но не pay-to-win: доверие, главы, контакты и согласие не покупаются.</small>
+<div class="shopHero"><b>Аксессуары, подарки, машины, дома и членство</b><br><small>Покупайте за монеты ◆ с подтверждением каждой покупки. Подарки лежат в инвентаре и дарятся партнёру. Машина и дом отображаются в профиле и поднимают Prestige, а хозяева и жители замечают красивые покупки. Членство и пакеты — элитный статус и монеты, но не pay-to-win: доверие, главы, контакты и согласие не покупаются.</small>
 <div class="shopBalance" id="shopBalance"></div></div>
-<div class="shopTabs" id="shopTabs"></div>
+<div id="shopDeals"></div><div class="shopTabs" id="shopTabs" role="tablist" aria-label="Категории бутика"></div>
 <div id="shopGrid" class="shopGrid"></div>
 <p><small id="shopNote"></small></p>
-<label>Кому дарить подарки из инвентаря</label><select id="giftPartner"></select>
+<label>Кому дарить подарки из инвентаря</label><select id="giftPartner" onchange="renderShop()"></select><div id="giftHint"></div>
 <details class="velvetFold"><summary>Мой инвентарь и имущество</summary><div id="inventoryBox" class="invGrid"></div></details>
+<details class="velvetFold"><summary>История подарков</summary><div id="giftHistoryBox"></div></details>
 <details class="velvetFold"><summary>История транзакций</summary><div id="txBox" class="txList"></div></details>
 </section></main>
 
@@ -1752,24 +1928,25 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 <div id="trophyModal" role="dialog" aria-modal="true" aria-label="Трофей свидания" tabindex="-1"><div class="trophyCard"><div class="confetti" id="confetti"></div><div class="trophyIcon" id="trophyIcon"><svg class="ic icTrophy" aria-hidden="true"><use href="#i-trophy"></use></svg></div><h2 id="trophyName">Трофей</h2><p><small id="trophyText"></small></p><button class="cta" onclick="closeTrophy()">Забрать в коллекцию</button><button class="cta followLead" onclick="followLead()">✦ Follow the Lead · запечатанное приглашение</button></div></div>
 
 <div id="shopModal" role="dialog" aria-modal="true" aria-label="Подтверждение покупки VELVET"><div class="shopModalCard"><div class="shopIcon" id="shopModalIcon">✦</div><h2 id="shopModalTitle">Подтверждение</h2><p><small id="shopModalText"></small></p><div class="shopConfirmMeta" id="shopModalMeta"></div><button class="cta" id="shopModalConfirm" onclick="confirmShopAction()">Подтвердить</button><button class="cta followLead" onclick="closeShopModal()">Отмена</button></div></div>
+<div id="livePlaceModal" role="dialog" aria-modal="true" aria-label="Живое место: кто сейчас здесь" tabindex="-1"><div class="livePlaceCard" id="livePlaceCard"></div></div>
 <script src="config.js"></script>
 <script>
-const OPTIONS={languages:['Иврит','Русский','Английский','Арабский','Французский','Испанский','Украинский','Амхарский','Немецкий','Итальянский','Грузинский'],lifestyle:['Ранняя пташка','Сова','Люблю путешествия','Домашний уют','Активные выходные','Спокойные вечера','Люблю море','Вечерний город','Семейные пятницы','Спорт по утрам','Работаю из дома','Живу в движении','Тихие утра','Ночные прогулки','Работаю по сменам','Люблю готовить дома','Вечерние пробежки','Тихие выходные дома'],traits:['Добрый','Весёлый','Спокойный','Романтичный','Умный','Энергичный','Надёжный','Творческий','Заботливый','Остроумный','Чуткий','Смелый','Терпеливый','Искренний','Любопытный','Мечтательный','Амбициозный','Лёгкий на подъём','Практичный','Нежный','Уверенный','Домашний','Внимательный','Ироничный'],interests:['Музыка','Кино','Путешествия','Спорт','Кофе и кафе','Танцы','Книги','Технологии','Игры','Фотография','Готовка','Природа','Рыбалка','Автомобили','Животные','Йога','Настольные игры','Мода','Искусство','Вино','Театр','Хайкинг','Серфинг','Винил','Астрономия','Волонтёрство','Комиксы','Садоводство','Яхтинг','Скалолазание','Подкасты','Фестивали','Керамика','Стендап','Аниме','Мотоциклы','Кулинарные мастер-классы','История Израиля','Уличная фотография','Винные туры','Домашняя выпечка'],sport:['Тренажёрный зал','Бег','Плавание','Футбол','Теннис','Йога','Велосипед','Единоборства','Серфинг','Скалолазание','Пилатес','Кроссфит','Бокс','Гребля','Падел','Волейбол','Танцевальный фитнес','Ходьба по набережной'],taste:['Шашлык','Суши','Итальянская кухня','Вегетарианская кухня','Рок','Поп','Психоделика','Джаз','Классика','Электронная музыка','Хумус и фалафель','Морепродукты','Десерты','Кофе specialty','Инди','Хип-хоп','Латино','Чайные церемонии','Грузинская кухня','Японская кухня','Блюз','Фанк','Израильские вина','Средиземноморская кухня','Израильский завтрак']};
+const OPTIONS={languages:['Иврит','Русский','Английский','Арабский','Французский','Испанский','Украинский','Амхарский','Немецкий','Итальянский','Грузинский'],lifestyle:['Вечера с друзьями','Утренний кофе у моря','Ранняя пташка','Сова','Люблю путешествия','Домашний уют','Активные выходные','Спокойные вечера','Люблю море','Вечерний город','Семейные пятницы','Спорт по утрам','Работаю из дома','Живу в движении','Тихие утра','Ночные прогулки','Работаю по сменам','Люблю готовить дома','Вечерние пробежки','Тихие выходные дома'],traits:['Добрый','Весёлый','Спокойный','Романтичный','Умный','Энергичный','Надёжный','Творческий','Заботливый','Остроумный','Чуткий','Смелый','Терпеливый','Искренний','Любопытный','Мечтательный','Амбициозный','Лёгкий на подъём','Практичный','Нежный','Уверенный','Домашний','Внимательный','Ироничный','Тактичный','Щедрый'],interests:['Музыка','Кино','Путешествия','Спорт','Кофе и кафе','Танцы','Книги','Технологии','Игры','Фотография','Готовка','Природа','Рыбалка','Автомобили','Животные','Йога','Настольные игры','Мода','Искусство','Вино','Театр','Хайкинг','Серфинг','Винил','Астрономия','Волонтёрство','Комиксы','Садоводство','Яхтинг','Скалолазание','Подкасты','Фестивали','Керамика','Стендап','Аниме','Мотоциклы','Кулинарные мастер-классы','История Израиля','Уличная фотография','Винные туры','Домашняя выпечка','Фотопрогулки','Пляжный волейбол','Джазовые вечера'],sport:['Пляжный волейбол','Каякинг','Тренажёрный зал','Бег','Плавание','Футбол','Теннис','Йога','Велосипед','Единоборства','Серфинг','Скалолазание','Пилатес','Кроссфит','Бокс','Гребля','Падел','Волейбол','Танцевальный фитнес','Ходьба по набережной'],taste:['Шашлык','Суши','Итальянская кухня','Вегетарианская кухня','Рок','Поп','Психоделика','Джаз','Классика','Электронная музыка','Хумус и фалафель','Морепродукты','Десерты','Кофе specialty','Инди','Хип-хоп','Латино','Чайные церемонии','Грузинская кухня','Японская кухня','Блюз','Фанк','Израильские вина','Средиземноморская кухня','Израильский завтрак','Израильский стритфуд','Эфиопская кухня','Французская кухня','Соул']};
 const NPCS=[
-{id:'masha',gender:'Женщина',skin:'#f2c9a4',hair:'Длинные',hairColor:'#5a3420',outfit:'#7a1f4d',body:'Стройное',style:'Вечерний',name:'Маша',age:27,city:'Тель-Авив',job:'Дизайнер',traits:['Творческий','Весёлый'],interests:['Музыка','Кино','Путешествия','Фотография'],about:'Любит вечерний город, фонтаны и честные разговоры.',languages:['Русский','Иврит'],goal:'Новые знакомства',sport:['Теннис'],taste:['Поп','Суши'],lifestyle:['Вечерний город','Сова'],pets:'Кот',dateStyle:'Сюрприз от партнёра'},
+{id:'masha',gender:'Женщина',skin:'#f2c9a4',hair:'Длинные',hairColor:'#5a3420',outfit:'#7a1f4d',body:'Стройное',style:'Вечерний',name:'Маша',age:27,city:'Тель-Авив',job:'Дизайнер',traits:['Творческий','Весёлый'],interests:['Музыка','Кино','Путешествия','Фотография'],about:'Любит вечерний город, фонтаны и честные разговоры.',languages:['Русский','Иврит'],goal:'Новые знакомства',sport:['Теннис'],taste:['Поп','Суши'],lifestyle:['Вечерний город','Вечера с друзьями','Сова'],pets:'Кот',dateStyle:'Сюрприз от партнёра'},
 {id:'noa',gender:'Женщина',skin:'#e8b48c',hair:'Каре',hairColor:'#17110d',outfit:'#123f4a',body:'Стройное',style:'Элегантный',name:'Ноа',age:29,city:'Холон',job:'Врач',traits:['Спокойный','Надёжный'],interests:['Книги','Природа','Кофе и кафе','Йога'],about:'Ценит спокойствие, заботу и прогулки у моря.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Йога','Плавание'],taste:['Вегетарианская кухня','Джаз'],lifestyle:['Ранняя пташка','Люблю море'],pets:'Нет',dateStyle:'Прогулка у моря'},
 {id:'david',gender:'Мужчина',skin:'#d99e6a',hair:'Короткие',hairColor:'#17110d',outfit:'#101827',body:'Спортивное',style:'Элегантный',name:'Давид',age:31,city:'Рамат-Ган',job:'Предприниматель',traits:['Энергичный','Умный'],interests:['Автомобили','Технологии','Спорт','Путешествия'],about:'Строит бизнес и любит скорость, но для своих — всегда время.',languages:['Иврит','Русский','Английский'],goal:'Серьёзные отношения',sport:['Тренажёрный зал','Футбол'],taste:['Шашлык','Рок'],lifestyle:['Живу в движении','Вечерний город'],pets:'Нет',dateStyle:'Театр и вино'},
-{id:'sofia',gender:'Женщина',skin:'#f6d2ae',hair:'Кудри',hairColor:'#c98a2d',outfit:'#5c1747',body:'Стройное',style:'Вечерний',name:'София',age:26,city:'Герцлия',job:'Фотограф',traits:['Романтичный','Творческий'],interests:['Фотография','Уличная фотография','Искусство','Вино','Танцы'],about:'Снимает закаты на набережной и верит в красивые истории.',languages:['Русский','Английский'],goal:'Новые знакомства',sport:['Велосипед'],taste:['Итальянская кухня','Джаз'],lifestyle:['Люблю море','Сова'],pets:'Кот',dateStyle:'Прогулка у моря'},
+{id:'sofia',gender:'Женщина',skin:'#f6d2ae',hair:'Кудри',hairColor:'#c98a2d',outfit:'#5c1747',body:'Стройное',style:'Вечерний',name:'София',age:26,city:'Герцлия',job:'Фотограф',traits:['Романтичный','Творческий'],interests:['Фотография','Уличная фотография','Фотопрогулки','Искусство','Вино','Танцы'],about:'Снимает закаты на набережной и верит в красивые истории.',languages:['Русский','Английский'],goal:'Новые знакомства',sport:['Велосипед'],taste:['Итальянская кухня','Джаз'],lifestyle:['Люблю море','Сова'],pets:'Кот',dateStyle:'Прогулка у моря'},
 {id:'itay',gender:'Мужчина',skin:'#e0aa76',hair:'Кудри',hairColor:'#2b1a10',outfit:'#3b1030',body:'Обычное',style:'Кэжуал',name:'Итай',age:30,city:'Тель-Авив',job:'Шеф-повар',traits:['Добрый','Весёлый'],interests:['Готовка','Музыка','Кино','Животные'],about:'Готовит так, что вечер сам становится свиданием.',languages:['Иврит'],goal:'Дружба и общение',sport:['Футбол','Бег'],taste:['Шашлык','Поп'],lifestyle:['Семейные пятницы','Активные выходные'],pets:'Собака',dateStyle:'Домашний вечер'},
 {id:'lena',gender:'Женщина',skin:'#f2c9a4',hair:'Каре',hairColor:'#8a4b24',outfit:'#1d2b53',body:'Стройное',style:'Элегантный',name:'Лена',age:28,city:'Ришон-ле-Цион',job:'Архитектор',traits:['Умный','Спокойный'],interests:['Искусство','Книги','Путешествия','Кофе и кафе'],about:'Любит красивую архитектуру и глубокие разговоры.',languages:['Русский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание','Йога'],taste:['Суши','Классика'],lifestyle:['Спокойные вечера','Работаю из дома'],pets:'Кот',dateStyle:'Кафе и разговор'},
-{id:'yael',gender:'Женщина',skin:'#e8b48c',hair:'Длинные',hairColor:'#17110d',outfit:'#123f4a',body:'Обычное',style:'Элегантный',name:'Яэль',age:34,city:'Бат-Ям',job:'Школьный психолог',traits:['Добрый','Спокойный'],interests:['Книги','Йога','Природа','Вино'],about:'Сабра из Бат-Яма: море утром, книги вечером, разговоры без игр и масок.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Йога','Плавание'],taste:['Вегетарианская кухня','Классика'],lifestyle:['Ранняя пташка','Люблю море'],pets:'Кот и собака',dateStyle:'Прогулка у моря'},
+{id:'yael',gender:'Женщина',skin:'#e8b48c',hair:'Длинные',hairColor:'#17110d',outfit:'#123f4a',body:'Обычное',style:'Элегантный',name:'Яэль',age:34,city:'Бат-Ям',job:'Школьный психолог',traits:['Добрый','Спокойный','Тактичный'],interests:['Книги','Йога','Природа','Вино'],about:'Сабра из Бат-Яма: море утром, книги вечером, разговоры без игр и масок.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Йога','Плавание'],taste:['Вегетарианская кухня','Классика'],lifestyle:['Ранняя пташка','Люблю море'],pets:'Кот и собака',dateStyle:'Прогулка у моря'},
 {id:'alex',gender:'Мужчина',skin:'#f2c9a4',hair:'Короткие',hairColor:'#6b3f22',outfit:'#1d2b53',body:'Обычное',style:'Кэжуал',name:'Алекс',age:28,city:'Ашдод',job:'Разработчик игр',traits:['Умный','Весёлый'],interests:['Игры','Технологии','Настольные игры','Музыка','Аниме'],about:'Приехал в Израиль подростком, прошёл ульпан и армию — теперь делает игры и смешит друзей на трёх языках.',languages:['Русский','Иврит','Английский'],goal:'Новые знакомства',sport:['Велосипед'],taste:['Суши','Электронная музыка'],lifestyle:['Сова','Работаю из дома'],pets:'Кот',dateStyle:'Домашний вечер'},
-{id:'omar',gender:'Мужчина',skin:'#b97743',hair:'Кудри',hairColor:'#17110d',outfit:'#3b1030',body:'Спортивное',style:'Кэжуал',name:'Омар',age:33,city:'Яффо',job:'Гид по старому Яффо',traits:['Весёлый','Энергичный'],interests:['Путешествия','Искусство','Фотография','Готовка'],about:'Яффский гид: знает каждую арку, каждого кота и где кнафе делают лучше всех.',languages:['Арабский','Иврит','Английский'],goal:'Дружба и общение',sport:['Бег','Плавание'],taste:['Шашлык','Джаз'],lifestyle:['Активные выходные','Люблю море'],pets:'Хочу питомца',dateStyle:'Активный день'},
+{id:'omar',gender:'Мужчина',skin:'#b97743',hair:'Кудри',hairColor:'#17110d',outfit:'#3b1030',body:'Спортивное',style:'Кэжуал',name:'Омар',age:33,city:'Яффо',job:'Гид по старому Яффо',traits:['Весёлый','Энергичный'],interests:['Путешествия','Искусство','Фотография','Готовка'],about:'Яффский гид: знает каждую арку, каждого кота и где кнафе делают лучше всех.',languages:['Арабский','Иврит','Английский'],goal:'Дружба и общение',sport:['Бег','Плавание'],taste:['Израильский стритфуд','Шашлык','Джаз'],lifestyle:['Активные выходные','Люблю море'],pets:'Хочу питомца',dateStyle:'Активный день'},
 {id:'boris',gender:'Мужчина',skin:'#e8b48c',hair:'Лысый',hairColor:'#17110d',outfit:'#101827',body:'Плотное',style:'Кэжуал',name:'Борис',age:41,city:'Холон',job:'Инженер',traits:['Надёжный','Спокойный'],interests:['Рыбалка','Автомобили','Животные','Природа'],about:'Инженер из Холона: на рассвете с удочкой у воды, вечером — надёжный и тёплый, без лишних слов.',languages:['Русский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание'],taste:['Шашлык','Рок'],lifestyle:['Ранняя пташка','Семейные пятницы','Тихие утра'],pets:'Собака',dateStyle:'Прогулка у моря'},
-{id:'tali',gender:'Женщина',skin:'#6f4429',hair:'Косы',hairColor:'#17110d',outfit:'#0f5132',body:'Обычное',style:'Кэжуал',name:'Тали',age:30,city:'Нетания',job:'Медсестра',traits:['Заботливый','Терпеливый'],interests:['Волонтёрство','Музыка','Природа','Готовка'],about:'Эфиопская израильтянка из Нетании: днём заботится о пациентах, вечером — о близких, музыке и море.',languages:['Иврит','Амхарский','Английский'],goal:'Серьёзные отношения',sport:['Бег','Йога'],taste:['Хумус и фалафель','Поп'],lifestyle:['Спорт по утрам','Семейные пятницы','Работаю по сменам'],pets:'Нет',dateStyle:'Кафе и разговор'},
-{id:'camille',gender:'Женщина',skin:'#f6d7b8',hair:'Волны',hairColor:'#8a4b24',outfit:'#7a1f1f',body:'Стройное',style:'Элегантный',name:'Камиль',age:32,city:'Хайфа',job:'Сомелье',traits:['Остроумный','Романтичный'],interests:['Вино','Винные туры','Театр','Кино','Путешествия'],about:'Француженка, переехавшая в Хайфу ради моря и любви к израильскому вину. Остроумна, тепла и не терпит скуки.',languages:['Французский','Иврит','Английский'],goal:'Новые знакомства',sport:['Велосипед','Пилатес'],taste:['Итальянская кухня','Джаз','Израильские вина'],lifestyle:['Вечерний город','Люблю путешествия'],pets:'Нет',dateStyle:'Театр и вино'},
+{id:'tali',gender:'Женщина',skin:'#6f4429',hair:'Косы',hairColor:'#17110d',outfit:'#0f5132',body:'Обычное',style:'Кэжуал',name:'Тали',age:30,city:'Нетания',job:'Медсестра',traits:['Заботливый','Терпеливый'],interests:['Волонтёрство','Музыка','Природа','Готовка'],about:'Эфиопская израильтянка из Нетании: днём заботится о пациентах, вечером — о близких, музыке и море.',languages:['Иврит','Амхарский','Английский'],goal:'Серьёзные отношения',sport:['Бег','Йога'],taste:['Хумус и фалафель','Эфиопская кухня','Поп'],lifestyle:['Спорт по утрам','Семейные пятницы','Работаю по сменам'],pets:'Нет',dateStyle:'Кафе и разговор'},
+{id:'camille',gender:'Женщина',skin:'#f6d7b8',hair:'Волны',hairColor:'#8a4b24',outfit:'#7a1f1f',body:'Стройное',style:'Элегантный',name:'Камиль',age:32,city:'Хайфа',job:'Сомелье',traits:['Остроумный','Романтичный'],interests:['Вино','Винные туры','Театр','Кино','Путешествия'],about:'Француженка, переехавшая в Хайфу ради моря и любви к израильскому вину. Остроумна, тепла и не терпит скуки.',languages:['Французский','Иврит','Английский'],goal:'Новые знакомства',sport:['Велосипед','Пилатес'],taste:['Французская кухня','Итальянская кухня','Джаз','Израильские вина'],lifestyle:['Вечерний город','Люблю путешествия'],pets:'Нет',dateStyle:'Театр и вино'},
 {id:'ron',gender:'Мужчина',skin:'#e0aa76',hair:'Каре',hairColor:'#2b1a10',outfit:'#8b5e3c',body:'Обычное',style:'Бохо',name:'Рон',age:35,city:'Иерусалим',job:'Учитель истории',traits:['Любопытный','Спокойный'],interests:['Книги','Астрономия','Хайкинг','Искусство','История Израиля'],about:'Иерусалимский учитель: знает старые камни, звёзды над пустыней и умеет слушать до конца.',languages:['Иврит','Английский'],goal:'Серьёзные отношения',sport:['Бег','Плавание'],taste:['Чайные церемонии','Классика'],lifestyle:['Спокойные вечера','Ранняя пташка'],pets:'Нет',dateStyle:'Кафе и разговор'},
-{id:'nadia',gender:'Женщина',skin:'#c68863',hair:'Длинные',hairColor:'#17110d',outfit:'#5c1747',body:'Мягкое',style:'Вечерний',name:'Надия',age:38,city:'Акко',job:'Кондитер',traits:['Добрый','Искренний'],interests:['Готовка','Театр','Музыка','Природа','Домашняя выпечка'],about:'Кондитер из Акко: её кнафе знают в старом городе, а сердце открыто тем, кто честен и добр.',languages:['Арабский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание'],taste:['Десерты','Хумус и фалафель'],lifestyle:['Семейные пятницы','Домашний уют'],pets:'Кот',dateStyle:'Домашний вечер'}];
+{id:'nadia',gender:'Женщина',skin:'#c68863',hair:'Длинные',hairColor:'#17110d',outfit:'#5c1747',body:'Мягкое',style:'Вечерний',name:'Надия',age:38,city:'Акко',job:'Кондитер',traits:['Добрый','Искренний','Щедрый'],interests:['Готовка','Театр','Музыка','Природа','Домашняя выпечка'],about:'Кондитер из Акко: её кнафе знают в старом городе, а сердце открыто тем, кто честен и добр.',languages:['Арабский','Иврит'],goal:'Серьёзные отношения',sport:['Плавание'],taste:['Десерты','Хумус и фалафель'],lifestyle:['Семейные пятницы','Домашний уют'],pets:'Кот',dateStyle:'Домашний вечер'}];
 const CHAPTERS=[
 {title:'Глава 1 · Первая встреча у фонтана',text:'Вы встречаетесь в парке VELVET. Что делаете?',choices:[['Предложить прогулку вокруг фонтана',18],['Сразу позвать в кафе',12],['Спросить про любимый вечер',20]]},
 {title:'Глава 2 · Неожиданность',text:'В городе гаснет свет, остаются только фонари и музыка. Ваши действия?',choices:[['Остаться и продолжить разговор',22],['Вместе найти уютное кафе',18],['Посмеяться и устроить танец',20]]},
@@ -1867,16 +2044,85 @@ function clampN(v,min,max,def){const n=Number(v);return Number.isFinite(n)?Math.
 function clampInt(v,min,max,def){return Math.round(clampN(v,min,max,def))}
 const HOME_TIER={'Студия':1,'Квартира':2,'Дом у моря':3,'Пентхаус':4,'Вилла Velvet':5};
 const CAR_TIER={'Мотоцикл':1,'Автомобиль':2,'Кабриолет':3,'Спорткар Velvet GT':4,'Лимузин Velvet':5};
-const SHOP_CATS=[['gifts','gift','Подарки'],['cars','car','Машины'],['homes','home','Недвижимость'],['vip','crown','VIP'],['coins','crown','Членство']];
+const SHOP_CATS=[['gifts','gift','Все подарки'],['wish','heart','Мой вишлист'],['jewelry','gem','Украшения'],['watches','watch','Часы'],['glasses','glasses','Очки'],['bags','bag','Сумки и аксессуары'],['flowers','flower','Цветы'],['sweets','cake','Сладости'],['wine','wine','Вино и кофе'],['books','book','Книги'],['music','music','Музыка'],['sport','dumbbell','Спорт'],['travel','plane','Путешествия'],['home','candle','Дом и уют'],['beauty','sparkle','Красота'],['gadgets','phone','Гаджеты'],['dates','ticket','Впечатления и свидания'],['seasonal','menorah','Праздники Израиля'],['cars','car','Машины'],['homes','home','Недвижимость'],['vip','crown','VIP'],['coins','crown','Членство']];
+const CAT_THEME={gifts:'#e8c87a',wish:'#ff7ab6',jewelry:'#f0d9a0',watches:'#c9d4e8',glasses:'#9be9ff',bags:'#e0a458',flowers:'#ff9ec4',sweets:'#ffb3d9',wine:'#c94f7c',books:'#a8c8a0',music:'#b49ae8',sport:'#7ee0b8',travel:'#6fd3e7',home:'#e8b87a',beauty:'#f2a0c0',gadgets:'#39e6ff',dates:'#ffd27a',seasonal:'#ffe9a8',cars:'#c0c8d8',homes:'#d8c49a',vip:'#f0d9a0',coins:'#f0d9a0'};
+const RARITY={common:['Обычный','rar-common'],rare:['Редкий','rar-rare'],epic:['Эпический','rar-epic'],legendary:['Легендарный','rar-legendary']};
 const BOUTIQUE=[
-{id:'coffee',cat:'gifts',icon:'coffee',name:'Кофе для двоих',price:25,giftable:true,trust:4,desc:'Тёплый жест без давления: капучино, разговор и улыбка.',effect:'Доверие партнёра до +4'},
-{id:'roses',cat:'gifts',icon:'rose',name:'Букет роз',price:40,giftable:true,trust:6,desc:'Классика VELVET: бархатные розы вечером у фонтана.',effect:'Доверие партнёра до +6'},
-{id:'chocolate',cat:'gifts',icon:'gift',name:'Шоколад ручной работы',price:65,giftable:true,trust:7,desc:'Израильские финики, морская соль и тёмный шоколад.',effect:'Доверие партнёра до +7'},
-{id:'knafeh',cat:'gifts',icon:'flame',name:'Кнафе на двоих',price:80,giftable:true,trust:8,desc:'Тёплый кнафе, фисташки и сладкий вечер в Яффо.',effect:'Доверие партнёра до +8'},
-{id:'perfume',cat:'gifts',icon:'sparkle',name:'Парфюм Velvet Noir',price:180,giftable:true,trust:10,desc:'Бархат, амбра и ночной город в одном флаконе.',effect:'Доверие партнёра до +10'},
-{id:'look',cat:'gifts',icon:'shirt',name:'Вечерний образ',price:220,prestige:25,desc:'Идеальный костюм или платье для ресторана и крыши-лаунжа.',effect:'Prestige +25 · Стиль растёт'},
-{id:'pet',cat:'gifts',icon:'paw',name:'Питомец',price:350,prestige:20,desc:'Верный друг дома: тепло, уют и разговоры о нём на свидании.',effect:'Prestige +20 · настроение дома'},
-{id:'jewelry',cat:'gifts',icon:'gem',name:'Украшение Champagne',price:450,giftable:true,trust:10,desc:'Тонкое золото шампань и циановый камень. Только тонкий намёк.',effect:'Доверие партнёра до +10'},
+{id:'coffee',cat:'wine',rarity:'common',tags:['Кофе и кафе','Кофе specialty'],icon:'coffee',name:'Кофе для двоих',price:25,giftable:true,trust:4,desc:'Тёплый жест без давления: капучино, разговор и улыбка.',effect:'Доверие партнёра до +4'},
+{id:'roses',cat:'flowers',rarity:'rare',tags:['Романтичный','Природа'],icon:'rose',name:'Букет роз',price:40,giftable:true,trust:6,desc:'Классика VELVET: бархатные розы вечером у фонтана.',effect:'Доверие партнёра до +6'},
+{id:'chocolate',cat:'sweets',rarity:'rare',tags:['Десерты'],icon:'gift',name:'Шоколад ручной работы',price:65,giftable:true,trust:7,desc:'Израильские финики, морская соль и тёмный шоколад.',effect:'Доверие партнёра до +7'},
+{id:'knafeh',cat:'sweets',rarity:'epic',tags:['Десерты','Израильский стритфуд'],icon:'flame',name:'Кнафе на двоих',price:80,giftable:true,trust:8,desc:'Тёплый кнафе, фисташки и сладкий вечер в Яффо.',effect:'Доверие партнёра до +8'},
+{id:'perfume',cat:'beauty',rarity:'legendary',tags:['Мода','Вечерний город'],icon:'sparkle',name:'Парфюм Velvet Noir',price:180,giftable:true,trust:10,desc:'Бархат, амбра и ночной город в одном флаконе.',effect:'Доверие партнёра до +10'},
+{id:'look',cat:'beauty',rarity:'epic',tags:['Мода'],icon:'shirt',name:'Вечерний образ',price:220,prestige:25,desc:'Идеальный костюм или платье для ресторана и крыши-лаунжа.',effect:'Prestige +25 · Стиль растёт'},
+{id:'pet',cat:'home',rarity:'epic',tags:['Животные','Домашний уют'],icon:'paw',name:'Питомец',price:350,prestige:20,desc:'Верный друг дома: тепло, уют и разговоры о нём на свидании.',effect:'Prestige +20 · настроение дома'},
+{id:'jewelry',cat:'jewelry',rarity:'legendary',tags:['Мода','Романтичный'],wear:'necklace',icon:'gem',name:'Украшение Champagne',price:450,giftable:true,trust:10,desc:'Тонкое золото шампань и циановый камень. Только тонкий намёк.',effect:'Доверие партнёра до +10'},
+{id:'earringsPearl',cat:'jewelry',icon:'gem',name:'Серьги «Жемчуг Яффо»',price:320,giftable:true,trust:8,rarity:'epic',tags:['Мода','Искусство'],desc:'Жемчуг и золото шампань: вечерний свет старого Яффо в каждой грани.',effect:'Доверие партнёра до +8',wear:'earrings'},
+{id:'braceletGold',cat:'jewelry',icon:'sparkle',name:'Браслет Champagne',price:540,giftable:true,trust:9,rarity:'legendary',tags:['Мода','Вечерний город'],desc:'Тонкий браслет цвета шампанского — жест, который замечают все.',effect:'Доверие партнёра до +9'},
+{id:'ringVelvet',cat:'jewelry',icon:'gem',name:'Кольцо Velvet Noir',price:890,giftable:true,trust:10,rarity:'legendary',tags:['Мода','Романтичный'],desc:'Чёрный камень в бархатной оправе. Только для особенного человека.',effect:'Доверие партнёра до +10'},
+{id:'necklaceSea',cat:'jewelry',icon:'waves',name:'Колье «Средиземное море»',price:420,giftable:true,trust:8,rarity:'epic',tags:['Мода','Люблю море'],desc:'Циановый камень, как вода у набережной на закате.',effect:'Доверие партнёра до +8',wear:'necklace'},
+{id:'watchClassic',cat:'watches',icon:'watch',name:'Часы «Классика Тель-Авива»',price:480,giftable:true,trust:8,rarity:'epic',tags:['Мода','Деловой'],desc:'Графитовый циферблат, золотая стрелка, кожаный ремешок.',effect:'Доверие партнёра до +8'},
+{id:'watchSport',cat:'watches',icon:'watch',name:'Спортивные часы Pulse',price:360,giftable:true,trust:7,rarity:'epic',tags:['Спорт','Технологии'],desc:'Пульс, маршруты набережной и рассветные тренировки.',effect:'Доверие партнёра до +7'},
+{id:'watchVelvetGT',cat:'watches',icon:'watch',name:'Часы Velvet GT Chrono',price:1250,giftable:true,trust:10,rarity:'legendary',tags:['Мода','Автомобили'],desc:'Хронограф лимитированной серии VELVET: бархат, золото, скорость.',effect:'Доверие партнёра до +10'},
+{id:'glassesGold',cat:'glasses',icon:'glasses',name:'Очки в золотой оправе',price:240,giftable:true,trust:7,rarity:'epic',tags:['Мода','Книги'],desc:'Лёгкая золотая оправа — интеллигентный вечерний образ.',effect:'Доверие партнёра до +7',wear:'glasses'},
+{id:'sunRiviera',cat:'glasses',icon:'glasses',name:'Солнцезащитные Riviera',price:290,giftable:true,trust:7,rarity:'epic',tags:['Мода','Люблю море'],desc:'Ривьера, яхты и закат над Герцлией в одних очках.',effect:'Доверие партнёра до +7',wear:'sun'},
+{id:'glassesArt',cat:'glasses',icon:'glasses',name:'Очки художника',price:380,giftable:true,trust:8,rarity:'epic',tags:['Искусство','Фотография'],desc:'Круглая оправа как у яффских художников с блошиного рынка.',effect:'Доверие партнёра до +8',wear:'glasses'},
+{id:'bagVelvet',cat:'bags',icon:'bag',name:'Сумка Velvet Evening',price:520,giftable:true,trust:9,rarity:'legendary',tags:['Мода','Вечерний город'],desc:'Бархатная вечерняя сумка с золотой фурнитурой.',effect:'Доверие партнёра до +9'},
+{id:'backpackCity',cat:'bags',icon:'bag',name:'Городской рюкзак Nomad',price:210,giftable:true,trust:6,rarity:'rare',tags:['Путешествия','Живу в движении'],desc:'Для города, хайкинга и спонтанных выходных у моря.',effect:'Доверие партнёра до +6'},
+{id:'clutchChampagne',cat:'bags',icon:'bag',name:'Клатч Champagne',price:640,giftable:true,trust:9,rarity:'legendary',tags:['Мода','Театр'],desc:'Шампань-золото и бархат: клатч для крыши-лаунжа и театра.',effect:'Доверие партнёра до +9'},
+{id:'walletLeather',cat:'bags',icon:'bag',name:'Кожаный кошелёк',price:180,giftable:true,trust:6,rarity:'rare',tags:['Мода','Практичный'],desc:'Тёплая кожа, тиснение VELVET, ничего лишнего.',effect:'Доверие партнёра до +6'},
+{id:'hatVelvet',cat:'bags',icon:'sparkle',name:'Шляпа Velvet',price:150,giftable:true,trust:6,rarity:'rare',tags:['Мода','Люблю море'],desc:'Широкие поля, бархатная лента — образ с набережной.',effect:'Доверие партнёра до +6',wear:'hat'},
+{id:'tulips',cat:'flowers',icon:'flower',name:'Тюльпаны',price:55,giftable:true,trust:5,rarity:'rare',tags:['Природа','Романтичный'],desc:'Свежие тюльпаны цвета вечернего неба.',effect:'Доверие партнёра до +5'},
+{id:'peonies',cat:'flowers',icon:'flower',name:'Пионы',price:95,giftable:true,trust:6,rarity:'rare',tags:['Романтичный','Искусство'],desc:'Пышные пионы — самый нежный жест весны.',effect:'Доверие партнёра до +6'},
+{id:'orchid',cat:'flowers',icon:'flower',name:'Орхидея в горшке',price:160,giftable:true,trust:7,rarity:'epic',tags:['Природа','Домашний уют'],desc:'Орхидея будет цвести дома месяцами и напоминать о вас.',effect:'Доверие партнёра до +7'},
+{id:'sunflowers',cat:'flowers',icon:'sun',name:'Подсолнухи',price:35,giftable:true,trust:4,rarity:'common',tags:['Природа','Весёлый'],desc:'Солнечный букет без повода — просто чтобы улыбнулся человек.',effect:'Доверие партнёра до +4'},
+{id:'macarons',cat:'sweets',icon:'cake',name:'Макароны «Париж—Тель-Авив»',price:70,giftable:true,trust:5,rarity:'rare',tags:['Десерты','Французская кухня'],desc:'Двенадцать макаронов: фисташка, роза, солёная карамель.',effect:'Доверие партнёра до +5'},
+{id:'datesBox',cat:'sweets',icon:'gift',name:'Финики в шоколаде',price:45,giftable:true,trust:4,rarity:'common',tags:['Десерты','Израильский стритфуд'],desc:'Израильские финики Medjool в тёмном шоколаде с морской солью.',effect:'Доверие партнёра до +4'},
+{id:'cakeVelvet',cat:'sweets',icon:'cake',name:'Торт Velvet',price:140,giftable:true,trust:7,rarity:'epic',tags:['Десерты','Домашняя выпечка'],desc:'Бархатный торт с шампань-кремом от кондитера VELVET.',effect:'Доверие партнёра до +7'},
+{id:'halva',cat:'sweets',icon:'gift',name:'Халва ручной работы',price:30,giftable:true,trust:3,rarity:'common',tags:['Десерты','Хумус и фалафель'],desc:'Фисташковая халва с рынка Кармель.',effect:'Доверие партнёра до +3'},
+{id:'wineGalilee',cat:'wine',icon:'wine',name:'Вино Галилеи',price:150,giftable:true,trust:7,rarity:'epic',tags:['Вино','Израильские вина'],desc:'Каберне с галилейских холмов — вечер, разговор, закат.',effect:'Доверие партнёра до +7'},
+{id:'coffeeBeans',cat:'wine',icon:'coffee',name:'Зёрна specialty-кофе',price:60,giftable:true,trust:5,rarity:'rare',tags:['Кофе и кафе','Кофе specialty'],desc:'Свежая обжарка из тель-авивской кофейни, ноты шоколада.',effect:'Доверие партнёра до +5'},
+{id:'teaCeremony',cat:'wine',icon:'coffee',name:'Чайная церемония дома',price:85,giftable:true,trust:6,rarity:'rare',tags:['Чайные церемонии','Спокойные вечера'],desc:'Редкий чай и набор для тихой церемонии вдвоём.',effect:'Доверие партнёра до +6'},
+{id:'champagneVelvet',cat:'wine',icon:'toast',name:'Шампанское Velvet Brut',price:420,giftable:true,trust:9,rarity:'legendary',tags:['Вино','Вечерний город'],desc:'Бутылка для особенного вечера на крыше над городом.',effect:'Доверие партнёра до +9'},
+{id:'bookPoetry',cat:'books',icon:'book',name:'Сборник стихов о море',price:65,giftable:true,trust:5,rarity:'rare',tags:['Книги','Люблю море'],desc:'Стихи израильских поэтов о море, любви и вечернем городе.',effect:'Доверие партнёра до +5'},
+{id:'bookPhoto',cat:'books',icon:'book',name:'Фотоальбом «Тель-Авив»',price:120,giftable:true,trust:6,rarity:'rare',tags:['Фотография','Книги'],desc:'Большой альбом: Баухаус, набережная, старый Яффо.',effect:'Доверие партнёра до +6'},
+{id:'bookHistory',cat:'books',icon:'book',name:'История Израиля в рассказах',price:90,giftable:true,trust:6,rarity:'rare',tags:['Книги','История Израиля'],desc:'Живые истории страны — от Яффо до Галилеи.',effect:'Доверие партнёра до +6'},
+{id:'bookRare',cat:'books',icon:'book',name:'Редкое издание с автографом',price:260,giftable:true,trust:8,rarity:'epic',tags:['Книги','Искусство'],desc:'Коллекционное издание для тех, кто ценит бумагу и слово.',effect:'Доверие партнёра до +8'},
+{id:'vinylJazz',cat:'music',icon:'music',name:'Винил: джаз Тель-Авива',price:180,giftable:true,trust:7,rarity:'epic',tags:['Винил','Джаз'],desc:'Пластинка вечернего джаза — тёплый звук и бархат.',effect:'Доверие партнёра до +7'},
+{id:'concertPair',cat:'music',icon:'ticket',name:'Билеты на концерт на двоих',price:220,giftable:true,trust:8,rarity:'epic',tags:['Музыка','Джазовые вечера'],desc:'Два билета на вечерний концерт под открытым небом.',effect:'Доверие партнёра до +8'},
+{id:'playlistCard',cat:'music',icon:'music',name:'Открытка-плейлист',price:40,giftable:true,trust:4,rarity:'common',tags:['Музыка','Романтичный'],desc:'Личный плейлист и открытка с вашими словами.',effect:'Доверие партнёра до +4'},
+{id:'guitarLesson',cat:'music',icon:'music',name:'Урок гитары на двоих',price:160,giftable:true,trust:7,rarity:'epic',tags:['Музыка','Танцы'],desc:'Вечер с гитарой и учителем — смех гарантирован.',effect:'Доверие партнёра до +7'},
+{id:'yogaMat',cat:'sport',icon:'dumbbell',name:'Коврик для йоги Velvet',price:90,giftable:true,trust:5,rarity:'rare',tags:['Йога','Спорт'],desc:'Бархатно-мягкий коврик для рассветной йоги у моря.',effect:'Доверие партнёра до +5'},
+{id:'tennisSet',cat:'sport',icon:'dumbbell',name:'Теннисный набор',price:200,giftable:true,trust:7,rarity:'epic',tags:['Теннис','Спорт'],desc:'Ракетка и мячи для парного матча на закате.',effect:'Доверие партнёра до +7'},
+{id:'surfLesson',cat:'sport',icon:'waves',name:'Урок сёрфинга на двоих',price:240,giftable:true,trust:8,rarity:'epic',tags:['Серфинг','Люблю море'],desc:'Волны Гордон-бич и инструктор — адреналин вдвоём.',effect:'Доверие партнёра до +8'},
+{id:'bikeHelmet',cat:'sport',icon:'bolt',name:'Велосипедный шлем',price:130,giftable:true,trust:6,rarity:'rare',tags:['Велосипед','Спорт'],desc:'Лёгкий шлем для вечерних поездок по набережной.',effect:'Доверие партнёра до +6'},
+{id:'jaffaTour',cat:'travel',icon:'plane',name:'Прогулка-гид по старому Яффо',price:110,giftable:true,trust:6,rarity:'rare',tags:['Путешествия','История Израиля'],desc:'Арки, коты и кнафе: Яффо глазами местного гида.',effect:'Доверие партнёра до +6'},
+{id:'deadSeaDay',cat:'travel',icon:'sun',name:'День на Мёртвом море',price:380,giftable:true,trust:8,rarity:'epic',tags:['Путешествия','Природа'],desc:'Спа-день: соль, тишина и самый низкий закат планеты.',effect:'Доверие партнёра до +8'},
+{id:'balloon',cat:'travel',icon:'plane',name:'Полёт на воздушном шаре',price:700,giftable:true,trust:10,rarity:'legendary',tags:['Путешествия','Смелый'],desc:'Рассвет над долиной с высоты птичьего полёта. Вдвоём.',effect:'Доверие партнёра до +10'},
+{id:'mapGift',cat:'travel',icon:'plane',name:'Карта сокровищ Израиля',price:50,giftable:true,trust:4,rarity:'common',tags:['Путешествия','Хайкинг'],desc:'Авторская карта скрытых мест: от Акко до Эйлата.',effect:'Доверие партнёра до +4'},
+{id:'candleVelvet',cat:'home',icon:'candle',name:'Свеча Velvet Amber',price:55,giftable:true,trust:5,rarity:'rare',tags:['Домашний уют','Спокойные вечера'],desc:'Амбра, бархат и тёплый свет домашнего вечера.',effect:'Доверие партнёра до +5'},
+{id:'blanket',cat:'home',icon:'home',name:'Плед «Шампань»',price:120,giftable:true,trust:6,rarity:'rare',tags:['Домашний уют','Домашний'],desc:'Мягкий плед для кино, чая и разговоров до ночи.',effect:'Доверие партнёра до +6'},
+{id:'plantMonstera',cat:'home',icon:'flower',name:'Монстера в керамике',price:75,giftable:true,trust:5,rarity:'rare',tags:['Садоводство','Домашний уют'],desc:'Живой зелёный акцент для дома и настроения.',effect:'Доверие партнёра до +5'},
+{id:'lampSunset',cat:'home',icon:'sun',name:'Лампа «Закат»',price:190,giftable:true,trust:7,rarity:'epic',tags:['Домашний уют','Искусство'],desc:'Свет заката над морем — в любой комнате, в любой вечер.',effect:'Доверие партнёра до +7'},
+{id:'creamGold',cat:'beauty',icon:'sparkle',name:'Крем с золотом Мёртвого моря',price:160,giftable:true,trust:7,rarity:'epic',tags:['Красота','Заботливый'],desc:'Минералы Мёртвого моря и золотая пыль — роскошь ухода.',effect:'Доверие партнёра до +7'},
+{id:'bathSet',cat:'beauty',icon:'waves',name:'Набор для ванны «Бархат»',price:95,giftable:true,trust:6,rarity:'rare',tags:['Домашний уют','Нежный'],desc:'Соль, масла и пена для вечера полного отдыха.',effect:'Доверие партнёра до +6'},
+{id:'lipstickVelvet',cat:'beauty',icon:'sparkle',name:'Помада Velvet Rouge',price:85,giftable:true,trust:6,rarity:'rare',tags:['Мода','Вечерний город'],desc:'Фирменный бархатно-красный оттенок VELVET.',effect:'Доверие партнёра до +6'},
+{id:'spaDay',cat:'beauty',icon:'flower',name:'Спа-день на двоих',price:300,giftable:true,trust:8,rarity:'epic',tags:['Заботливый','Спокойные вечера'],desc:'Массаж, чай и тишина — перезагрузка для двоих.',effect:'Доверие партнёра до +8'},
+{id:'flowerHair',cat:'beauty',icon:'flower',name:'Цветок для волос',price:45,giftable:true,trust:4,rarity:'common',tags:['Мода','Романтичный'],desc:'Живой цветок в причёску — как на вечерней набережной.',effect:'Доверие партнёра до +4',wear:'flower'},
+{id:'bowSilk',cat:'beauty',icon:'sparkle',name:'Шёлковый бант',price:60,giftable:true,trust:5,rarity:'rare',tags:['Мода','Нежный'],desc:'Шёлковый бант цвета шампанского.',effect:'Доверие партнёра до +5',wear:'bow'},
+{id:'earbuds',cat:'gadgets',icon:'phone',name:'Наушники Velvet Sound',price:260,giftable:true,trust:7,rarity:'epic',tags:['Технологии','Музыка'],desc:'Чистый звук, бархатный кейс, вечерние плейлисты.',effect:'Доверие партнёра до +7'},
+{id:'powerbank',cat:'gadgets',icon:'bolt',name:'Пауэрбанк «Город»',price:90,giftable:true,trust:5,rarity:'rare',tags:['Технологии','Живу в движении'],desc:'Заряд на весь вечерний город и дорогу домой.',effect:'Доверие партнёра до +5'},
+{id:'photoPrinter',cat:'gadgets',icon:'phone',name:'Мини-принтер фото',price:340,giftable:true,trust:8,rarity:'epic',tags:['Фотография','Технологии'],desc:'Печатайте ваши моменты сразу — на холодильник и в сердце.',effect:'Доверие партнёра до +8'},
+{id:'smartWatch',cat:'gadgets',icon:'watch',name:'Смарт-часы Velvet One',price:520,giftable:true,trust:9,rarity:'legendary',tags:['Технологии','Спорт'],desc:'Здоровье, уведомления и золотой циферблат VELVET.',effect:'Доверие партнёра до +9'},
+{id:'rooftopDinner',cat:'dates',icon:'toast',name:'Ужин на крыше-лаунже',price:450,giftable:true,trust:9,rarity:'legendary',tags:['Театр и вино','Вечерний город'],desc:'Столик над Тель-Авивом, шампанское и город у ног.',effect:'Доверие партнёра до +9'},
+{id:'picnicSet',cat:'dates',icon:'sun',name:'Пикник у моря',price:150,giftable:true,trust:7,rarity:'epic',tags:['Прогулка у моря','Природа'],desc:'Корзина, плед и закат: пикник собран за вас.',effect:'Доверие партнёра до +7'},
+{id:'cinemaPair',cat:'dates',icon:'ticket',name:'Кино на двоих',price:80,giftable:true,trust:5,rarity:'rare',tags:['Кино','Вечера с друзьями'],desc:'Два билета и попкорн — классика, которая работает.',effect:'Доверие партнёра до +5'},
+{id:'cookingClass',cat:'dates',icon:'food',name:'Кулинарный мастер-класс',price:230,giftable:true,trust:8,rarity:'epic',tags:['Готовка','Кулинарные мастер-классы'],desc:'Готовите вместе с шефом — и ужинаете своим шедевром.',effect:'Доверие партнёра до +8'},
+{id:'hanukkahSet',cat:'seasonal',icon:'menorah',name:'Набор к Хануке',price:90,giftable:true,trust:6,rarity:'rare',tags:['Семейные пятницы','Домашний уют'],desc:'Свечи, суфганийот и тёплый свет праздника.',effect:'Доверие партнёра до +6'},
+{id:'sukkotDecor',cat:'seasonal',icon:'flower',name:'Украшения к Суккоту',price:70,giftable:true,trust:5,rarity:'rare',tags:['Природа','Семейные пятницы'],desc:'Гирлянды и плоды для уютной сукки.',effect:'Доверие партнёра до +5'},
+{id:'purimBasket',cat:'seasonal',icon:'gift',name:'Мишлоах манот к Пуриму',price:85,giftable:true,trust:6,rarity:'rare',tags:['Весёлый','Десерты'],desc:'Сладкая корзина Пурима: уши Амана и сюрпризы.',effect:'Доверие партнёра до +6'},
+{id:'independencePicnic',cat:'seasonal',icon:'flame',name:'Пикник Дня независимости',price:120,giftable:true,trust:7,rarity:'epic',tags:['Активные выходные','Вечера с друзьями'],desc:'Мангал, флаги и вечерний город в праздник.',effect:'Доверие партнёра до +7'},
+{id:'shavuotCheese',cat:'seasonal',icon:'food',name:'Сырная корзина к Шавуоту',price:110,giftable:true,trust:6,rarity:'rare',tags:['Готовка','Вегетарианская кухня'],desc:'Сыры Галилеи и белое вино к празднику урожая.',effect:'Доверие партнёра до +6'},
+{id:'roshGift',cat:'seasonal',icon:'gift',name:'Подарок к Рош ха-Шана',price:160,giftable:true,trust:7,rarity:'epic',tags:['Семейные пятницы','Заботливый'],desc:'Мёд, яблоки и гранат — сладкий новый год вдвоём.',effect:'Доверие партнёра до +7'},
 {id:'moto',cat:'cars',icon:'bolt',name:'Мотоцикл',price:650,prestige:30,desc:'Свобода набережной и ветер Тель-Авива.',effect:'Prestige +30 · отображается в профиле'},
 {id:'car',cat:'cars',icon:'car',name:'Автомобиль',price:900,prestige:45,desc:'Элегантный городской автомобиль для вечерних встреч.',effect:'Prestige +45 · отображается в профиле'},
 {id:'cabrio',cat:'cars',icon:'car',name:'Кабриолет',price:1600,prestige:70,desc:'Закат, море и открытая крыша. Чистый VELVET.',effect:'Prestige +70 · отображается в профиле'},
@@ -1897,6 +2143,81 @@ const DONATE_PACKS=[
 {id:'donateVip30',icon:'heart',name:'VIP-членство · 30 дней',vipDays:30,ils:'79.90 ₪',desc:'Корона VIP и статус члена клуба на месяц.'}];
 const SHOP_CATALOG=Object.fromEntries(BOUTIQUE.map(i=>[i.name,i.price]));
 function shopItem(id){return BOUTIQUE.find(i=>i.id===id)||null}
+/* ===== VELVET BOUTIQUE MAX: вкус, вишлист, сделки дня, реакции =====
+   Цены — только каталог BOUTIQUE (зеркало velvet_catalog_price в
+   supabase.sql). Сделка дня детерминирована датой Иерусалима и ротацией
+   по отсортированным id подарков: серверная заготовка
+   velvet_deal_price() считает ту же цену, клиент цену не выдумывает. */
+function shopHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function shopDoy(dateStr){const p=String(dateStr||'').split('-').map(Number);
+ if(p.length!==3||p.some(x=>!Number.isFinite(x)))return 1;
+ return Math.floor((Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(p[0],0,0))/86400000)}
+const DEAL_DISCOUNTS=[20,15,10];
+function shopDeals(dateStr){const ids=BOUTIQUE.filter(i=>i.giftable).map(i=>i.id).sort();
+ if(!ids.length)return[];const start=(shopDoy(dateStr||today())*3)%ids.length;
+ return DEAL_DISCOUNTS.map((d,k)=>({item:shopItem(ids[(start+k)%ids.length]),discount:d}))}
+function shopPrice(item,dateStr){if(!item)return 0;
+ const deal=shopDeals(dateStr).find(d=>d.item&&d.item.id===item.id);
+ return deal?Math.ceil(item.price*(100-deal.discount)/100):item.price}
+function giftTaste(item,npc){if(!item||!npc||!Array.isArray(item.tags))return[];
+ const loves=new Set([...(npc.interests||[]),...(npc.taste||[]),...(npc.sport||[]),...(npc.lifestyle||[]),...(npc.traits||[])]);
+ return item.tags.filter(t=>loves.has(t))}
+function giftWishlist(npc,dateStr){if(!npc)return[];
+ const pool=BOUTIQUE.filter(i=>i.giftable&&giftTaste(i,npc).length);
+ const src=(pool.length>=3?pool:BOUTIQUE.filter(i=>i.giftable)).slice()
+  .sort((a,b)=>shopHash(npc.id+'|'+(dateStr||today())+'|'+a.id)-shopHash(npc.id+'|'+(dateStr||today())+'|'+b.id));
+ return src.slice(0,3)}
+function giftReaction(item,npc){const taste=giftTaste(item,npc);
+ const wished=giftWishlist(npc).some(i=>i.id===item.id);
+ const comp=typeof compat==='function'?compat(npc):60;
+ if(wished||taste.length>=2)return{tier:'loved',label:'В самое сердце',
+  line:'Это же именно то, о чём я мечтал(а)! Ты правда меня слышишь. Спасибо — это очень красиво.'};
+ if(taste.length===1||comp>=75)return{tier:'liked',label:'По вкусу',
+  line:'О, '+taste[0].toLowerCase()+' — ты попал(а) в мой вкус. Мне очень приятно, правда.'};
+ return{tier:'warm',label:'Тёплый жест',
+  line:'Спасибо. Это красиво и с уважением — такие жесты в VELVET запоминают.'}}
+function shopRemotePlayers(){try{const vp=window.velvetPresence;
+ if(!vp||typeof vp.others!=='function')return[];
+ return (vp.others()||[]).filter(p=>p&&p.isPlayer&&typeof p.id==='string'&&p.id.startsWith('player:')&&typeof p.name==='string').slice(0,12)}catch(e){return[]}}
+function toggleWish(id){migrate();if(!shopItem(id))return;
+ if(!Array.isArray(state.wishlist))state.wishlist=[];
+ const i=state.wishlist.indexOf(id);
+ if(i>=0)state.wishlist.splice(i,1);
+ else{if(state.wishlist.length>=30){note('Вишлист полон: 30 желаний — максимум. Уберите что-нибудь.');return}
+  state.wishlist.push(id)}
+ save();renderShop()}
+function wearItem(id){migrate();const item=shopItem(id);
+ if(!item||!item.wear||(state.bag[id]||0)<=0)return;
+ if(typeof look!=='undefined')look.accessory=item.wear;
+ if(state.profile)state.profile.accessory=item.wear;
+ if(typeof syncLookUI==='function')syncLookUI();
+ if(typeof renderMyModel==='function')renderMyModel();
+ save();note('✦ Надето: '+item.name+'. Аксессуар виден на вашем персонаже.')}
+function giftHistoryPush(e){if(!Array.isArray(state.giftHistory))state.giftHistory=[];
+ if(state.giftHistory.some(x=>x.id===e.id))return false;
+ state.giftHistory.push(e);state.giftHistory=state.giftHistory.slice(-60);return true}
+function shopCardHtml(item,partner){const blocked=shopBlockedReason(item),qty=(state.bag[item.id]||0);
+ const price=shopPrice(item),deal=price<item.price,afford=state.coins>=price;
+ const rar=RARITY[item.rarity]||null;
+ const wished=partner&&giftWishlist(partner).some(i=>i.id===item.id);
+ const taste=partner?giftTaste(item,partner):[];
+ const inWish=Array.isArray(state.wishlist)&&state.wishlist.includes(item.id);
+ const badges=[deal?`<span class="shopBadge deal">Сделка дня −${Math.round((1-price/item.price)*100)}%</span>`:'',
+  wished?`<span class="shopBadge">${ICON('heart','icSm')}В вишлисте ${esc(partner.name)}</span>`:'',
+  !wished&&taste.length?`<span class="shopBadge">По вкусу: ${esc(taste[0])}</span>`:'',
+  qty?`<span class="shopBadge">В инвентаре: ${qty}</span>`:''].join('');
+ return `<article class="shopCard cat-${item.cat} ${item.rarity?'rar-'+item.rarity:''}" style="--cat:${CAT_THEME[item.cat]||'#e8c87a'}" ${shopOwned(item)?'owned':''} ${blocked?'locked':''}">
+  <button type="button" class="shopWishBtn ${inWish?'on':''}" onclick="toggleWish('${item.id}')" aria-label="${inWish?'Убрать из вишлиста':'В мой вишлист'}: ${esc(item.name)}" aria-pressed="${inWish}">${ICON('heart')}</button>
+  <div class="shopIcon">${ICON(item.icon,'icShop')}</div>
+  ${rar?`<span class="rarBadge ${rar[1]}">${rar[0]}</span>`:''}
+  <h3>${esc(item.name)}</h3><small>${esc(item.desc)}</small>
+  <div class="shopMeta">${esc(item.effect)}</div>
+  ${badges?`<div class="shopBadges">${badges}</div>`:''}
+  <div class="shopPrice">${deal?`<s>${item.price} ◆</s>`:''}${price} ◆</div>
+  <button class="act" ${blocked?'disabled':''} onclick="askBuy('${item.id}')">${blocked?esc(blocked):afford?'Купить · подтверждение':'Не хватает ◆ · всё равно посмотреть'}</button>
+  ${item.giftable&&qty?`<button class="act" onclick="askGift('${item.id}')">${ICON('gift','icSm')}Подарить выбранному</button>`:''}
+ </article>`}
+
 function assetPrestige(){try{return BOUTIQUE.filter(i=>i.prestige&&!i.vipDays&&state.inventory.includes(i.name)).reduce((a,i)=>a+i.prestige,0)}catch(e){return 0}}
 const DATE_KINDS=['Прогулка','Кафе','Комплимент'];
 // Дневные капы доверия по источнику на партнёра (анти-фарм супер-логики).
@@ -1973,12 +2294,12 @@ const COLORS={skin:['#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76',
 const COLOR_LABEL={skin:'Тон кожи',hairColor:'Цвет волос',outfit:'Цвет одежды',eyes:'Цвет глаз'};
 function lookDefaults(){return{skin:'#f2c9a4',hairColor:'#3a2415',outfit:'#101827',eyes:'#4a2c17',accessory:'none',facialHair:'none',tattoo:'none',scene:'salon',figure:50,aura:45,groom:35,shine:40}}
 let look=lookDefaults();
-const HAIR_FILE={'Короткие':'short','Длинные':'long','Волны':'curly','Хвост':'long','Каре':'bob','Боб':'bob','Пикси':'short','Пучок':'bob','Кудри':'curly','Афро':'curly','Косы':'long','Дреды':'long','Андеркат':'mohawk','Полубокс':'short','Каскад':'long','С чёлкой':'bob','Ирокез':'mohawk','Лысый':'bald','Маллет':'long','Гарсон':'short'};
+const HAIR_FILE={'Короткие':'short','Длинные':'long','Волны':'curly','Хвост':'long','Каре':'bob','Боб':'bob','Пикси':'short','Пучок':'bob','Кудри':'curly','Афро':'curly','Косы':'long','Дреды':'long','Андеркат':'mohawk','Полубокс':'short','Каскад':'long','С чёлкой':'bob','Ирокез':'mohawk','Лысый':'bald','Маллет':'long','Гарсон':'short','Шегги':'long','Кроп':'short'};
 const SKIN_FILTER={'#f8e3c8':'brightness(1.14) saturate(.82)','#f6d7b8':'brightness(1.10) saturate(.88)','#f6d2ae':'brightness(1.07) saturate(.92)','#f2c9a4':'brightness(1.03)','#e8b48c':'brightness(.97) sepia(.12)','#e0aa76':'brightness(.93) sepia(.18) saturate(1.04)','#d99e6a':'brightness(.90) sepia(.24) saturate(1.08)','#c98a5a':'brightness(.84) sepia(.32) saturate(1.10)','#c68863':'brightness(.82) sepia(.34) saturate(1.10)','#b97743':'brightness(.78) sepia(.38) saturate(1.12)','#8a532e':'brightness(.66) sepia(.48) saturate(1.15)','#6f4429':'brightness(.56) sepia(.55) saturate(1.18)'};
 const HAIR_FILTER={'#17110d':'','#2b1a10':'sepia(.10)','#3a2415':'sepia(.18)','#5a3420':'sepia(.26) saturate(1.1)','#6b3f22':'sepia(.34) saturate(1.2)','#8a4b24':'sepia(.44) saturate(1.35)','#a85b2a':'sepia(.5) saturate(1.45) brightness(1.05)','#c98a2d':'sepia(.55) saturate(1.55) brightness(1.12)','#f2d16b':'sepia(.62) saturate(1.7) brightness(1.3)','#e8e2d4':'grayscale(.55) brightness(1.28)','#9aa3ad':'grayscale(.8) brightness(1.12)','#b33a3a':'hue-rotate(-18deg) saturate(1.5)','#e58bb1':'hue-rotate(-32deg) saturate(1.15) brightness(1.16)','#ff7ab6':'hue-rotate(-38deg) saturate(1.7) brightness(1.15)','#39e6ff':'hue-rotate(145deg) saturate(1.35)','#2ec4b6':'hue-rotate(105deg) saturate(1.4)','#7a4fd0':'hue-rotate(58deg) saturate(1.35)'};
 const OUTFIT_GLOW={'#101827':'rgba(57,230,255,.20)','#3b1030':'rgba(150,45,110,.34)','#7a1f4d':'rgba(220,60,130,.32)','#123f4a':'rgba(57,230,255,.30)','#1d2b53':'rgba(80,130,255,.30)','#5c1747':'rgba(190,60,150,.34)','#e8c87a':'rgba(232,200,122,.38)','#f2e9d4':'rgba(255,244,214,.30)','#0f5132':'rgba(46,160,110,.30)','#7a2a5e':'rgba(196,106,154,.34)'};
-const PROFILE_SELECTS={gender:['Мужчина','Женщина'],body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое'],
- hair:Object.keys(HAIR_FILE),style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],
+const PROFILE_SELECTS={gender:['Мужчина','Женщина'],body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое','Спортивно-мягкое'],
+ hair:Object.keys(HAIR_FILE),style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'],
  pets:['Нет','Кот','Собака','Кот и собака','Хочу питомца'],
  goal:['Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'],
  agePref:['Не важно','Близкий возраст','Партнёр старше','Партнёр младше'],
@@ -2237,7 +2558,7 @@ const CHAR_PALETTES={
  accent:['#e8c87a','#39e6ff','#c44d8f','#83fd80','#f2e9d4','#111111','#b33a3a','#7a4fd0']};
 const CHAR_EYES_HEX={'Карие':'#4a2c17','Тёмно-карие':'#1a1a1a','Зелёные':'#2e6b34','Голубые':'#2f6fb2','Серые':'#6b7a86','Янтарные':'#b07a1e','Чёрные':'#1a1a1a','Фиолетовые':'#6a3fa0','Бирюзовые':'#2aa198'};
 const CHAR_FACIALHAIR_ID={'Нет':'none','Щетина':'stubble','Борода':'beard','Усы':'mustache','Борода и усы':'beard','Козлиная бородка':'beard','Эспаньолка':'beard','Лёгкая борода':'beard'};
-const CHAR_TATTOO_ID={'Нет':'none','Маленькая татуировка':'shoulder','Татуировка на руке':'arm','Рукав':'arm','Татуировка на шее':'neck','Татуировка на спине':'shoulder','Татуировка на запястье':'arm','Татуировка на ключице':'shoulder','Татуировка на лодыжке':'arm'};
+const CHAR_TATTOO_ID={'Нет':'none','Маленькая татуировка':'shoulder','Татуировка на руке':'arm','Рукав':'arm','Татуировка на шее':'neck','Татуировка на спине':'shoulder','Татуировка на запястье':'arm','Татуировка на ключице':'shoulder','Татуировка на лодыжке':'arm','Татуировка на предплечье':'arm'};
 const CHAR_ACCESSORY_IDS=['none','glasses','sun','earrings','necklace','hat','flower','bow'];
 const CHAR_SCENES=['salon','city','jaffa','champagne','graphite'];
 function charAccessoryOf(a){
@@ -2250,37 +2571,37 @@ function charAccessoryOf(a){
 const CHAR_OPTIONS={
  gender:['Мужчина','Женщина'],
  faceShape:['Овальное','Круглое','Квадратное','Сердце','Ромб','Вытянутое','Треугольное'],
- skinUndertone:['Тёплый','Нейтральный','Холодный','Оливковый','Розоватый'],
- freckles:['Нет','Лёгкие','Заметные','На носу'],
+ skinUndertone:['Тёплый','Нейтральный','Холодный','Оливковый','Розоватый','Золотистый'],
+ freckles:['Нет','Лёгкие','Заметные','На носу','По всему лицу'],
  eyesColor:['Карие','Тёмно-карие','Зелёные','Голубые','Серые','Янтарные','Чёрные','Фиолетовые','Бирюзовые'],
  eyesShape:['Миндалевидные','Круглые','Узкие','Большие','Глубоко посаженные','Широко посаженные','Близко посаженные','Нависшее веко','Восточный разрез'],
- brows:['Естественные','Густые','Тонкие','Прямые','Изогнутые','С изломом','Асимметричные'],
+ brows:['Естественные','Густые','Тонкие','Прямые','Изогнутые','С изломом','Асимметричные','Мягкие дуги'],
  nose:['Прямой','Курносый','С горбинкой','Широкий','Узкий','Орлиный','Маленький'],
- lips:['Естественные','Полные','Тонкие','Выраженная верхняя губа','Сердечком','Чёткий контур'],
- hairStyle:['Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон'],
- hairTexture:['Прямые','Волнистые','Кудрявые','Густые','Тонкие','Жёсткие','Мелкие кудри','Шёлковые','Пористые'],
+ lips:['Естественные','Полные','Тонкие','Выраженная верхняя губа','Сердечком','Чёткий контур','Асимметричные'],
+ hairStyle:['Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон','Шегги','Кроп'],
+ hairTexture:['Прямые','Волнистые','Кудрявые','Густые','Тонкие','Жёсткие','Мелкие кудри','Шёлковые','Пористые','Лёгкие волны'],
  facialHair:['Нет','Щетина','Борода','Усы','Борода и усы','Козлиная бородка','Эспаньолка','Лёгкая борода'],
- makeup:['Нет','Натуральный нюд','Лёгкий','Вечерний','Яркий','Стрелки','Смоки-айс','Красная помада','Глиттер'],
- body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое'],
- posture:['Прямая','Расслабленная','Спортивная','Грациозная','Уверенная','Танцевальная'],
- style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],
- outfitType:['Вечерний образ','Деловой костюм','Платье','Рубашка и брюки','Худи и джинсы','Джинсы и топ','Юбка и топ','Спортивный комплект','Кожаная куртка и джинсы','Летнее платье','Свитер и брюки','Костюм с юбкой','Вечернее платье','Смокинг','Комбинезон','Джинсы и рубашка'],
- shoes:['Кроссовки','Туфли','Ботинки','Сандалии','Лоферы','Каблуки','Балетки','Мокасины','Сапоги','Эспадрильи','Челси'],
- glasses:['Нет','Очки в тонкой оправе','Очки в толстой оправе','Круглые очки','Солнцезащитные очки','Очки-кошачий глаз','Очки без оправы','Авиаторы','Вайфареры'],
- earrings:['Нет','Гвоздики','Кольца','Висячие серьги','Каффы','Асимметричные серьги','Серьги-люстры'],
- necklace:['Нет','Тонкая цепочка','Кулон','Жемчуг','Чокер','Колье','Подвеска с камнем','Многослойное колье'],
- watch:['Нет','Классические часы','Смарт-часы','Браслет','Винтажные часы','Фитнес-браслет','Браслет с шармами'],
- hat:['Нет','Кепка','Шляпа','Панама','Берет','Бандана','Федора','Косынка','Тюрбан','Кепи'],
- tattoo:['Нет','Маленькая татуировка','Татуировка на руке','Рукав','Татуировка на шее','Татуировка на спине','Татуировка на запястье','Татуировка на ключице','Татуировка на лодыжке'],
- piercing:['Нет','Пирсинг уха','Пирсинг носа','Пирсинг брови','Пирсинг губы','Пирсинг хеликса','Пирсинг септума','Пирсинг пупка'],
- feature:['Нет','Родинка','Ямочки на щеках','Шрам','Гетерохромия','Родинка у губы','Ямочка на подбородке','Родинка на щеке','Шрам на брови','Щербинка между зубами'],
- smile:['Тёплая','Сдержанная','Широкая','Загадочная','Лёгкая полуулыбка','Смеющаяся','Улыбка уголком губ'],
- voice:['Тёплый','Спокойный','Энергичный','Мягкий','Низкий','Бархатный','Звонкий','С лёгкой хрипотцой','Мелодичный','Глубокий'],
- scent:['Нет','Цитрус','Ваниль','Древесный','Цветочный','Морской','Сандал','Мускус','Зелёный чай','Уд','Кожа и табак'],
+ makeup:['Нет','Натуральный нюд','Лёгкий','Вечерний','Яркий','Стрелки','Смоки-айс','Красная помада','Глиттер','Бархатный вечерний'],
+ body:['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое','Спортивно-мягкое'],
+ posture:['Прямая','Расслабленная','Спортивная','Грациозная','Уверенная','Танцевальная','Лёгкая'],
+ style:['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'],
+ outfitType:['Вечерний образ','Деловой костюм','Платье','Рубашка и брюки','Худи и джинсы','Джинсы и топ','Юбка и топ','Спортивный комплект','Кожаная куртка и джинсы','Летнее платье','Свитер и брюки','Костюм с юбкой','Вечернее платье','Смокинг','Комбинезон','Джинсы и рубашка','Бархатный костюм','Платье-комбинация'],
+ shoes:['Кроссовки','Туфли','Ботинки','Сандалии','Лоферы','Каблуки','Балетки','Мокасины','Сапоги','Эспадрильи','Челси','Кеды','Бархатные лоферы'],
+ glasses:['Нет','Очки в тонкой оправе','Очки в толстой оправе','Круглые очки','Солнцезащитные очки','Очки-кошачий глаз','Очки без оправы','Авиаторы','Вайфареры','Очки в золотой оправе'],
+ earrings:['Нет','Гвоздики','Кольца','Висячие серьги','Каффы','Асимметричные серьги','Серьги-люстры','Серьги-капли'],
+ necklace:['Нет','Тонкая цепочка','Кулон','Жемчуг','Чокер','Колье','Подвеска с камнем','Многослойное колье','Подвеска-сердце'],
+ watch:['Нет','Классические часы','Смарт-часы','Браслет','Винтажные часы','Фитнес-браслет','Браслет с шармами','Часы с золотым ремешком'],
+ hat:['Нет','Кепка','Шляпа','Панама','Берет','Бандана','Федора','Косынка','Тюрбан','Кепи','Бархатный берет'],
+ tattoo:['Нет','Маленькая татуировка','Татуировка на руке','Рукав','Татуировка на шее','Татуировка на спине','Татуировка на запястье','Татуировка на ключице','Татуировка на лодыжке','Татуировка на предплечье'],
+ piercing:['Нет','Пирсинг уха','Пирсинг носа','Пирсинг брови','Пирсинг губы','Пирсинг хеликса','Пирсинг септума','Пирсинг пупка','Пирсинг крыла носа'],
+ feature:['Нет','Родинка','Ямочки на щеках','Шрам','Гетерохромия','Родинка у губы','Ямочка на подбородке','Родинка на щеке','Шрам на брови','Щербинка между зубами','Родинка над бровью'],
+ smile:['Тёплая','Сдержанная','Широкая','Загадочная','Лёгкая полуулыбка','Смеющаяся','Улыбка уголком губ','Смеющаяся с ямочками'],
+ voice:['Тёплый','Спокойный','Энергичный','Мягкий','Низкий','Бархатный','Звонкий','С лёгкой хрипотцой','Мелодичный','Глубокий','Тёплый с акцентом'],
+ scent:['Нет','Цитрус','Ваниль','Древесный','Цветочный','Морской','Сандал','Мускус','Зелёный чай','Уд','Кожа и табак','Инжир','Апельсиновый цвет'],
  hairLength:['Короткая','Средняя','До плеч','Длинная','До лопаток','Очень длинная'],
  jewelryMetal:['Нет','Золото','Серебро','Шампань','Чёрный металл','Розовое золото','Платина'],
- bag:['Нет','Клатч','Сумка через плечо','Рюкзак','Портфель','Тоут','Сумка-багет','Мини-сумка','Сумка-ведро'],
- hairAccessory:['Нет','Заколка','Ободок','Лента','Шпильки','Крабик','Цветок в волосах','Бархатная лента','Жемчужные шпильки']};
+ bag:['Нет','Клатч','Сумка через плечо','Рюкзак','Портфель','Тоут','Сумка-багет','Мини-сумка','Сумка-ведро','Бархатный клатч'],
+ hairAccessory:['Нет','Заколка','Ободок','Лента','Шпильки','Крабик','Цветок в волосах','Бархатная лента','Жемчужные шпильки','Бархатный ободок']};
 const CHAR_LABELS={gender:'Пол',faceShape:'Форма лица',skin:'Тон кожи',skinUndertone:'Подтон кожи',freckles:'Веснушки',
  eyesColor:'Цвет глаз',eyesShape:'Форма глаз',brows:'Брови',nose:'Нос',lips:'Губы',hairStyle:'Причёска',
  hairTexture:'Текстура волос',hairColor:'Цвет волос',facialHair:'Растительность на лице',makeup:'Макияж',
@@ -2293,9 +2614,9 @@ const CHAR_COLOR_NAMES={skin:{'#f8e3c8':'Фарфоровая','#f6d7b8':'Оче
  outfit:{'#101827':'Графит','#111111':'Чёрный','#3b1030':'Бархатный сливовый','#5c1747':'Фиолетово-бордовый','#7a1f4d':'Малиновый бархат','#7a2a5e':'Сливовый','#7a1f1f':'Бордо','#123f4a':'Тёмная бирюза','#0f5132':'Тёмный изумруд','#14532d':'Изумруд','#1d2b53':'Тёмно-синий','#1e3a8a':'Синий','#8b5e3c':'Коричневый','#e8c87a':'Шампань','#d4af37':'Золото','#ff8fab':'Розовый','#f2e9d4':'Кремовый','#ffffff':'Белый'},
  accent:{'#e8c87a':'Шампань','#39e6ff':'Циан','#c44d8f':'Малиновый','#83fd80':'Неоновый нефрит','#f2e9d4':'Кремовый','#111111':'Чёрный','#b33a3a':'Красный','#7a4fd0':'Фиолетовый'}};
 const CHAR_ALIASES={gender:{male:'Мужчина',man:'Мужчина',m:'Мужчина','м':'Мужчина',female:'Женщина',woman:'Женщина',f:'Женщина','ж':'Женщина'},
- hairStyle:{short:'Короткие',long:'Длинные',bob:'Каре',curly:'Кудри',mohawk:'Ирокез',bald:'Лысый','Волнистые':'Волны',wavy:'Волны',ponytail:'Хвост',bun:'Пучок',mullet:'Маллет',garcon:'Гарсон'},
+ hairStyle:{short:'Короткие',long:'Длинные',bob:'Каре',curly:'Кудри',mohawk:'Ирокез',bald:'Лысый','Волнистые':'Волны',wavy:'Волны',ponytail:'Хвост',bun:'Пучок',mullet:'Маллет',garcon:'Гарсон',shag:'Шегги',crop:'Кроп'},
  body:{slim:'Стройное',normal:'Обычное',sport:'Спортивное',athletic:'Атлетичное',plus:'Плотное'},
- style:{elegant:'Элегантный',casual:'Кэжуал',sport:'Спортивный',evening:'Вечерний',street:'Уличный'},
+ style:{elegant:'Элегантный',casual:'Кэжуал',sport:'Спортивный',evening:'Вечерний',street:'Уличный',velvet:'Бархатный люкс'},
  facialHair:{none:'Нет',stubble:'Щетина',beard:'Борода',mustache:'Усы'},
  tattoo:{none:'Нет',arm:'Татуировка на руке',shoulder:'Маленькая татуировка',neck:'Татуировка на шее'}};
 function charPick(value,options,fallback,aliases){
@@ -2328,8 +2649,13 @@ function charCoherence(out){
  // до лопаток, хвост/пучок не собираются из короткой длины, а кудри и
  // волны не бывают прямыми. Выбор пользователя не отменяем — приводим
  // зависимые поля к физически возможному образу.
- if(['Лысый','Пикси','Полубокс','Андеркат','Гарсон'].includes(out.hairStyle))out.hairLength='Короткая';
- if(['Лысый','Андеркат','Полубокс','Ирокез'].includes(out.hairStyle))out.hairAccessory='Нет';
+ if(['Лысый','Пикси','Полубокс','Андеркат','Гарсон','Кроп'].includes(out.hairStyle))out.hairLength='Короткая';
+ if(['Лысый','Андеркат','Полубокс','Ирокез','Кроп'].includes(out.hairStyle))out.hairAccessory='Нет';
+ // v1.50: шегги не собирается из короткой длины и не бывает прямым;
+ // головной убор поверх заколки/ободка не носят — аксессуар уступает.
+ if(out.hairStyle==='Шегги'&&out.hairLength==='Короткая')out.hairLength='Средняя';
+ if(out.hairStyle==='Шегги'&&(out.hairTexture==='Прямые'||out.hairTexture==='Шёлковые'))out.hairTexture='Лёгкие волны';
+ if(out.hat!=='Нет')out.hairAccessory='Нет';
  if((out.hairStyle==='Каре'||out.hairStyle==='Боб')
   &&['Длинная','До лопаток','Очень длинная'].includes(out.hairLength))out.hairLength='До плеч';
  if((out.hairStyle==='Хвост'||out.hairStyle==='Пучок'||out.hairStyle==='Длинные')
@@ -2431,7 +2757,7 @@ function appearanceSummary(app){
  if(a.freckles!=='Нет')bits.push('веснушки');
  if(a.feature!=='Нет')bits.push(a.feature.toLowerCase());
  if(a.scent!=='Нет')bits.push('аромат: '+a.scent.toLowerCase());
- bits.push(a.shoes.toLowerCase(),'голос: '+a.voice.toLowerCase());
+ bits.push('улыбка: '+a.smile.toLowerCase(),a.shoes.toLowerCase(),'голос: '+a.voice.toLowerCase());
  return bits.join(' · ')}
 /* Короткая сводка аксессуаров для существующей колонки profiles.accessory (<=60). */
 function accessorySummary(app){
@@ -2468,8 +2794,8 @@ function randomAppearance(seed,gender){
  app.eyesShape=pick(CHAR_OPTIONS.eyesShape);
  app.brows=pick(CHAR_OPTIONS.brows);app.nose=pick(CHAR_OPTIONS.nose);app.lips=pick(CHAR_OPTIONS.lips);
  app.hairStyle=charWeighted(rng,female
-  ?[['Длинные',22],['Каре',16],['Боб',10],['Кудри',12],['Волны',12],['Каскад',8],['Хвост',6],['Пучок',4],['С чёлкой',5],['Пикси',3],['Косы',1],['Афро',1],['Гарсон',2],['Маллет',1]]
-  :[['Короткие',30],['Полубокс',16],['Андеркат',10],['Кудри',10],['Волны',8],['Каре',4],['Длинные',5],['Хвост',2],['Дреды',1],['Ирокез',2],['Лысый',8],['Афро',2],['С чёлкой',2],['Маллет',2],['Гарсон',1]]);
+  ?[['Длинные',22],['Каре',16],['Боб',10],['Кудри',12],['Волны',12],['Каскад',8],['Хвост',6],['Пучок',4],['С чёлкой',5],['Пикси',3],['Косы',1],['Афро',1],['Гарсон',2],['Маллет',1],['Шегги',3],['Кроп',1]]
+  :[['Короткие',30],['Полубокс',16],['Андеркат',10],['Кудри',10],['Волны',8],['Каре',4],['Длинные',5],['Хвост',2],['Дреды',1],['Ирокез',2],['Лысый',8],['Афро',2],['С чёлкой',2],['Маллет',2],['Гарсон',1],['Шегги',2],['Кроп',3]]);
  app.hairTexture=app.hairStyle==='Кудри'||app.hairStyle==='Афро'?'Кудрявые'
   :app.hairStyle==='Волны'?'Волнистые':pick(CHAR_OPTIONS.hairTexture);
  app.hairColor=charWeighted(rng,CHAR_PALETTES.hairColor.map((c,i)=>[c,[18,14,16,12,10,6,5,5,4,3,2,2,1,1,1,1,1][i]||1]));
@@ -2477,14 +2803,14 @@ function randomAppearance(seed,gender){
   :charWeighted(rng,[['Нет',40],['Щетина',23],['Борода',17],['Усы',5],['Борода и усы',7],['Козлиная бородка',3],['Эспаньолка',2],['Лёгкая борода',3]]);
  app.makeup=female?charWeighted(rng,[['Нет',22],['Натуральный нюд',28],['Лёгкий',26],['Вечерний',11],['Яркий',4],['Стрелки',6],['Смоки-айс',3],['Красная помада',3],['Глиттер',1]])
   :charWeighted(rng,[['Нет',92],['Натуральный нюд',5],['Лёгкий',3]]);
- app.body=charWeighted(rng,[['Стройное',24],['Обычное',30],['Спортивное',20],['Атлетичное',8],['Мускулистое',4],['Мягкое',7],['Плотное',5],['Худощавое',2],['Крепкое',3]]);
+ app.body=charWeighted(rng,[['Стройное',24],['Обычное',30],['Спортивное',20],['Атлетичное',8],['Мускулистое',4],['Мягкое',7],['Плотное',5],['Худощавое',2],['Крепкое',3],['Спортивно-мягкое',4]]);
  app.posture=pick(CHAR_OPTIONS.posture);
- app.style=charWeighted(rng,[['Элегантный',20],['Кэжуал',30],['Спортивный',12],['Вечерний',10],['Уличный',10],['Классика',8],['Деловой',5],['Бохо',2],['Минимализм',2],['Рок',1]]);
- app.outfitType=female?charWeighted(rng,[['Платье',20],['Вечерний образ',14],['Джинсы и топ',18],['Юбка и топ',10],['Худи и джинсы',9],['Рубашка и брюки',7],['Деловой костюм',4],['Спортивный комплект',4],['Кожаная куртка и джинсы',1],['Летнее платье',8],['Свитер и брюки',3],['Костюм с юбкой',2],['Вечернее платье',4],['Комбинезон',2]])
-  :charWeighted(rng,[['Рубашка и брюки',22],['Худи и джинсы',20],['Деловой костюм',15],['Вечерний образ',11],['Спортивный комплект',10],['Кожаная куртка и джинсы',8],['Джинсы и топ',6],['Свитер и брюки',8],['Смокинг',2],['Джинсы и рубашка',6]]);
+ app.style=charWeighted(rng,[['Элегантный',20],['Кэжуал',30],['Спортивный',12],['Вечерний',10],['Уличный',10],['Классика',8],['Деловой',5],['Бохо',2],['Минимализм',2],['Рок',1],['Бархатный люкс',3]]);
+ app.outfitType=female?charWeighted(rng,[['Платье',20],['Вечерний образ',14],['Джинсы и топ',18],['Юбка и топ',10],['Худи и джинсы',9],['Рубашка и брюки',7],['Деловой костюм',4],['Спортивный комплект',4],['Кожаная куртка и джинсы',1],['Летнее платье',8],['Свитер и брюки',3],['Костюм с юбкой',2],['Вечернее платье',4],['Комбинезон',2],['Платье-комбинация',3],['Бархатный костюм',2]])
+  :charWeighted(rng,[['Рубашка и брюки',22],['Худи и джинсы',20],['Деловой костюм',15],['Вечерний образ',11],['Спортивный комплект',10],['Кожаная куртка и джинсы',8],['Джинсы и топ',6],['Свитер и брюки',8],['Смокинг',2],['Джинсы и рубашка',6],['Бархатный костюм',3]]);
  app.outfit=pick(CHAR_PALETTES.outfit);app.accent=pick(CHAR_PALETTES.accent);
- app.shoes=female?charWeighted(rng,[['Туфли',22],['Кроссовки',27],['Каблуки',14],['Ботинки',10],['Сандалии',8],['Лоферы',7],['Балетки',8],['Сапоги',4]])
-  :charWeighted(rng,[['Кроссовки',36],['Туфли',20],['Ботинки',17],['Лоферы',11],['Сандалии',9],['Мокасины',7]]);
+ app.shoes=female?charWeighted(rng,[['Туфли',22],['Кроссовки',27],['Каблуки',14],['Ботинки',10],['Сандалии',8],['Лоферы',7],['Балетки',8],['Сапоги',4],['Кеды',6],['Бархатные лоферы',2]])
+  :charWeighted(rng,[['Кроссовки',36],['Туфли',20],['Ботинки',17],['Лоферы',11],['Сандалии',9],['Мокасины',7],['Кеды',8],['Бархатные лоферы',2]]);
  app.glasses=charWeighted(rng,[['Нет',66],['Очки в тонкой оправе',13],['Очки в толстой оправе',7],['Круглые очки',5],['Солнцезащитные очки',5],['Очки-кошачий глаз',2],['Очки без оправы',2]]);
  app.earrings=female?charWeighted(rng,[['Нет',32],['Гвоздики',26],['Кольца',20],['Висячие серьги',14],['Каффы',5],['Асимметричные серьги',3]])
   :charWeighted(rng,[['Нет',82],['Гвоздики',10],['Кольца',6],['Каффы',2]]);
@@ -2495,8 +2821,8 @@ function randomAppearance(seed,gender){
  app.piercing=charWeighted(rng,[['Нет',81],['Пирсинг уха',10],['Пирсинг носа',5],['Пирсинг брови',2],['Пирсинг губы',1],['Пирсинг хеликса',1]]);
  app.feature=charWeighted(rng,[['Нет',58],['Родинка',15],['Ямочки на щеках',13],['Шрам',5],['Гетерохромия',2],['Родинка у губы',4],['Ямочка на подбородке',3]]);
  app.smile=pick(CHAR_OPTIONS.smile);app.voice=pick(CHAR_OPTIONS.voice);
- app.scent=charWeighted(rng,[['Нет',28],['Цитрус',15],['Ваниль',13],['Древесный',13],['Цветочный',13],['Морской',11],['Сандал',3],['Мускус',2],['Зелёный чай',2],['Уд',2],['Кожа и табак',1]]);
- app.hairLength=['Лысый','Пикси','Полубокс','Андеркат','Гарсон'].includes(app.hairStyle)?'Короткая'
+ app.scent=charWeighted(rng,[['Нет',28],['Цитрус',15],['Ваниль',13],['Древесный',13],['Цветочный',13],['Морской',11],['Сандал',3],['Мускус',2],['Зелёный чай',2],['Уд',2],['Кожа и табак',1],['Инжир',3],['Апельсиновый цвет',2]]);
+ app.hairLength=['Лысый','Пикси','Полубокс','Андеркат','Гарсон','Кроп'].includes(app.hairStyle)?'Короткая'
   :charWeighted(rng,female?[['Средняя',24],['До плеч',22],['Длинная',30],['До лопаток',10],['Очень длинная',8],['Короткая',6]]
    :[['Короткая',56],['Средняя',28],['До плеч',8],['Длинная',6],['Очень длинная',2]]);
  app.jewelryMetal=charWeighted(rng,[['Нет',34],['Золото',26],['Серебро',19],['Шампань',9],['Чёрный металл',5],['Розовое золото',5],['Платина',2]]);
@@ -2541,7 +2867,9 @@ function appearanceCompatBonus(profile,npc){
  let bonus=0;
  if(a.style===b.style)bonus+=2;
  else if((a.style==='Элегантный'&&b.style==='Вечерний')||(a.style==='Вечерний'&&b.style==='Элегантный')
-  ||(a.style==='Кэжуал'&&b.style==='Уличный')||(a.style==='Уличный'&&b.style==='Кэжуал'))bonus+=1;
+  ||(a.style==='Кэжуал'&&b.style==='Уличный')||(a.style==='Уличный'&&b.style==='Кэжуал')
+  ||(a.style==='Бархатный люкс'&&(b.style==='Вечерний'||b.style==='Элегантный'))
+  ||(b.style==='Бархатный люкс'&&(a.style==='Вечерний'||a.style==='Элегантный')))bonus+=1;
  if(a.outfitType===b.outfitType)bonus+=1;
  if(a.glasses!=='Нет'&&b.glasses!=='Нет')bonus+=1;
  if(a.tattoo!=='Нет'&&b.tattoo!=='Нет')bonus+=1;
@@ -2620,7 +2948,7 @@ function syncAppearanceSummary(o,precomputed){
  const ec=document.getElementById('char-eyesColor');
  if(ec&&o&&o.appearance&&ec.value!==o.appearance.eyesColor)ec.value=o.appearance.eyesColor}
 buildAppearanceForm();
-/* Пресеты образа v1.49: один тап — цельный элитный образ из расширенных
+/* Пресеты образа v1.49, +3 в v1.50 (бархатный люкс бренда): один тап — цельный элитный образ из расширенных
    полей (одежда, обувь, украшения, аромат, голос). Пол, тело, причёску и
    цвета пресет НЕ трогает: это ваш персонаж, а не чужой шаблон. Только
    значения CHAR_OPTIONS/палитры акцента, металл — всегда с украшением. */
@@ -2630,7 +2958,10 @@ const APPEARANCE_PRESETS=[
  {name:'Шампань-галерея',fields:{outfitType:'Костюм с юбкой',shoes:'Лоферы',earrings:'Гвоздики',necklace:'Жемчуг',jewelryMetal:'Шампань',bag:'Сумка-багет',scent:'Цветочный',smile:'Лёгкая полуулыбка',voice:'Мелодичный',posture:'Прямая',accent:'#e8c87a'}},
  {name:'Яффский полдень',fields:{outfitType:'Джинсы и рубашка',shoes:'Эспадрильи',glasses:'Авиаторы',watch:'Браслет с шармами',jewelryMetal:'Золото',bag:'Сумка через плечо',scent:'Цитрус',smile:'Широкая',voice:'Тёплый',posture:'Расслабленная',accent:'#c44d8f'}},
  {name:'Неоновый город',fields:{outfitType:'Кожаная куртка и джинсы',shoes:'Челси',glasses:'Вайфареры',earrings:'Каффы',jewelryMetal:'Чёрный металл',bag:'Рюкзак',scent:'Морской',smile:'Улыбка уголком губ',voice:'С лёгкой хрипотцой',posture:'Уверенная',accent:'#39e6ff'}},
- {name:'Бордовый салон',fields:{outfitType:'Вечерний образ',shoes:'Туфли',necklace:'Подвеска с камнем',watch:'Винтажные часы',jewelryMetal:'Розовое золото',bag:'Сумка-ведро',scent:'Сандал',smile:'Тёплая',voice:'Мягкий',posture:'Грациозная',accent:'#c44d8f'}}];
+ {name:'Бордовый салон',fields:{outfitType:'Вечерний образ',shoes:'Туфли',necklace:'Подвеска с камнем',watch:'Винтажные часы',jewelryMetal:'Розовое золото',bag:'Сумка-ведро',scent:'Сандал',smile:'Тёплая',voice:'Мягкий',posture:'Грациозная',accent:'#c44d8f'}},
+ {name:'Бархатный люкс',fields:{outfitType:'Бархатный костюм',shoes:'Бархатные лоферы',necklace:'Подвеска-сердце',jewelryMetal:'Шампань',bag:'Бархатный клатч',scent:'Инжир',smile:'Загадочная',voice:'Бархатный',posture:'Грациозная',accent:'#e8c87a'}},
+ {name:'Шампань-комбинация',fields:{outfitType:'Платье-комбинация',shoes:'Каблуки',earrings:'Серьги-капли',jewelryMetal:'Золото',bag:'Бархатный клатч',scent:'Апельсиновый цвет',makeup:'Бархатный вечерний',hairAccessory:'Бархатный ободок',smile:'Смеющаяся с ямочками',voice:'Мелодичный',posture:'Лёгкая',accent:'#e8c87a'}},
+ {name:'Циановый акцент',fields:{outfitType:'Джинсы и рубашка',shoes:'Кеды',glasses:'Очки в золотой оправе',watch:'Часы с золотым ремешком',jewelryMetal:'Золото',bag:'Сумка через плечо',scent:'Цитрус',smile:'Широкая',voice:'Тёплый с акцентом',posture:'Расслабленная',accent:'#39e6ff'}}];
 function applyAppearancePreset(i){
  const pr=APPEARANCE_PRESETS[i];if(!pr)return false;
  const cur=readAppearanceForm();
@@ -2663,7 +2994,9 @@ const PERSONALITY_PRESETS=[
  {name:'Домашний уют',traits:['Добрый','Заботливый','Терпеливый'],interests:['Готовка','Книги','Животные','Садоводство','Кулинарные мастер-классы'],lifestyle:['Домашний уют','Семейные пятницы'],sport:['Йога','Плавание'],taste:['Десерты','Чайные церемонии']},
  {name:'Спорт и драйв',traits:['Энергичный','Амбициозный','Смелый'],interests:['Спорт','Серфинг','Автомобили','Музыка'],lifestyle:['Спорт по утрам','Живу в движении'],sport:['Тренажёрный зал','Серфинг','Бег'],taste:['Шашлык','Хип-хоп']},
  {name:'Творческая душа',traits:['Творческий','Мечтательный','Остроумный'],interests:['Искусство','Театр','Винил','Фотография'],lifestyle:['Сова','Вечерний город'],sport:['Велосипед'],taste:['Инди','Кофе specialty']},
- {name:'Спокойная гавань',traits:['Спокойный','Надёжный','Практичный','Нежный'],interests:['Природа','Книги','Кофе и кафе','Астрономия'],lifestyle:['Ранняя пташка','Люблю море'],sport:['Плавание','Пилатес'],taste:['Классика','Вегетарианская кухня']}];
+ {name:'Спокойная гавань',traits:['Спокойный','Надёжный','Практичный','Нежный'],interests:['Природа','Книги','Кофе и кафе','Астрономия'],lifestyle:['Ранняя пташка','Люблю море'],sport:['Плавание','Пилатес'],taste:['Классика','Вегетарианская кухня']},
+ {name:'Тактичный романтик',traits:['Тактичный','Нежный','Щедрый'],interests:['Джазовые вечера','Вино','Театр'],lifestyle:['Вечера с друзьями','Вечерний город'],sport:['Пилатес'],taste:['Соул','Французская кухня']},
+ {name:'Морской рассвет',traits:['Щедрый','Лёгкий на подъём','Весёлый'],interests:['Пляжный волейбол','Фотопрогулки','Природа'],lifestyle:['Утренний кофе у моря','Люблю море'],sport:['Пляжный волейбол','Каякинг'],taste:['Израильский стритфуд','Морепродукты']}];
 function applyPersonalityPreset(i){
  const pr=PERSONALITY_PRESETS[i];if(!pr)return false;
  const caps={traits:4,interests:8,lifestyle:6,sport:8,taste:10};
@@ -2760,6 +3093,16 @@ function trimStateCopy(src,maxBytes){
  if(over()&&Array.isArray(copy.transactions)){copy.transactions=copy.transactions.slice(-50);bytes=utf8Bytes(JSON.stringify(copy))}
  if(over()&&copy.rp&&Array.isArray(copy.rp.trophies)){copy.rp.trophies=copy.rp.trophies.slice(-50);bytes=utf8Bytes(JSON.stringify(copy))}
  if(over()&&copy.music&&copy.music.zones){Object.values(copy.music.zones).forEach(z=>{if(z)z.history=[]});bytes=utf8Bytes(JSON.stringify(copy))}
+ // Финальный фит: мега-строки/массивы в полях, которые стадии выше не
+ // режут (враждебный снимок), ужимаем рекурсивно, пока копия не влезет
+ // в кап — sync никогда не уходит >450КБ и не отклоняется сервером.
+ for(const cap of [2000,500,120,40]){
+  if(!over())break;
+  const cut=x=>{if(typeof x==='string')return x.length>cap?x.slice(0,cap):x;
+   if(Array.isArray(x))return x.slice(0,cap>=500?100:30).map(cut);
+   if(x&&typeof x==='object'){for(const k of Object.keys(x))x[k]=cut(x[k]);return x}
+   return x};
+  cut(copy);bytes=utf8Bytes(JSON.stringify(copy))}
  return copy}
 function save(){try{migrate()}catch(e){}state.updatedAt=Date.now();
  const trim=n=>{Object.values(state.rel||{}).forEach(r=>{if(r&&Array.isArray(r.chat)&&r.chat.length>n)r.chat=r.chat.slice(-n)});if(state.rp&&Array.isArray(state.rp.pulse))state.rp.pulse=state.rp.pulse.slice(-12)};
@@ -2934,6 +3277,7 @@ function mergeStates(local,remote){
    miniRewardDate:[rr.miniRewardDate,lr.miniRewardDate].filter(Boolean).sort().pop()||null,
    miniPlayedDate:[rr.miniPlayedDate,lr.miniPlayedDate].filter(Boolean).sort().pop()||null,
    complimentAt:Math.max(rr.complimentAt||0,lr.complimentAt||0),greetedAt:Math.max(rr.greetedAt||0,lr.greetedAt||0),
+   liveGreetAt:Math.max(rr.liveGreetAt||0,lr.liveGreetAt||0),liveInviteAt:Math.max(rr.liveInviteAt||0,lr.liveInviteAt||0),
    memory:(()=>{const pa=rpPath(rr),pb=rpPath(lr);const lastAt=x=>x.length?Math.max(...x.map(p=>p.at||0)):0;const picked=(pb.length>pa.length||(pb.length===pa.length&&lastAt(pb)>=lastAt(pa)))?pb:pa;const mem={...(rr.memory||{}),...(lr.memory||{})};if(picked.length){mem.path=picked;mem.choices=picked.map(p=>p.label);mem.flags={};picked.forEach(p=>{mem.flags[p.tag]=true});mem.style={tender:0,bold:0,spark:0};picked.forEach(p=>{mem.style[RP_TAG_STYLE[p.tag]]++})}return mem})(),sealedInvitation:(rr.sealedInvitation&&rr.sealedInvitation.opened)?rr.sealedInvitation:(lr.sealedInvitation&&lr.sealedInvitation.opened)?lr.sealedInvitation:(lr.sealedInvitation||rr.sealedInvitation||null),intimateWarnings:Math.max(rr.intimateWarnings||0,lr.intimateWarnings||0),intimateBlocked:!!(rr.intimateBlocked||lr.intimateBlocked),intimateBlockedAt:lr.intimateBlockedAt||rr.intimateBlockedAt||null,boundaryTimeoutUntil:Math.max(rr.boundaryTimeoutUntil||0,lr.boundaryTimeoutUntil||0)};}
  Object.values(out.rel).forEach(r=>{r.exchangedTrust=clampInt(r.exchangedTrust,0,100,0);r.exchangedAt=clampN(r.exchangedAt,0,9e15,0);
   if(r.exchangedAt>Date.now()+86400000)r.exchangedAt=0; // будущий штамп не legacy-доказательство церемонии
@@ -2981,6 +3325,10 @@ function mergeStates(local,remote){
    seededAt:Math.min((out.music&&out.music.seededAt)||9e15,(loc.music&&loc.music.seededAt)||9e15)===9e15?0:Math.min((out.music&&out.music.seededAt)||9e15,(loc.music&&loc.music.seededAt)||9e15),
    updatedAt:Math.max((out.music&&out.music.updatedAt)||0,(loc.music&&loc.music.updatedAt)||0)}}
  out.purchaseNoticed={...cleanMap(out.purchaseNoticed),...cleanMap(loc.purchaseNoticed)};
+ out.wishlist=[...new Set([...(Array.isArray(out.wishlist)?out.wishlist:[]),...(Array.isArray(loc.wishlist)?loc.wishlist:[])])].slice(0,30);
+ {const gh=new Map();[...(Array.isArray(out.giftHistory)?out.giftHistory:[]),...(Array.isArray(loc.giftHistory)?loc.giftHistory:[])]
+   .forEach(g=>{if(g&&g.id&&!gh.has(g.id))gh.set(g.id,g)});
+  out.giftHistory=[...gh.values()].sort((x,y)=>(x.at||0)-(y.at||0)).slice(-60)}
  out.rp={...a,...richer,level:Math.max(a.level||1,b.level||1),xp:richer.xp||0,daily,
   trophies:[...trophies.values()],visited:{...cleanMap(a.visited),...cleanMap(b.visited)},
   questsDone:{...cleanMap(a.questsDone),...cleanMap(b.questsDone)},
@@ -3148,7 +3496,7 @@ function compatWhy(n){if(!state.profile)return 'Создайте персона�
  if(p.city&&n.city&&p.city.trim().toLowerCase()===n.city.trim().toLowerCase())why.push('один город: '+n.city);
  if(typeof appearanceCompatBonus==='function'&&appearanceCompatBonus(p,n)>0)why.push('искра стиля: '+(p.style||'').toLowerCase());
  return (why.length?'Почему '+compat(n)+'%: '+why.join(' · ')+'.':'Совместимость '+compat(n)+'%: миры разные — история покажет, станет ли это искрой.')+' '+compatBreakdown(n)}
-function renderLocTabs(){setHtmlIfChanged(document.getElementById('locTabs'),Object.keys(LOCATIONS).map(k=>`<button class="chip tab ${k===curLoc?'on':''}" data-loc="${k}" onclick="setLoc('${k}')">${k}</button>`).join(''))}
+function renderLocTabs(){const live=liveAssignment();setHtmlIfChanged(document.getElementById('locTabs'),Object.keys(LOCATIONS).map(k=>`<button class="chip tab ${k===curLoc?'on':''}" data-loc="${k}" onclick="setLoc('${k}')" aria-label="${k}: сейчас здесь ${(live[k]||[]).length}">${k} · ●${(live[k]||[]).length+(k===curLoc&&state.profile?1:0)}</button>`).join(''))}
 let locNoteText='',locNoteLoc='';
 function setLocNote(t){locNoteText=String(t||'');locNoteLoc=curLoc;renderLocPanel()}
 function renderLocPanel(){const L=LOCATIONS[curLoc];if(!L)return;
@@ -3157,7 +3505,7 @@ function renderLocPanel(){const L=LOCATIONS[curLoc];if(!L)return;
  // дня, а при пересборке панели заметка молча пропадала. Теперь текст —
  // часть шаблона (esc), смена локации заметку не тащит.
  const note=locNoteLoc===curLoc?locNoteText:'';
- setHtmlIfChanged(document.getElementById('locPanel'),`<div class="locHero"><img src="${esc(L.img)}" alt="${esc(L.place)}" width="896" height="672" loading="lazy" decoding="async"><div class="shade"></div><div class="locInfo"><span class="hebrew" dir="rtl">${esc(L.he)}</span><h3>${esc(L.place)}</h3><small>${esc(L.desc)}<br><b>${esc(L.vibe)}</b></small></div></div><div class="menu locMenu">${L.menu.map((m,i)=>`<button class="act" onclick="locAct(${i})">${esc(m[0])}<br><span class="price">${m[1]?m[1]+' ◆':'Бесплатно'}</span></button>`).join('')}</div><p><small id="locNote" aria-live="polite">${esc(note)}</small></p>`)}
+ setHtmlIfChanged(document.getElementById('locPanel'),`<div class="locHero"><img src="${esc(L.img)}" alt="${esc(L.place)}" width="896" height="672" loading="lazy" decoding="async"><div class="shade"></div><div class="locInfo"><span class="hebrew" dir="rtl">${esc(L.he)}</span><h3>${esc(L.place)}</h3><small>${esc(L.desc)}<br><b>${esc(L.vibe)}</b></small></div></div>${liveStripHtml('loc:'+curLoc)}<div class="menu locMenu">${L.menu.map((m,i)=>`<button class="act" onclick="locAct(${i})">${esc(m[0])}<br><span class="price">${m[1]?m[1]+' ◆':'Бесплатно'}</span></button>`).join('')}</div><p><small id="locNote" aria-live="polite">${esc(note)}</small></p>`)}
 
 function locAct(i){migrate();const L=LOCATIONS[curLoc];if(!L)return;const m=L.menu[i];if(!m)return;
  const rule=weatherRule(curLoc);const price=Math.max(0,Math.round(m[1]*(1-rule.discount)));
@@ -3172,9 +3520,12 @@ function locAct(i){migrate();const L=LOCATIONS[curLoc];if(!L)return;const m=L.me
 
 function showCity(){migrate();if(!state.profile)return;const gate=document.getElementById('cityGate');if(gate)gate.hidden=true;
  state.rp.visited=state.rp.visited||{};const isNewLoc=!state.rp.visited[curLoc];state.rp.visited[curLoc]=true;
- document.getElementById('cityBox').hidden=false;renderLocTabs();renderLocPanel();renderWeather();
- document.getElementById('hello').textContent=state.profile.name+', вы в локации «'+curLoc+'». Выберите человека и пройдите совместную историю.';
- setHtmlIfChanged(document.getElementById('people'),NPCS.filter(n=>(LOCS[curLoc]||[]).includes(n.id)).map(n=>`<div class="glass card"><div class="personModel">${modelSVG(n)}</div><div><b style="font-size:20px">${esc(n.name)}, ${n.age}</b><br><small>${esc(n.job)} · ${esc(n.city)}<br>${esc(n.about)}<br>${esc(n.interests.join(' · '))}<br><span style="color:var(--champagne)">Сейчас: ${esc(npcMood(n))}</span></small></div><div class="ring">${compat(n)}%<small>совместимость</small></div></div><button class="act" style="width:100%" onclick="openPerson('${n.id}')">${boundaryOf(rel(n.id)).intimateBlocked?'Посмотреть историю':'Открыть историю'} с ${esc(n.name)}</button>`).join(''));
+ document.getElementById('cityBox').hidden=false;livePlayerLoc=curLoc;if(!livePlayerKey||livePlayerKey.startsWith('loc:'))livePlayerKey='loc:'+curLoc;
+ renderLocTabs();renderLocPanel();renderWeather();
+ const livePlace=livePlaceByKey('loc:'+curLoc),liveHere=liveResidents(livePlace),liveRemote=liveRemotePlayers(livePlace);
+ document.getElementById('hello').textContent=state.profile.name+', вы в локации «'+curLoc+'». Сейчас здесь ещё '+(liveHere.length+liveRemote.length)+' — поздоровайтесь, сделайте комплимент или начните историю.';
+ setHtmlIfChanged(document.getElementById('people'),`<div class="liveHead"><h3>Живая зона · ${esc(curLoc)}</h3><span class="liveCount"><span class="liveDot"></span>${liveHere.length+liveRemote.length+1} сейчас здесь</span></div>`+liveZoneHtml(livePlace)+livePlayerCardHtml()+liveRemote.map(liveRemoteCardHtml).join('')+liveHere.map(n=>livePersonCardHtml(n,livePlace)).join(''));
+ livePresenceSync(livePlace);liveZoneKick();
  if(isNewLoc)save()}
 function rel(id){return state.rel[id]||(state.rel[id]={trust:0,chapter:0,chat:[],exchanged:false})}
 
@@ -3261,7 +3612,7 @@ function renderChat(){if(!current)return;const r=rel(current.id);
  const _chatHtml=(html||'<div class="msg system">Начните разговор. Помните: контакты до открытия истории передавать нельзя.</div>')+typing;
  if(box.__velvetHtml!==_chatHtml||!box.firstChild){box.__velvetHtml=_chatHtml;box.innerHTML=_chatHtml}
  if(nearBottom||typing)box.scrollTop=box.scrollHeight}
-const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co|ly|ee|gl|cc|site|online|xyz|link|app)\b/i,/t\.me|wa\.me/i,/instagram(?!m?\w)|telegram(?!m?\w)|whatsapp|insta(?!gramm?\w)|(?<!\b(?:bad|weak|no|poor|strong)\s)signal(?!\s+(?:is\s+)?(?:пл[оo][хx][оo]й|[сc]л[аa]бый|bad|weak|poor|strong|lost|strength))|snap(?!shot)(?!\s+(?:a\s+)?(?:ф[оo]т[оo]|photo|picture|pic))|\btg\s+[@a-z0-9_]|\big\s+[@a-z0-9_]|t\s*me\s|ищи меня:|инстаграм(?!м?н[а-яё])|инста(?![а-яё])|инст(?![а-яёa-z])|инсте|инстой|телеграм(?![а-яё])|телеге|телегу|телеги|ватсап|вотсап|вайбер|viber|фейсбук|дискорд(?!ант)|discord(?!ant)|snapchat|снапчат|снап(?!шот)|(?:^|[^а-яёa-z])(?:в|через)\s+сигнал(?![а-яё])|(?:^|[^a-zа-яё0-9])тг(?:$|[^a-zа-яё0-9])|whats\s*app|wats\s*app|ват?цап|вотцап|facebook|tiktok|тикток|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(?<![а-яёa-z\u0590-\u05FF])(дом[аеуы]?|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+(?!\s*(?:этаж|комнат|лет|год|שנים|קומות))/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/,
+const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co|ly|ee|gl|cc|site|online|xyz|link|app)\b/i,/t\.me|wa\.me/i,/instagram(?!m?\w)|telegram(?!m?\w)|whatsapp|insta(?!gramm?\w)|(?<!\b(?:bad|weak|no|poor|strong)\s)signal(?!\s+(?:is\s+)?(?:пл[оo][хx][оo]й|[сc]л[аa]бый|bad|weak|poor|strong|lost|strength))|snap(?!shot)(?!\s+(?:a\s+)?(?:ф[оo]т[оo]|photo|picture|pic))|\btg\s+[@a-z0-9_]|\big\s+[@a-z0-9_]|t\s*me\s|ищи меня:|инстаграм(?!м?н[а-яё])|инста(?![а-яё])|инст(?![а-яёa-z])|инсте|инстой|телеграм(?![а-яё])|телеге|телегу|телеги|ватсап|вотсап|вайбер|viber|фейсбук|дискорд(?!ант)|discord(?!ant)|snapchat|снапчат|снап(?!шот)|(?:^|[^а-яёa-z])(?:в|через)\s+сигнал(?![а-яё])|(?:^|[^a-zа-яё0-9])тг(?:$|[^a-zа-яё0-9])|whats\s*app|wats\s*app|ват?цап|вотцап|facebook|tiktok|тикток|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(?<![а-яёa-z\u0590-\u05FF])(дом[аеуы]?|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+(?!\d)(?!\s*(?:этаж|комнат|лет|год|часов|часа|час(?![а-яё])|минут|дней|дня|человек|кота|котов|собаки|собак|детей|ребёнка|שנים|קומות))/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/,
  /(?:^|[^а-яёa-z])(вот\s+сап|ват\s+сап|теле\s+грам|инста\s+грам|фейс\s+бук|teleg\s+ram|insta\s+gram)(?![а-яёa-z])/i,
  /(?:^|[^а-яёa-z])(ник|логин|юзернейм|username|handle)\s*[:=]\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,
  /(?:[Жж]иву\s+на|[Мм]ой\s+адрес\s*:?|[Аа]дрес\s*:)\s*[А-ЯA-ZЁ][\wА-Яа-яЁё-]+\s*,?\s*(?:\d+|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё])/,
@@ -3292,7 +3643,7 @@ const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}
  /(?:телег[аеуы]|сигнал|fb)\s*[:\-]?\s*@?[a-z][a-z0-9_.]{2,}/i,
  /(?:^|[^а-яёa-z])fb\s*[:\-]\s*@?[a-z0-9_.]{2,}/i,
  // ник без двоеточия: «ник andrey_v», «юзер andrey», «username andrey_v».
- /(?:^|[^а-яёa-z])(?:ник|логин|юзер|username|handle|user)\s+@?[a-z][a-z0-9_.]{2,}/i,
+ /(?:^|[^а-яёa-z])(?:ник|логин|юзер|юзернейм|профиль|аккаунт|username|handle|user)\s*[:\-]?\s*@?[a-z][a-z0-9_.]{2,}/i,
  // «пиши мне: andrey_v» / «стучи мне andrey_v» / «dm me andrey_v».
  /(?:ищи|найди|пиши|напиши|стучи|добавь|add|message|dm)\s+(?:мне\s*[:\-]?\s*|me\s+)?[:\-]?\s*@?[a-z][a-z0-9]*_[a-z0-9_]+|(?:^|\s)[a-z][a-z0-9]*_[a-z0-9_]+\s+(?:пиши|напиши|ищи|найди)(?![а-яё])/i,
  // Запрос контакта новыми формами: скинешь/дашь/можно твой номер/номер телефона.
@@ -3311,7 +3662,32 @@ const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}
  /(?:^|\s)[a-z][a-z0-9_.]{1,30}#\d{4}(?!\d)/i,
  // Адрес числом-словом с улицей и целиком «Город Улица двенадцать».
  /(?:улиц[аеуы]|проспект|переулок|шоссе|бульвар|набережная)\s+[А-ЯЁ][\wА-Яа-яЁё-]+\s*,?\s*(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё])/i,
- /^\s*[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]+\s+(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)\s*$/i]);
+ /^\s*[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]+\s+(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)\s*$/,
+ // v1.50: платформа + латинский ник (сама платформа в речи — можно:
+ // «смотрю ютуб», «zoom созвон» без ника не банятся).
+ /(?:^|[^а-яёa-z])(?:вк|vk|vkontakte|ютуб|youtube|твич|twitch|твиттер|twitter|threads|линкедин|linkedin|скайп|skype|onlyfans|threema|тлг|zoom)(?:\s*[:\-]\s*|\s+)@?[a-z][a-z0-9_.]{2,}/i,
+ // Геолокация/QR — тот же обмен контактами до церемонии.
+ /(?:скинь|пришли|дай|отправь|скину|пришлю|отправлю|send|share)\s+(?:мне\s+)?(?:геолокацию|локацию|пин|qr(?:[- ]?код)?|кьюар|location|pin)(?![а-яёa-z])/i,
+ /(?:геолокацию|локацию|qr[- ]?код|location)\s+(?:скину|пришлю|отправлю|скинь|пришли)(?![а-яё])/i,
+ // «встретимся у моего дома Герцль 12» — адрес без слова «улица/живу».
+ /(?:у\s+моего\s+дома|мой\s+дом|дома\s+у\s+меня)\s*:?\s*[А-ЯЁ][\wА-Яа-яЁё-]+\s*,?\s*\d{1,4}(?!\d)/i,
+ // «мой телефон 050…» — начало номера; «мой телефон разрядился» можно.
+ /(?:мой|твой|ваш)\s+(?:телефон|номер)\s*[:\-]?\s*\+?\d/i,
+ // v1.50 pass A: запрос ника/контакта вне города, личка, номерок, dm:, добавь меня.
+ /(?:какой|какая)\s+(?:у\s+(?:тебя|вас)\s+)?(?:ник|аккаунт|профиль|юзернейм)(?![а-яё])/i,
+ /(?:как|где)\s+(?:тебя|вас)\s+найти\s+(?:в\s+сети|в\s+интернете|онлайн|вне\s+(?:приложения|VELVET|этого\s+чата))/i,
+ /(?:давай|встретимся|перейд[её]м|переходим|общаться|пиши|напиши)\s+вне\s+(?:приложения|VELVET|этого\s+чата)/i,
+ /(?:пиши|напиши|скинь|пришли|стучи)\s+(?:мне\s+)?в\s+личку(?![а-яё])/i,
+ /(?:твой|ваш|свой|мой)\s+номерок(?![а-яё])/i,
+ /(?:^|[^a-zа-яё])dm\s*[:\-]\s*@?[a-z][a-z0-9_.]{2,}/i,
+ /(?:добавь|add)\s+(?:меня|me)\s+@?[a-z][a-z0-9_.]{2,}/i,
+ /(?:пиши|напиши|стучи)\s+сюда\s+@?[a-z][a-z0-9]*_[a-z0-9_]+/i,
+ /(?:мой\s+адрес|адрес)\s*:\s*(?:улица|ул\.|проспект|переулок|бульвар|набережная|רחוב|שדרות)\s+[А-ЯЁA-Z\u0590-\u05FF]/i,
+ /(?:улиц[аеуы]|проспект|переулок|бульвар|набережная)\s+[А-ЯЁ][\wА-Яа-яЁё-]+\s+дом\s*(?:\d+|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё])/i,
+ /^\s*(?!(?:глава|столик|место|этаж|уровень|серия|сезон|номер|билет|цена|скидка|рост|вес|возраст|заказ|рейс|бронь)(?![а-яё]))[А-ЯЁ][а-яё-]{2,}\s+(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)\s+[А-ЯЁ][а-яё-]+\s*$/,
+ /(?:мой|моя)\s+(?:мейл|почта|email|e-mail)\s*:?\s*[a-z][a-z0-9_.]{1,}|(?:мейл|почта|email|e-mail)\s*:\s*[a-z][a-z0-9_.]{2,}/i,
+ /т\.ме\/|ва\.ме\//i,
+ /(?:позвони|набери|мой\s+номер|номер\s+мой)(?:\s+(?:мне|по\s+номеру))?\s*:?\s*(?:ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять)(?:\s+(?:ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять)){2,}/i]);
 const DIGIT_WORDS=/(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|אפס|אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה)/gi;
 const DIGIT_WORDS_EN=/\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b/gi;
 function stripBenign(t){
@@ -3567,25 +3943,49 @@ function renderShop(){const grid=document.getElementById('shopGrid');if(!grid)re
   state.rp.home,state.rp.car,vipActive()?state.rp.vipUntil:0,state.rp.level,state.rp.rep,
   state.rp.stats.chapters,today(),current?current.id:'',
   NPCS.map(n=>{const r=state.rel[n.id]||{};return (r.trust||0)+':'+(r.intimateBlocked?1:0)}).join(','),
-  _tx.length,_lastTx?_lastTx.id+'@'+_lastTx.at:''].join('|');
+  _tx.length,_lastTx?_lastTx.id+'@'+_lastTx.at:'',
+  (state.wishlist||[]).join(','),(state.giftHistory||[]).length,
+  ((state.giftHistory||[]).slice(-1)[0]||{}).id||'',
+  (document.getElementById('giftPartner')||{}).value||'',
+  shopRemotePlayers().map(p=>p.id).join(',')].join('|');
  if(_sig===shopSig)return;shopSig=_sig;
  const bal=document.getElementById('shopBalance');
  if(bal)bal.innerHTML=`<span>${ICON('gem','icSm')}Баланс: ◆ ${state.coins}</span><span>${ICON('home','icSm')}${esc(state.rp.home)}</span><span>${ICON('car','icSm')}${esc(state.rp.car)}</span><span>${vipActive()?ICON('crown','icSm')+esc(vipText()):'Статус: обычный'}</span><span>Prestige: ${prestige().score}</span>`;
  const tabs=document.getElementById('shopTabs');
- if(tabs)tabs.innerHTML=SHOP_CATS.map(c=>`<button class="chip ${shopCat===c[0]?'on':''}" onclick="shopTab('${c[0]}')">${ICON(c[1],'icSm')}${c[2]}</button>`).join('');
+ if(tabs)tabs.innerHTML=SHOP_CATS.map(c=>`<button class="chip ${shopCat===c[0]?'on':''}" style="--cat:${CAT_THEME[c[0]]||'#e8c87a'}" onclick="shopTab('${c[0]}')">${ICON(c[1],'icSm')}${c[2]}</button>`).join('');
  const partnerSel=document.getElementById('giftPartner');
- if(partnerSel){const cur=partnerSel.value||(current&&current.id)||'';partnerSel.innerHTML=NPCS.map(n=>{const r=boundaryOf(rel(n.id));return `<option value="${n.id}" ${r.intimateBlocked?'disabled':''}>${esc(n.name)} · доверие ${r.trust}/60${r.intimateBlocked?' · блок':''}</option>`}).join('');if(cur&&NPCS.some(n=>n.id===cur))partnerSel.value=cur}
+ const remotePlayers=shopRemotePlayers();
+ if(partnerSel){const cur=partnerSel.value||(current&&current.id)||'';
+  partnerSel.innerHTML='<optgroup label="Жители города и партнёры">'+NPCS.map(n=>{const r=boundaryOf(rel(n.id));return `<option value="${n.id}" ${r.intimateBlocked?'disabled':''}>${esc(n.name)} · доверие ${r.trust}/60${r.intimateBlocked?' · блок':''}</option>`}).join('')+'</optgroup>'
+   +(remotePlayers.length?'<optgroup label="Живые игроки рядом с вами">'+remotePlayers.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · живой игрок в вашей зоне</option>`).join('')+'</optgroup>':'');
+  if(cur&&[...NPCS.map(n=>n.id),...remotePlayers.map(p=>p.id)].includes(cur))partnerSel.value=cur}
+ const partnerNpc=NPCS.find(n=>partnerSel&&n.id===partnerSel.value)||current;
+ const dealsEl=document.getElementById('shopDeals');
+ if(dealsEl)dealsEl.innerHTML=`<div class="dealHead">${ICON('sparkle')}Витрина дня · сделки до −20%</div>`
+  +shopDeals().map(d=>shopCardHtml(d.item,partnerNpc)).join('');
+ const hintEl=document.getElementById('giftHint');
+ if(hintEl){if(partnerNpc){const wl=giftWishlist(partnerNpc);
+   hintEl.innerHTML=`${ICON('heart','icSm')}<b>Подсказка VELVET:</b> сегодня ${esc(partnerNpc.name)} мечтает о: <b>${wl.map(i=>esc(i.name)).join(' · ')}</b>. Совместимость ${compat(partnerNpc)}%. Подарок по вкусу вызывает самую тёплую реакцию, доверие растёт в пределах дневного лимита +${TRUST_CAPS.gift} от подарков.`}
+  else hintEl.innerHTML=`${ICON('heart','icSm')}<b>Подсказка VELVET:</b> выберите партнёра выше — покажем, о чём он мечтает сегодня, и отметим подарки по его вкусу.`}
+ const histEl=document.getElementById('giftHistoryBox');
+ if(histEl){const rows=(state.giftHistory||[]).slice(-30).reverse();
+  histEl.innerHTML=rows.length?rows.map(g=>{const it=shopItem(g.itemId);
+   return `<div class="giftHistRow"><div class="shopIcon">${ICON(it?it.icon:'gift','icShop')}</div><div><b>${esc(g.itemName||(it?it.name:g.itemId))} → ${esc(g.toName||'')}</b><br><small>${new Date(g.at).toLocaleString('ru-RU')} · ${esc(g.reaction||'')}${g.gained?' · доверие +'+g.gained:''}</small></div></div>`}).join('')
+   :'<small>Пока пусто. Подарите что-нибудь из инвентаря — жест и реакция появятся здесь.</small>'}
  if(shopCat==='coins'){
   grid.innerHTML=`<div class="donateNote" style="grid-column:1/-1"><b>Членство VELVET — элитно и честно.</b><br>Реальная оплата пока не подключена: деньги не списываются и карта не запрашивается. Пакеты ниже — тестовое оформление членства для проверки магазина; после подключения оплаты здесь будет настоящий платёж с подтверждением. Членство не покупает доверие, главы истории, контакты или согласие — это не pay-to-win.</div>`+
    DONATE_PACKS.map(p=>`<article class="shopCard"><div class="shopIcon">${ICON(p.icon,'icShop')}</div><h3>${esc(p.name)}</h3><small>${esc(p.desc)}</small><div class="shopMeta">${p.coins?'Монеты: +'+p.coins+' ◆':'VIP: '+p.vipDays+' дней'} · тест, без списания</div><div class="shopPrice">${esc(p.ils)}</div><button class="act" onclick="askDonate('${p.id}')">Оформить тестовое членство</button></article>`).join('');
  }else{
-  grid.innerHTML=BOUTIQUE.filter(i=>i.cat===shopCat).map(item=>{const blocked=shopBlockedReason(item),qty=(state.bag[item.id]||0),afford=state.coins>=item.price;
-   return `<article class="shopCard ${shopOwned(item)?'owned':''} ${blocked?'locked':''}"><div class="shopIcon">${ICON(item.icon,'icShop')}</div><h3>${esc(item.name)}</h3><small>${esc(item.desc)}</small><div class="shopMeta">${esc(item.effect)}${item.giftable&&qty?' · в инвентаре: '+qty:''}</div><div class="shopPrice">${item.price} ◆</div><button class="act" ${blocked?'disabled':''} onclick="askBuy('${item.id}')">${blocked?esc(blocked):afford?'Купить · подтверждение':'Не хватает ◆ · всё равно посмотреть'}</button></article>`}).join('');
+  const list=shopCat==='gifts'?BOUTIQUE.filter(i=>i.giftable)
+   :shopCat==='wish'?BOUTIQUE.filter(i=>(state.wishlist||[]).includes(i.id))
+   :BOUTIQUE.filter(i=>i.cat===shopCat);
+  grid.innerHTML=list.length?list.map(item=>shopCardHtml(item,partnerNpc)).join('')
+   :'<small style="grid-column:1/-1">Здесь пока пусто. Нажмите сердечко на карточке подарка — он появится в вашем вишлисте.</small>';
  }
  const inv=document.getElementById('inventoryBox');
  if(inv){const gifts=BOUTIQUE.filter(i=>i.giftable&&(state.bag[i.id]||0)>0);
   const assets=BOUTIQUE.filter(i=>!i.giftable&&shopOwned(i));
-  inv.innerHTML=(gifts.map(i=>`<div class="invCard"><div class="shopIcon">${ICON(i.icon,'icShop')}</div><b>${esc(i.name)} × ${state.bag[i.id]}</b><small>${esc(i.effect)}. Подарок уходит из инвентаря, доверие растёт в пределах дневного лимита.</small><button class="act" onclick="askGift('${i.id}')">${ICON('gift','icSm')}Подарить выбранному партнёру</button></div>`).join('')+
+  inv.innerHTML=(gifts.map(i=>`<div class="invCard"><div class="shopIcon">${ICON(i.icon,'icShop')}</div><b>${esc(i.name)} × ${state.bag[i.id]}</b><small>${esc(i.effect)}. Подарок уходит из инвентаря, доверие растёт в пределах дневного лимита.</small><button class="act" onclick="askGift('${i.id}')">${ICON('gift','icSm')}Подарить выбранному партнёру</button>${i.wear?`<button class="act" onclick="wearItem('${i.id}')">Надеть на себя</button>`:''}</div>`).join('')+
    assets.map(i=>`<div class="invCard"><div class="shopIcon">${ICON(i.icon,'icShop')}</div><b>${esc(i.name)}</b><small>${esc(i.effect)} · в профиле и Prestige.</small></div>`).join('')+
    (vipActive()?`<div class="invCard"><div class="shopIcon">${ICON('crown','icShop')}</div><b>${esc(vipText())}</b><small>VIP отображается в профиле и поднимает Prestige.</small></div>`:'')+
    (!gifts.length&&!assets.length&&!vipActive()?'<small>Пока пусто. Купите подарок, машину, дом или VIP выше — всё появится здесь.</small>':''))}
@@ -3600,25 +4000,33 @@ function openShopModal(icon,title,text,meta,confirmText){document.getElementById
 function closeShopModal(){pendingShop=null;shopBusy=false;if(typeof velvetCloseModal==='function')velvetCloseModal('shopModal');else document.getElementById('shopModal').classList.remove('show')}
 function askBuy(id){migrate();const item=shopItem(id);if(!item)return;const blocked=shopBlockedReason(item);
  const noteEl=document.getElementById('shopNote');if(blocked){if(noteEl)noteEl.textContent=blocked+'.';return}
- pendingShop={kind:'buy',itemId:id,token:txId('buy')};
+ const price=shopPrice(item);
+ pendingShop={kind:'buy',itemId:id,price,token:txId('buy')};
  openShopModal(item.icon,'Купить: '+item.name,item.desc+' '+item.effect+'.',
-  `Цена: <b>${item.price} ◆</b><br>Баланс сейчас: ◆ ${state.coins}<br>Баланс после: ◆ ${state.coins-item.price}${state.coins<item.price?'<br><b>Не хватает монет.</b> Заработайте работой, заданиями или тестовым пакетом во вкладке «Монеты».':''}`,
-  state.coins>=item.price?'Подтвердить покупку':'Не хватает монет')}
+  `Цена: <b>${price} ◆</b>${price<item.price?' <s>'+item.price+' ◆</s> · сделка дня':''}<br>Баланс сейчас: ◆ ${state.coins}<br>Баланс после: ◆ ${state.coins-price}${state.coins<price?'<br><b>Не хватает монет.</b> Заработайте работой и заданиями города.':''}`,
+  state.coins>=price?'Подтвердить покупку':'Не хватает монет')}
 function askDonate(id){migrate();const pack=DONATE_PACKS.find(p=>p.id===id);if(!pack)return;
  pendingShop=null;
  openShopModal(pack.icon,'Членство VELVET: '+pack.name,pack.desc+' Оплата скоро откроется: деньги не списываются, карта не запрашивается. Доверие, главы и контакты членством не покупаются.',
   `Цена: <b>${esc(pack.ils)}</b><br><b>Скоро:</b> пакет активируется только после настоящей оплаты.<br>Баланс сейчас: ◆ ${state.coins}`,
   'Понятно')}
 function askGift(id){migrate();const item=shopItem(id);if(!item||!item.giftable)return;
- const sel=document.getElementById('giftPartner');const partner=NPCS.find(n=>n.id===(sel&&sel.value))||current;
+ const sel=document.getElementById('giftPartner');const selVal=sel&&sel.value;
  const noteEl=document.getElementById('shopNote');
- if(!partner){if(noteEl)noteEl.textContent='Сначала выберите партнёра для подарка.';return}
  if((state.bag[id]||0)<=0){if(noteEl)noteEl.textContent='В инвентаре нет: '+item.name+'. Купите подарок выше.';return}
+ const player=shopRemotePlayers().find(p=>p.id===selVal);
+ if(player){pendingShop={kind:'gift',itemId:id,partnerId:player.id,partnerName:player.name,partnerKind:'player',token:txId('gift')};
+  openShopModal(item.icon,'Подарить: '+item.name,player.name+' — живой игрок рядом с вами в зоне. Жест запишется в историю подарков; контакты и настоящая жизнь по-прежнему только после совместной истории, доверия и взаимного согласия.',
+   `Игрок: <b>${esc(player.name)}</b><br>В инвентаре: ${state.bag[id]} шт. → останется ${state.bag[id]-1}<br>Лимит жестов живым игрокам: 3 в день`,
+   'Подтвердить подарок');return}
+ const partner=NPCS.find(n=>n.id===selVal)||current;
+ if(!partner){if(noteEl)noteEl.textContent='Сначала выберите партнёра для подарка.';return}
  const r=boundaryOf(rel(partner.id));
  if(r.intimateBlocked){if(noteEl)noteEl.textContent='⊘ '+partner.name+' заблокировал(а) чат и отношения после предупреждений 3/3. Подарок отправить нельзя.';return}
- pendingShop={kind:'gift',itemId:id,partnerId:partner.id,token:txId('gift')};
- openShopModal(item.icon,'Подарить: '+item.name,partner.name+' получит подарок в чат истории. '+item.effect+' (дневной лимит доверия от подарков сохраняется).',
-  `Партнёр: <b>${esc(partner.name)}</b><br>Доверие сейчас: ${r.trust}/60<br>В инвентаре: ${state.bag[id]} шт. → останется ${state.bag[id]-1}`,
+ const react=giftReaction(item,partner);
+ pendingShop={kind:'gift',itemId:id,partnerId:partner.id,partnerName:partner.name,partnerKind:'npc',token:txId('gift')};
+ openShopModal(item.icon,'Подарить: '+item.name,partner.name+' получит подарок в чат истории. Реакция обещает быть: '+react.label.toLowerCase()+'. '+item.effect+' (дневной лимит доверия от подарков сохраняется).',
+  `Партнёр: <b>${esc(partner.name)}</b> · совместимость ${compat(partner)}%<br>Доверие сейчас: ${r.trust}/60<br>В инвентаре: ${state.bag[id]} шт. → останется ${state.bag[id]-1}`,
   'Подтвердить подарок')}
 
 function purchaseNotice(kind,item,partner){migrate();if(!item)return '';
@@ -3644,10 +4052,11 @@ function confirmShopAction(){if(!pendingShop||shopBusy)return;shopBusy=true;
  try{
   if(action.kind==='buy'){const item=shopItem(action.itemId);if(!item)throw new Error('Товар не найден.');
    const blocked=shopBlockedReason(item);if(blocked)throw new Error(blocked+'.');
-   if(state.coins<item.price)throw new Error('Не хватает монет: нужно '+item.price+' ◆, баланс ◆ '+state.coins+'.');
+   const price=clampInt(action.price,Math.ceil(item.price*.8),item.price,shopPrice(item));
+   if(state.coins<price)throw new Error('Не хватает монет: нужно '+price+' ◆, баланс ◆ '+state.coins+'.');
    if(state.transactions.some(t=>t.id===action.token))throw new Error('Эта покупка уже выполнена. Повторное списание отменено.');
    if(item.giftable&&(state.bag[item.id]||0)>=999)throw new Error('В инвентаре уже максимум: '+item.name+' × 999.');
-   if(!spendCoins(item.price,'Покупка: '+item.name,action.token,item.giftable?'Подарок добавлен в инвентарь':item.effect))throw new Error('Не хватает монет.');
+   if(!spendCoins(price,'Покупка: '+item.name,action.token,(price<item.price?'Сделка дня · ':'')+(item.giftable?'Подарок добавлен в инвентарь':item.effect)))throw new Error('Не хватает монет.');
    if(item.giftable)state.bag[item.id]=(state.bag[item.id]||0)+1;
    else if(!state.inventory.includes(item.name))state.inventory.push(item.name);
    if(HOME_TIER[item.name])state.rp.home=item.name;
@@ -3658,6 +4067,19 @@ function confirmShopAction(){if(!pendingShop||shopBusy)return;shopBusy=true;
   else if(action.kind==='donate'){throw new Error('Оплата членства скоро откроется. Монеты и VIP начисляются только после настоящей оплаты.')}
   else if(action.kind==='music'){confirmMusicOrder(action)}
   else if(action.kind==='musicSkip'){confirmMusicSkip(action)}
+  else if(action.kind==='gift'&&action.partnerKind==='player'){const item=shopItem(action.itemId);
+   if(!item)throw new Error('Подарок не найден.');
+   if((state.bag[item.id]||0)<=0)throw new Error('В инвентаре больше нет: '+item.name+'.');
+   if(state.transactions.some(t=>t.id===action.token))throw new Error('Этот подарок уже отправлен. Повтор отменён.');
+   const dayStart=new Date(today()+'T00:00:00').getTime();
+   const sentToday=(state.giftHistory||[]).filter(g=>String(g.to).startsWith('player:')&&g.at>=dayStart).length;
+   if(sentToday>=3)throw new Error('Сегодня уже 3 жеста живым игрокам — лимит дня. Предмет остался в инвентаре.');
+   state.bag[item.id]--;if(state.bag[item.id]<=0)delete state.bag[item.id];
+   state.rp.stats.gifts++;xp(12);
+   giftHistoryPush({id:action.token,itemId:item.id,itemName:item.name,to:action.partnerId,toName:String(action.partnerName||'Игрок').slice(0,40),at:Date.now(),gained:0,reaction:'Жест живому игроку в зоне'});
+   addTx('gift','Подарок: '+item.name+' → '+String(action.partnerName||'игрок').slice(0,40),0,'Живой игрок в зоне · из инвентаря',action.token);
+   if(typeof pushPulse==='function')pushPulse('City Pulse: красивый жест в живой зоне — «'+item.name+'» для '+String(action.partnerName||'игрока').slice(0,40));
+   fx('date');if(noteEl)noteEl.textContent='✦ Жест записан: '+item.name+' → '+String(action.partnerName||'игрок')+'. История подарков обновлена; доставка живому игроку откроется с серверной историей.'}
   else if(action.kind==='gift'){const item=shopItem(action.itemId),partner=NPCS.find(n=>n.id===action.partnerId);
    if(!item||!partner)throw new Error('Подарок или партнёр не найден.');
    if((state.bag[item.id]||0)<=0)throw new Error('В инвентаре больше нет: '+item.name+'.');
@@ -3667,8 +4089,10 @@ function confirmShopAction(){if(!pendingShop||shopBusy)return;shopBusy=true;
    if(trustRoom(r,'gift')<=0||Math.max(0,35-(trustDayOf(r)._total||0))<=0||r.trust>=100)throw new Error('Сегодня подарки доверие уже не поднимут — предмет остался в инвентаре.');
    state.bag[item.id]--;if(state.bag[item.id]<=0)delete state.bag[item.id];
    const gained=addTrust(r,item.trust||6,'gift');state.rp.stats.gifts++;xp(12);
-   r.chat.push('✦ Вы подарили: '+item.name+'. '+partner.name+': «'+((PERSONA[partner.id]&&PERSONA[partner.id].gift)||'Спасибо. Это очень красиво и с уважением.')+'»'+(gained>0?' Доверие +'+gained+'.':' Дневной лимит доверия от подарков уже достигнут, но жест запомнился.'));
-   remember(partner.id,{kind:'подарок: '+item.name});
+   const react=giftReaction(item,partner);
+   r.chat.push('✦ Вы подарили: '+item.name+' ('+react.label.toLowerCase()+'). '+partner.name+': «'+react.line+'»'+(gained>0?' Доверие +'+gained+'.':''));
+   remember(partner.id,{kind:'подарок: '+item.name+' · '+react.label});
+   giftHistoryPush({id:action.token,itemId:item.id,itemName:item.name,to:partner.id,toName:partner.name,at:Date.now(),gained,reaction:react.label});
    addTx('gift','Подарок: '+item.name+' → '+partner.name,0,'Доверие +'+gained+' · из инвентаря',action.token);
    fx('date');if(noteEl)noteEl.textContent='✦ Подарок отправлен: '+item.name+' → '+partner.name+'. Доверие +'+gained+', сейчас '+r.trust+'/60.'+purchaseNotice('gifted',item,partner)}
  }catch(e){if(noteEl)noteEl.textContent=e.message;closeShopModal();renderShop();return}
@@ -4298,7 +4722,7 @@ function migrate(){
  // снимок state.evil на мегабайты) раздували каждый save/sync и упирались
  // в серверный кап: режем только мега-значения, мелкие чужие ключи не
  // трогаем (forward-compat новых полей). Бюджет обхода ограничен.
- {const known=new Set(['accountId','bag','bagLedger','claimIds','coins','founding','inventory','legacyBagMigrated','meetings','morningNote','music','profile','purchaseNoticed','regulars','rel','rendezvousDeclinedDate','ritual','rp','salonJoinedDate','salonPlusOne','salonRsvp','salonSpotlight','transactions','updatedAt','venueFarm']);
+ {const known=migrate._known||(migrate._known=new Set(['accountId','bag','bagLedger','claimIds','coins','founding','inventory','legacyBagMigrated','meetings','morningNote','music','profile','purchaseNoticed','regulars','wishlist','giftHistory','rel','rendezvousDeclinedDate','ritual','rp','salonJoinedDate','salonPlusOne','salonRsvp','salonSpotlight','transactions','updatedAt','venueFarm']));
   const huge=v=>{let budget=8192;const walk=x=>{if(budget<0)return true;
     if(typeof x==='string'){budget-=x.length;return budget<0}
     if(Array.isArray(x)){if(x.length>512)return true;return x.some(walk)}
@@ -4327,11 +4751,19 @@ function migrate(){
  Object.keys(state.bagLedger).forEach(k=>{const v=state.bagLedger[k];
   if(!shopItem(k)||!shopItem(k).giftable||!v||typeof v!=='object'){delete state.bagLedger[k];return}
   v.bought=clampInt(v.bought,0,99999,0);v.gifted=clampInt(v.gifted,0,99999,0)});
- BOUTIQUE.filter(i=>i.giftable).forEach(i=>{const have=state.bag[i.id]||0;
+ (migrate._giftable&&migrate._giftableSrc===BOUTIQUE?migrate._giftable:(migrate._giftableSrc=BOUTIQUE,migrate._giftable=BOUTIQUE.filter(i=>i.giftable))).forEach(i=>{const have=state.bag[i.id]||0;
   const led=state.bagLedger[i.id]||(state.bagLedger[i.id]={bought:have,gifted:0});
   const diff=have-(led.bought-led.gifted);
   if(diff>0)led.bought+=diff;else if(diff<0)led.gifted-=diff;
   if(!led.bought&&!led.gifted)delete state.bagLedger[i.id]});
+ if(!Array.isArray(state.wishlist))state.wishlist=[];
+ state.wishlist=[...new Set(state.wishlist.filter(x=>typeof x==='string'&&shopItem(x)))].slice(0,30);
+ if(!Array.isArray(state.giftHistory))state.giftHistory=[];
+ state.giftHistory=state.giftHistory.filter(g=>g&&typeof g==='object'&&typeof g.id==='string'&&g.id.length<=90&&shopItem(g.itemId))
+  .map(g=>({id:g.id.slice(0,90),itemId:g.itemId,itemName:String(g.itemName||shopItem(g.itemId).name).slice(0,60),
+   to:String(g.to||'').slice(0,90),toName:String(g.toName||'').slice(0,40),
+   at:clampN(g.at,0,Date.now()+86400000,0),gained:clampInt(g.gained,0,10,0),
+   reaction:String(g.reaction||'').slice(0,60)})).slice(-60);
  if(!Array.isArray(state.transactions))state.transactions=[];
  // Быстрый путь: журнал уже нормализован (обычный случай) — не пересобираем 300 объектов на каждый migrate().
  const txClean=(()=>{const seen=new Set();let prevAt=-1;
@@ -4384,9 +4816,9 @@ function migrate(){
    if(typeof normalizeProfileAppearance==='function')normalizeProfileAppearance(p);
    const _sel=(v,list,dflt)=>list.includes(v)?v:dflt;
    p.gender=_sel(p.gender,['Мужчина','Женщина'],'Мужчина');
-   p.body=_sel(p.body,['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое'],'Обычное');
-   p.hair=_sel(p.hair,['Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон'],'Короткие');
-   p.style=_sel(p.style,['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'],'Элегантный');
+   p.body=_sel(p.body,['Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое','Спортивно-мягкое'],'Обычное');
+   p.hair=_sel(p.hair,['Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон','Шегги','Кроп'],'Короткие');
+   p.style=_sel(p.style,['Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'],'Элегантный');
    p.pets=_sel(p.pets,['Нет','Кот','Собака','Кот и собака','Хочу питомца'],'Нет');
    p.goal=_sel(p.goal,['Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'],'Новые знакомства');
    p.agePref=_sel(p.agePref,['Не важно','Близкий возраст','Партнёр старше','Партнёр младше'],'Не важно');
@@ -4589,6 +5021,7 @@ function migrate(){
   r.cipher=typeof r.cipher==='string'?r.cipher.replace(/[^A-Z0-9]/gi,'').slice(0,12):'';
   r.cipherPartnerId=NPCS.some(n=>n.id===r.cipherPartnerId)?r.cipherPartnerId:'';
   r.complimentAt=clampN(r.complimentAt,0,now,0);r.greetedAt=clampN(r.greetedAt,0,now,0); // будущий штамп не вешает кулдаун/приветствие на годы
+  r.liveGreetAt=clampN(r.liveGreetAt,0,now,0);r.liveInviteAt=clampN(r.liveInviteAt,0,now,0); // кулдауны живых мест, будущий штамп не вешает их на годы
   r.cipherYouAt=clampN(r.cipherYouAt,0,9e15,0);r.cipherPartnerAt=clampN(r.cipherPartnerAt,0,9e15,0);
   r.cipherWithdrawnAt=clampN(r.cipherWithdrawnAt,0,9e15,0);r.cipherPartnerWithdrawnAt=clampN(r.cipherPartnerWithdrawnAt,0,9e15,0);
   r.lastChapterTap=clampN(r.lastChapterTap,0,now,0);r.boundaryTimeoutUntil=clampN(r.boundaryTimeoutUntil,0,now+120000,0); // таймаут границ максимум ~90с, не вечный лок чата
@@ -4626,7 +5059,7 @@ function migrate(){
    Object.keys(r.memory).forEach(k=>{if(!_mk.has(k))delete r.memory[k]});
    r.memory.lastSeenAt=clampN(r.memory.lastSeenAt,0,now,0)}
   // Неизвестные ключи враждебного снимка не живут в state/sync вечно (как у profile).
-  const _rk=new Set(['trust','chapter','chat','exchanged','cipher','cipherYou','cipherPartner','cipherPartnerId','cipherYouAt','cipherPartnerAt','cipherWithdrawnAt','cipherPartnerWithdrawnAt','exchangedAt','exchangedTrust','exchangedWarnings','complimentAt','greetedAt','lastChapterDate','lastChapterTap','lastDateTap','jealousy','jealousyDecayDate','intimateWarnings','intimateBlocked','intimateBlockedAt','boundaryTimeoutUntil','memory','memoryLineLoc','sealedInvitation','trustDay','mini','miniPlayedDate','miniRewardDate','miniRewardedDate','miniRewardedRounds']);
+  const _rk=new Set(['trust','chapter','chat','exchanged','cipher','cipherYou','cipherPartner','cipherPartnerId','cipherYouAt','cipherPartnerAt','cipherWithdrawnAt','cipherPartnerWithdrawnAt','exchangedAt','exchangedTrust','exchangedWarnings','complimentAt','greetedAt','liveGreetAt','liveInviteAt','lastChapterDate','lastChapterTap','lastDateTap','jealousy','jealousyDecayDate','intimateWarnings','intimateBlocked','intimateBlockedAt','boundaryTimeoutUntil','memory','memoryLineLoc','sealedInvitation','trustDay','mini','miniPlayedDate','miniRewardDate','miniRewardedDate','miniRewardedRounds']);
   Object.keys(r).forEach(k=>{if(!_rk.has(k))delete r[k]})});
  {const _sk=new Set(['chats','gifts','dates','chapters','jobs','events','buys']);
   Object.keys(rp.stats).forEach(k=>{if(!_sk.has(k))delete rp.stats[k]});
@@ -5206,17 +5639,18 @@ function regularLine(v){migrate();const reg=(state.regulars||{})[v.name];const h
   :reg&&reg.visits===1?`<div class="memoryLine"><small>✦ ${esc(host)} уже запомнил ваш первый визит. Ещё один — и вы постоянный гость.</small></div>`:'';
  return mem+`<span class="farmPill">Впечатления сегодня: ${state.venueFarm.counts[v.name]||0}/${FARM_CAPS.venue} · всего ${state.venueFarm.total}/${FARM_CAPS.total}</span>`}
 function venueCard(v){const people=v.people.map(id=>NPCS.find(n=>n.id===id)).filter(Boolean);
- const openPeople=people.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);
+ const hereNow=livePresenceVenue(v).filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);
+ const openPeople=hereNow.length?hereNow:people.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);
  const best=openPeople.slice().sort((a,b)=>compat(b)-compat(a))[0];
  return `<article class="venueCard" data-venue-id="${esc(v.id||'')}"><div class="vimg"><img src="${esc(v.img)}" alt="${esc(v.name)}" width="896" height="672" loading="lazy" decoding="async"><div class="vtop"><span class="hebrew" dir="rtl">${esc(v.he)}</span><h3>${esc(v.name)}</h3><small>${esc(v.place)}</small></div></div>
  <div class="vbody"><div class="venueMeta">${v.meta.map(m=>'<span>'+esc(m)+'</span>').join('')}</div><small>${esc(v.desc)}</small>
  <div class="mechanic"><span class="mechIc">${ICON(v.kind==='restaurant'?'flame':'moon','icSm')}</span><small>${v.kind==='restaurant'?'<b>Механика ресторана · Chef’s Table:</b> заказ даёт сытость и спокойный разговор — доверие +5, настроение +10, репутация +2. Ужин открывает тёплую реплику партнёра.':'<b>Механика бара · Velvet Hour:</b> напиток даёт искру и ночной вайб — доверие +7, настроение +14, энергия −4. Бар усиливает тонкие намёки, но границы строже.'}</small></div>
  ${regularLine(v)}<div class="venueMenu">${v.menu.map((m,mi)=>`<button onclick="venueOrder('${esc(v.id)}',${mi})">${esc(m[0])} · <b>${m[1]?m[1]+' ◆':'бесплатно'}</b></button>`).join('')}</div>
- <div class="venuePeople">Здесь сейчас: ${people.map(n=>esc(n.name)+' · '+compat(n)+'%').join(' · ')}</div>
+ ${liveStripHtml('venue:'+v.id)}
  <div class="venueBtns"><button class="act" ${best?'':'disabled'} onclick="venueMeet('${v.loc}','${best?best.id:''}')">${best?'♥ Встретиться здесь':'Все здесь заблокировали отношения'}</button><button class="act" onclick="goVenue('${v.loc}')">✦ Открыть локацию</button></div></div></article>`}
 let venuesSig='';
 function renderVenues(){
- migrate();const sig=NPCS.map(n=>n.id+':'+compat(n)+':'+(boundaryOf(rel(n.id)).intimateBlocked?1:0)).join('|')+'|'+today()+'|'+JSON.stringify(state.venueFarm)+'|'+JSON.stringify(state.regulars);
+ migrate();const sig=NPCS.map(n=>n.id+':'+compat(n)+':'+(boundaryOf(rel(n.id)).intimateBlocked?1:0)).join('|')+'|'+today()+'|'+liveSlotKey()+'|'+livePlayerKey+'|'+JSON.stringify(state.venueFarm)+'|'+JSON.stringify(state.regulars);
  if(sig===venuesSig)return;venuesSig=sig;
  const r=document.getElementById('venueRestaurants'),b=document.getElementById('venueBars');
  if(r)r.innerHTML=VENUES.filter(v=>v.kind==='restaurant').map(venueCard).join('');
@@ -5235,6 +5669,292 @@ function venueMeet(loc,personId){if(!ensureProfile())return;
   if(!n){note('⊘ Все партнёры заблокировали отношения после предупреждений 3/3.');return}}
  setLoc(loc);openPerson(n.id);
  note('♥ Встреча в локации «'+loc+'» с '+n.name+'. Начните главу истории или назначьте встречу в секции «Встречи».')}
+
+/* ===== VELVET LIVE PLACES v1.50 — START =====
+   Места живые: в каждой локации/ресторане/баре видно, кто сейчас здесь —
+   сам игрок, жители города (NPC) и живые игроки из серверной presence
+   (window.velvetPresence, параллельный проход; без таблицы/офлайн —
+   честно только жители, никого не выдумываем).
+   Состав жителей детерминирован по МЕСТНОМУ времени клиента: слот 2 часа
+   + день; каждый житель в одном месте, пустых локаций нет, «домашние»
+   места жителя весят больше. Действия — внутри супер-логики: приветствие
+   и приглашение с анти-спам кулдаунами, комплимент через dateAct (кап
+   compliment + 30 мин), доверие только через addTrust с дневными капами,
+   блокировка 3/3 и таймаут границ закрывают действия, контакты — только
+   3 главы + доверие 60/70 + Mutual Cipher (здесь не открываются никак).
+   Гостевого режима нет: каждое действие через ensureProfile(). */
+const LIVE_LOC_SLUGS={'Набережная':'promenade','Старый Яффо':'jaffa','Рынок':'market','Кафе':'cafe','Ресторан':'restaurant','Крыша-лаунж':'rooftop','Парк':'park','Кино':'cinema'};
+const LIVE_GREET_COOLDOWN=2*60*60*1000,LIVE_INVITE_COOLDOWN=3*60*60*1000;
+const LIVE_ACTIVITIES={
+ restaurant:['у столика, изучает меню','ждёт заказ и смотрит на зал','смеётся с хозяином у стойки','выбирает вино к ужину'],
+ bar:['у барной стойки с бокалом','слушает музыку и смотрит на город','разговаривает с барменом','ждёт кого-то у окна'],
+ loc:['гуляет и смотрит по сторонам','сидит с кофе и наблюдает за городом','фотографирует вечерний свет','идёт неспешно, явно кого-то высматривает']};
+function liveHash(s){let h=2166136261;const src=String(s||'velvet-live');for(let i=0;i<src.length;i++){h^=src.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296}
+function liveSlotKey(d){d=d instanceof Date?d:new Date();
+ const p=n=>String(n).padStart(2,'0');
+ return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'|'+Math.floor(d.getHours()/2)}
+function liveAssignment(d){const slot=liveSlotKey(d),locs=Object.keys(LOCATIONS),map={};
+ locs.forEach(l=>map[l]=[]);
+ for(const n of NPCS){let best=locs[0],bestScore=-1;
+  for(const l of locs){const home=(LOCATIONS[l].people||[]).includes(n.id)?0.65:0;
+   const score=liveHash(n.id+'|'+slot+'|'+l)+home;
+   if(score>bestScore){bestScore=score;best=l}}
+  map[best].push(n)}
+ // Живое место не пустует: в пустую локацию переходит житель из самой
+ // людной (детерминированно — с лучшим счётом именно для этой локации).
+ for(const l of locs){if(map[l].length)continue;
+  const donor=locs.filter(x=>map[x].length>=2).sort((a,b)=>map[b].length-map[a].length)[0];
+  if(!donor)break;
+  const moved=map[donor].slice().sort((a,b)=>liveHash(b.id+'|'+slot+'|'+l)-liveHash(a.id+'|'+slot+'|'+l))[0];
+  map[donor]=map[donor].filter(x=>x!==moved);map[l].push(moved)}
+ locs.forEach(l=>map[l].sort((a,b)=>liveHash(b.id+'|'+slot+'|'+l)-liveHash(a.id+'|'+slot+'|'+l)));
+ return map}
+function livePresenceLoc(loc,d){return liveAssignment(d)[loc]||[]}
+function livePresenceVenue(v,d){const slot=liveSlotKey(d),here=livePresenceLoc(v.loc,d);
+ const ranked=here.slice().sort((a,b)=>(liveHash(v.id+'|'+b.id+'|'+slot)+((v.people||[]).includes(b.id)?0.5:0))-(liveHash(v.id+'|'+a.id+'|'+slot)+((v.people||[]).includes(a.id)?0.5:0)));
+ const want=2+Math.floor(liveHash(v.id+'|count|'+slot)*2); // 2-3, сколько есть в районе
+ return ranked.slice(0,Math.min(ranked.length,want))}
+function livePlaceByKey(key){const k=String(key||'');
+ if(k.startsWith('venue:')){const v=VENUES.find(x=>x.id===k.slice(6));if(!v)return null;
+  return{key:k,kind:v.kind,loc:v.loc,name:v.name,place:v.place,img:v.img,he:v.he,presenceId:v.id,venue:v}}
+ if(k.startsWith('loc:')){const loc=k.slice(4),L=LOCATIONS[loc];if(!L)return null;
+  return{key:k,kind:'loc',loc,name:loc,place:L.place,img:L.img,he:L.he,presenceId:LIVE_LOC_SLUGS[loc]||loc}}
+ return null}
+function liveResidents(place,d){return place.venue?livePresenceVenue(place.venue,d):livePresenceLoc(place.loc,d)}
+function liveActivity(n,place,d){const list=LIVE_ACTIVITIES[place.kind]||LIVE_ACTIVITIES.loc;
+ return list[Math.floor(liveHash(n.id+'|act|'+place.key+'|'+liveSlotKey(d))*list.length)]}
+let livePlayerKey='',livePlayerLoc='';
+function livePlayerHere(place){return !!state.profile&&(livePlayerKey===place.key||(place.kind==='loc'&&livePlayerLoc===place.loc))}
+function liveRemotePlayers(place){try{
+ const vp=window.velvetPresence;if(!vp||typeof vp.others!=='function')return[];
+ return (vp.others(place.presenceId)||[]).filter(p=>p&&p.isPlayer&&typeof p.name==='string').slice(0,12)}catch(e){return[]}}
+let livePresenceHooked=false;
+function livePresenceSync(place){try{
+ const vp=window.velvetPresence;if(!vp||typeof vp.setPlace!=='function')return;
+ if(!livePresenceHooked&&typeof vp.onChange==='function'){livePresenceHooked=true;
+  vp.onChange(()=>{if(liveOpenKey)liveRefresh(liveOpenKey)})}
+ if(vp.status&&vp.status().place===place.presenceId)return; // не спамим publish/fetch
+ const p=vp.setPlace(place.presenceId);
+ if(p&&typeof p.then==='function')p.then(()=>liveRefresh(place.key)).catch(()=>{})}catch(e){}}
+function liveFaceHtml(o,me){return `<span class="liveFace${me?' me':''}" aria-hidden="true">${modelSVG(o)}</span>`}
+function liveStripHtml(placeKey){const place=livePlaceByKey(placeKey);if(!place)return'';
+ const residents=liveResidents(place),remote=liveRemotePlayers(place),me=livePlayerHere(place);
+ const total=residents.length+remote.length+(me?1:0);
+ const faces=(me&&state.profile?liveFaceHtml(state.profile,true):'')
+  +remote.slice(0,2).map(p=>liveFaceHtml(liveRemoteLook(p))).join('')
+  +residents.slice(0,Math.max(0,4-(me?1:0)-Math.min(2,remote.length))).map(n=>liveFaceHtml(n)).join('');
+ const names=[...(me?['вы']:[]),...remote.map(p=>p.name),...residents.map(n=>n.name)].join(' · ');
+ return `<button type="button" class="liveStrip venuePeople" onclick="openLivePlace('${esc(place.key)}')" aria-label="Кто сейчас здесь: ${esc(place.name)}"><span class="liveFaces">${faces}</span><span class="liveStripText"><b><span class="liveDot"></span>Сейчас здесь: ${total}</b><small>${esc(names)}</small></span><span class="liveGo">Войти ›</span></button>`}
+function liveRemoteLook(p){const a=(p&&p.appearance&&typeof p.appearance==='object')?p.appearance:{};
+ return{gender:a.gender==='Женщина'?'Женщина':'Мужчина',hair:a.hairStyle||'Короткие',
+  body:a.body||'Обычное',style:a.style||'Элегантный',skin:a.skin||'#e8b48c',
+  hairColor:a.hairColor||'#17110d',outfit:a.outfit||'#5c1747',eyes:a.eyes,accessory:a.accessory,
+  facialHair:a.facialHair,tattoo:a.tattoo,scene:a.scene,figure:a.figure,aura:a.aura,groom:a.groom,shine:a.shine}}
+function livePlayerCardHtml(){const p=state.profile;if(!p)return'';
+ return `<div class="liveCard me"><div class="personModel">${modelSVG(p)}</div><div class="liveBody"><b>${esc(p.name)}</b><br><small><span class="liveDot"></span><span class="liveHere">Вы · сейчас здесь</span><br>${esc(p.profession||'')} · ${esc(p.city||'')}<br>Жители и игроки видят вас в этом месте так же, как вы — их.</small></div></div>`}
+function liveRemoteCardHtml(p){return `<div class="liveCard"><div class="personModel">${modelSVG(liveRemoteLook(p))}</div><div class="liveBody"><b>${esc(p.name)}</b><br><small><span class="liveDot"></span><span class="liveHere">Живой игрок · сейчас здесь</span><br>Контакты и настоящая жизнь — только после совместной истории, доверия и взаимного согласия. Действия с живыми игроками откроет серверная история.</small><div class="liveActs"><button class="act" disabled>Приветствие</button><button class="act" disabled>Начать историю</button></div></div></div>`}
+function livePersonCardHtml(n,place){const r=boundaryOf(rel(n.id));
+ const blocked=r.intimateBlocked,timeout=!blocked&&boundaryTimeoutLeft(r)>0;
+ const greetLeft=Math.max(0,LIVE_GREET_COOLDOWN-(Date.now()-(r.liveGreetAt||0)));
+ const inviteLeft=Math.max(0,LIVE_INVITE_COOLDOWN-(Date.now()-(r.liveInviteAt||0)));
+ const dis=blocked||timeout?'disabled':'';
+ const warn=blocked?'<br><b>'+ICON('ban','icSm')+(n.gender==='Женщина'?'Заблокировала':'Заблокировал')+' чат и отношения · 3/3</b>'
+  :timeout?'<br><b>Пауза границ: партнёр попросил тишину</b>'
+  :r.intimateWarnings?'<br>Границы: предупреждения <b>'+r.intimateWarnings+'/3</b>':'';
+ return `<div class="liveCard"><div class="personModel">${modelSVG(n)}</div><div class="liveBody"><b>${esc(n.name)}, ${n.age}</b><br><small><span class="liveDot"></span><span class="liveHere">Сейчас здесь</span> · ${esc(liveActivity(n,place))}<br>${esc(n.job)} · ${esc(n.city)} · совместимость ${compat(n)}%<br>${esc(n.about)}<br>Глава ${Math.min(r.chapter+1,3)}/3 · доверие ${r.trust}/60${warn}</small>
+ <div class="liveActs">
+ <button class="act" ${dis||greetLeft>0?'disabled':''} onclick="liveAct('greet','${n.id}','${esc(place.key)}')">${greetLeft>0&&!blocked?'Приветствие · '+Math.ceil(greetLeft/60000)+' мин':'✦ Приветствие'}</button>
+ <button class="act" ${dis} onclick="liveAct('compliment','${n.id}','${esc(place.key)}')">♥ Комплимент</button>
+ <button class="act" ${dis||inviteLeft>0?'disabled':''} onclick="liveAct('invite','${n.id}','${esc(place.key)}')">${inviteLeft>0&&!blocked?'Приглашение · '+Math.ceil(inviteLeft/60000)+' мин':place.kind==='loc'?'✦ Пригласить на встречу':'✦ Пригласить за столик'}</button>
+ <button class="act" onclick="liveAct('story','${n.id}','${esc(place.key)}')">${blocked?'Посмотреть историю':r.chapter>0?'История и чат':'Начать историю'}</button>
+ </div></div></div>`}
+/* Живая зона-сцена локации: игрок ходит по зоне как NPC (тап по полу,
+   кнопки-стрелки, клавиши), жители и живые игроки стоят/ходят рядом,
+   тап по человеку открывает общение и действия под сценой. Движение —
+   один rAF только пока зона видна, пауза в фоне (document.hidden) и
+   когда зоны на экране нет; только transform, без layout-трэша.
+   Позиции жителей детерминированы (seed место+человек+слот), блуждание —
+   по времени, поэтому у всех клиентов картина похожая. Позиция игрока
+   по сети не синкается (presence публикует только место) — честно. */
+let liveSelectedId='',liveSelectedKey='';
+const livePlayerPos={x:50,y:86,tx:50,ty:86,face:1};
+function liveCharBase(id,place,i){const slot=liveSlotKey();
+ const gx=14+(i%4)*24,gy=64+Math.floor(i/4)*17;
+ return{x:Math.max(8,Math.min(92,gx+(liveHash(id+'|x|'+place.key+'|'+slot)-0.5)*10)),
+  y:Math.max(56,Math.min(94,gy+(liveHash(id+'|y|'+place.key+'|'+slot)-0.5)*7)),
+  phase:liveHash(id+'|p|'+place.key)*6.283,speed:0.25+liveHash(id+'|s|'+place.key)*0.3}}
+function liveCharHtml(o,name,id,place,i,sel,remote){const b=liveCharBase(id,place,i);
+ return `<button type="button" class="liveChar${sel?' sel':''}" data-live-wander data-bx="${b.x.toFixed(2)}" data-by="${b.y.toFixed(2)}" data-phase="${b.phase.toFixed(3)}" data-speed="${b.speed.toFixed(3)}" style="z-index:${Math.round(b.y)}" onclick="liveSelect('${esc(id)}','${esc(place.key)}')" aria-label="${esc(name)}${remote?', живой игрок':''}: сейчас здесь, открыть общение"><span class="liveCharImg">${modelSVG(o)}</span><span class="liveCharShadow" aria-hidden="true"></span><span class="liveCharName"><span class="liveDot"></span>${esc(name)}</span></button>`}
+function liveSelHtml(place){const residents=liveResidents(place),remote=liveRemotePlayers(place);
+ if(liveSelectedKey!==place.key||(!residents.some(n=>n.id===liveSelectedId)&&!remote.some(p=>p.id===liveSelectedId))){
+  liveSelectedKey=place.key;liveSelectedId=residents.length?residents[0].id:(remote.length?remote[0].id:'')}
+ const rp=remote.find(p=>p.id===liveSelectedId);
+ if(rp)return liveRemoteCardHtml(rp);
+ const n=residents.find(x=>x.id===liveSelectedId);
+ if(!n)return '<small>Тапните человека в зоне — здесь откроются общение и действия.</small>';
+ const r=boundaryOf(rel(n.id)),blocked=r.intimateBlocked,timeout=!blocked&&boundaryTimeoutLeft(r)>0;
+ const log=(r.chat||[]).slice(-3).map(m=>esc(m)).join('<br>');
+ return livePersonCardHtml(n,place)
+  +(log?`<div class="liveSayLog"><small>${log}</small></div>`:'')
+  +liveGiftHtml(n,place,blocked||timeout)
+  +`<div class="liveSayRow"><input type="text" maxlength="500" dir="auto" autocomplete="off" enterkeyhint="send" placeholder="Сказать ${esc(n.name)} в зоне…" aria-label="Сообщение в живой зоне" ${blocked||timeout?'disabled':''} onkeydown="if(event.key==='Enter')liveSay(this,'${n.id}','${esc(place.key)}')"><button class="act" ${blocked||timeout?'disabled':''} onclick="liveSay(this,'${n.id}','${esc(place.key)}')">Сказать</button></div>
+  <small>Личные данные в зоне передавать нельзя: телефон, адрес и соцсети блокирует Charter of the Veil, пока пара не пройдёт 3 главы, доверие 60/70 и взаимный Mutual Cipher. Грубое — предупреждения границ 1/3, 2/3, 3/3 и блок.</small>`}
+function liveZoneHtml(place){const residents=liveResidents(place),remote=liveRemotePlayers(place).slice(0,6);
+ let i=0;
+ const chars=remote.map(p=>liveCharHtml(liveRemoteLook(p),p.name,p.id,place,i++,liveSelectedId===p.id&&liveSelectedKey===place.key,true)).join('')
+  +residents.map(n=>liveCharHtml(n,n.name,n.id,place,i++,liveSelectedId===n.id&&liveSelectedKey===place.key,false)).join('');
+ return `<div class="liveZone" data-live-zone="${esc(place.key)}" tabindex="0" role="application" aria-label="Живая зона: ${esc(place.name)}. Тап по полу — идти, тап по человеку — общаться, стрелки — движение" onclick="liveZoneTap(event,'${esc(place.key)}')" onkeydown="liveZoneKeys(event)">
+ <img class="liveZoneBg" src="${esc(place.img)}" alt="" width="896" height="672" loading="lazy" decoding="async">
+ <div class="liveZoneGlow"></div><div class="liveZoneShade"></div><div class="liveZoneFloor"></div><div class="liveZoneVignette"></div>
+ <div class="liveZoneTitle"><span class="hebrew" dir="rtl">${esc(place.he||'')}</span><h3>${esc(place.name)}</h3><small>${esc(place.place||'')}</small></div>
+ ${chars}
+ ${state.profile?`<div class="liveChar me" data-live-player style="z-index:${Math.round(livePlayerPos.y)}" aria-label="Вы в живой зоне"><span class="liveCharImg">${modelSVG(state.profile)}</span><span class="liveCharShadow" aria-hidden="true"></span><span class="liveCharName"><span class="liveDot"></span>${esc(state.profile.name)} · вы</span></div>`:''}
+ <div class="liveZoneHint">Тап по полу — идти · тап по человеку — общаться</div></div>
+ <div class="liveMoveRow" role="group" aria-label="Движение по живой зоне">
+ <button type="button" onclick="liveMove(-9,0)" aria-label="Влево">◀</button>
+ <button type="button" onclick="liveMove(0,-7)" aria-label="Вглубь зоны">▲</button>
+ <button type="button" onclick="liveMove(0,7)" aria-label="Ближе">▼</button>
+ <button type="button" onclick="liveMove(9,0)" aria-label="Вправо">▶</button>
+ <small>Ходите по зоне, подходите к людям и общайтесь. Личные данные — только после истории и взаимного согласия.</small></div>
+ <div class="liveSel" data-live-sel="${esc(place.key)}">${liveSelHtml(place)}</div>`}
+function liveSelect(id,placeKey){if(!ensureProfile())return;const place=livePlaceByKey(placeKey);if(!place)return;
+ liveSelectedId=id;liveSelectedKey=place.key;livePlayerKey=place.key;livePlayerLoc=place.loc;curLoc=place.loc;
+ const n=NPCS.find(x=>x.id===id);if(n)current=n;
+ document.querySelectorAll('[data-live-sel]').forEach(e=>{if(e.dataset.liveSel===place.key)e.innerHTML=liveSelHtml(place)});
+ document.querySelectorAll('[data-live-zone]').forEach(z=>{if(z.dataset.liveZone!==place.key)return;
+  z.querySelectorAll('.liveChar').forEach(c=>c.classList.toggle('sel',(c.getAttribute('onclick')||'').includes("'"+id+"'")))});
+ liveZoneKick()}
+function liveGiftHtml(n,place,dis){migrate();
+ const gifts=BOUTIQUE.filter(i=>i.giftable&&(state.bag[i.id]||0)>0);
+ if(!gifts.length)return `<div class="liveActs"><button class="act" ${dis?'disabled':''} onclick="liveGift('','${n.id}','${esc(place.key)}')">${ICON('gift','icSm')}Подарить · выбрать в магазине</button></div>`;
+ return `<div class="liveActs">${gifts.slice(0,6).map(i=>`<button class="act" ${dis?'disabled':''} onclick="liveGift('${i.id}','${n.id}','${esc(place.key)}')">${ICON(i.icon,'icSm')}Подарить: ${esc(i.name)} × ${state.bag[i.id]}</button>`).join('')}</div>
+ <small>Подарок из инвентаря: доверие растёт только в пределах дневного лимита подарков, личные данные не передаются.</small>`}
+function liveGift(itemId,personId,placeKey){if(!ensureProfile())return;migrate();
+ const place=livePlaceByKey(placeKey),n=NPCS.find(x=>x.id===personId);if(!place||!n)return;
+ const r=boundaryOf(rel(n.id));
+ if(r.intimateBlocked){note('⊘ '+n.name+' заблокировал(а) отношения после предупреждений 3/3. Подарок отправить нельзя.');return}
+ if(boundaryTimeoutLeft(r)>0){note('Пауза границ: подарок подождёт, пока '+n.name+' не будет готов(а) общаться.');return}
+ current=n;curLoc=place.loc;livePlayerKey=place.key;livePlayerLoc=place.loc;
+ const sel=document.getElementById('giftPartner');if(sel)sel.value=n.id;
+ if(liveOpenKey)closeLivePlace(); // подтверждение магазина не прячется под зоной
+ if(itemId)askGift(itemId);else gift()}
+function liveSay(el,personId,placeKey){if(!ensureProfile())return;
+ const place=livePlaceByKey(placeKey),n=NPCS.find(x=>x.id===personId);if(!place||!n)return;
+ const wrap=el.closest('.liveSel'),input=wrap?wrap.querySelector('input'):null;
+ const t=input?input.value.trim().slice(0,500):'';if(!t)return;
+ /* Общение зоны идёт через тот же sendMsg, что и чат: контакт-фильтр
+    Charter of the Veil, предупреждения границ, таймаут, блок 3/3 и
+    дневной кап доверия chat — всё в одной точке, обхода нет. */
+ current=n;curLoc=place.loc;livePlayerKey=place.key;livePlayerLoc=place.loc;
+ const msg=document.getElementById('msg');if(!msg)return;msg.value=t;sendMsg();
+ if(input)input.value='';
+ setTimeout(()=>{document.querySelectorAll('[data-live-sel]').forEach(e=>{
+  if(e.dataset.liveSel===place.key&&liveSelectedId===personId)e.innerHTML=liveSelHtml(place)})},2000)}
+function liveMove(dx,dy){if(!ensureProfile())return;
+ livePlayerPos.tx=Math.max(6,Math.min(94,livePlayerPos.tx+dx));
+ livePlayerPos.ty=Math.max(54,Math.min(95,livePlayerPos.ty+dy));
+ if(dx)livePlayerPos.face=dx>0?1:-1;liveZoneKick()}
+function liveZoneTap(ev,placeKey){if(ev.target.closest('.liveChar'))return; // тап по человеку — выбор, не ходьба
+ if(!ensureProfile())return;const zone=ev.currentTarget,rect=zone.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const x=(ev.clientX-rect.left)/rect.width*100,y=(ev.clientY-rect.top)/rect.height*100;
+ if(x>livePlayerPos.tx)livePlayerPos.face=1;else if(x<livePlayerPos.tx)livePlayerPos.face=-1;
+ livePlayerPos.tx=Math.max(6,Math.min(94,x));
+ livePlayerPos.ty=Math.max(54,Math.min(95,y));liveZoneKick()}
+function liveZoneKeys(ev){const step={ArrowLeft:[-9,0],ArrowRight:[9,0],ArrowUp:[0,-7],ArrowDown:[0,7]}[ev.key];
+ if(!step)return;ev.preventDefault();liveMove(step[0],step[1])}
+let liveRaf=0;
+function liveZoneKick(){if(liveRaf||document.hidden)return;
+ if(typeof requestAnimationFrame==='undefined')return;
+ liveRaf=requestAnimationFrame(liveZoneFrame)}
+function liveZoneFrame(ts){liveRaf=0;
+ if(document.hidden)return; // пауза в фоне: rAF не крутится
+ const zones=[...document.querySelectorAll('[data-live-zone]')].filter(z=>z.getClientRects().length);
+ if(!zones.length)return; // зона закрыта — цикл остановлен
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const t=(ts||0)/1000;
+ const dx=livePlayerPos.tx-livePlayerPos.x,dy=livePlayerPos.ty-livePlayerPos.y;
+ const k=reduced?1:0.085; // плавное движение к цели, без рывков
+ livePlayerPos.x+=dx*k;livePlayerPos.y+=dy*k;
+ if(Math.abs(dx)<0.05)livePlayerPos.x=livePlayerPos.tx;
+ if(Math.abs(dy)<0.05)livePlayerPos.y=livePlayerPos.ty;
+ for(const zone of zones){const W=zone.clientWidth,H=zone.clientHeight;if(!W||!H)continue;
+  // Параллакс: фон и свет сдвигаются против игрока, только transform.
+  const px=reduced?0:(50-livePlayerPos.x)/50,py=reduced?0:(82-livePlayerPos.y)/41;
+  const bg=zone.querySelector('.liveZoneBg');
+  if(bg)bg.style.transform='translate('+(px*10).toFixed(1)+'px,'+(py*5).toFixed(1)+'px) scale(1.04)';
+  const glow=zone.querySelector('.liveZoneGlow');
+  if(glow)glow.style.transform='translate('+(px*-16).toFixed(1)+'px,'+(py*-7).toFixed(1)+'px)';
+  zone.querySelectorAll('[data-live-wander]').forEach(el=>{
+   const bx=parseFloat(el.dataset.bx)||50,by=parseFloat(el.dataset.by)||80;
+   const ph=parseFloat(el.dataset.phase)||0,sp=parseFloat(el.dataset.speed)||0.3;
+   const x=bx+(reduced?0:Math.sin(t*sp+ph)*2.4),y=by+(reduced?0:Math.cos(t*sp*0.8+ph)*1.3);
+   const s=0.62+Math.max(0,Math.min(1,(y-54)/41))*0.5; // глубина: ближе — крупнее
+   el.style.transform='translate('+(x/100*W).toFixed(1)+'px,'+(y/100*H).toFixed(1)+'px) translate(-50%,-100%) scale('+s.toFixed(3)+')';
+   el.style.zIndex=Math.round(y)});
+  const me=zone.querySelector('[data-live-player]');
+  if(me){const s=0.62+Math.max(0,Math.min(1,(livePlayerPos.y-54)/41))*0.5;
+   me.style.transform='translate('+(livePlayerPos.x/100*W).toFixed(1)+'px,'+(livePlayerPos.y/100*H).toFixed(1)+'px) translate(-50%,-100%) scale('+s.toFixed(3)+')';
+   me.style.zIndex=Math.round(livePlayerPos.y);
+   const img=me.querySelector('.liveCharImg');
+   if(img)img.style.transform=livePlayerPos.face<0?'scaleX(-1)':''}}
+ if(!reduced)liveRaf=requestAnimationFrame(liveZoneFrame)}
+try{document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveZoneKick()})}catch(e){}
+function livePlaceHtml(place){const residents=liveResidents(place),remote=liveRemotePlayers(place);
+ const total=residents.length+remote.length+(state.profile?1:0);
+ const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+ return `<div class="liveHead"><h3>Живая зона · ${esc(place.name)}</h3><span class="liveCount"><span class="liveDot"></span>${total} · ${hh}:${mm} ваше время</span></div>
+ <small>Вы в зоне как живой персонаж: ходите, подходите к людям, общайтесь. Состав меняется каждые 2 часа по вашему местному времени. Личные данные и контакты — только после 3 глав истории, доверия 60/70 и взаимного Mutual Cipher.</small>
+ ${liveZoneHtml(place)}
+ ${livePlayerCardHtml()}${remote.map(liveRemoteCardHtml).join('')}${residents.map(n=>livePersonCardHtml(n,place)).join('')}
+ <button class="cta" onclick="closeLivePlace()">Закрыть</button>`}
+let liveOpenKey='';
+function openLivePlace(placeKey){if(!ensureProfile())return;const place=livePlaceByKey(placeKey);if(!place)return;
+ migrate();liveOpenKey=place.key;livePlayerKey=place.key;livePlayerLoc=place.loc;curLoc=place.loc;
+ const card=document.getElementById('livePlaceCard');if(!card)return;
+ setHtmlIfChanged(card,livePlaceHtml(place));
+ if(typeof velvetOpenModal==='function')velvetOpenModal('livePlaceModal',closeLivePlace);
+ else document.getElementById('livePlaceModal').classList.add('show');
+ livePresenceSync(place);renderLocTabs();liveZoneKick()}
+function closeLivePlace(){liveOpenKey='';
+ if(typeof velvetCloseModal==='function')velvetCloseModal('livePlaceModal');
+ else{const m=document.getElementById('livePlaceModal');if(m)m.classList.remove('show')}}
+function liveRefresh(placeKey){const place=livePlaceByKey(placeKey||liveOpenKey);if(!place)return;
+ if(liveOpenKey===place.key){const card=document.getElementById('livePlaceCard');
+  if(card)setHtmlIfChanged(card,livePlaceHtml(place))}
+ venuesSig='';try{renderVenues()}catch(e){}
+ if(curSection==='city')try{showCity()}catch(e){}
+ if(curSection==='meetings')try{renderMeetings()}catch(e){}
+ liveZoneKick()}
+function liveAct(action,personId,placeKey){if(!ensureProfile())return;migrate();
+ const place=livePlaceByKey(placeKey),n=NPCS.find(x=>x.id===personId);
+ if(!place||!n)return;
+ const r=boundaryOf(rel(n.id));
+ if(action==='story'){closeLivePlace();curLoc=place.loc;livePlayerKey=place.key;livePlayerLoc=place.loc;openPerson(n.id);return}
+ if(r.intimateBlocked){note('⊘ '+n.name+' заблокировал(а) чат и отношения после предупреждений 3/3. Действия закрыты.');return}
+ if(boundaryTimeoutLeft(r)>0){note('Пауза границ: '+n.name+' попросил(а) тишину. Подождите немного.');return}
+ livePlayerKey=place.key;livePlayerLoc=place.loc;curLoc=place.loc;current=n;
+ if(action==='greet'){
+  const left=LIVE_GREET_COOLDOWN-(Date.now()-(r.liveGreetAt||0));
+  if(left>0){note('Приветствие уже было недавно: следующее через '+Math.ceil(left/60000)+' мин. Тонкость важнее частоты.');return}
+  r.liveGreetAt=Date.now();
+  const gained=addTrust(r,2,'loc'); // дневной кап loc + общий кап 35
+  remember(n.id,{loc:place.loc,kind:'приветствие: '+place.name});
+  r.chat.push('✦ Вы поздоровались в месте «'+place.name+'».');
+  r.chat.push(n.name+': '+((PERSONA[n.id]&&PERSONA[n.id].greet)||'Привет! Рада видеть тебя здесь.'));
+  fx('reward');save();liveRefresh(place.key);
+  note('✦ '+n.name+' отвечает вам здесь'+(gained>0?' · доверие +'+gained:' · дневной лимит доверия уже достигнут')+'.');
+  return}
+ if(action==='compliment'){dateAct('Комплимент');liveRefresh(place.key);return}
+ if(action==='invite'){
+  const left=LIVE_INVITE_COOLDOWN-(Date.now()-(r.liveInviteAt||0));
+  if(left>0){note('Приглашение уже отправлено недавно: следующее через '+Math.ceil(left/60000)+' мин.');return}
+  const where=place.kind==='loc'?place.loc:place.name+' · '+place.loc;
+  if(planMeeting(n.id,where,'Сегодня · 20:00')){r.liveInviteAt=Date.now();save()}
+  const mn=document.getElementById('meetNote');
+  if(mn&&mn.textContent)note(mn.textContent);
+  liveRefresh(place.key);return}}
+/* ===== VELVET LIVE PLACES v1.50 — END ===== */
 
 function ritualStep(kind,detail,personId){migrate();const r=state.ritual;if(r.completedAt){if(!claimSeen('ritual-'+today())&&grantCoins(80,'Pre-Date Ritual','ritual-'+today()))return ' ✦ Pre-Date Ritual: награда +80◆ наконец у вас (кошелёк был полон).';return ''}
  const order=['restaurant','bar','meeting'];const want=order[r.stage];
@@ -5533,11 +6253,11 @@ function renderMeetings(){migrate();checkMeetingsDue();archiveColdTables();ensur
   const archived=(state.meetings||[]).filter(m=>m.status==='archived').slice().reverse().slice(0,20).map(m=>{const n=NPCS.find(x=>x.id===m.personId);return `<div class="meetCard"><span>${ICON('archive','icSm')}<b>${esc(n?n.name:'Встреча')} · ${esc(m.place)}</b><br><small>${esc(m.dueDate)} · ${esc(m.time)} · Cold Table в архиве${m.rebookedTo?' · перебронировано':''}</small></span><button class="act" onclick="openPerson('${esc(m.personId)}')">История</button></div>`}).join('');
   setHtmlIfChanged(list,cold+hero+mine+sealed+(archived?`<details class="archiveBox"><summary>${ICON('archive','icSm')}Архив Cold Table · ${(state.meetings||[]).filter(m=>m.status==='archived').length}</summary><small>Старые остывшие столики автоматически убраны сюда через 7 дней или после переброни. История и доверие не теряются.</small>${archived}</details>`:''))}
  const ideas=document.getElementById('meetingIdeas');
- if(ideas)setHtmlIfChanged(ideas,Object.entries(LOCATIONS).map(([loc,L])=>{const people=(L.people||[]).map(id=>NPCS.find(n=>n.id===id)).filter(Boolean);
+ if(ideas)setHtmlIfChanged(ideas,Object.entries(LOCATIONS).map(([loc,L])=>{const people=livePresenceLoc(loc);
   const openPeople=people.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);
   const best=openPeople.slice().sort((a,b)=>compat(b)-compat(a))[0];
   return `<article class="venueCard"><div class="vimg"><img src="${L.img}" alt="${esc(L.place)}" width="896" height="672" loading="lazy" decoding="async"><div class="vtop"><span class="hebrew" dir="rtl">${L.he}</span><h3>${esc(loc)}</h3><small>${esc(L.place)}</small></div></div>
-  <div class="vbody"><small>${esc(L.desc)}<br><b>${esc(L.vibe)}</b></small><div class="venuePeople">Здесь: ${people.map(n=>esc(n.name)+' · '+compat(n)+'%'+(boundaryOf(rel(n.id)).intimateBlocked?' · блок':'')).join(' · ')}</div>
+  <div class="vbody"><small>${esc(L.desc)}<br><b>${esc(L.vibe)}</b></small>${liveStripHtml('loc:'+loc)}
   <div class="venueBtns"><button class="act" ${best?'':'disabled'} onclick="quickMeeting('${best?best.id:''}','${loc}')">${best?'♥ Назначить здесь':'Все здесь заблокировали отношения'}</button><button class="act" onclick="goVenue('${loc}')">✦ В город</button></div></div></article>`}).join(''))}
 
 function meetingDueDate(tm){const j=jerusalemParts();const base=new Date(j.date+'T12:00:00Z');
@@ -6133,8 +6853,9 @@ window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.49.0';const APP_BUILD='velvet-v53-max';
+const APP_VERSION='1.50.0';const APP_BUILD='velvet-v54-max';
 const CHANGELOG=[
+ '✦ VELVET 1.50.0 · максимум до талого: живые места и зоны — заходите в локацию и видите, кто сейчас здесь, персонажи ходят по сцене, тап — общение; присутствие в реальном времени показывает живых игроков рядом; бутик шире — аксессуары, подарки партнёру, машины и дома с Prestige; графика элитная — новые бархатные арты бутика, подарков и ночного города; персонажи ещё реальнее — шегги и кроп, бархатный люкс, 3 элитных пресета, жители говорят каждый своим голосом; контакты не проскочат через другие платформы, геолокацию и QR, обычная речь не банится; город быстрее, кэш чистится сам.',
  '✦ VELVET 1.49.0 · максимум до талого: персонажи ещё реальнее — новые причёски, одежда, аксессуары и 6 элитных пресетов в один тап; жители говорят о мечтах, музыке и детстве и помнят ваши выборы; контакты не проскочат новыми обходами, обычная речь не банится; погода честная, город быстрее, иконки и сплеши на все телефоны, кэш чистится сам.',
  '✦ VELVET 1.48.0 · максимум до талого: иконка и сплеш — та же золотая эмблема, что в городе, на всех телефонах и планшетах; жители говорят о питомцах и семье каждый своим голосом, новые достижения; контакты не проскочат новыми обходами, а обычная речь не банится; прогресс не теряется при выходе и смене устройства, город быстрее, кэш чистится сам.',
  '✦ VELVET 1.47.0 · персонажи ещё реальнее: возраст партнёра и идеальное свидание в анкете, питомцы и формат свидания у всех 14 жителей, кастомизация шире (глаза, причёски, одежда, украшения), совместимость честнее и объясняется, PWA надёжнее офлайн и при обновлениях, кэш чистится сам.',
@@ -6291,5 +7012,171 @@ setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.49.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+
+/* ===== VELVET PRESENCE v1.50 (живые места) — START =====
+   Серверная presence: игроки в одном месте видят друг друга как живых
+   NPC. Таблица public.velvet_presence (supabase.sql, раздел presence;
+   пока SQL не применён в Supabase — все вызовы молча падают в fallback,
+   игра работает на NPC как раньше, ничего не ломается).
+   Приватность: публикуется ТОЛЬКО имя персонажа + whitelist внешности.
+   Email/контакты/био не публикуются никогда (Charter of the Veil).
+   API для UI живых мест: window.velvetPresence
+     .setPlace(place)   — место изменилось (slug/venue id/имя локации):
+                          сразу publish + fetch, возвращает Promise<players>
+     .fetchPlace(place) — Promise<players> других игроков в месте
+     .others(place?)    — кэш последних игроков текущего места
+     .mergeWithNpcs(npcs, players?) — игроки (isPlayer) + NPC одним списком
+     .onChange(cb)      — cb(players, placeId) при обновлении; вернёт off()
+     .placeIdOf(place)  — нормализация места в slug или null
+     .status()          — {available, place, count, lastError}
+     .leave()           — убрать себя из места (logout/закрытие)
+   Heartbeat 60с сам следит за curLoc и сменой аккаунта. */
+(function(){
+'use strict';
+var LOC_SLUGS={'Набережная':'promenade','Старый Яффо':'jaffa','Рынок':'market','Кафе':'cafe','Ресторан':'restaurant','Крыша-лаунж':'rooftop','Парк':'park','Кино':'cinema'};
+var PLACES=['promenade','jaffa','market','cafe','restaurant','rooftop','park','cinema','beit-hatahina','cafe-habalcon','evening-market','jaffa-alley','fountain-brunch','velvet-rooftop','sunset-bar','wine-and-stone','bauhaus-cinema','habalcon-evening'];
+var APP_KEYS=['gender','body','style','hairStyle','skin','hairColor','outfit','eyes','accessory','facialHair','tattoo','scene','figure','aura','groom','shine'];
+var FRESH_MS=3*60*1000, HEARTBEAT_MS=60*1000;
+var curPlace=null, cache=[], listeners=[], timer=0, busy=false;
+var available=null, lastError='', disabledUntil=0, lastUserId='';
+function placeIdOf(place){
+ if(typeof place!=='string')return null;
+ if(LOC_SLUGS[place])return LOC_SLUGS[place];
+ return PLACES.indexOf(place)>=0?place:null}
+function me(){
+ try{
+  if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return null;
+  var u=(typeof authUser==='function')?authUser():null;
+  if(!u||typeof u.id!=='string')return null;
+  if(typeof isEmailConfirmed==='function'&&!isEmailConfirmed(u))return null;
+  var p=(typeof state!=='undefined'&&state)?state.profile:null;
+  if(!p||p.ownerId!==u.id||typeof p.name!=='string'||!p.name.trim())return null;
+  return {user:u,profile:p};
+ }catch(e){return null}}
+function cleanValue(v){
+ if(typeof v!=='string')return null;
+ v=v.trim().slice(0,40);
+ if(!v||/[@]|[0-9]{7,}/.test(v))return null;
+ if(typeof looksLikeContact==='function'&&looksLikeContact(v))return null;
+ return v}
+function appearancePayload(p){
+ var src={gender:p.gender,body:p.body,style:p.style,hairStyle:p.hair,skin:p.skin,
+  hairColor:p.hairColor,outfit:p.outfit,eyes:p.eyes,accessory:p.accessory,
+  facialHair:p.facialHair,tattoo:p.tattoo,scene:p.scene,figure:p.figure,
+  aura:p.aura,groom:p.groom,shine:p.shine};
+ var out={};
+ APP_KEYS.forEach(function(k){var v=cleanValue(src[k]);if(v)out[k]=v});
+ return out}
+function sanitizeRow(r,selfId){
+ if(!r||typeof r!=='object'||typeof r.user_id!=='string')return null;
+ if(r.user_id===selfId)return null;
+ var place=placeIdOf(r.place_id); if(!place)return null;
+ var name=cleanValue(r.display_name); if(!name)return null;
+ var at=Date.parse(r.updated_at||'');
+ if(!Number.isFinite(at)||Date.now()-at>FRESH_MS||at>Date.now()+60000)return null;
+ var app={};
+ if(r.appearance&&typeof r.appearance==='object'&&!Array.isArray(r.appearance))
+  APP_KEYS.forEach(function(k){var v=cleanValue(r.appearance[k]);if(v)app[k]=v});
+ return {id:'player:'+r.user_id,userId:r.user_id,name:name,isPlayer:true,
+  placeId:place,appearance:app,updatedAt:at}}
+function notify(){listeners.slice().forEach(function(cb){
+ try{cb(cache.slice(),curPlace)}catch(e){}})}
+function fail(status){
+ available=false; lastError='presence http '+status;
+ /* Таблицы ещё нет (SQL не применён) или RLS отказал: не долбим сервер
+    каждую минуту, пробуем снова через 10 минут. Игра живёт на NPC. */
+ disabledUntil=Date.now()+10*60*1000; return null}
+async function rest(path,opts){
+ var r=await fetchTimeout(window.SUPABASE_URL+path,opts,8000);
+ if(r&&r.status===401&&typeof refreshSession==='function'&&await refreshSession())
+  r=await fetchTimeout(window.SUPABASE_URL+path,opts,8000);
+ return r}
+async function publish(place){
+ var m=me(), pid=placeIdOf(place)||curPlace;
+ if(!m||!pid||Date.now()<disabledUntil)return false;
+ var name=cleanValue(m.profile.name); if(!name)return false;
+ try{
+  var r=await rest('/rest/v1/velvet_presence?on_conflict=user_id',{
+   method:'POST',
+   headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),
+   body:JSON.stringify({user_id:m.user.id,place_id:pid,display_name:name,
+    appearance:appearancePayload(m.profile)})});
+  if(!r||!r.ok){fail(r?r.status:0);return false}
+  available=true;lastError='';lastUserId=m.user.id;return true;
+ }catch(e){available=false;lastError='presence offline';return false}}
+async function fetchPlace(place){
+ var m=me(), pid=placeIdOf(place)||curPlace;
+ if(!m||!pid||Date.now()<disabledUntil)return [];
+ try{
+  var r=await rest('/rest/v1/velvet_presence?place_id=eq.'+encodeURIComponent(pid)+
+   '&select=user_id,place_id,display_name,appearance,updated_at'+
+   '&order=updated_at.desc&limit=50',{headers:authHeaders()});
+  if(!r||!r.ok){fail(r?r.status:0);return []}
+  var rows=await r.json();
+  available=true;lastError='';
+  var players=(Array.isArray(rows)?rows:[])
+   .map(function(row){return sanitizeRow(row,m.user.id)})
+   .filter(Boolean);
+  if(pid===curPlace){cache=players;notify()}
+  return players;
+ }catch(e){available=false;lastError='presence offline';return []}}
+async function setPlace(place){
+ var pid=placeIdOf(place); if(!pid)return [];
+ curPlace=pid;
+ await publish(pid);
+ return fetchPlace(pid)}
+function mergeWithNpcs(npcs,players){
+ var list=Array.isArray(players)?players:cache;
+ var seen={}, out=[];
+ list.forEach(function(p){if(p&&p.id&&!seen[p.id]){seen[p.id]=1;out.push(p)}});
+ (Array.isArray(npcs)?npcs:[]).forEach(function(n){
+  if(n&&n.id&&!seen[n.id]){seen[n.id]=1;out.push(n)}});
+ return out}
+async function leave(){
+ var m=me(); cache=[]; notify();
+ if(!m||Date.now()<disabledUntil)return false;
+ try{
+  var r=await rest('/rest/v1/velvet_presence?user_id=eq.'+encodeURIComponent(m.user.id),
+   {method:'DELETE',keepalive:true,headers:authHeaders({Prefer:'return=minimal'})});
+  return !!(r&&r.ok);
+ }catch(e){return false}}
+async function tick(){
+ if(busy||document.hidden)return;
+ var m=me();
+ if(!m){ /* logout/неподтверждён/нет персонажа: presence не публикуем */
+  if(cache.length){cache=[];notify()}
+  lastUserId=''; return}
+ if(lastUserId&&lastUserId!==m.user.id){cache=[];notify()}
+ /* На экранах входа/персонажа в городе нас ещё нет: не публикуемся. */
+ if(typeof curSection!=='undefined'&&(curSection==='auth'||curSection==='character'))return;
+ busy=true;
+ try{
+  var pid=placeIdOf(typeof curLoc!=='undefined'?curLoc:null)||curPlace;
+  if(pid&&pid!==curPlace){curPlace=pid;await publish(pid)}
+  else if(pid)await publish(pid); /* heartbeat: свежесть строки */
+  if(curPlace)await fetchPlace(curPlace);
+ }finally{busy=false}}
+function start(){
+ if(timer)return;
+ timer=setInterval(function(){tick()},HEARTBEAT_MS);
+ setTimeout(function(){tick()},3000)}
+window.velvetPresence={
+ PLACES:PLACES.slice(), placeIdOf:placeIdOf, setPlace:setPlace,
+ fetchPlace:fetchPlace, publish:publish, leave:leave,
+ others:function(place){var pid=placeIdOf(place);
+  return (!pid||pid===curPlace)?cache.slice():[]},
+ mergeWithNpcs:mergeWithNpcs,
+ onChange:function(cb){if(typeof cb!=='function')return function(){};
+  listeners.push(cb);
+  return function(){listeners=listeners.filter(function(x){return x!==cb})}},
+ status:function(){return {available:available,place:curPlace,
+  count:cache.length,lastError:lastError}},
+ _sanitizeRow:sanitizeRow,_appearancePayload:appearancePayload,_me:me};
+window.addEventListener('pagehide',function(){leave()});
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden)tick()});
+start();
+})();
+/* ===== VELVET PRESENCE v1.50 — END ===== */
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.50.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js"></script><script src="pwa.js" defer></script></body></html>

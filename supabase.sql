@@ -4042,3 +4042,498 @@ alter default privileges in schema public
   revoke all on tables from anon, authenticated;
 alter default privileges in schema public
   revoke execute on functions from public, anon, authenticated;
+
+-- =====================================================================
+-- VELVET v1.50 проход C (перф/безопасность/сервер): ЗАГОТОВКА,
+-- НЕ применено автоматически и НЕ применено на прод этим проходом.
+-- Идемпотентно, применяется ПОВЕРХ всего файла выше целиком.
+--
+-- ПОРЯДОК ПРИМЕНЕНИЯ (координатор, вручную):
+--   0. НЕ применять файл частично: ранние разделы создают anon_all/
+--      guest_state, закрываемые только поздними разделами и финальным
+--      sweep. Частичное применение = открытый anon. Только целиком.
+--   1. Staging: весь файл одним запуском, проверки тестовым аккаунтом:
+--      anon select = отказ; чужая строка = пусто; state >460К символов
+--      = отказ; music с чужой зоной/queue>24/мега-title = отказ;
+--      meetings с мега-place = отказ; профиль body=Крепкое,
+--      hair_style=Маллет/Гарсон = принимается (whitelist догнал клиент);
+--      повторный claim/spend/grant/gift/chapter тем же ключом = replay.
+--   2. Прод: бэкап, тихое время, тот же весь файл целиком. Live-клиент
+--      v1.50 пишет state <=450КБ байт, music/meetings в капах migrate(),
+--      селекты профиля — из PROFILE_SELECTS: guard-ы ниже легитимный
+--      sync не режут.
+--   3. RPC экономики НЕ открывать: execute остаётся отозван у
+--      public/anon/authenticated. Открытие — только отдельным релизом
+--      вместе с переключением клиента на RPC и сидингом кошельков
+--      service-role из app_state.coins, иначе claim/grant без
+--      доказательства прохождения печатают монеты. Главный остаток:
+--      применить этот SQL в Supabase + переключить клиент на RPC.
+-- =====================================================================
+
+-- --- 1. Delta-guard дополнение 4: формы, которые delta3/extras не
+-- капали и которые прямым PostgREST раздували снимок/рендер.
+--  a) размер state целиком: клиентский sync <=450КБ БАЙТ, значит
+--     <=450К символов; кап 460К символов с запасом режет мегабайтные
+--     неизвестные ключи, которые клиентский migrate() и так удаляет.
+--  b) music: только 4 зоны, queue<=24, history<=30, строки записей в
+--     капах migrate() (title<=80, artist<=60, by/byName<=40).
+--  c) meetings: place<=80, loc/time<=40, kind<=30, id<=90 — как клиент.
+create or replace function public.velvet_guard_app_state_delta4()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  zone_key text; zone_val jsonb;
+begin
+  if auth.uid() is null then
+    return new; -- service-role: сидинг/миграции
+  end if;
+  if jsonb_typeof(new.state) = 'object'
+     and length(new.state::text) > 460000 then
+    raise exception 'state too large';
+  end if;
+  if jsonb_typeof(new.state->'music'->'zones') = 'object' then
+    for zone_key, zone_val in
+      select key, value from jsonb_each(new.state->'music'->'zones') loop
+      if zone_key not in ('bar','restaurant','salon','city')
+         or jsonb_typeof(zone_val) <> 'object'
+         or char_length(coalesce(zone_val->'current'->>'title','')) > 80
+         or char_length(coalesce(zone_val->'current'->>'artist','')) > 60
+         or (jsonb_typeof(zone_val->'queue') = 'array'
+             and jsonb_array_length(zone_val->'queue') > 24)
+         or (jsonb_typeof(zone_val->'history') = 'array'
+             and jsonb_array_length(zone_val->'history') > 30)
+         or exists (
+           select 1 from jsonb_array_elements(
+             case when jsonb_typeof(zone_val->'queue') = 'array'
+                  then zone_val->'queue' else '[]'::jsonb end) as e
+           where jsonb_typeof(e) <> 'object'
+              or char_length(coalesce(e->>'title','')) > 80
+              or char_length(coalesce(e->>'artist','')) > 60
+              or char_length(coalesce(e->>'by','')) > 40
+              or char_length(coalesce(e->>'byName','')) > 40)
+         or exists (
+           select 1 from jsonb_array_elements(
+             case when jsonb_typeof(zone_val->'history') = 'array'
+                  then zone_val->'history' else '[]'::jsonb end) as e
+           where jsonb_typeof(e) <> 'object'
+              or char_length(coalesce(e->>'title','')) > 80
+              or char_length(coalesce(e->>'artist','')) > 60
+              or char_length(coalesce(e->>'by','')) > 40
+              or char_length(coalesce(e->>'byName','')) > 40) then
+        raise exception 'music zone out of bounds';
+      end if;
+    end loop;
+  end if;
+  if jsonb_typeof(new.state->'meetings') = 'array' and exists (
+    select 1 from jsonb_array_elements(new.state->'meetings') as m
+     where jsonb_typeof(m) <> 'object'
+        or char_length(coalesce(m->>'id','')) > 90
+        or char_length(coalesce(m->>'place','')) > 80
+        or char_length(coalesce(m->>'loc','')) > 40
+        or char_length(coalesce(m->>'time','')) > 40
+        or char_length(coalesce(m->>'kind','')) > 30) then
+    raise exception 'meeting field out of bounds';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state_delta4()
+  from public, anon, authenticated;
+drop trigger if exists app_state_delta4_guard on public.app_state;
+create trigger app_state_delta4_guard before insert or update on public.app_state
+  for each row execute function public.velvet_guard_app_state_delta4();
+
+-- --- 2. Guard строки profiles: whitelist догнал клиент v1.49/v1.50.
+-- body=Крепкое и hair_style=Маллет/Гарсон клиент пишет легитимно
+-- (PROFILE_SELECTS/migrate), а серверный guard их отклонял: строка
+-- профиля молча отставала от app_state у таких игроков. Тело функции —
+-- копия предыдущего определения, изменены только два списка.
+create or replace function public.velvet_guard_profile()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
+    raise exception 'device_id must match account';
+  end if;
+  if char_length(new.device_id) > 80
+     or char_length(new.name) not between 1 and 40
+     or (new.age is not null and new.age not between 18 and 99)
+     or (new.height is not null and new.height not between 140 and 220)
+     or new.coins not between 0 and 999999
+     or char_length(coalesce(new.about, '')) > 300
+     or char_length(coalesce(new.profession, '')) > 60
+     or char_length(coalesce(new.city, '')) > 60
+     or char_length(coalesce(new.district, '')) > 60
+     or char_length(coalesce(new.pets, '')) > 60
+     or char_length(coalesce(new.goal, '')) > 60
+     or char_length(coalesce(new.gender, '')) > 40
+     or char_length(coalesce(new.body, '')) > 40
+     or char_length(coalesce(new.style, '')) > 40
+     or char_length(coalesce(new.skin, '')) > 40
+     or char_length(coalesce(new.hair_style, '')) > 40
+     or char_length(coalesce(new.hair_color, '')) > 40
+     or char_length(coalesce(new.outfit_color, '')) > 40 then
+    raise exception 'profile field out of bounds';
+  end if;
+  if (new.gender is not null and new.gender not in ('Мужчина','Женщина'))
+     or (new.body is not null and new.body not in
+           ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое'))
+     or (new.hair_style is not null and new.hair_style not in
+           ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон'))
+     or (new.style is not null and new.style not in
+           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+     or (new.pets is not null and new.pets not in
+           ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
+     or (new.goal is not null and new.goal not in
+           ('Серьёзные отношения','Новые знакомства','Дружба и общение','Пока не знаю'))
+     or (new.skin is not null and new.skin not in
+           ('#f8e3c8','#f6d7b8','#f6d2ae','#f2c9a4','#e8b48c','#e0aa76','#d99e6a','#c98a5a','#c68863','#b97743','#8a532e','#6f4429'))
+     or (new.hair_color is not null and new.hair_color not in
+           ('#17110d','#2b1a10','#3a2415','#5a3420','#6b3f22','#8a4b24','#a85b2a','#c98a2d','#f2d16b','#e8e2d4','#9aa3ad','#b33a3a','#e58bb1','#ff7ab6','#39e6ff','#2ec4b6','#7a4fd0'))
+     or (new.outfit_color is not null and new.outfit_color not in
+           ('#101827','#111111','#3b1030','#5c1747','#7a1f4d','#7a2a5e','#7a1f1f','#123f4a','#0f5132','#14532d','#1d2b53','#1e3a8a','#8b5e3c','#e8c87a','#d4af37','#ff8fab','#f2e9d4','#ffffff')) then
+    raise exception 'profile customization not in whitelist';
+  end if;
+  if cardinality(coalesce(new.languages, '{}')) > 4
+     or cardinality(coalesce(new.lifestyle, '{}')) > 6
+     or cardinality(coalesce(new.sport, '{}')) > 8
+     or cardinality(coalesce(new.traits, '{}')) > 4
+     or cardinality(coalesce(new.interests, '{}')) > 8
+     or exists (select 1 from unnest(coalesce(new.languages, '{}')
+                   || coalesce(new.lifestyle, '{}')
+                   || coalesce(new.sport, '{}')
+                   || coalesce(new.traits, '{}')
+                   || coalesce(new.interests, '{}')) as e
+                where char_length(e) > 40) then
+    raise exception 'profile list out of bounds';
+  end if;
+  if auth.uid() is not null then
+    if tg_op = 'INSERT' and new.vip then
+      raise exception 'vip is granted by server only';
+    end if;
+    if tg_op = 'INSERT' and new.coins > 10000
+       and not (new.user_id is not null and exists (
+         select 1 from public.profiles p where p.user_id = new.user_id)) then
+      raise exception 'initial profile too rich';
+    end if;
+    if tg_op = 'UPDATE' then
+      if new.vip is distinct from old.vip then
+        raise exception 'vip is granted by server only';
+      end if;
+      if abs(new.coins - old.coins) > 10000 then
+        raise exception 'coin delta too large for one sync';
+      end if;
+      if old.user_id is distinct from new.user_id then
+        raise exception 'profile owner is immutable';
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_profile()
+  from public, anon, authenticated;
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before insert or update on public.profiles
+  for each row execute function public.velvet_guard_profile();
+
+-- --- 3. Финальный sweep v1.50: anon закрыт полностью, RPC закрыты
+-- клиентским ролям, authenticated — ровно клиентский минимум.
+-- Повтор sweep v1.49, чтобы функции этого раздела и любые ручные
+-- правки в Dashboard не оставили дыр. Гостевого режима нет.
+do $$
+declare p record;
+begin
+  for p in
+    select policyname, tablename from pg_policies
+     where schemaname = 'public'
+       and tablename in ('profiles','relationships','messages','inventory',
+                         'transactions','app_state','velvet_wallets',
+                         'velvet_ledger','velvet_claims','velvet_bag',
+                         'velvet_trust_caps')
+       and ('anon' = any(roles) or 'public' = any(roles))
+  loop
+    execute format('drop policy if exists %I on public.%I', p.policyname, p.tablename);
+  end loop;
+end $$;
+alter table public.profiles enable row level security;
+alter table public.relationships enable row level security;
+alter table public.messages enable row level security;
+alter table public.inventory enable row level security;
+alter table public.transactions enable row level security;
+alter table public.app_state enable row level security;
+alter table public.velvet_wallets enable row level security;
+alter table public.velvet_ledger enable row level security;
+alter table public.velvet_claims enable row level security;
+alter table public.velvet_bag enable row level security;
+alter table public.velvet_trust_caps enable row level security;
+revoke all on public.app_state, public.profiles,
+  public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  from anon, authenticated;
+grant select, insert, update on public.app_state to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps
+  to authenticated;
+do $$
+declare f record;
+begin
+  for f in
+    select format('%I.%I(%s)', n.nspname, p.proname,
+                  pg_get_function_identity_arguments(p.oid)) as sig
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname like 'velvet\_%'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+alter default privileges in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges in schema public
+  revoke execute on functions from public, anon, authenticated;
+
+-- =====================================================================
+-- VELVET v1.50 presence (живые места): ЗАГОТОВКА, НЕ применено на прод.
+-- Игроки видят друг друга в одном месте как живых NPC: одна строка на
+-- игрока — где он сейчас и как выглядит персонаж. БЕЗ email, БЕЗ
+-- контактов, БЕЗ био: контакты открываются только после совместной
+-- истории и взаимного согласия (Charter of the Veil), presence их не
+-- публикует и не может опубликовать — таких колонок нет.
+-- Этот раздел безопасен и сам по себе (новая таблица, свои RLS/гранты),
+-- но общий порядок файла прежний: на прод — целиком, после staging.
+-- Пока SQL не применён, клиент v1.50 молча работает без живых игроков
+-- (404/ошибка presence не ломает игру, NPC остаются как раньше).
+-- =====================================================================
+
+create table if not exists public.velvet_presence (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  -- Whitelist мест: slug-и локаций города + id venue из клиента.
+  -- Новое место в клиенте = сначала добавить сюда, иначе upsert отказ.
+  place_id text not null check (place_id in (
+    'promenade','jaffa','market','cafe','restaurant','rooftop','park',
+    'cinema','beit-hatahina','cafe-habalcon','evening-market',
+    'jaffa-alley','fountain-brunch','velvet-rooftop','sunset-bar',
+    'wine-and-stone','bauhaus-cinema','habalcon-evening')),
+  -- Только имя персонажа, как в анкете: без @ и длинных цифр (контакт
+  -- в имени не пройдёт даже прямым PostgREST в обход клиента).
+  display_name text not null check (
+    char_length(display_name) between 1 and 40
+    and display_name !~ '[@]|[0-9]{7,}'),
+  -- Внешность для отрисовки аватара: объект, кап 2КБ; ключи и значения
+  -- дополнительно режет триггер ниже до whitelist скалярных строк.
+  appearance jsonb not null default '{}'::jsonb check (
+    jsonb_typeof(appearance) = 'object'
+    and pg_column_size(appearance) <= 2048),
+  updated_at timestamptz not null default now()
+);
+
+-- Серверная гигиена каждой записи: updated_at ставит только сервер
+-- (клиент не продлит свежесть поддельным штампом и не спрячется в
+-- будущем), appearance сводится к whitelist ключей со строковыми
+-- значениями <=40 символов — вложить email/контакт/мега-строку нельзя.
+create or replace function public.velvet_presence_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  clean jsonb := '{}'::jsonb;
+  k text;
+  v text;
+begin
+  new.updated_at := now();
+  foreach k in array array['gender','body','style','hairStyle','skin',
+      'hairColor','outfit','eyes','accessory','facialHair','tattoo',
+      'scene','figure','aura','groom','shine']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and char_length(v) between 1 and 40
+       and v !~ '[@]|[0-9]{7,}' then
+      clean := clean || jsonb_build_object(k, v);
+    end if;
+  end loop;
+  new.appearance := clean;
+  return new;
+end $$;
+revoke execute on function public.velvet_presence_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_presence_guard on public.velvet_presence;
+create trigger velvet_presence_guard
+  before insert or update on public.velvet_presence
+  for each row execute function public.velvet_presence_guard();
+
+-- Выборка «кто в этом месте сейчас» и чистка по возрасту.
+create index if not exists velvet_presence_place_fresh_idx
+  on public.velvet_presence (place_id, updated_at desc);
+create index if not exists velvet_presence_updated_idx
+  on public.velvet_presence (updated_at);
+
+-- RLS: гостевого режима нет. anon — ничего. authenticated читает
+-- только свежую presence (heartbeat 60с, окно 3 минуты — ушёл/закрыл
+-- приложение, через 3 минуты тебя в месте нет), пишет/удаляет только
+-- свою строку. Чужие строки не видны, если протухли.
+alter table public.velvet_presence enable row level security;
+drop policy if exists velvet_presence_read_fresh on public.velvet_presence;
+create policy velvet_presence_read_fresh on public.velvet_presence
+  for select to authenticated
+  using (updated_at > now() - interval '3 minutes');
+drop policy if exists velvet_presence_insert_own on public.velvet_presence;
+create policy velvet_presence_insert_own on public.velvet_presence
+  for insert to authenticated
+  with check (user_id = (select auth.uid()));
+drop policy if exists velvet_presence_update_own on public.velvet_presence;
+create policy velvet_presence_update_own on public.velvet_presence
+  for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+drop policy if exists velvet_presence_delete_own on public.velvet_presence;
+create policy velvet_presence_delete_own on public.velvet_presence
+  for delete to authenticated
+  using (user_id = (select auth.uid()));
+revoke all on public.velvet_presence from public, anon, authenticated;
+grant select, insert, update, delete on public.velvet_presence
+  to authenticated;
+
+-- Чистка протухших строк: только service_role (pg_cron/ручной запуск
+-- координатором), клиентским ролям execute закрыт. RLS и так прячет
+-- строки старше 3 минут, чистка — чтобы таблица не росла вечно.
+-- Пример расписания (если pg_cron включён):
+--   select cron.schedule('velvet-presence-cleanup', '*/10 * * * *',
+--     $$select public.velvet_presence_cleanup()$$);
+create or replace function public.velvet_presence_cleanup()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare n integer;
+begin
+  delete from public.velvet_presence
+   where updated_at < now() - interval '10 minutes';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.velvet_presence_cleanup()
+  from public, anon, authenticated;
+grant execute on function public.velvet_presence_cleanup()
+  to service_role;
+
+-- ============================================================
+-- VELVET v1.50 магазин аксессуаров и подарков (все ниши): ЗАГОТОВКА,
+-- НЕ применено на прод. Зеркало BOUTIQUE в index.html: клиент цену и
+-- gain доверия не задаёт. RPC по-прежнему закрыты от authenticated
+-- до переключения клиента (анти-фарм без игры).
+-- ============================================================
+create or replace function public.velvet_catalog_price(p_item_id text)
+returns int language sql immutable set search_path = public as $$
+  select case p_item_id when 'coffee' then 25 when 'roses' then 40 when 'chocolate' then 65 when 'knafeh' then 80 when 'perfume' then 180 when 'look' then 220 when 'pet' then 350 when 'jewelry' then 450 when 'earringsPearl' then 320 when 'braceletGold' then 540 when 'ringVelvet' then 890 when 'necklaceSea' then 420 when 'watchClassic' then 480 when 'watchSport' then 360 when 'watchVelvetGT' then 1250 when 'glassesGold' then 240 when 'sunRiviera' then 290 when 'glassesArt' then 380 when 'bagVelvet' then 520 when 'backpackCity' then 210 when 'clutchChampagne' then 640 when 'walletLeather' then 180 when 'hatVelvet' then 150 when 'tulips' then 55 when 'peonies' then 95 when 'orchid' then 160 when 'sunflowers' then 35 when 'macarons' then 70 when 'datesBox' then 45 when 'cakeVelvet' then 140 when 'halva' then 30 when 'wineGalilee' then 150 when 'coffeeBeans' then 60 when 'teaCeremony' then 85 when 'champagneVelvet' then 420 when 'bookPoetry' then 65 when 'bookPhoto' then 120 when 'bookHistory' then 90 when 'bookRare' then 260 when 'vinylJazz' then 180 when 'concertPair' then 220 when 'playlistCard' then 40 when 'guitarLesson' then 160 when 'yogaMat' then 90 when 'tennisSet' then 200 when 'surfLesson' then 240 when 'bikeHelmet' then 130 when 'jaffaTour' then 110 when 'deadSeaDay' then 380 when 'balloon' then 700 when 'mapGift' then 50 when 'candleVelvet' then 55 when 'blanket' then 120 when 'plantMonstera' then 75 when 'lampSunset' then 190 when 'creamGold' then 160 when 'bathSet' then 95 when 'lipstickVelvet' then 85 when 'spaDay' then 300 when 'flowerHair' then 45 when 'bowSilk' then 60 when 'earbuds' then 260 when 'powerbank' then 90 when 'photoPrinter' then 340 when 'smartWatch' then 520 when 'rooftopDinner' then 450 when 'picnicSet' then 150 when 'cinemaPair' then 80 when 'cookingClass' then 230 when 'hanukkahSet' then 90 when 'sukkotDecor' then 70 when 'purimBasket' then 85 when 'independencePicnic' then 120 when 'shavuotCheese' then 110 when 'roshGift' then 160 when 'moto' then 650 when 'car' then 900 when 'cabrio' then 1600 when 'gt' then 2900 when 'limo' then 5200 when 'studio' then 700 when 'apartment' then 1400 when 'seaHouse' then 2100 when 'penthouse' then 3200 when 'villa' then 6500 when 'vip7' then 500 when 'vip30' then 1500 else null end
+$$;
+revoke execute on function public.velvet_catalog_price(text) from public, anon, authenticated;
+
+create or replace function public.velvet_item_giftable(p_item_id text)
+returns boolean language sql immutable set search_path = public as $$
+  select coalesce(p_item_id in ('coffee','roses','chocolate','knafeh','perfume','jewelry','earringsPearl','braceletGold','ringVelvet','necklaceSea','watchClassic','watchSport','watchVelvetGT','glassesGold','sunRiviera','glassesArt','bagVelvet','backpackCity','clutchChampagne','walletLeather','hatVelvet','tulips','peonies','orchid','sunflowers','macarons','datesBox','cakeVelvet','halva','wineGalilee','coffeeBeans','teaCeremony','champagneVelvet','bookPoetry','bookPhoto','bookHistory','bookRare','vinylJazz','concertPair','playlistCard','guitarLesson','yogaMat','tennisSet','surfLesson','bikeHelmet','jaffaTour','deadSeaDay','balloon','mapGift','candleVelvet','blanket','plantMonstera','lampSunset','creamGold','bathSet','lipstickVelvet','spaDay','flowerHair','bowSilk','earbuds','powerbank','photoPrinter','smartWatch','rooftopDinner','picnicSet','cinemaPair','cookingClass','hanukkahSet','sukkotDecor','purimBasket','independencePicnic','shavuotCheese','roshGift'), false)
+$$;
+revoke execute on function public.velvet_item_giftable(text) from public, anon, authenticated;
+
+-- Сделка дня: та же детерминированная ротация, что shopDeals() в клиенте
+-- (день года по Иерусалиму * 3 по отсортированным id подарков, скидки
+-- 20/15/10%). velvet_spend при переключении клиента берёт
+-- least(catalog_price, coalesce(deal_price, catalog_price)).
+create or replace function public.velvet_deal_price(p_item_id text)
+returns int language plpgsql stable set search_path = public as $$
+declare
+  ids text[] := array['backpackCity','bagVelvet','balloon','bathSet','bikeHelmet','blanket','bookHistory','bookPhoto','bookPoetry','bookRare','bowSilk','braceletGold','cakeVelvet','candleVelvet','champagneVelvet','chocolate','cinemaPair','clutchChampagne','coffee','coffeeBeans','concertPair','cookingClass','creamGold','datesBox','deadSeaDay','earbuds','earringsPearl','flowerHair','glassesArt','glassesGold','guitarLesson','halva','hanukkahSet','hatVelvet','independencePicnic','jaffaTour','jewelry','knafeh','lampSunset','lipstickVelvet','macarons','mapGift','necklaceSea','orchid','peonies','perfume','photoPrinter','picnicSet','plantMonstera','playlistCard','powerbank','purimBasket','ringVelvet','rooftopDinner','roses','roshGift','shavuotCheese','smartWatch','spaDay','sukkotDecor','sunRiviera','sunflowers','surfLesson','teaCeremony','tennisSet','tulips','vinylJazz','walletLeather','watchClassic','watchSport','watchVelvetGT','wineGalilee','yogaMat'];
+  n int := array_length(ids, 1);
+  doy int := extract(doy from (now() at time zone 'Asia/Jerusalem'))::int;
+  start int := (doy * 3) % n;
+  pos int; disc int; base int;
+begin
+  base := public.velvet_catalog_price(p_item_id);
+  if base is null or not public.velvet_item_giftable(p_item_id) then return null; end if;
+  pos := array_position(ids, p_item_id);
+  if pos is null then return null; end if;
+  disc := case when pos = start + 1 then 20
+               when pos = (start + 1) % n + 1 then 15
+               when pos = (start + 2) % n + 1 then 10 else 0 end;
+  if disc = 0 then return null; end if;
+  return ceil(base * (100 - disc) / 100.0)::int;
+end $$;
+revoke execute on function public.velvet_deal_price(text) from public, anon, authenticated;
+
+-- Подарок NPC: gain по полному каталогу, кап доверия от подарков
+-- 10/день на партнёра и идемпотентность — как раньше.
+create or replace function public.velvet_gift(p_item_id text, p_npc_id text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); r public.relationships; gain int; used_today int; inserted int;
+  prev_meta jsonb;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required';
+  end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  gain := case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 else null end;
+  if gain is null then raise exception 'item is not giftable'; end if;
+  perform public.velvet_rel_ensure(p_npc_id);
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if r.intimate_blocked then raise exception 'relationship blocked'; end if;
+  insert into public.velvet_claims(user_id, claim_key, amount, meta)
+    values (uid, 'gift:' || p_idempotency_key, 0,
+            jsonb_build_object('item_id', p_item_id, 'npc_id', p_npc_id))
+    on conflict (user_id, claim_key) do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then
+    select meta into prev_meta from public.velvet_claims
+      where user_id = uid and claim_key = 'gift:' || p_idempotency_key;
+    if prev_meta->>'item_id' is distinct from p_item_id
+       or prev_meta->>'npc_id' is distinct from p_npc_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true, 'trust', r.trust, 'gained', 0);
+  end if;
+  insert into public.velvet_trust_caps(user_id, npc_id, day, source, used)
+    values (uid, p_npc_id, today_il, 'gift', 0)
+    on conflict (user_id, npc_id, day, source) do nothing;
+  select used into used_today from public.velvet_trust_caps
+    where user_id = uid and npc_id = p_npc_id and day = today_il and source = 'gift'
+    for update;
+  gain := least(gain, greatest(0, 10 - used_today), 100 - r.trust);
+  if gain <= 0 then
+    raise exception 'gift would gain no trust today';
+  end if;
+  update public.velvet_bag set qty = qty - 1
+    where user_id = uid and item_id = p_item_id and qty > 0;
+  if not found then raise exception 'gift not in bag'; end if;
+  update public.velvet_trust_caps set used = used + gain
+    where user_id = uid and npc_id = p_npc_id and day = today_il and source = 'gift';
+  update public.relationships set trust = trust + gain
+    where id = r.id returning * into r;
+  return jsonb_build_object('ok', true, 'replay', false, 'trust', r.trust, 'gained', gain);
+end $$;
+revoke execute on function public.velvet_gift(text, text, text) from public, anon, authenticated;
+
+-- Подарок живому игроку в зоне: заготовка доставки. Клиент пока пишет
+-- жест локально в giftHistory; при переключении — insert только своей
+-- строки, чтение — обе стороны, лимит 3/день проверяет RPC/триггер.
+create table if not exists public.velvet_gifts (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  item_id text not null check (char_length(item_id) between 1 and 60),
+  idempotency_key text not null check (char_length(idempotency_key) between 8 and 120),
+  created_at timestamptz not null default now(),
+  unique (sender_id, idempotency_key),
+  check (sender_id <> recipient_id)
+);
+alter table public.velvet_gifts enable row level security;
+drop policy if exists velvet_gifts_select_own on public.velvet_gifts;
+create policy velvet_gifts_select_own on public.velvet_gifts
+  for select to authenticated
+  using (sender_id = (select auth.uid()) or recipient_id = (select auth.uid()));
+revoke all on public.velvet_gifts from public, anon, authenticated;
+grant select on public.velvet_gifts to authenticated;

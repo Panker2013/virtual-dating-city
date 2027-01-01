@@ -448,7 +448,9 @@
         });
         var lastUpdateCheck = Date.now();
         function checkUpdate(force) {
-          if (document.hidden || (!force && Date.now() - lastUpdateCheck < 5 * 60 * 1000)) return;
+          // force (online/bfcache) обходит 5-мин троттл, но не чаще раза
+          // в 30с: флапающая сеть не дёргает reg.update() по кругу.
+          if (document.hidden || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {});
         }
@@ -469,17 +471,24 @@
         if (isStandalone && navigator.storage && navigator.storage.persist) {
           try { var _pp = navigator.storage.persist(); if (_pp && _pp.catch) _pp.catch(function () {}); } catch (e) {}
         }
-        // Hero/salon намеренно вне precache (лёгкая установка), но после
-        // авто-чистки runtime первый офлайн-экран встречал SVG-заглушку.
-        // Догреваем в runtime на idle: не блокирует старт, не жрёт трафик
-        // на saveData/2G, SW сам положит в кэш и не дёрнет сеть повторно
-        // внутри окна ревалидации.
+        // Hero/salon/splash/texture/модели намеренно вне precache (лёгкая
+        // установка и обновление), но после авто-чистки runtime первый
+        // офлайн-экран встречал SVG-заглушку, а предпросмотр персонажа
+        // мерцал без сети. Догреваем в runtime на idle: не блокирует старт,
+        // не жрёт трафик на saveData/2G, SW сам положит в кэш и не дёрнет
+        // сеть повторно внутри окна ревалидации.
         (function warmRuntime() {
           var conn = navigator.connection || {};
           if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
           var warm = function () {
             if (document.hidden || !navigator.onLine) return;
-            ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp'].forEach(function (u) {
+            ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp',
+             '/assets/velvet-splash-bg.webp', '/assets/velvet-texture.webp',
+             '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
+             '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp',
+             '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp',
+             '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'
+            ].forEach(function (u) {
               fetch(u).then(function (r) { if (r && r.body && r.body.cancel) r.body.cancel(); }).catch(function () {});
             });
           };
