@@ -154,7 +154,7 @@
       if (document.body.classList.contains('hasProfile') &&
           !document.body.classList.contains('velvetModalOpen') &&
           !document.body.classList.contains('kbOpen') &&
-          !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
+          !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false,document.body.classList.add('hasInstall'),document.documentElement.style.setProperty('--installH',banner.offsetHeight+'px'));
       else if (bannerTries++ < 60) bannerTimer = setTimeout(function () { bannerTimer = 0; showBanner(); }, 5000);
     }, 2800);
   }
@@ -181,7 +181,7 @@
       if (c && document.activeElement !== c) { e.preventDefault(); c.focus(); }
     }
   });
-  function hideBanner(remember) {
+  function hideBanner(remember) { document.body.classList.remove('hasInstall');
     banner.classList.remove('show');banner.setAttribute('aria-hidden','true');banner.inert=true;
     if (remember) { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {} }
   }
@@ -458,7 +458,7 @@
           if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) location.reload();
         }, 2500);
       };
-      (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
+      (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false,document.body.classList.add('hasInstall'),document.documentElement.style.setProperty('--installH',banner.offsetHeight+'px'));
     }
     var announcedWaiting = null; // один waiting-воркер объявляем один раз (updatefound + reg.update гоняются)
     (function () {

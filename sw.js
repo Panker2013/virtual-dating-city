@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// v1.58: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.58.0 / velvet-v62-max). Бамп чистит старые кэши (v61 и раньше) при активации;
+// v1.59: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
+// (1.59.0 / velvet-v63-max). Бамп чистит старые кэши (v61 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v62-max';
+const VERSION = 'velvet-v63-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -293,7 +293,7 @@ self.addEventListener('fetch', (event) => {
         if (lastReval.size > 200) lastReval.clear(); // карта не растёт от чужих путей
         lastReval.set(url.pathname, Date.now());
       }
-      const network = fetch(request,{cache:'no-cache'}).then((res) => {
+      const network = fetch(request,{cache:url.pathname.startsWith('/icons/')?'no-cache':'default'}).then((res) => {
         res = unredirect(res);
         // HTML-заглушку (200 вместо картинки при кривом деплое) в кэш не
         // кладём и живую кэшированную картинку ею не перекрываем: иначе

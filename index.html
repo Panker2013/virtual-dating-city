@@ -1616,7 +1616,7 @@ body.velvetModalOpen #velvetIos{visibility:hidden!important;opacity:0!important;
 #livePlaceModal{position:fixed;inset:0;z-index:72;display:none;place-items:center;background:rgba(4,5,9,.86);padding:calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 #livePlaceModal.show{display:grid}
 #livePlaceModal:focus{outline:none}
-.livePlaceCard{width:100%;max-width:480px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:24px;padding:16px;background:radial-gradient(420px 260px at 50% 0%,rgba(92,23,71,.5),transparent 70%),linear-gradient(180deg,#17121f,#07080e);box-shadow:0 40px 90px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.1)}
+.livePlaceCard{width:min(480px,100%);max-height:calc(100dvh - var(--sat) - var(--sab) - 28px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:24px;padding:16px;background:radial-gradient(420px 260px at 50% 0%,rgba(92,23,71,.5),transparent 70%),linear-gradient(180deg,#17121f,#07080e);box-shadow:0 40px 90px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.1)}
 .livePlaceCard .cta{min-height:52px}
 @media(prefers-reduced-motion:reduce){.liveStrip:active{transform:none}}
 /* живая зона-сцена: фон локации, персонажи ходят по полу, тап = общение */
@@ -1875,9 +1875,13 @@ select{text-overflow:ellipsis}
 .navBadge{display:grid;place-items:center;line-height:1!important}
 @media(max-width:340px){.velvetNav button span{font-size:10px!important}.navBadge{right:calc(50% - 22px)!important}header>b{font-size:13px!important}header>b::after{content:none!important}}
 .velvetNav{background:#160f1e!important}
-body.hasInstall #velvetToast{bottom:calc(var(--navH) + 96px)}
+body.hasInstall #velvetToast{bottom:calc(var(--installBottom,calc(var(--navH) + 12px)) + var(--installH,210px) + 10px)}body.hasInstall.hasMini #velvetToast{bottom:calc(var(--navH) + 86px + var(--installH,210px) + 10px)}
+/* v1.59 elite/perf */
+.liveChar,.liveZoneGlow{will-change:auto}
+@media(max-width:340px){.velvetNav button span{font-size:11px!important}.velvetNav .icNav{width:19px;height:19px}#coins{max-width:64px}}
+@media(min-width:900px) and (orientation:landscape){.hero{min-height:46dvh}#chat{max-height:min(62dvh,640px)}.liveZone{height:460px}}
 .cta{letter-spacing:.06em}
-/* v1.58 pass A: ровные карточки/подписи, поиск бутика, стили образа */
+/* v1.59 pass A: ровные карточки/подписи, поиск бутика, стили образа */
 .lookStyle-classic{border-color:rgba(216,203,178,.5);box-shadow:inset 0 0 0 1px rgba(232,200,122,.14)}
 .lookStyle-business{border-color:rgba(154,163,173,.5);box-shadow:inset 0 -46px 70px rgba(16,24,39,.55)}
 .lookStyle-rock{border-color:rgba(179,58,58,.5);background:repeating-linear-gradient(125deg,transparent 0 34px,rgba(179,58,58,.07) 34px 36px)}
@@ -1956,8 +1960,8 @@ body.hasInstall #velvetToast{bottom:calc(var(--navH) + 96px)}
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.58.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.58.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.59.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.59.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Без регистрации город, персонаж и все разделы закрыты.</small>
@@ -2011,7 +2015,7 @@ body.hasInstall #velvetToast{bottom:calc(var(--navH) + 96px)}
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.58.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.59.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -2151,6 +2155,7 @@ const ICON=(n,cls)=>`<svg class="ic ${/^[A-Za-z0-9 _-]+$/.test(cls||'')?cls:''}"
 function safeParse(key,fallback){try{const v=localStorage.getItem(key);if(v===null||v===undefined||v.length>2000000)return fallback;const p=JSON.parse(v);return p===null||p===undefined?fallback:p}catch(e){return fallback}} // >2МБ в localStorage — не наш state/сессия, а мусор: не парсим мегабайты на старте
 function safeSet(key,value){try{localStorage.setItem(key,value);return true}catch(e){return false}}
 function safeRemove(key){try{localStorage.removeItem(key)}catch(e){}}
+function escJs(v){return esc(String(v??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}
 function esc(v){return String(v===null||v===undefined?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // Горячий путь save()->renderRP(): одинаковый HTML не пересобираем —
 // innerHTML-ребилд на каждый тап рвёт фокус/скролл и жжёт layout на телефоне.
@@ -2422,9 +2427,10 @@ function giftTrustAmount(item,partner){const react=giftReaction(item,partner);le
  const recent=(state.giftHistory||[]).filter(g=>g.to===partner.id&&g.itemId===item.id&&Date.now()-g.at<7*86400000).length;
  if(recent)amt=Math.max(1,amt-recent*2);return Math.max(1,amt)}
 function giftTrustPreview(item,partner){const r=boundaryOf(rel(partner.id));return Math.min(giftTrustAmount(item,partner),trustRoom(r,'gift'),Math.max(0,35-(trustDayOf(r)._total||0)),Math.max(0,100-r.trust))}
+function freshHere(p,placeId){if(!p)return false;if(placeId&&p.placeId!==placeId)return false;const at=Number(p.updatedAt)||0;if(at&&(at<Date.now()-300000||at>Date.now()+60000))return false;return true}
 function shopRemotePlayers(){try{const vp=window.velvetPresence;
  if(!vp||typeof vp.others!=='function')return[];
- const curPlace=vp.status?vp.status().place:null;return (vp.others()||[]).filter(p=>p&&p.isPlayer&&(!curPlace||!p.placeId||p.placeId===curPlace)&&typeof p.id==='string'&&p.id.startsWith('player:')&&typeof p.name==='string'&&!(typeof looksLikeContact==='function'&&looksLikeContact(p.name))).slice(0,12)}catch(e){return[]}}
+ const curPlace=vp.status?vp.status().place:null;return (vp.others()||[]).filter(p=>p&&p.isPlayer&&freshHere(p,curPlace)&&typeof p.id==='string'&&p.id.startsWith('player:')&&typeof p.name==='string'&&!(typeof looksLikeContact==='function'&&looksLikeContact(p.name))).slice(0,12)}catch(e){return[]}}
 function toggleWish(id){if(!ensureProfile())return;migrate();if(!shopItem(id))return;
  if(!Array.isArray(state.wishlist))state.wishlist=[];
  const i=state.wishlist.indexOf(id);
@@ -2447,13 +2453,14 @@ const WEAR_VALUE={jewelry:'Подвеска с камнем',necklaceSea:'Кол
  toteVelvet:'Тоут',crossbodyBag:'Сумка через плечо',miniBagVelvet:'Мини-сумка'};
 // watch/bag — слоты appearance, не overlay-аксессуар.
 const WEAR_OVERLAY=['necklace','earrings','glasses','sun','hat','flower','bow'];
+function syncWearForm(slot,value){const e=document.getElementById('char-'+slot);if(e)e.value=value}
 function unequipGifted(item){ // последний экземпляр ушёл в подарок — на себе его больше нет
  if(!item||!item.wear||(state.bag[item.id]||0)>0||!state.profile)return;
  const app=state.profile.appearance;if(!app)return;
  const slot=WEAR_SLOT[item.wear];
  const wornHere=slot&&app[slot]===WEAR_VALUE[item.id];
  if(!wornHere&&app.accessory!==item.wear)return;
- if(wornHere)app[slot]='Нет';
+ if(wornHere){app[slot]='Нет';syncWearForm(slot,'Нет')}
  app.accessory=(typeof charAccessoryOf==='function')?charAccessoryOf(app):'none';
  state.profile.accessory=app.accessory;state.profile.appearanceUpdatedAt=Date.now();
  if(typeof look!=='undefined')look.accessory=app.accessory}
@@ -2465,9 +2472,9 @@ function wearItem(id){if(!ensureProfile())return;migrate();const item=shopItem(i
   // Значение слота — whitelist-значение образа, а не id аксессуара:
   // 'necklace' в appearance.necklace нормализация сбрасывала в «Нет»,
   // и надетый подарок исчезал после перезагрузки.
-  state.profile.appearance[slot]=WEAR_VALUE[item.id]||item.wear;
-  if(slot==='hat')state.profile.appearance.hairAccessory='Нет';
-  if(slot==='hairAccessory')state.profile.appearance.hat='Нет';
+  state.profile.appearance[slot]=WEAR_VALUE[item.id]||item.wear;syncWearForm(slot,state.profile.appearance[slot]);
+  if(slot==='hat'){state.profile.appearance.hairAccessory='Нет';syncWearForm('hairAccessory','Нет')}
+  if(slot==='hairAccessory'){state.profile.appearance.hat='Нет';syncWearForm('hat','Нет')}
   if((slot==='necklace'||slot==='earrings'||slot==='watch')&&(!state.profile.appearance.jewelryMetal||state.profile.appearance.jewelryMetal==='Нет'))state.profile.appearance.jewelryMetal='Шампань';
   if(WEAR_OVERLAY.includes(item.wear))state.profile.appearance.accessory=item.wear;
   else if(typeof charAccessoryOf==='function'){state.profile.appearance.accessory=charAccessoryOf(state.profile.appearance);state.profile.accessory=state.profile.appearance.accessory}
@@ -3685,6 +3692,9 @@ function mergeStates(local,remote){
   questsDone:{...cleanMap(a.questsDone),...cleanMap(b.questsDone)},
   veilWarnings:Math.max(a.veilWarnings||0,b.veilWarnings||0),vipUntil:Math.max(a.vipUntil||0,b.vipUntil||0),vip:!!(a.vip||b.vip),
   stats:Object.fromEntries(['chats','gifts','dates','chapters','jobs','events','buys'].map(k=>[k,Math.max((a.stats||{})[k]||0,(b.stats||{})[k]||0)]))};
+ {const dayCounter=(dk,ck,cap)=>{const da=a[dk]||'',db=b[dk]||'';if(da&&da===db){out.rp[dk]=da;out.rp[ck]=Math.min(cap,Math.max(a[ck]||0,b[ck]||0))}else{const src=db>da?b:a;out.rp[dk]=src[dk]||'';out.rp[ck]=Math.min(cap,src[ck]||0)}};
+  dayCounter('buyXpDay','buyXpCount',10);dayCounter('giftXpDay','giftXpCount',5);dayCounter('miniCoinsDay','miniCoinsCount',2);
+  out.rendezvousDeclinedDate=[out.rendezvousDeclinedDate,loc.rendezvousDeclinedDate].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')).sort().pop()||''}
  const dlA=a.dayLimits||{},dlB=b.dayLimits||{};
  out.rp.dayLimits=(dlA.date&&dlA.date===dlB.date)?{date:dlA.date,jobs:Math.max(dlA.jobs||0,dlB.jobs||0),restAt:Math.max(dlA.restAt||0,dlB.restAt||0),
   events:[...new Set([...(Array.isArray(dlA.events)?dlA.events:[]),...(Array.isArray(dlB.events)?dlB.events:[])])],
@@ -3967,7 +3977,7 @@ function renderChat(){if(!current)return;const r=rel(current.id);
  const _chatHtml=(html||'<div class="msg system">Начните разговор. Помните: контакты до открытия истории передавать нельзя.</div>')+typing;
  if(box.__velvetHtml!==_chatHtml||!box.firstChild){box.__velvetHtml=_chatHtml;box.innerHTML=_chatHtml}
  if(nearBottom||typing)box.scrollTop=box.scrollHeight}
-const CONTACT_RE=([/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co|ly|ee|gl|cc|site|online|xyz|link|app)\b/i,/t\.me|wa\.me/i,/instagram(?!m?\w)|telegram(?!m?\w)|whatsapp|insta(?!gramm?\w)|(?<!\b(?:bad|weak|no|poor|strong)\s)signal(?!\s+(?:is\s+)?(?:пл[оo][хx][оo]й|[сc]л[аa]бый|bad|weak|poor|strong|lost|strength))|snap(?!shot)(?!\s+(?:a\s+)?(?:ф[оo]т[оo]|photo|picture|pic))|\btg\s+[@a-z0-9_]|\big\s+[@a-z0-9_]|t\s*me\s|ищи меня:|инстаграм(?!м?н[а-яё])|инста(?![а-яё])|инст(?![а-яёa-z])|инсте|инстой|телеграм(?![а-яё])|телеге|телегу|телеги|ватсап|вотсап|вайбер|viber|фейсбук|дискорд(?!ант)|discord(?!ant)|snapchat|снапчат|снап(?!шот)|(?:^|[^а-яёa-z])(?:в|через)\s+сигнал(?![а-яё])|(?:^|[^a-zа-яё0-9])тг(?:$|[^a-zа-яё0-9])|whats\s*app|wats\s*app|ват?цап|вотцап|facebook|tiktok|тикток|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(?<![а-яёa-z\u0590-\u05FF])(дом[аеуы]?|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+(?!\d)(?!\s*(?:этаж|комнат|лет|год|часов|часа|час(?![а-яё])|минут|дней|дня|человек|кота|котов|собаки|собак|детей|ребёнка|שנים|קומות))/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/,
+const CONTACT_RE=([/(?:пиши|напиши|ищи|найди|добавь|стучи|add|message|dm)\s+(?:мне\s*)?[:\-]?\s*@?[a-z][a-z0-9]{1,}\.[a-z][a-z0-9_.]{1,}/i,/(?:у\s+меня\s+дома|дома\s+у\s+меня|мой\s+дом|у\s+моего\s+дома|приезжай|приходи)\s*:?\s*[А-ЯЁ][а-яё-]+\s*,?\s*(?:\d{1,4}|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё\d])/i,/^\s*[А-ЯЁ][а-яё-]+\s*,\s*[А-ЯЁ][а-яё-]+\s*,\s*(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)\s*$/,/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co|ly|ee|gl|cc|site|online|xyz|link|app)\b/i,/t\.me|wa\.me/i,/instagram(?!m?\w)|telegram(?!m?\w)|whatsapp|insta(?!gramm?\w)|(?<!\b(?:bad|weak|no|poor|strong)\s)signal(?!\s+(?:is\s+)?(?:пл[оo][хx][оo]й|[сc]л[аa]бый|bad|weak|poor|strong|lost|strength))|snap(?!shot)(?!\s+(?:a\s+)?(?:ф[оo]т[оo]|photo|picture|pic))|\btg\s+[@a-z0-9_]|\big\s+[@a-z0-9_]|t\s*me\s|ищи меня:|инстаграм(?!м?н[а-яё])|инста(?![а-яё])|инст(?![а-яёa-z])|инсте|инстой|телеграм(?![а-яё])|телеге|телегу|телеги|ватсап|вотсап|вайбер|viber|фейсбук|дискорд(?!ант)|discord(?!ant)|snapchat|снапчат|снап(?!шот)|(?:^|[^а-яёa-z])(?:в|через)\s+сигнал(?![а-яё])|(?:^|[^a-zа-яё0-9])тг(?:$|[^a-zа-яё0-9])|whats\s*app|wats\s*app|ват?цап|вотцап|facebook|tiktok|тикток|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(?<![а-яёa-z\u0590-\u05FF])(дом[аеуы]?|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+(?!\d)(?!\s*(?:этаж|комнат|лет|год|часов|часа|час(?![а-яё])|минут|дней|дня|человек|кота|котов|собаки|собак|детей|ребёнка|שנים|קומות))/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/,
  /(?:^|[^а-яёa-z])(вот\s+сап|ват\s+сап|теле\s+грам|инста\s+грам|фейс\s+бук|teleg\s+ram|insta\s+gram)(?![а-яёa-z])/i,
  /(?:^|[^а-яёa-z])(ник|логин|юзернейм|username|handle)\s*[:=]\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,
  /(?:[Жж]иву\s+на|[Мм]ой\s+адрес\s*:?|[Аа]дрес\s*:)\s*[А-ЯA-ZЁ][\wА-Яа-яЁё-]+\s*,?\s*(?:\d+|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё])/,
@@ -5316,7 +5326,8 @@ function migrate(){
  state.inventory.forEach(i=>{if(HOME_TIER[i]&&(HOME_TIER[i]>(HOME_TIER[rp.home]||0)))rp.home=i;
   if(CAR_TIER[i]&&(CAR_TIER[i]>(CAR_TIER[rp.car]||0)))rp.car=i});
  if(!HOME_TIER[rp.home])rp.home='Нет дома';if(!CAR_TIER[rp.car])rp.car='Нет машины';
- rp.ach=Array.isArray(rp.ach)?rp.ach:[];
+ rp.buyXpCount=clampInt(rp.buyXpCount,0,10,0);rp.giftXpDay=typeof rp.giftXpDay==='string'&&rp.giftXpDay<=today()?rp.giftXpDay.slice(0,10):'';rp.giftXpCount=clampInt(rp.giftXpCount,0,5,0);rp.miniCoinsDay=typeof rp.miniCoinsDay==='string'&&rp.miniCoinsDay<=today()?rp.miniCoinsDay.slice(0,10):'';rp.miniCoinsCount=clampInt(rp.miniCoinsCount,0,2,0);
+  rp.ach=Array.isArray(rp.ach)?rp.ach:[];
  if(!rp.daily||typeof rp.daily!=='object'||Array.isArray(rp.daily)||typeof rp.daily.date!=='string'||rp.daily.date<today())rp.daily={date:today(),done:{},prog:{}};else if(rp.daily.date>today())rp.daily.date=today(); // будущая дата не сбрасывает прогресс/капы
  if(!rp.daily.done||typeof rp.daily.done!=='object'||Array.isArray(rp.daily.done))rp.daily.done={};
  if(!rp.daily.prog||typeof rp.daily.prog!=='object'||Array.isArray(rp.daily.prog))rp.daily.prog={};
@@ -5531,7 +5542,7 @@ function migrate(){
   Object.keys(r).forEach(k=>{if(!_rk.has(k))delete r[k]})});
  {const _sk=new Set(['chats','gifts','dates','chapters','jobs','events','buys']);
   Object.keys(rp.stats).forEach(k=>{if(!_sk.has(k))delete rp.stats[k]});
-  const _pk2=new Set(['level','xp','energy','energyAt','mood','rep','vip','vipUntil','home','car','ach','daily','stats','veilWarnings','trophies','visited','pulse','questsDone','weekly','buyXpDay','dayLimits','locRewardDate']);
+  const _pk2=new Set(['level','xp','energy','energyAt','mood','rep','vip','vipUntil','home','car','ach','daily','stats','veilWarnings','trophies','visited','pulse','questsDone','weekly','buyXpDay','buyXpCount','giftXpDay','giftXpCount','miniCoinsDay','miniCoinsCount','dayLimits','locRewardDate']);
   Object.keys(rp).forEach(k=>{if(!_pk2.has(k))delete rp[k]});
   rp.ach=Array.isArray(rp.ach)?rp.ach.filter(x=>typeof x==='string').slice(0,64).map(x=>x.slice(0,60)):[]}
  return state}
@@ -6320,7 +6331,7 @@ function livePersonCardHtml(n,place){const r=boundaryOf(rel(n.id));
 let liveSelectedId='',liveSelectedKey='';
 const livePlayerPos={x:50,y:86,tx:50,ty:86,face:1};
 function liveCharBase(id,place,i){const slot=liveSlotKey();
- // v1.58: фигура+имя (до 88px) не срезаются краями зоны на 320px и имя
+ // v1.59: фигура+имя (до 88px) не срезаются краями зоны на 320px и имя
  // не уезжает под подсказку внизу: сетка уже, клампы с запасом на блуждание.
  const gx=17+(i%4)*22,gy=62+Math.floor(i/4)*16;
  return{x:Math.max(15,Math.min(85,gx+(liveHash(id+'|x|'+place.key+'|'+slot)-0.5)*8)),
@@ -6480,7 +6491,7 @@ function liveZoneFrame(ts){liveRaf=0;
    const s=0.62+Math.max(0,Math.min(1,(y-54)/41))*0.5; // глубина: ближе — крупнее
    const el=w.el;el.style.transform='translate('+(x/100*W).toFixed(1)+'px,'+(y/100*H).toFixed(1)+'px) translate(-50%,-100%) scale('+s.toFixed(3)+')';
    const zi=Math.round(y);if(zi!==w.z){w.z=zi;el.style.zIndex=zi}} // zIndex пишем только при смене
-  if(zn.me){const mx=Math.max(13,Math.min(87,livePlayerPos.x)),my=Math.max(54,Math.min(90,livePlayerPos.y)); // v1.58: фигура+имя не срезаются краями/подсказкой
+  if(zn.me){const mx=Math.max(13,Math.min(87,livePlayerPos.x)),my=Math.max(54,Math.min(90,livePlayerPos.y)); // v1.59: фигура+имя не срезаются краями/подсказкой
    const s=0.62+Math.max(0,Math.min(1,(my-54)/41))*0.5;
    zn.me.style.transform='translate('+(mx/100*W).toFixed(1)+'px,'+(my/100*H).toFixed(1)+'px) translate(-50%,-100%) scale('+s.toFixed(3)+')';
    const zi=Math.round(my);if(zi!==zn.meZ){zn.meZ=zi;zn.me.style.zIndex=zi}
@@ -7459,8 +7470,9 @@ window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.58.0';const APP_BUILD='velvet-v62-max';
+const APP_VERSION='1.59.0';const APP_BUILD='velvet-v63-max';
 const CHANGELOG=[
+ '✦ VELVET 1.59.0 · максимум без остановки: живые места честные — устаревшие и чужие игроки не показываются рядом, подарок только человеку в вашей зоне; персонаж полный — надетые аксессуары не слетают при сохранении, рост живого игрока настоящий; магазин и подарки крепче — анти-фарм XP и монет не сбрасывается вторым устройством; контакты закрыты новыми обходами, обычная речь свободна; надписи и размеры ровные, тост не перекрывает баннер, модалка места не уходит под Dynamic Island; город плавнее, кэш чистится сам.',
  '✦ VELVET 1.58.0 · максимум без остановки: персонажи полные — все аксессуары для волос видны на модели, стили Классика/Деловой/Рок/Бархатный люкс своими элитными цветами, макияж и сумка в сводке; живые зоны ровные — фигуры не срезаются по краям, живой игрок виден полным реальным образом с ростом, личные данные в presence нет; магазин удобнее — поиск по всем 145 товарам всех ниш, карточки и кнопки одной высоты; жители глубже — путешествия, книги, кино, ценности и поддержка своим голосом у всех 14, память пары честнее, тёплый отказ на контакт на русском, английском и иврите; механика крепче — церемония без обхода порога, недельные квесты и доверие без фарма вторым устройством; PWA надёжнее — обновление не теряется кнопкой «Позже», офлайн и push безопаснее, кэш чистится сам.',
  '✦ VELVET 1.57.0 · максимум без остановки: магазин честный — купленное и заблокированное видно, карточки и кнопки ровные на 320px, бейджи не клипаются, гаджеты в шампани; персонаж живой — очки, глаза и борода не уезжают с лица, редактор удобен в landscape; шапка гостя без пустот, версия полная, доверие честно /60 или /70; живые зоны честные — пустое заведение не показывает чужих людей, подход к человеку работает; контакты крепче — двусловные улицы, ник перед платформой и разрезанный контакт закрыты, а обычное упоминание платформ и «Имя, возраст» свободны; церемония без legacy-обхода порога 70, журнал монет не воскресает, ревность и XP/монеты без фарма; PWA надёжнее — deep-link и подтверждение email не теряются, прогрев легче на iPhone, обновление не прячется кнопкой «Позже»; серверная заготовка завершена, кэш чистится сам.',
  '✦ VELVET 1.57.0 · максимум без остановки: живые зоны честнее — один житель не двоится между заведениями, ушедшие игроки сразу исчезают из «Сейчас здесь», образ живого игрока показывает очки/серьги/колье/шляпу/аксессуар волос, черновик в зоне не стирается при блоке контактов; редактор персонажа синхронизирован — аксессуар, борода и тату из превью сохраняются; магазин ровнее — табы не теряют позицию, компактные карточки на 320px, часы и сумки видны на персонаже; экономика крепче — обрезка журнала при синхронизации не двоит монеты и не воскрешает траты, постоянные награды не теряются; контакты закрыты адресом «город, улица, дом» и телефоном составными числами, обычная речь и упоминание платформ без ника свободны; город быстрее, кэш чистится сам.',
@@ -7670,7 +7682,7 @@ function me(){
  }catch(e){return null}}
 function cleanValue(v){
  if(typeof v!=='string')return null;
- v=v.trim().slice(0,40);
+ v=v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').trim().slice(0,40);
  if(!v||/[@]|[0-9]{7,}/.test(v))return null;
  if(typeof looksLikeContact==='function'&&looksLikeContact(v))return null;
  return v}
@@ -7680,7 +7692,7 @@ function appearancePayload(p){
   facialHair:p.facialHair,tattoo:p.tattoo,scene:p.scene,figure:p.figure,
   aura:p.aura,groom:p.groom,shine:p.shine,glasses:(p.appearance||{}).glasses,earrings:(p.appearance||{}).earrings,necklace:(p.appearance||{}).necklace,hat:(p.appearance||{}).hat,hairAccessory:(p.appearance||{}).hairAccessory,watch:(p.appearance||{}).watch,bag:(p.appearance||{}).bag,eyesColor:(p.appearance||{}).eyesColor,outfitType:(p.appearance||{}).outfitType,makeup:(p.appearance||{}).makeup,hairLength:(p.appearance||{}).hairLength,jewelryMetal:(p.appearance||{}).jewelryMetal,accent:(p.appearance||{}).accent,height:p.height};
  var out={};
- APP_KEYS.forEach(function(k){var raw=src[k];var v=(typeof raw==='number'&&Number.isFinite(raw))?String(Math.max(-100,Math.min(100,Math.round(raw)))):cleanValue(raw);if(v)out[k]=v});
+ APP_KEYS.forEach(function(k){var raw=src[k];var v=(typeof raw==='number'&&Number.isFinite(raw))?String(k==='height'?Math.max(140,Math.min(220,Math.round(raw))):Math.max(-100,Math.min(100,Math.round(raw)))):cleanValue(raw);if(v)out[k]=v});
  return out}
 function sanitizeRow(r,selfId){
  if(!r||typeof r!=='object'||typeof r.user_id!=='string')return null;
@@ -7692,7 +7704,7 @@ function sanitizeRow(r,selfId){
  if(!Number.isFinite(at)||Date.now()-at>FRESH_MS||at>Date.now()+60000)return null;
  var app={};
  if(r.appearance&&typeof r.appearance==='object'&&!Array.isArray(r.appearance))
-  APP_KEYS.forEach(function(k){var v=cleanValue(r.appearance[k]);if(v)app[k]=v});
+  APP_KEYS.forEach(function(k){var v=cleanValue(r.appearance[k]);if(!v)return;if(k==='height'&&!/^(1[4-9]\d|2[01]\d|220)$/.test(v))return;if(k==='accent'&&!/^#[0-9a-f]{6}$/i.test(v))return;app[k]=v});
  return {id:'player:'+r.user_id,userId:r.user_id,name:name,isPlayer:true,
   placeId:place,appearance:app,updatedAt:at}}
 function notify(){listeners.slice().forEach(function(cb){
@@ -7811,5 +7823,5 @@ document.addEventListener('visibilitychange',function(){
 start();
 })();
 /* ===== VELVET PRESENCE v1.50 — END ===== */
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.58.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.59.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js" defer></script><script src="pwa.js" defer></script></body></html>

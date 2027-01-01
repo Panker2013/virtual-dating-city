@@ -5871,3 +5871,11 @@ revoke execute on function public.velvet_spend(text, text)
   from public, anon, authenticated;
 
 commit;
+
+
+-- ===== VELVET v1.59 (prep only, NOT applied live; apply whole file staging -> backup -> prod) =====
+-- Presence guard parity: text keys eyesColor,outfitType,makeup,hairLength,jewelryMetal;
+-- accent only ^#[0-9a-fA-F]{6}$, height only ^(1[4-9][0-9]|2[01][0-9]|220)$.
+-- Profile guard parity values: 'Спортивно-мягкое','Шегги','Кроп','Бархатный люкс'.
+-- Presence write rate-limit: same place + unchanged name/appearance within 5s = no-op return old.
+-- Economy RPCs remain revoked from public, anon, authenticated until client switch.
