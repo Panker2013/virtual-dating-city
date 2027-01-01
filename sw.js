@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v10-sections-boundaries';
+const VERSION = 'velvet-v11-app-screens-aligned';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [

@@ -182,14 +182,84 @@ header .acct{margin-left:0;background:transparent;border:1px solid var(--line);c
 .heroNav button{border:1px solid rgba(232,200,122,.55);background:rgba(6,7,12,.78);color:#f6ead0;border-radius:999px;padding:11px 17px;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .heroNav button:hover{border-color:rgba(57,230,255,.8)}
 @media(max-width:480px){.velvetNav button{font-size:10px;padding:8px 1px}.velvetNav button span{font-size:17px}.venueGrid{grid-template-columns:1fr}.wrap{padding-bottom:calc(118px + env(safe-area-inset-bottom))}}
+
+/* ===== VELVET APP: отдельные экраны, один за раз, идеальная сетка ===== */
+:root{--headH:calc(64px + env(safe-area-inset-top));--navH:calc(86px + env(safe-area-inset-bottom))}
+html,body{height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column}
+header{position:relative;flex:none;height:var(--headH);align-items:center;gap:8px;padding:env(safe-area-inset-top) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left))}
+header img{width:38px;height:38px}
+header b{font-size:19px;letter-spacing:.26em;white-space:nowrap}
+header span{padding:6px 11px;font-size:14px;white-space:nowrap}
+header .acct{max-width:104px}
+.fxBtn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:17px}
+main.wrap{flex:1;min-height:0;width:100%;max-width:760px;margin:0 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px calc(14px + env(safe-area-inset-right)) calc(var(--navH) + 18px) calc(14px + env(safe-area-inset-left));scrollbar-width:none}
+main.wrap::-webkit-scrollbar{display:none}
+.hero{min-height:54dvh;border-radius:26px;margin-bottom:14px;padding:22px 20px 28px;box-shadow:0 30px 70px rgba(0,0,0,.62)}
+.hero.sectionOff{display:none!important}
+.glass{margin:0 0 14px;width:100%;max-width:100%}
+.glass:last-child{margin-bottom:0}
+[data-velvet-section]:not(.sectionOff){animation:screenIn .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){[data-velvet-section]{animation:none!important}}
+.velvetNav{left:0;right:0;transform:none;width:100%;max-width:760px;margin:0 auto;bottom:0;border-radius:24px 24px 0 0;border-left:0;border-right:0;border-bottom:0;padding:8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));height:var(--navH)}
+.velvetNav button{min-width:0;min-height:58px;padding:7px 1px;font-size:10.5px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+.velvetNav button span{font-size:19px}
+/* выравнивание: сетки, высоты, ничего не выпирает и не обрезается */
+*,*::before,*::after{min-width:0}
+img{max-width:100%}
+h1,h2,h3,p,small,b,span,button,input,select,textarea,label{overflow-wrap:break-word}
+.row,.grid,.menu,.stat,.dossier{grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));align-items:stretch}
+.venueGrid{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.chip,button.act,.cta{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.35}
+.chip{justify-content:flex-start;text-align:left}
+.tabs .chip,.authTabs .chip{justify-content:center;text-align:center}
+.storyChoice{justify-content:flex-start;text-align:left;flex-direction:column;align-items:flex-start}
+.cta{min-height:58px}
+input,select,textarea{min-height:52px}
+.card{align-items:center}
+.card>div:nth-child(2){flex:1;min-width:0}
+.ring{margin-left:0}
+.venueBtns{grid-template-columns:1fr 1fr}
+.venueBtns button{min-height:54px}
+.meetCard,.storyRow{flex-wrap:wrap}
+.meetCard>span:first-child{flex:1 1 200px}
+.storyRow>div{flex:1 1 160px}
+.sectionHead{align-items:center}
+.backBtn{margin-bottom:14px;min-height:48px;padding:10px 18px}
+.profileLinks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.profileLinks button{min-height:54px}
+#personBox .row{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.modelStage{height:min(520px,62dvh);min-height:380px}
+.locHero{min-height:300px}
+.locInfo{margin-top:150px}
+@media(max-width:480px){
+ main.wrap{padding:12px 12px calc(var(--navH) + 16px)}
+ .glass{padding:20px 16px}
+ header b{font-size:17px;letter-spacing:.2em}
+ header .acct{max-width:82px;font-size:13px}
+ header span{font-size:13px;padding:6px 9px}
+ .row{grid-template-columns:1fr 1fr}
+ .row>*:only-child{grid-column:1/-1}
+ #personBox .row{grid-template-columns:1fr 1fr}
+ .card{gap:12px}
+ .personModel{width:104px;height:164px}
+ .profileModel{width:128px;height:200px}
+ .ring{font-size:20px}
+ .venueBtns{grid-template-columns:1fr 1fr}
+ .hero{padding:20px 18px 26px}
+ h1{font-size:clamp(40px,13vw,64px)}
+ .modelStage{min-height:340px;height:56dvh}
+}
+@media(max-width:360px){.row,#personBox .row{grid-template-columns:1fr}.velvetNav button{font-size:9.5px}}
+.chatRow{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:10px;margin-top:10px;align-items:stretch}.chatRow button{min-height:52px}#people .act{margin:0 0 14px;min-height:54px}#people .card{margin-bottom:10px}.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr))}.tabs .tab{min-height:52px}
 </style></head><body>
 <div id="splash"><img src="assets/velvet-emblem.webp" alt="VELVET"><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div></div>
-<header><img src="assets/velvet-emblem.webp" alt=""><b>VELVET</b><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection('profile')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация">🔇</button></header>
-<section class="hero"><span class="pill">● Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
+<header><img src="assets/velvet-emblem.webp" alt=""><b>VELVET</b><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация">🔇</button></header>
+<main class="wrap"><section class="hero" id="heroBox" data-velvet-section="auth"><span class="pill">● Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()">⚡ Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p>
-<div class="heroNav"><button onclick="showSection('city')">✦ Город</button><button onclick="showSection('restaurants')">♨ Рестораны</button><button onclick="showSection('bars')">☾ Бары</button><button onclick="showSection('meetings')">♥ Встречи</button><button onclick="showSection('stories')">✧ Истории</button><button onclick="showSection('profile')">◉ Профиль</button></div></section>
-<main class="wrap">
-<section class="glass authCard" id="authBox" data-velvet-section="profile"><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Гостевой прогресс, трофеи и XP при регистрации объединяются с аккаунтом и не теряются.</small>
+<div class="heroNav"><button onclick="showSection('character')">◉ Создать персонажа</button><button onclick="showSection('auth')">✦ Вход / регистрация</button></div></section>
+<section class="glass authCard" id="authBox" data-velvet-section="auth"><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Гостевой прогресс, трофеи и XP при регистрации объединяются с аккаунтом и не теряются.</small>
 <div id="authGuest">
 <div class="authTabs"><button class="chip on" id="tabLogin" onclick="authTab('login')">Вход</button><button class="chip" id="tabRegister" onclick="authTab('register')">Регистрация</button><button class="chip" id="tabReset" onclick="authTab('reset')">Пароль</button></div>
 <label>Email</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
@@ -197,10 +267,10 @@ header .acct{margin-left:0;background:transparent;border:1px solid var(--line);c
 <button class="cta" id="authSubmit" onclick="authSubmit()">Войти в аккаунт</button>
 <div class="authLinks"><button class="act" onclick="authTab('register')">Создать аккаунт</button><button class="act" onclick="authTab('reset')">Забыли пароль?</button></div>
 </div>
-<div id="authUser" hidden><div class="accountBar"><div class="who"><span class="badge">✓ Вы вошли</span><br><b id="authWho"></b><br><small id="authCharInfo"></small></div><button class="act" onclick="authLogout()">Выйти</button></div></div>
+<div id="authUser" hidden><div class="accountBar"><div class="who"><span class="badge">✓ Вы вошли</span><br><b id="authWho"></b><br><small id="authCharInfo"></small></div><button class="act" onclick="showSection('character')">Мой персонаж</button><button class="act" onclick="authLogout()">Выйти</button></div></div>
 <div class="authStatus" id="authStatus">Гостевой режим доступен сразу. Зарегистрируйтесь, чтобы персонаж и прогресс сохранялись за вашим аккаунтом на любом устройстве.</div>
 </section>
-<section class="glass" id="createBox" data-velvet-section="profile"><h2 id="createTitle">Создание персонажа</h2><p id="oneCharNote"><small>После регистрации персонаж закрепляется за аккаунтом: создать второго нельзя, этого можно редактировать.</small></p><small>Как в реальной жизни: внешность, характер, профессия, город, языки, образ жизни и увлечения. По ним ИИ считает совместимость.</small>
+<section class="glass" id="createBox" data-velvet-section="character"><button class="act backBtn" onclick="showSection(state.profile?'profile':'auth')">← Назад</button><h2 id="createTitle">Создание персонажа</h2><p id="oneCharNote"><small>После регистрации персонаж закрепляется за аккаунтом: создать второго нельзя, этого можно редактировать.</small></p><small>Как в реальной жизни: внешность, характер, профессия, город, языки, образ жизни и увлечения. По ним ИИ считает совместимость.</small>
 <div class="modelStage" aria-label="Ваша виртуальная модель"><div id="myModel"></div><div class="modelName"><b id="modelName">Ваш персонаж</b><br><small id="modelDesc">Модель меняется от каждого выбора: пол, кожа, причёска, волосы, одежда и телосложение.</small></div></div>
 <label>Имя</label><input id="name" placeholder="Ваше имя" maxlength="40">
 <div class="row"><div><label>Пол</label><select id="gender"><option>Мужчина</option><option>Женщина</option></select></div>
@@ -224,7 +294,7 @@ header .acct{margin-left:0;background:transparent;border:1px solid var(--line);c
 <div><label>Что ищете</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option><option>Пока не знаю</option></select></div></div>
 <label>О себе</label><textarea id="about" rows="3" placeholder="Пара слов о себе…"></textarea>
 <button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
-<section class="glass" id="rpBox" data-velvet-section="profile"><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass" id="rpBox" data-velvet-section="profile"><div class="profileLinks"><button class="act" onclick="showSection('character')">◉ Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -243,7 +313,7 @@ header .acct{margin-left:0;background:transparent;border:1px solid var(--line);c
 <div id="locPanel"></div>
 <div id="people"></div></section>
 
-<section class="glass sectionOff" id="cityGate" data-velvet-section="city"><div class="sectionHead"><div><span class="kicker">✦ Город</span><h2>Ночной город ждёт</h2></div></div><small>Создайте персонажа или войдите быстрым входом — и город откроется: набережная, Яффо, рынок, кафе, ресторан, крыша-лаунж, парк и кино.</small><button class="cta" onclick="quickEnter()">⚡ Быстрый вход · первая встреча</button><button class="cta followLead" onclick="showSection('profile')">Создать персонажа в профиле</button></section>
+<section class="glass sectionOff" id="cityGate" data-velvet-section="city"><div class="sectionHead"><div><span class="kicker">✦ Город</span><h2>Ночной город ждёт</h2></div></div><small>Создайте персонажа или войдите быстрым входом — и город откроется: набережная, Яффо, рынок, кафе, ресторан, крыша-лаунж, парк и кино.</small><button class="cta" onclick="quickEnter()">⚡ Быстрый вход · первая встреча</button><button class="cta followLead" onclick="showSection('character')">Создать персонажа</button></section>
 <section class="glass sectionOff" id="restaurantsBox" data-velvet-section="restaurants"><div class="sectionHead"><div><span class="kicker">♨ Рестораны · מסעדות</span><h2>Рестораны Израиля</h2></div><span class="badge">Элитно · вечер</span></div><small>Каменные арки Яффо, террасы Тель-Авива, хумус, рыба на гриле, кнафе и вино. Выберите заведение, закажите из меню или назначьте здесь встречу — человек из этого места уже ждёт.</small><div class="venueGrid" id="venueRestaurants"></div><p><small class="venueNote"></small></p></section>
 <section class="glass sectionOff" id="barsBox" data-velvet-section="bars"><div class="sectionHead"><div><span class="kicker">☾ Бары · ברים</span><h2>Бары и лаунжи</h2></div><span class="badge">Ночь · бархат</span></div><small>Крыша над морем, винные бары в каменных улочках, коктейли на закате и баухаус-вечер. Тонкие намёки, красивые разговоры — и никаких грубых слов: партнёрша предупреждает 1/3, 2/3, 3/3 и блокирует.</small><div class="venueGrid" id="venueBars"></div><p><small class="venueNote"></small></p></section>
 <section class="glass sectionOff" id="meetingsBox" data-velvet-section="meetings"><div class="sectionHead"><div><span class="kicker">♥ Встречи · פגישות</span><h2>Встречи в городе</h2></div><span class="badge">По локациям</span></div><small>Назначьте встречу по человеку, месту и времени. Встреча в VELVET — внутри игры: рестораны, бары, набережная и парк. Контакты и настоящая жизнь — только после совместной истории и взаимного согласия.</small>
@@ -253,11 +323,11 @@ header .acct{margin-left:0;background:transparent;border:1px solid var(--line);c
 <label>Ваши встречи и приглашения</label><div id="plannedMeetings"></div>
 <label>Идеи встреч по локациям</label><div class="venueGrid" id="meetingIdeas"></div></section>
 <section class="glass sectionOff" id="storiesBox" data-velvet-section="stories"><div class="sectionHead"><div><span class="kicker">✧ Истории · סיפורים</span><h2>Ваши истории</h2></div><span class="badge">3 главы · доверие 60</span></div><small>Каждая пара проходит совместную историю из трёх глав. Здесь видны глава, доверие и счётчик предупреждений о границах: 0/3 — всё чисто, 3/3 — партнёрша заблокировала чат и отношения.</small><div id="storyList"></div></section>
-<section class="glass sectionOff" id="personBox" data-velvet-section="stories" hidden><div id="person"></div><div class="lock" id="lockBox"></div><div id="boundaryBox"></div>
+<section class="glass sectionOff" id="personBox" data-velvet-section="chat" hidden><button class="act backBtn" onclick="showSection('stories')">← Все истории</button><div id="person"></div><div class="lock" id="lockBox"></div><div id="boundaryBox"></div>
 <h2 style="margin-top:20px">Совместная история</h2><small>Три главы вместе. Без пройденной истории контакты и реальная встреча не открываются — никак.</small>
 <div class="progress"><i id="storyBar" style="width:0%"></i></div><div id="story"></div>
 <label>Чат</label><div id="chat" dir="auto"></div>
-<div class="row" style="margin-top:10px"><input id="msg" dir="auto" placeholder="Напишите сообщение… / כתבו הודעה…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" style="flex:0 0 130px" onclick="sendMsg()">Отправить</button></div>
+<div class="chatRow"><input id="msg" dir="auto" placeholder="Напишите сообщение… / כתבו הודעה…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" style="flex:0 0 130px" onclick="sendMsg()">Отправить</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="gift()">Подарок · 40 ◆</button><button class="act" onclick="aiReport()">ИИ-анализ · 80 ◆</button><button class="act" id="contactBtn" onclick="exchange()" disabled>Контакты закрыты</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="dateAct('Прогулка')">Свидание: прогулка · 15⚡</button><button class="act" onclick="dateAct('Кафе')">Свидание: кафе · 30◆</button><button class="act" onclick="dateAct('Комплимент')">Комплимент</button></div>
 <label>Мини-игра свидания · «Поймай настроение»</label><div id="miniGame"></div>
@@ -288,7 +358,7 @@ header .acct{margin-left:0;background:transparent;border:1px solid var(--line);c
 <button data-nav="profile" onclick="showSection('profile')"><span>◉</span>Профиль</button>
 </nav>
 <div id="trophyModal" role="dialog" aria-label="Трофей свидания"><div class="trophyCard"><div class="confetti" id="confetti"></div><div class="trophyIcon" id="trophyIcon">🏆</div><h2 id="trophyName">Трофей</h2><p><small id="trophyText"></small></p><button class="cta" onclick="closeTrophy()">Забрать в коллекцию</button><button class="cta followLead" onclick="followLead()">✦ Follow the Lead · запечатанное приглашение</button></div></div>
-<footer>VELVET · 18+ · Город · Рестораны · Бары · Встречи · Истории · Профиль.<br>Контакты и встреча в настоящей жизни — только после совместной истории и взаимного согласия. О близости — только тонкие намёки: 3 предупреждения партнёрши — и блок.<br>В прототипе другие персонажи — демо.</footer>
+
 <script src="config.js"></script>
 <script>
 const OPTIONS={languages:['Иврит','Русский','Английский','Арабский'],lifestyle:['Ранняя пташка','Сова','Люблю путешествия','Домашний уют','Активные выходные','Спокойные вечера'],traits:['Добрый','Весёлый','Спокойный','Романтичный','Умный','Энергичный','Надёжный','Творческий'],interests:['Музыка','Кино','Путешествия','Спорт','Кофе и кафе','Танцы','Книги','Технологии','Игры','Фотография','Готовка','Природа','Рыбалка','Автомобили','Животные','Йога','Настольные игры','Мода','Искусство','Вино'],sport:['Тренажёрный зал','Бег','Плавание','Футбол','Теннис','Йога','Велосипед','Единоборства'],taste:['Шашлык','Суши','Итальянская кухня','Вегетарианская кухня','Рок','Поп','Психоделика','Джаз','Классика','Электронная музыка']};
@@ -376,7 +446,7 @@ document.querySelectorAll('[data-multi]').forEach(box=>{const key=box.dataset.mu
 function picked(k){return[...document.querySelectorAll('[data-multi="'+k+'"] .on')].map(x=>x.textContent)}
 function val(id){return document.getElementById(id).value.trim()}
 function enterCity(){migrate();const u=authUser();
- if(u&&state.profile&&state.profile.ownerId&&state.profile.ownerId!==u.id){authMsg('Этот персонаж принадлежит другому аккаунту. Войдите в него или выйдите, чтобы создать своего.','err');document.getElementById('authBox').scrollIntoView({behavior:'smooth'});return}
+ if(u&&state.profile&&state.profile.ownerId&&state.profile.ownerId!==u.id){authMsg('Этот персонаж принадлежит другому аккаунту. Войдите в него или выйдите, чтобы создать своего.','err');showSection('auth');return}
  const guestBefore=state.profile;const kept={trophies:(state.rp.trophies||[]).length,level:state.rp.level,xp:state.rp.xp,coins:state.coins};
  state.profile={...(guestBefore||{}),name:val('name')||'Гость',gender:val('gender'),age:+val('age'),height:+val('height'),body:val('body'),hair:val('hair'),style:val('style'),profession:val('profession'),city:val('city'),district:val('district'),languages:picked('languages'),lifestyle:picked('lifestyle'),traits:picked('traits'),interests:picked('interests'),sport:picked('sport'),taste:picked('taste'),pets:val('pets'),goal:val('goal'),about:val('about'),...look,guestMerged:!!guestBefore,mergedAt:Date.now(),ownerId:u?u.id:(guestBefore&&guestBefore.ownerId)||null,characterId:(guestBefore&&guestBefore.characterId)||crypto.randomUUID(),createdAt:(guestBefore&&guestBefore.createdAt)||Date.now()};
  // merge гостя в досье: RP, трофеи, XP, монеты и отношения не сбрасываются
@@ -391,13 +461,13 @@ function locAct(i){migrate();const L=LOCATIONS[curLoc],m=L.menu[i];const rule=we
 function showCity(){migrate();const gate=document.getElementById('cityGate');if(gate)gate.hidden=true;state.rp.visited=state.rp.visited||{};state.rp.visited[curLoc]=true;document.getElementById('cityBox').hidden=false;renderLocTabs();renderLocPanel();renderWeather();document.getElementById('hello').textContent=state.profile.name+', вы в локации «'+curLoc+'». Выберите человека и пройдите совместную историю.';
 document.getElementById('people').innerHTML=NPCS.filter(n=>(LOCS[curLoc]||[]).includes(n.id)).map(n=>`<div class="glass card"><div class="personModel">${modelSVG(n)}</div><div><b style="font-size:20px">${n.name}, ${n.age}</b><br><small>${n.job} · ${n.city}<br>${n.about}<br>${n.interests.join(' · ')}<br><span style="color:var(--cyan)">Сейчас: ${npcMood(n)}</span></small></div><div class="ring">${compat(n)}%<small>совместимость</small></div></div><button class="act" style="width:100%" onclick="openPerson('${n.id}')">Открыть историю с ${n.name}</button>`).join('')}
 function rel(id){return state.rel[id]||(state.rel[id]={trust:0,chapter:0,chat:[],exchanged:false})}
-function openPerson(id){current=NPCS.find(n=>n.id===id);document.getElementById('personBox').hidden=false;showSection('stories',false);
+function openPerson(id){current=NPCS.find(n=>n.id===id);document.getElementById('personBox').hidden=false;showSection('chat',false);
 document.getElementById('person').innerHTML=`<div class="card"><div class="personModel profileModel">${modelSVG(current)}</div><div><h2>${current.name}, ${current.age}</h2><small>${current.job} · ${current.city}<br>${current.about}<br><span style="color:var(--cyan)">Сейчас: ${npcMood(current)}</span></small></div><div class="ring">${compat(current)}%<small>ИИ-совместимость</small></div></div>`;
 const r0=rel(id);const now=Date.now();const GREET_COOLDOWN=12*60*60*1000;
  if(PERSONA[id]&&!boundaryOf(r0).intimateBlocked&&(!r0.greetedAt||now-r0.greetedAt>GREET_COOLDOWN)&&!r0.chat.length){r0.chat.push(current.name+': '+PERSONA[id].greet);r0.greetedAt=now;save()}
  else if(!boundaryOf(r0).intimateBlocked&&r0.memory&&r0.memory.loc&&r0.memory.loc!==curLoc&&r0.memoryLineLoc!==curLoc){r0.memoryLineLoc=curLoc;
   r0.chat.push(current.name+': Помню, как мы были в локации «'+r0.memory.loc+'»'+(r0.memory.kind?' — '+r0.memory.kind.toLowerCase():'')+'. Здесь, в «'+curLoc+'», ты другой(ая). Мне нравится.');save()}
- remember(id,{loc:curLoc});renderStory();renderChat();renderSealed();renderBoundary();renderStories();document.getElementById('personBox').scrollIntoView({behavior:'smooth'})}
+ remember(id,{loc:curLoc});renderStory();renderChat();renderSealed();renderBoundary();renderStories();}
 function unlocked(r){return r.chapter>=3&&r.trust>=60}
 function renderStory(){const r=rel(current.id);document.getElementById('storyBar').style.width=Math.min(100,r.chapter/3*100)+'%';
 document.getElementById('lockBox').innerHTML=unlocked(r)?'🔓 <b>История пройдена.</b> Контакты и реальная встреча открыты по взаимному согласию.':'🔒 <b>Контакты закрыты.</b> Телефон, адрес и соцсети нельзя передавать никаким способом, пока пара не пройдёт совместную историю и доверие не достигнет 60. Сейчас: глава '+Math.min(r.chapter+1,3)+' из 3, доверие '+r.trust+'/60, ревность '+(r.jealousy||0)+'.';
@@ -655,9 +725,9 @@ function renderSealed(){const e=document.getElementById('sealedBox');if(!e||!cur
  ${inv.opened?'<p><b>Продолжение открыто. Доверие +8.</b></p>':`<button class="cta" ${ready?'':'disabled style="opacity:.45"'} onclick="openSealed()">${ready?'Открыть приглашение':'Откроется завтра · '+inv.forDate}</button>`}</div>`}
 function openSealed(){if(!current)return;const r=rel(current.id);const inv=r.sealedInvitation;if(!inv||inv.opened||today()<inv.forDate)return;
  inv.opened=true;r.trust=Math.min(100,r.trust+8);r.chat.push('💌 Sealed Invitation: '+inv.text);fx('chapter');save();renderSealed();renderChat();renderStory();note('💌 Приглашение открыто. Продолжайте историю.')}
-function followLead(){closeTrophy();showSection('stories',false);renderSealed();const e=document.getElementById('sealedBox');
- if(e&&e.innerHTML){e.scrollIntoView({behavior:'smooth',block:'center'});note('✦ Follow the Lead: запечатанное приглашение на завтра уже ждёт ниже.')}
- else{document.getElementById('personBox').scrollIntoView({behavior:'smooth'});note('✦ Follow the Lead: продолжайте историю с '+(current?current.name:'партнёром')+'.')}}
+function followLead(){closeTrophy();showSection('chat',false);renderSealed();const e=document.getElementById('sealedBox');
+ if(e&&e.innerHTML){note('✦ Follow the Lead: запечатанное приглашение на завтра уже ждёт ниже.')}
+ else{note('✦ Follow the Lead: продолжайте историю с '+(current?current.name:'партнёром')+'.')}}
 
 // ===== GEMINI x VELVET: Dossier, Prestige, Pulse, Quests, Mini-game =====
 function dossierStats(){migrate();const p=state.profile||{},r=state.rp;const has=a=>(p.traits||[]).includes(a)||(p.interests||[]).includes(a);
@@ -714,14 +784,16 @@ function miniPick(pts){if(current&&guardBlocked())return;migrate();miniScore+=pt
 
 
 // ===== VELVET SECTIONS: Город / Рестораны / Бары / Встречи / Истории / Профиль =====
-let curSection='profile';
+let curSection='auth';
 function showSection(name,scroll=true){curSection=name;
  document.querySelectorAll('[data-velvet-section]').forEach(el=>el.classList.toggle('sectionOff',el.dataset.velvetSection!==name));
- document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===name));
- document.querySelectorAll('[data-velvet-section="'+name+'"] .glass,[data-velvet-section="'+name+'"].glass').forEach(el=>el.classList.add('in'));
+ const navName=(name==='auth'||name==='character')?'profile':name==='chat'?'stories':name;
+ document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===navName));
+ document.querySelectorAll('[data-velvet-section="'+name+'"]').forEach(el=>el.classList.add('in'));
  if(name==='city'){if(state.profile)showCity();else{const g=document.getElementById('cityGate');if(g)g.hidden=false;const c=document.getElementById('cityBox');if(c)c.hidden=true}}
  try{renderSections()}catch(e){}
- if(scroll)window.scrollTo({top:document.querySelector('.hero').offsetHeight-70,behavior:'smooth'});
+ const wrap=document.querySelector('main.wrap');if(wrap)wrap.scrollTop=0;
+ const hero=document.getElementById('heroBox');if(hero&&name==='auth')hero.scrollTop=0;
 }
 function ensureProfile(){if(!state.profile)enterCity()}
 const VENUES=[
@@ -749,7 +821,7 @@ function venueNotes(t){document.querySelectorAll('.venueNote').forEach(e=>e.text
 function goVenue(loc){ensureProfile();setLoc(loc);showSection('city')}
 function venueMeet(loc,personId){ensureProfile();setLoc(loc);
  const n=NPCS.find(x=>x.id===personId)||NPCS[0];const r=boundaryOf(rel(n.id));
- if(r.intimateBlocked){showSection('stories',false);openPerson(n.id);return}
+ if(r.intimateBlocked){openPerson(n.id);return}
  openPerson(n.id);note('♥ Встреча в локации «'+loc+'» с '+n.name+'. Начните главу истории или назначьте встречу в секции «Встречи».')}
 function venueOrder(place,item,price){ensureProfile();migrate();
  if(price>state.coins){venueNotes('Не хватает монет: '+item+' стоит '+price+' ₪.');return}
@@ -858,7 +930,7 @@ async function authLogout(){
  authSession=null;localStorage.removeItem('velvet-auth');
  state={coins:600,profile:null,rel:{},inventory:[]};localStorage.removeItem('velvet-guest-backup');
  migrate();save();fillFormFromProfile();renderAuth();
- current=null;document.getElementById('personBox').hidden=true;document.getElementById('cityBox').hidden=true;const gate=document.getElementById('cityGate');if(gate)gate.hidden=false;authMsg('Вы вышли из аккаунта. Персонаж сохранён за аккаунтом и вернётся при входе.','ok');showSection('profile',false);
+ current=null;document.getElementById('personBox').hidden=true;document.getElementById('cityBox').hidden=true;const gate=document.getElementById('cityGate');if(gate)gate.hidden=false;authMsg('Вы вышли из аккаунта. Персонаж сохранён за аккаунтом и вернётся при входе.','ok');showSection('auth',false);
 }
 function fillFormFromProfile(){const p=state.profile;if(!p)return;
  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==undefined&&v!==null)e.value=v};
@@ -874,7 +946,7 @@ function renderAuth(){const u=authUser();
  if(g)g.hidden=!!u;if(a)a.hidden=!u;
  if(btn)btn.textContent=u?(state.profile?state.profile.name:u.email.split('@')[0]):'Войти';
  if(u){document.getElementById('authWho').textContent=u.email;
-  document.getElementById('authCharInfo').textContent=state.profile&&state.profile.ownerId===u.id?'Ваш единственный персонаж: '+state.profile.name+' · редактирование ниже, второго создать нельзя.':'Персонаж ещё не создан: создайте его ниже — он будет единственным на аккаунте.'}
+  document.getElementById('authCharInfo').textContent=state.profile&&state.profile.ownerId===u.id?'Ваш единственный персонаж: '+state.profile.name+' · редактирование на экране «Персонаж», второго создать нельзя.':'Персонаж ещё не создан: создайте его на экране «Персонаж» — он будет единственным на аккаунте.'}
  const has=!!(u&&state.profile&&state.profile.ownerId===u.id);
  document.getElementById('createTitle').textContent=has?'Ваш персонаж · редактирование':'Создание персонажа';
  document.getElementById('enterBtn').textContent=has?'Сохранить персонажа':'Создать персонажа и войти';
@@ -897,7 +969,7 @@ document.getElementById('authEmail').addEventListener('keydown',e=>{if(e.key==='
 
 migrate();renderRP();renderGemini();renderMyModel();renderFx();renderAuth();fillFormFromProfile();
 try{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
-document.querySelectorAll('.glass').forEach(el=>io.observe(el))}catch(e){document.querySelectorAll('.glass').forEach(el=>el.classList.add('in'))}if(!authUser()&&!(state.profile&&state.profile.ownerId))localStorage.setItem('velvet-guest-backup',JSON.stringify(state));save();if(state.profile){showCity();showSection('city',false)}else showSection('profile',false);initAuth();
+document.querySelectorAll('.glass').forEach(el=>io.observe(el))}catch(e){document.querySelectorAll('.glass').forEach(el=>el.classList.add('in'))}if(!authUser()&&!(state.profile&&state.profile.ownerId))localStorage.setItem('velvet-guest-backup',JSON.stringify(state));save();if(state.profile){showCity();showSection('city',false)}else showSection('auth',false);initAuth();
 const hideSplash=()=>document.getElementById('splash').classList.add('hide');
 setTimeout(hideSplash,1100);
 document.getElementById('splash').addEventListener('pointerdown',hideSplash,{once:true});
