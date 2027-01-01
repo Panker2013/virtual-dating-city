@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// v1.52: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.52.0 / velvet-v56-max). Бамп чистит старые кэши (v55 и раньше) при активации;
+// v1.53: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
+// (1.53.0 / velvet-v57-max). Бамп чистит старые кэши (v56 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v56-max';
+const VERSION = 'velvet-v57-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -23,11 +23,12 @@ let runtimePuts = 0; // trim runtime-кэша проверяем не на ка�
 // precache ждущей новой версии — старая страница подтягивала бы новые
 // index/pwa.js до активации обновления (смешанная версия в чате).
 const matchOwn = async (request, opts) => {
-  for (const name of [SHELL, RUNTIME]) {
-    const hit = await caches.open(name).then((c) => c.match(request, opts)).catch(() => null);
-    if (hit) return hit;
-  }
-  return null;
+  // Параллельно: большинство картинок живёт в RUNTIME, последовательный
+  // поиск платил два round-trip в Cache Storage на каждый ассет.
+  // Приоритет прежний: SHELL важнее RUNTIME при хите в обоих.
+  const hits = await Promise.all([SHELL, RUNTIME].map((name) =>
+    caches.open(name).then((c) => c.match(request, opts)).catch(() => null)));
+  return hits[0] || hits[1] || null;
 };
 // Номер сборки из имени кэша (velvet-v49-max-shell -> 47); null — legacy без номера.
 const cacheBuild = (name) => { const m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
@@ -106,6 +107,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     // Авто-чистка: удаляем ВСЕ старые кэши, остаются только текущие shell+runtime.
     purgeOldCaches()
+      // Navigation preload: браузер тянет оболочку параллельно со стартом
+      // SW, а не после него — холодный запуск города не ждёт пробуждения SW.
+      .then(() => (self.registration && self.registration.navigationPreload
+        ? self.registration.navigationPreload.enable().catch(() => {}) : null))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({type:'window',includeUncontrolled:true}))
       .then((cs) => cs.forEach((c) => c.postMessage({type:'VELVET_SW_ACTIVATED',version:VERSION})))
@@ -139,8 +144,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Never cache API / Supabase / config: always fresh, credentials stay live.
   if (url.origin !== self.location.origin || url.pathname === '/config.js' || url.pathname === '/sw.js') return;
-  // Аудио не кэшируем: mp3 тяжёлые, стримятся range-запросами и раздували бы кэш.
-  if (request.destination === 'audio' || url.pathname.endsWith('.mp3')) return;
+  // Аудио/видео не кэшируем: тяжёлые, стримятся range-запросами и раздували
+  // бы кэш (видео под /assets/ иначе попадало в cache-first целиком).
+  if (request.destination === 'audio' || request.destination === 'video' ||
+      url.pathname.endsWith('.mp3') || /\.(?:mp4|webm|mov|m4a|ogg|wav)$/.test(url.pathname)) return;
   // Range (видео/аудио, Safari): частичный ответ нельзя класть/отдавать из кэша как целый.
   if (request.headers.has('range')) return;
 
@@ -149,9 +156,20 @@ self.addEventListener('fetch', (event) => {
     // По таймауту запрос обрываем: иначе медленная сеть качает 500КБ оболочки
     // в фоне второй раз поверх уже показанного кэша (трафик+батарея).
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 1200);
+    let timer = 0;
+    // Preload-ответ (если включён) уже летит параллельно старту SW:
+    // второй fetch той же оболочки был бы двойным трафиком. Preload
+    // оборвать нельзя, поэтому таймаут — гонка: по истечении отдаём кэш,
+    // а долетевший preload всё равно обновит shell-кэш под waitUntil.
+    const netP = (async () => {
+      const pre = event.preloadResponse ? await event.preloadResponse.catch(() => null) : null;
+      return pre || fetch(request, { signal: ctl.signal });
+    })();
+    const timedP = Promise.race([netP, new Promise((_, rej) => {
+      timer = setTimeout(() => { ctl.abort(); rej(new Error('nav-timeout')); }, 1200);
+    })]);
     event.respondWith(
-      fetch(request, { signal: ctl.signal })
+      timedP
         .then(async (res) => { clearTimeout(timer);
           const isShellPage = url.pathname==='/'||url.pathname==='/index.html';
           // Пустой/не-HTML 200 оболочки (битый деплой) — тот же тупик, что 500:
@@ -185,6 +203,14 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(async () => { clearTimeout(timer);
+          // Таймаут при живом preload: игрок уже видит кэш, а долетевшая
+          // свежая оболочка ляжет в shell-кэш к следующему запуску.
+          if (url.pathname === '/' || url.pathname === '/index.html') {
+            try { event.waitUntil(netP.then((res) => {
+              if (res && res.ok && typeOkFor('/index.html', res) && shellBodyOk(res))
+                return caches.open(SHELL).then((c) => c.put('/index.html', unredirect(res)));
+            }).catch(() => {})); } catch (e) { /* waitUntil уже закрыт */ }
+          }
           // Прямой заход на /offline.html офлайн — сама офлайн-страница,
           // а не город; остальные пути — оболочка города (SPA-вход).
           if (url.pathname==='/offline.html') {
@@ -329,6 +355,16 @@ self.addEventListener('push', (event) => {
   }));
 });
 
+// Подписка истекла/ротировалась на стороне push-сервиса: без переподписки
+// уведомления молча умирали до следующего ручного включения колокольчика.
+self.addEventListener('pushsubscriptionchange', (event) => {
+  const key = event.oldSubscription && event.oldSubscription.options &&
+    event.oldSubscription.options.applicationServerKey;
+  if (!key || !self.registration.pushManager) return;
+  event.waitUntil(self.registration.pushManager
+    .subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(() => {}));
+});
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = safePushUrl(event.notification.data && event.notification.data.url);
@@ -343,8 +379,9 @@ self.addEventListener('notificationclick', (event) => {
         // Уже на целевом экране: только фокус. navigate перезагрузил бы
         // город и прервал чат/черновик ради того же самого экрана.
         if (here === target) return client.focus();
-        // navigate может упасть (неконтролируемая вкладка): цель не теряем.
-        return client.navigate(target).then(() => client.focus())
+        // navigate может упасть (неконтролируемая вкладка) или вернуть
+        // не-промис в старых движках: цель не теряем.
+        return Promise.resolve(client.navigate(target)).then(() => client.focus())
           .catch(() => self.clients.openWindow(target));
       }
       return self.clients.openWindow(target);

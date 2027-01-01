@@ -7,20 +7,19 @@
   var deferredPrompt = null;
   var registration = null;
 
+  // minimal-ui/WCO — тоже установленное приложение.
   var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches ||
     window.navigator.standalone === true;
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-  // «На экран Домой» умеют не только Safari, но и Chrome/Firefox/Edge на
-  // iOS (через их меню «Поделиться»); in-app webview — нет, им не обещаем.
   var isIOSInstallable = isIOS && (isSafari || /CriOS|FxiOS|EdgiOS/.test(ua));
 
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
-    // bottom от --navH (уже включает safe-area-bottom): баннер ровно над
-    // навигацией на любом телефоне, без пустой полосы и налезания на nav.
     '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(var(--navH,59px) + 13px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 132px);overflow-y:auto;z-index:55;' +
     'background:linear-gradient(165deg,rgba(255,244,214,.06),rgba(255,255,255,.01) 45%,rgba(92,23,71,.38)),#17101f;border:1px solid rgba(232,200,122,.55);' +
     'border-radius:24px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
@@ -47,7 +46,8 @@
     '.velvetBell{margin-left:10px;border:1px solid rgba(232,200,122,.55);background:rgba(255,255,255,.05);color:#e8c87a;' +
     'border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:19px;cursor:pointer;flex:none}' +
     '.velvetBell.on{background:linear-gradient(160deg,rgba(122,31,77,.7),rgba(42,14,36,.9));border-color:#e8c87a}' +
-    '.velvetBell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}';
+    '.velvetBell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}' +
+    '@media(prefers-reduced-motion:reduce){#velvetInstall{transition:none}}';
   document.head.appendChild(css);
 
   /* Полный экран: реальная высота viewport (URL-бар/клавиатура/поворот) в --vvH. */
@@ -56,12 +56,9 @@
     if (vvRaf) return;
     vvRaf = requestAnimationFrame(function () {
       vvRaf = 0;
-      // Pinch-zoom тоже шлёт visualViewport resize с меньшей высотой: это не
       // клавиатура/URL-бар, тело под зум не ужимаем.
       if (window.visualViewport && window.visualViewport.scale > 1.01) return;
       var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
-      // visualViewport resize стреляет и при скролле (URL-бар): пишем CSS-var
-      // только при реальном изменении, иначе лишняя перерисовка на каждый жест.
       if (h && h !== vvLastH) { vvLastH = h; document.documentElement.style.setProperty('--vvH', h + 'px');
         if (document.body && document.body.classList.contains('kbOpen')) setTimeout(kbReveal, 60); }
     });
@@ -79,19 +76,19 @@
   var kbTouch = (navigator.maxTouchPoints || 0) > 0 &&
     window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
   function kbEditable(el) {
-    // SELECT открывает нативный пикер, а не клавиатуру: kbOpen прятал
-    // навигацию под пикером без причины. readonly/disabled/hidden поля
-    // клавиатуру тоже не поднимают — навигация не должна исчезать.
     if (!el || el.disabled || el.readOnly) return false;
+    if (el.isContentEditable) return true;
     return el.tagName === 'TEXTAREA' ||
       (el.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|file|color|reset|image|hidden)$/.test(el.type || 'text'));
   }
   function kbReveal() {
     var el = document.activeElement;
     if (!kbEditable(el) || !el.getBoundingClientRect) return;
-    var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 0;
+    var vv = window.visualViewport;
+    var vh = (vv && vv.height) || window.innerHeight || 0;
+    var top = (vv && vv.offsetTop) || 0;
     var r = el.getBoundingClientRect();
-    if (vh && (r.bottom > vh - 8 || r.top < 64)) el.scrollIntoView({ block: 'nearest' });
+    if (vh && (r.bottom > top + vh - 8 || r.top < top + 64)) el.scrollIntoView({ block: 'nearest' });
   }
   document.addEventListener('focusin', function (e) {
     if (!kbTouch || !kbEditable(e.target)) return;
@@ -110,7 +107,7 @@
   banner.setAttribute('role', 'dialog');
   banner.setAttribute('aria-label', 'Установить приложение VELVET');banner.setAttribute('aria-hidden','true');banner.inert=true;
   banner.innerHTML =
-    '<div class="row"><img src="/icons/icon-192.png" alt="" width="192" height="192" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/assets/velvet-emblem-v2.webp\'">' +
+    '<div class="row"><img src="/icons/icon-192.png" alt="" width="192" height="192" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src=\'/assets/velvet-emblem-v2.webp\'">' +
     '<div><b>VELVET</b><p>Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.</p></div></div>' +
     '<div class="btns"><button class="primary" id="velvetInstallBtn">Установить приложение</button>' +
     '<button id="velvetNotifyBtn">Включить уведомления</button>' +
@@ -142,14 +139,16 @@
   function showBanner() {
     if (isStandalone || dismissedRecently()) return;
     if (!deferredPrompt && !isIOSInstallable) return;
-    // Не поверх входа/анкеты: баннер только когда персонаж уже в городе.
     if (!document.body.classList.contains('hasProfile')) {
       if (bannerTries++ < 60) setTimeout(showBanner, 5000);
       return;
     }
     setTimeout(function () {
       if (updateMode || dismissedRecently() || isStandalone) return;
+      // Не поверх модалки/клавиатуры (Tab-порядок).
       if (document.body.classList.contains('hasProfile') &&
+          !document.body.classList.contains('velvetModalOpen') &&
+          !document.body.classList.contains('kbOpen') &&
           !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
       else if (bannerTries++ < 60) setTimeout(showBanner, 5000);
     }, 2800);
@@ -170,6 +169,11 @@
       if (iosSheet.classList.contains('show')) hideIosSheet();
       else if (!updateMode && banner.classList.contains('show')) hideBanner(false);
     }
+    // aria-modal: Tab не уводит фокус под шит.
+    if (e.key === 'Tab' && iosSheet.classList.contains('show')) {
+      var c = document.getElementById('velvetIosClose');
+      if (c && document.activeElement !== c) { e.preventDefault(); c.focus(); }
+    }
   });
   function hideBanner(remember) {
     banner.classList.remove('show');banner.setAttribute('aria-hidden','true');banner.inert=true;
@@ -184,20 +188,30 @@
   });
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
+    isStandalone = true;
+    hideIosSheet();
     hideBanner(true);
     notify('VELVET установлен ✦', 'Город теперь на вашем домашнем экране. История ждёт.');
   });
   if (isIOSInstallable) showBanner();
-  // Персонаж может появиться сильно позже загрузки (регистрация/анкета):
-  // ретраи showBanner конечны, поэтому появление hasProfile ловим наблюдателем.
-  if (!isStandalone && window.MutationObserver) {
+  if (window.MutationObserver) {
+    var profileSeen = false;
     var profileMo = new MutationObserver(function () {
-      // Регистрация/анкета дольше ретраев showBanner: сбрасываем счётчик,
-      // иначе баннер установки не покажется уже никогда в этой сессии.
-      if (document.body.classList.contains('hasProfile')) { profileMo.disconnect(); bannerTries = 0; showBanner(); }
+      var cl = document.body.classList;
+      if (!profileSeen && !isStandalone && cl.contains('hasProfile')) {
+        profileSeen = true; bannerTries = 0; showBanner(); // анкета дольше ретраев
+      }
+      if (banner.classList.contains('show'))
+        banner.inert = cl.contains('velvetModalOpen') || cl.contains('kbOpen');
     });
     profileMo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
+  ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].forEach(function (mode) {
+    var mq = window.matchMedia('(display-mode: ' + mode + ')');
+    var onMode = function () { if (mq.matches) { isStandalone = true; if (!updateMode) hideBanner(false); } };
+    if (mq.addEventListener) mq.addEventListener('change', onMode);
+    else if (mq.addListener) mq.addListener(onMode);
+  });
 
   document.getElementById('velvetLaterBtn').addEventListener('click', function () { hideBanner(true); });
   document.getElementById('velvetIosClose').addEventListener('click', function () {
@@ -223,7 +237,7 @@
   function notify(title, body) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
-    var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: 'velvet', vibrate: [80, 40, 80] };
+    var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: 'velvet', renotify: true, vibrate: [80, 40, 80] };
     if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
     else { try { new Notification(title, opts); } catch (e) {} }
   }
@@ -237,15 +251,12 @@
     return out;
   }
   function subscribePush() {
-    // Подписку (endpoint+ключи) в localStorage не храним: серверу она не
-    // отправляется, а лишняя копия ключей в хранилище — только риск.
     try { localStorage.removeItem('velvet-push-sub'); } catch (e) {}
     if (!registration || !('PushManager' in window) || !window.VAPID_PUBLIC_KEY) return;
     if (typeof window.VAPID_PUBLIC_KEY !== 'string' || !/^[A-Za-z0-9_-]{80,120}$/.test(window.VAPID_PUBLIC_KEY)) return;
     var wantKey = urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY);
     registration.pushManager.getSubscription().then(function (sub) {
       if (sub) {
-        // Ротация VAPID: старая подписка с чужим ключом push не получит.
         var cur = sub.options && sub.options.applicationServerKey;
         var curBytes = cur ? new Uint8Array(cur) : null;
         var same = !!curBytes && curBytes.length === wantKey.length &&
@@ -269,14 +280,11 @@
         : 'Этот браузер не поддерживает уведомления.');
       return;
     }
-    // Уже разрешено: повторный requestPermission ничего не даёт, а тап по
-    // колокольчику выглядел мёртвым. Подтверждаем и дожимаем push-подписку.
     if (Notification.permission === 'granted') {
       subscribePush();
       notify('Уведомления VELVET включены ✦', 'Сообщим о новых главах истории, сообщениях и событиях города.');
       return;
     }
-    // Запрещено в настройках: браузер запрос больше не покажет, молчание
     // читается как поломка. Честно ведём в настройки.
     if (Notification.permission === 'denied') {
       alert(isIOS
@@ -286,8 +294,6 @@
     }
     var doneOnce = false;
     var done = function (perm) {
-      // Браузеры с callback+promise зовут done дважды: второй раз не
-      // шлём повторное уведомление и не гоняем subscribePush параллельно.
       if (doneOnce) return; doneOnce = true;
       updateBell();
       if (perm === 'granted') {
@@ -320,18 +326,25 @@
   var header = document.querySelector('header');
   if (header) header.appendChild(bell);
   updateBell();
+  // Разрешение поменяли в настройках: bell не врёт.
+  if (navigator.permissions && navigator.permissions.query) {
+    try {
+      navigator.permissions.query({ name: 'notifications' }).then(function (st) {
+        st.onchange = function () {
+          updateBell();
+          if (st.state === 'granted') subscribePush();
+        };
+      }).catch(function () {});
+    } catch (e) { /* Safari: query notifications может бросить синхронно */ }
+  }
 
   /* ---------- service worker + update prompt ---------- */
   if ('serviceWorker' in navigator) {
-    // Авто-чистка/обновление: новый SW берёт контроль -> один авто-reload без лупа,
-    // чтобы все изменения проявлялись сразу. Черновик/экран сохраняются.
     var hadController = !!navigator.serviceWorker.controller;
     var autoReloaded = false;
     var updateReloadTimer = 0;
     function applyUpdateReload() {
       if (autoReloaded) return;
-      // Новый SW уже активен и кэш почищен, но reload не прерывает чат,
-      // черновик и встречу: ждём спокойного момента (или ухода в фон).
       if (!document.hidden && window.velvetUpdateBusy && window.velvetUpdateBusy()) {
         if (!updateReloadTimer) updateReloadTimer = setInterval(applyUpdateReload, 4000);
         return;
@@ -350,9 +363,6 @@
       location.reload();
     }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      // Первая установка (claim) контроллера не было: это не обновление,
-      // reload не нужен — но hadController обязан стать true, иначе
-      // следующее обновление в этой же сессии никогда не перезагрузит.
       if (!hadController) { hadController = true; return; }
       if (autoReloaded) return;
       applyUpdateReload();
@@ -360,13 +370,9 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && updateReloadTimer) applyUpdateReload();
     });
-    // Авто-чистка со стороны клиента: после активации нового SW добиваем
-    // старые velvet-* кэши (старый SW мог пересоздать свой уже после purge).
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
       if ((d.type !== 'VELVET_SW_ACTIVATED' && d.type !== 'VELVET_SW_VERSION') || !d.version || !('caches' in window)) return;
-      // Ждущая/устанавливающаяся новая версия: её precache для старого
-      // контроллера — «чужой» velvet-* кэш. Чистка сейчас снесла бы
       // обновление до активации (installing ещё не waiting).
       // Регистрация ещё не разрешилась: состояние waiting/installing
       // неизвестно, чистку откладываем — её добьют PURGE_CACHES и
@@ -462,7 +468,7 @@
         window.addEventListener('online', function () { checkUpdate(true); });
         // Возврат из bfcache: страница заморожена со старой версией/высотой.
         window.addEventListener('pageshow', function (e) {
-          if (e.persisted) { syncViewportHeight(); checkUpdate(true); }
+          if (e.persisted) { syncViewportHeight(); updateBell(); checkUpdate(true); }
         });
         if ('Notification' in window && Notification.permission === 'granted') subscribePush();
         // Установленное приложение: просим persistent storage, чтобы браузер
@@ -486,13 +492,21 @@
           var warmQueue = ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp',
              '/assets/velvet-splash-bg.webp', '/assets/velvet-texture.webp',
              '/assets/velvet-boutique.webp', '/assets/velvet-gifts.webp',
-             '/assets/velvet-accessories.webp', '/assets/velvet-gt-night.webp',
-             '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
+             '/assets/velvet-accessories.webp', '/assets/velvet-gt-night.webp']
+            .concat('cafe cinema jaffa market park promenade restaurant rooftop'.split(' ')
+              .map(function (n) { return '/assets/locations/' + n + '.webp'; }))
+            .concat(['/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
              '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp',
              '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp',
-             '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'];
+             '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp']);
+          // 3G: только ядро первого экрана.
+          if ((conn.effectiveType || '') === '3g') warmQueue = warmQueue.slice(0, 8);
           var warm = function () {
-            if (document.hidden || !navigator.onLine || conn.saveData) return;
+            // Waiting-обновление: догрев снесёт purge.
+            if (registration && registration.waiting) { warmQueue.length = 0; return; }
+            if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
+            // Фон на момент idle: ждём возвращения, догрев не теряется.
+            if (document.hidden) { setTimeout(warm, 5000); return; }
             var batch = warmQueue.splice(0, 3);
             if (!batch.length) return;
             Promise.all(batch.map(function (u) {

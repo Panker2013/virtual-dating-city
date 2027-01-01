@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
       "headers": [
@@ -101,7 +102,16 @@
           "value": "no-cache, no-store, must-revalidate"
         }
       ],
-      "source": "/(index.html|offline.html|pwa.js|rp-pass-b.js|config.js)"
+      "source": "/(index.html|offline.html|index|offline|pwa.js|rp-pass-b.js|config.js)"
+    },
+    {
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ],
+      "source": "/(offline.html|offline)"
     },
     {
       "headers": [

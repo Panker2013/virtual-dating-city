@@ -23,7 +23,7 @@ function ceremonyState(r, now) {
   const need = trustNeed(r), trust = Math.floor(clamp(r.trust, 0, 100, 0)), chapter = Math.floor(clamp(r.chapter, 0, 3, 0));
   const jealousy = Math.floor(clamp(r.jealousy, 0, 100, 0)), warnings = Math.floor(clamp(r.intimateWarnings, 0, 3, 0));
   const reasons = [];
-  if (r.exchanged) return { stage: 'exchanged', need, trust, chapter, reasons };
+  if (r.exchanged) return { stage: 'exchanged', need, trust, chapter, jealousy, warnings, reasons, expiresAt: 0 };
   if (r.intimateBlocked || warnings >= 3) reasons.push('партнёр заблокировал отношения (предупреждения 3/3)');
   if (chapter < 3) reasons.push('совместная история: глава ' + Math.min(chapter + 1, 3) + ' из 3');
   if (trust < need) reasons.push('доверие ' + trust + '/' + need);
@@ -58,6 +58,10 @@ function applyCeremonyExpiry(r, now) {
   // не продлевает согласие за пределы 72ч от сейчас.
   if (r.cipherYou && r.cipherYouAt > now) r.cipherYouAt = now;
   if (r.cipherPartner && r.cipherPartnerAt > now) r.cipherPartnerAt = now;
+  // Надгробие отзыва из будущего (быстрые часы) не живёт дольше сейчас:
+  // иначе оно вечно перекрывало бы любое новое согласие после merge.
+  if (r.cipherWithdrawnAt > now) r.cipherWithdrawnAt = now;
+  if (r.cipherPartnerWithdrawnAt > now) r.cipherPartnerWithdrawnAt = now;
   if (r.cipherYou && r.cipherWithdrawnAt && r.cipherWithdrawnAt >= (r.cipherYouAt || 0)) {
     r.cipherYou = false; r.cipherYouAt = 0; out.withdrawn = true;
   }
@@ -152,6 +156,7 @@ function weeklyQuests(wk) {
    возвращаем null, и город честно переходит на игровую погоду. Имя записи
    сохраняем базовое — на нём завязаны правила скидок/энергии в ядре. */
 function weatherEntryFor(client, at, now, weathers, hour) {
+  hour = Math.floor(clamp(hour, 0, 23, 12));
   // Штамп из будущего не считается вечно свежим; битые temp/code — не погода.
   if (!client || !at || at > now + 5 * 60 * 1000 || now - at > 90 * 60 * 1000) return null;
   if (!Number.isFinite(client.temp) || client.temp < -60 || client.temp > 60
@@ -360,6 +365,50 @@ const TOPIC_V150 = {
   nadia: { fear: 'Боюсь, что тепло уйдёт из дома. Поэтому кормлю от сердца — так мама учила, так и живу.',
     joy: 'Радует тёплый кнафе, большой семейный стол в Акко и люди, которые приходят за теплом.' } };
 Object.keys(TOPIC_V150).forEach(id => { if (TOPIC_LINES[id]) Object.assign(TOPIC_LINES[id], TOPIC_V150[id]); });
+/* v1.53: дом и город — своим голосом, но без адреса: район и атмосфера,
+   точный адрес не называется никогда, даже после церемонии первая встреча
+   публичная. Запрос контакта до церемонии — тёплый отказ своим голосом,
+   а не сухая системная строка: супер-логика остаётся, человек не грубит. */
+const TOPIC_V153 = {
+  masha: { home: 'Живу там, где утром свет падает на стены, как на холст. Точный адрес не даю — сначала наша история, потом фонтан на Дизенгоф, там я всё покажу сама.',
+    contact: 'Телефон пока не дам, художник я или нет — правила VELVET мне нравятся. Доведём историю до финала, и контакты откроются честно, по согласию обоих.' },
+  noa: { home: 'Мой дом — тихий район и море недалеко, этого пока достаточно. Адрес — личное; сначала доверие и церемония, потом прогулка у моря в Холоне по-настоящему.',
+    contact: 'Номер не скину, и не потому что не хочу. В больнице учат беречь личное. История, доверие, взаимное согласие — и тогда по-настоящему.' },
+  david: { home: 'Дом у меня там, где машина паркуется чудом, а планы сходятся. Адрес в чат не пишу — сначала церемония, потом набережная и ужин, я бронирую.',
+    contact: 'Контакты — после истории и доверия, как договор. Я слово держу и правила уважаю: дойдём до церемонии — и всё откроется само.' },
+  sofia: { home: 'Живу в доме, где большие окна и свет весь день. Где именно — кадр пока не для всех. Сначала финал истории, потом золотой час на набережной вдвоём.',
+    contact: 'Инстаграм подождёт, честно. Сначала наша история до конца и доверие — тогда контакты откроются, и я сама покажу тебе свои кадры.' },
+  itay: { home: 'Дом пахнет специями, а район знает меня по шуку в пятницу. Адрес не называю — сначала церемония, потом я кормлю тебя как следует в публичном месте.',
+    contact: 'Телефон — после истории, шеф сказал. Доведём доверие до нужного, подтвердим оба — и я сам напишу, ещё и с рецептом.' },
+  lena: { home: 'Старый дом, высокие потолки, свет по комнатам ходит, как гость. Адрес — фундамент личного, его не раздают. Сначала история и церемония.',
+    contact: 'Контакты строятся, как дом: фундамент истории, доверие, согласие обоих. Пропустим этап — и здание не устоит. Дойдём честно.' },
+  yael: { home: 'Тихая улица, море в Бат-Яме недалеко, кот и собака делят диван. Точный адрес пока мой. Сначала доверие и церемония — потом покажу своё место у моря.',
+    contact: 'Номер пока не дам, без обид. Я учу детей беречь личное — и сама так живу. История, доверие, согласие обоих, и тогда по-настоящему.' },
+  alex: { home: 'Квартира, кот на клавиатуре и настолки на полке — вот мой дом. Адрес в чат не кидаю, это не баг, это фича безопасности. Сначала церемония.',
+    contact: 'Контакт — это как релиз: сначала тесты истории и доверия, потом публикация по согласию обоих. Дойдём до финала — и я сам скину всё.' },
+  omar: { home: 'Яффо — мой дом целиком: арки, порт, коты по именам. Точную дверь не называю, в старом городе так принято. Сначала церемония, потом рассвет в Яффо покажу сам.',
+    contact: 'Телефон подождёт, друг. В Яффо сначала кофе и история, потом всё остальное. Доведём нашу до финала — контакты откроются по согласию.' },
+  boris: { home: 'Дом обычный, надёжный, в Холоне. Адрес не раздаю — старая школа. Сначала история и церемония, потом шашлык с друзьями, там и познакомимся по-настоящему.',
+    contact: 'Номер не дам пока, и это честно, а не грубо. Слово и правила держу: история, доверие, согласие обоих — тогда сам позвоню.' },
+  tali: { home: 'Дом, где кофе жарят при гостях и никто не уходит чужим. Район тёплый, адрес — личное. Сначала церемония, потом море в Нетании на рассвете.',
+    contact: 'Контакты — после истории и доверия, с заботой о себе и о тебе. Подтвердим оба свободно — и тогда по-настоящему, обещаю.' },
+  camille: { home: 'Хайфа, балкон с видом и соседский кот, который считает его своим. Адрес — как хороший винтаж, открывают в свой вечер. Сначала церемония.',
+    contact: 'Santé за терпение: телефон после финала истории и взаимного согласия. Вкус к жизни — это и умение ждать правильного момента.' },
+  ron: { home: 'Иерусалим, тихая улица, старые камни за окном. Адрес не называю — история учит беречь личное. Сначала церемония, потом смотровая площадка и чай.',
+    contact: 'Контакты откроются, когда история будет дописана и доверие на месте. Хорошие истории не перескакивают главы — и мы не будем.' },
+  nadia: { home: 'Акко, дом пахнет кардамоном, кошка у тёплой печи. Точный адрес — только своим и после церемонии. Сначала доверие, потом тёплый кнафе по-настоящему.',
+    contact: 'Номер пока не дам, от сердца говорю. Сначала наша история до конца и согласие обоих — тогда я сама встречу тебя с тёплым кнафе.' } };
+Object.keys(TOPIC_V153).forEach(id => { if (TOPIC_LINES[id]) Object.assign(TOPIC_LINES[id], TOPIC_V153[id]); });
+/* Лёгкий детектор контакта для памяти пары: ярлык выбора из снимка не
+   должен превращать реплику партнёра в трансляцию телефона/ника. Ядро
+   режет контакты на входе, это второй рубеж на враждебный снимок. */
+function contactLikeLite(t) {
+  const s = String(t || '').toLowerCase()
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
+  const squashed = s.replace(/[^a-zа-яё0-9]/g, '');
+  if (/@/.test(s) || (s.replace(/[^0-9]/g, '').length >= 7)) return true;
+  return /(tme|wame|instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|телеграм|инстаграм|ватсап|вотсап)/.test(squashed);
+}
 /* Память пары: партнёр называет ваш выбор из истории своим голосом.
    Ярлык выбора приходит из rpPath/memory ядра и режется по длине. */
 const MEMORY_LINES = {
@@ -380,6 +429,8 @@ const MEMORY_LINES = {
 function memoryRecallLine(id, label) {
   const clean = String(label || '').trim().slice(0, 140);
   if (!clean) return null;
+  if (contactLikeLite(clean))
+    return (MEMORY_LINES[id] || 'Помню: ') + 'тот наш выбор. Детали оставим нашей истории — личные данные в чат не носят, даже в воспоминаниях.';
   return (MEMORY_LINES[id] || 'Помню: ') + '«' + clean.toLowerCase() +
     '». Такие моменты я не забываю — они и делают нас парой, а не случайными людьми.'; }
 const EXCHANGED_LINES = {
@@ -405,7 +456,7 @@ const JEALOUSY_LINES = [
 const api = { CIPHER_TTL_MS, DATE_CAPS, trustNeed, ceremonyState, applyCeremonyExpiry,
   jealousyDecay, shabbatState, eventWindow, weekKey, weeklyQuests, weatherEntryFor,
   dateCapCheck, miniSuppress, epilogueText, TOPIC_LINES, TOPIC_EXTRA, TOPIC_DEEP,
-  MEMORY_LINES, memoryRecallLine, EXCHANGED_LINES, TOPIC_V150 };
+  MEMORY_LINES, memoryRecallLine, EXCHANGED_LINES, TOPIC_V150, TOPIC_V153, contactLikeLite };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.VELVET_RP_B = api;
 if (typeof document === 'undefined') return;
@@ -466,7 +517,11 @@ function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
  // на случай вызова не из UI при истёкшей сессии.
  'goVenue', 'venueMeet', 'venueOrder', 'planMeeting', 'invitePlusOne',
  'joinSalon', 'rsvpSalon', 'orderTrack', 'spotlightBeat',
- 'copyCipher', 'copySerial'].forEach(name => {
+ 'copyCipher', 'copySerial',
+ // v1.53: живые зоны/магазин/музыка/ритуал — траты, подарки и награды
+ // при истёкшей сессии не проходят вторым рубежом, даже не из UI.
+ 'liveGift', 'liveAct', 'liveMove', 'liveSay', 'wearItem', 'toggleWish',
+ 'ritualStep', 'confirmMusicOrder', 'confirmMusicSkip', 'buy'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
@@ -700,9 +755,11 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
     else if ((r.jealousy || 0) >= 45 && turn % 3 === 0) line = JEALOUSY_LINES[turn % JEALOUSY_LINES.length];
     else {
       const topics = TOPIC_LINES[n.id] || {};
-      if (/боишься|чего боишься|страх|тревожит|волнуешься|уязвимость/.test(low)) line = topics.fear;
+      if (!r.exchanged && /(твой телефон|телефон|твой номер|номер телефона|инстаграм|телеграм|ватсап|вотсап|whatsapp|instagram|telegram|твои контакты|скинь.*(номер|телефон|контакт)|дай.*(номер|телефон|контакт))/.test(low)) line = topics.contact;
+      else if (/(где ты жив|где живёшь|где живешь|твой адрес|адрес твой|твой дом|дома у тебя|в каком районе|твой район)/.test(low)) line = topics.home;
+      else if (/боишься|чего боишься|страх|тревожит|волнуешься|уязвимость/.test(low)) line = topics.fear;
       else if (/что тебя радует|радует больше|счастье|счастлив|от чего тепло/.test(low)) line = topics.joy;
-      else if (/кофе|кафе|есть|голод|вкусн|хумус|шакшук|кнафе/.test(low)) line = topics.coffee;
+      else if (/кофе|кафе|поесть|покушать|голод|вкусн|хумус|шакшук|кнафе/.test(low)) line = topics.coffee;
       else if (/море|набережн|закат|пляж|медуз/.test(low)) line = topics.sea;
       else if (/работ|бизнес|деньги|устал|смен|дедлайн/.test(low)) line = topics.work;
       else if (/кот(?:а|у|ом|е|ы|ов)?(?![а-яё])|кошк|собак|животн|питом|пёс|пес(?![а-яё])/.test(low)) line = topics.pets;
@@ -813,6 +870,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         }
         r.lastChapterDate = [a.lastChapterDate, b.lastChapterDate].filter(Boolean).sort().pop() || r.lastChapterDate;
         r.jealousy = Math.max(a.jealousy || 0, b.jealousy || 0, r.jealousy || 0);
+        r.jealousyDecayDate = [a.jealousyDecayDate, b.jealousyDecayDate, r.jealousyDecayDate].filter(Boolean).sort().pop() || r.jealousyDecayDate;
         r.cipherYouAt = Math.max(a.cipherYouAt || 0, b.cipherYouAt || 0);
         r.cipherPartnerAt = Math.max(a.cipherPartnerAt || 0, b.cipherPartnerAt || 0);
         r.cipherWithdrawnAt = Math.max(a.cipherWithdrawnAt || 0, b.cipherWithdrawnAt || 0);
