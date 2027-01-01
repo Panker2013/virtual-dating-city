@@ -43,11 +43,11 @@
     '#velvetIos h3{font-family:Georgia,serif;letter-spacing:.2em;color:#e8c87a;margin:0 0 14px}' +
     '#velvetIos ol{margin:0;padding-left:22px;line-height:1.9;color:#f2e9d4}' +
     '#velvetIos button{width:100%;margin-top:18px;min-height:52px;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(180deg,#f6e2a8,#dfba68 55%,#b98c34);color:#14101c;cursor:pointer}' +
-    '@media(max-width:380px){#velvetInstall .btns{display:grid;grid-template-columns:1fr 1fr}#velvetInstall .primary{grid-column:1/-1}#velvetInstall button{width:100%}}' +
+    '@media(max-width:380px){#velvetInstall .btns{display:grid;grid-template-columns:1fr 1fr}#velvetInstall .primary{grid-column:1/-1}#velvetInstall button{width:100%;padding:12px 8px;font-size:14px}}' +
     '.velvetBell{margin-left:10px;border:1px solid rgba(232,200,122,.55);background:rgba(255,255,255,.05);color:#e8c87a;' +
     'border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:19px;cursor:pointer;flex:none}' +
     '.velvetBell.on{background:linear-gradient(160deg,rgba(122,31,77,.7),rgba(42,14,36,.9));border-color:#e8c87a}' +
-    '.velvetBell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}';
+    '.velvetBell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}';
   document.head.appendChild(css);
 
   /* Полный экран: реальная высота viewport (URL-бар/клавиатура/поворот) в --vvH. */

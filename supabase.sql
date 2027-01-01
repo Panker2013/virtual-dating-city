@@ -4537,3 +4537,29 @@ create policy velvet_gifts_select_own on public.velvet_gifts
   using (sender_id = (select auth.uid()) or recipient_id = (select auth.uid()));
 revoke all on public.velvet_gifts from public, anon, authenticated;
 grant select on public.velvet_gifts to authenticated;
+
+-- ===== VELVET v1.51 server prep (НЕ применено live; staging -> backup -> prod) =====
+-- Presence display_name: контакт нельзя спрятать пробелами/платформой.
+create or replace function public.velvet_presence_name_guard()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.display_name ~* '(@|t\.me|wa\.me|instagram|telegram|whatsapp|facebook|tiktok|discord)' then
+    raise exception 'presence display_name must not contain contacts';
+  end if;
+  if regexp_replace(new.display_name, '[^0-9]', '', 'g') ~ '[0-9]{7,}' then
+    raise exception 'presence display_name must not contain phone digits';
+  end if;
+  return new;
+end $$;
+drop trigger if exists velvet_presence_name_guard on public.velvet_presence;
+create trigger velvet_presence_name_guard
+  before insert or update of display_name on public.velvet_presence
+  for each row execute function public.velvet_presence_name_guard();
+revoke execute on function public.velvet_presence_name_guard() from public, anon, authenticated;
+-- Gift escrow status: подарок живому игроку не исчезает до доставки.
+alter table public.velvet_gifts add column if not exists status text not null default 'escrow'
+  check (status in ('escrow','delivered','returned'));
+alter table public.velvet_gifts add column if not exists delivered_at timestamptz;
+create index if not exists velvet_gifts_recipient_status_idx
+  on public.velvet_gifts (recipient_id, status, created_at desc);
+revoke all on public.velvet_gifts from public, anon;
