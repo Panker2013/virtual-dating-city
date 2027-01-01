@@ -96,7 +96,7 @@
   function dismissedRecently() {
     try {
       var t = +localStorage.getItem(DISMISS_KEY) || 0;
-      return Date.now() - t < 7 * 24 * 3600 * 1000;
+      return t > 0 && t <= Date.now() && Date.now() - t < 7 * 24 * 3600 * 1000; // дата из будущего не прячет баннер навсегда
     } catch (e) { return false; }
   }
   var bannerTries = 0;
@@ -175,6 +175,7 @@
   /* ---------- notifications ---------- */
   function notify(title, body) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
     var opts = { body: body, icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png', tag: 'velvet', vibrate: [80, 40, 80] };
     if (registration && registration.showNotification) registration.showNotification(title, opts);
     else { try { new Notification(title, opts); } catch (e) {} }
@@ -189,15 +190,17 @@
     return out;
   }
   function subscribePush() {
+    // Подписку (endpoint+ключи) в localStorage не храним: серверу она не
+    // отправляется, а лишняя копия ключей в хранилище — только риск.
+    try { localStorage.removeItem('velvet-push-sub'); } catch (e) {}
     if (!registration || !('PushManager' in window) || !window.VAPID_PUBLIC_KEY) return;
+    if (typeof window.VAPID_PUBLIC_KEY !== 'string' || !/^[A-Za-z0-9_-]{80,120}$/.test(window.VAPID_PUBLIC_KEY)) return;
     registration.pushManager.getSubscription().then(function (sub) {
       if (sub) return sub;
       return registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY)
       });
-    }).then(function (sub) {
-      if (sub) { try { localStorage.setItem('velvet-push-sub', JSON.stringify(sub)); } catch (e) {} }
     }).catch(function () {});
   }
 

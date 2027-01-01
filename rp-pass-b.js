@@ -463,8 +463,7 @@ root.doEvent = function (i) {
   const before = state.rp.stats.events;
   const out = doEventGuarded.apply(this, arguments);
   if (state.rp.stats.events > before) {
-    const j = jerusalemParts();
-    const dow = new Date(j.date + 'T12:00:00Z').getUTCDay();
+    const dow = new Date().getDay(); // окно события — по локальному времени клиента
     const w = eventWindow(i, { hour: new Date().getHours(), dow, weatherName: weatherNow().name });
     if (w.ideal || w.rainyBonus) {
       xp(10); state.rp.rep = Math.min(999, (state.rp.rep || 0) + 1);
@@ -554,8 +553,8 @@ if (typeof weatherNowOrig === 'function' && !weatherNowOrig._rpB) {
         Date.now(), WEATHERS, new Date().getHours());
       if (fresh) return fresh;
       if (typeof clientWeather !== 'undefined' && clientWeather) {
-        const j = jerusalemParts(); // устаревшая реальная погода не врёт: игровая по часу Иерусалима
-        return WEATHERS[(j.day * 3 + Math.floor(j.hour / 4)) % WEATHERS.length];
+        const d = new Date(); // устаревшая реальная погода не врёт: игровая по локальному времени клиента
+        return WEATHERS[(d.getDate() * 3 + Math.floor(d.getHours() / 4)) % WEATHERS.length];
       }
     } catch (e) { /* ядро ниже */ }
     return weatherNowOrig();
@@ -610,12 +609,12 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         const by = {};
         [dlA.dates, dlB.dates].forEach(d => Object.entries((d && d.by) || {})
           .forEach(([k, v]) => { by[k] = Math.max(by[k] || 0, v || 0); }));
-        out.rp.dayLimits.dates = { by, total: Object.values(by).reduce((s, v) => s + v, 0) };
+        out.rp.dayLimits.dates = { by, total: Math.max((dlA.dates || {}).total || 0, (dlB.dates || {}).total || 0, Object.values(by).reduce((s, v) => s + v, 0)) };
       }
       const wA = (sides[0].rp || {}).weekly, wB = (sides[1].rp || {}).weekly;
       if (out.rp && (wA || wB)) {
         if (wA && wB && wA.week === wB.week) {
-          const done = Object.assign({}, wA.done, wB.done);
+          const done = {}; [wA.done, wB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) done[k] = true; })); // true побеждает: false не воскрешает награду
           const base = {};
           ['chats', 'gifts', 'dates', 'chapters', 'jobs', 'events', 'buys'].forEach(k => {
             base[k] = Math.min((wA.base || {})[k] || 0, (wB.base || {})[k] || 0);
@@ -654,7 +653,7 @@ root.velvetClaimWeekly = function (id) {
   if (!w.done[id]) w.totalDone = (w.totalDone || 0) + 1;
   w.done[id] = true;
   if (got) xp(30);
-  rpNote('Недельное задание выполнено: +' + q[5] + '◆');
+  rpNote(got ? 'Недельное задание выполнено: +' + q[5] + '◆' : 'Награда недельного задания уже получена ранее.');
   save(); renderRP();
 };
 function renderWeeklyAndAchievements() {
@@ -665,7 +664,7 @@ function renderWeeklyAndAchievements() {
     appendOnce(qBox, 'weekly', '<p><small>✦ <b>Неделя ' + esc(w.week) + '</b> · задания обновляются каждый понедельник по игровому дню Иерусалима.</small></p>' +
       weeklyQuests(w.week).map(q => {
         const prog = Math.min(q[4], Math.max(0, (state.rp.stats[q[3]] || 0) - (w.base[q[3]] || 0)));
-        const done = w.done[q[0]];
+        const done = w.done[q[0]] && claimSeen('quest-weekly-' + w.week + '-' + q[0]); // done без надгробия (полный кошелёк): кнопка живая
         return '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · ' +
           prog + '/' + q[4] + ' · награда ' + q[5] + '◆</small></span>' +
           '<button class="act" ' + (done || prog < q[4] ? 'disabled' : '') +
@@ -686,8 +685,7 @@ function renderWeeklyAndAchievements() {
   }
   const evBox = el('events');
   if (evBox && evBox.children) {
-    const j = jerusalemParts();
-    const dow = new Date(j.date + 'T12:00:00Z').getUTCDay();
+    const dow = new Date().getDay();
     Array.prototype.forEach.call(evBox.children, (btn, i) => {
       const wnd = eventWindow(i, { hour: new Date().getHours(), dow, weatherName: weatherNow().name });
       appendOnce(btn, 'ideal', wnd.ideal

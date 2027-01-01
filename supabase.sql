@@ -235,7 +235,8 @@ begin
                 -- exchangedTrust); legacy без штампа проходит по главам+
                 -- cipher, терминальность не ломаем старым парам.
                 and (rel->>'exchangedTrust' is null
-                     or coalesce((rel->>'exchangedTrust')::numeric, 0) >= 60)) then
+                     or coalesce((rel->>'exchangedTrust')::numeric, 0)
+                        >= case when coalesce((rel->>'exchangedWarnings')::numeric, 0) > 0 then 70 else 60 end)) then
       raise exception 'contacts exchanged without story, trust 60 and mutual cipher';
     end if;
     if coalesce((rel->>'trust')::numeric, 0) not between 0 and 100
@@ -925,7 +926,8 @@ begin
        or (rel ? 'cipherPartner' and jsonb_typeof(rel->'cipherPartner') <> 'boolean')
        or (rel ? 'trust' and jsonb_typeof(rel->'trust') <> 'number')
        or (rel ? 'chapter' and jsonb_typeof(rel->'chapter') <> 'number')
-       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number') then
+       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number')
+       or (rel ? 'exchangedWarnings' and jsonb_typeof(rel->'exchangedWarnings') <> 'number') then
       raise exception 'relationship field type mismatch';
     end if;
     if coalesce((rel->>'exchanged')::boolean, false)
@@ -933,7 +935,8 @@ begin
                 and coalesce((rel->>'cipherYou')::boolean, false)
                 and coalesce((rel->>'cipherPartner')::boolean, false)
                 and (rel->>'exchangedTrust' is null
-                     or coalesce((rel->>'exchangedTrust')::numeric, 0) >= 60)) then
+                     or coalesce((rel->>'exchangedTrust')::numeric, 0)
+                        >= case when coalesce((rel->>'exchangedWarnings')::numeric, 0) > 0 then 70 else 60 end)) then
       raise exception 'contacts exchanged without story, trust 60 and mutual cipher';
     end if;
     if coalesce((rel->>'trust')::numeric, 0) not between 0 and 100
@@ -1371,7 +1374,8 @@ begin
        or (rel ? 'cipherPartner' and jsonb_typeof(rel->'cipherPartner') <> 'boolean')
        or (rel ? 'trust' and jsonb_typeof(rel->'trust') <> 'number')
        or (rel ? 'chapter' and jsonb_typeof(rel->'chapter') <> 'number')
-       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number') then
+       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number')
+       or (rel ? 'exchangedWarnings' and jsonb_typeof(rel->'exchangedWarnings') <> 'number') then
       raise exception 'relationship field type mismatch';
     end if;
     if coalesce((rel->>'exchanged')::boolean, false)
@@ -1379,7 +1383,8 @@ begin
                 and coalesce((rel->>'cipherYou')::boolean, false)
                 and coalesce((rel->>'cipherPartner')::boolean, false)
                 and (rel->>'exchangedTrust' is null
-                     or coalesce((rel->>'exchangedTrust')::numeric, 0) >= 60)) then
+                     or coalesce((rel->>'exchangedTrust')::numeric, 0)
+                        >= case when coalesce((rel->>'exchangedWarnings')::numeric, 0) > 0 then 70 else 60 end)) then
       raise exception 'contacts exchanged without story, trust 60 and mutual cipher';
     end if;
     if coalesce((rel->>'trust')::numeric, 0) not between 0 and 100
@@ -1616,7 +1621,8 @@ begin
        or (rel ? 'cipherPartner' and jsonb_typeof(rel->'cipherPartner') <> 'boolean')
        or (rel ? 'trust' and jsonb_typeof(rel->'trust') <> 'number')
        or (rel ? 'chapter' and jsonb_typeof(rel->'chapter') <> 'number')
-       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number') then
+       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number')
+       or (rel ? 'exchangedWarnings' and jsonb_typeof(rel->'exchangedWarnings') <> 'number') then
       raise exception 'relationship field type mismatch';
     end if;
     -- Супер-логика строго: exchanged только с 3 главами, обоими
@@ -1888,3 +1894,141 @@ create index if not exists profiles_user_updated
 -- JWT не несёт надёжного email_confirmed claim для RLS, поэтому
 -- серверный гейт подтверждения делается настройкой Auth, а клиент
 -- дополнительно проверяет isEmailConfirmed после callback.
+
+-- =====================================================================
+-- VELVET v1.40 проход C2 (скорость/безопасность/сервер): ЗАГОТОВКА.
+-- НЕ применено автоматически: прогнать вручную в Supabase SQL Editor
+-- (сначала staging), файл идемпотентен и применяется целиком поверх.
+-- Клиент совместим: sync шлёт state <950КБ, профиль — в тех же капах,
+-- что migrate() на клиенте.
+-- =====================================================================
+
+-- --- 1. Политики profiles переутверждаем, служебные таблицы — select-only.
+-- Раньше v1.40 переутверждал только app_state; на relationships/messages/
+-- inventory/transactions мог остаться owner_all (for all) из раннего
+-- раздела — привилегии insert/update/delete отозваны, но политика шире
+-- нужного. Оставляем ровно чтение своих строк. ---
+drop policy if exists owner_all on public.profiles;
+drop policy if exists owner_select on public.profiles;
+drop policy if exists owner_insert on public.profiles;
+drop policy if exists owner_update on public.profiles;
+create policy owner_select on public.profiles
+  for select to authenticated using (user_id = auth.uid());
+create policy owner_insert on public.profiles
+  for insert to authenticated with check (user_id = auth.uid());
+create policy owner_update on public.profiles
+  for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+do $$
+declare t text;
+begin
+  foreach t in array array['relationships','messages','inventory','transactions'] loop
+    execute format('drop policy if exists owner_all on public.%I', t);
+    execute format('drop policy if exists owner_select on public.%I', t);
+    execute format('create policy owner_select on public.%I for select to authenticated using (user_id = auth.uid())', t);
+  end loop;
+end $$;
+
+-- --- 2. Кап размера app_state: state — UI-снимок, а не файловое хранилище.
+-- Без капа один аккаунт прямым PostgREST раздувал строку мегабайтами
+-- (storage + каждый loadRemote на телефоне). Клиент ужимает чат при
+-- >800КБ и не шлёт sync >950КБ; серверный потолок — 1МБ с запасом.
+-- Отдельный триггер, чтобы не переписывать guard v4 целиком. ---
+create or replace function public.velvet_guard_app_state_size()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if pg_column_size(new.state) > 1048576 then
+    raise exception 'state too large';
+  end if;
+  if char_length(new.device_id) > 80 then
+    raise exception 'device_id too long';
+  end if;
+  if jsonb_typeof(new.state) = 'object'
+     and (select count(*) from jsonb_object_keys(new.state)) > 64 then
+    raise exception 'state has too many top-level keys';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state_size()
+  from public, anon, authenticated;
+drop trigger if exists app_state_size_guard on public.app_state;
+create trigger app_state_size_guard before insert or update on public.app_state
+  for each row execute function public.velvet_guard_app_state_size();
+
+-- --- 3. Guard профиля v3: v2 + диапазоны/длины полей, как migrate().
+-- Раньше прямым PostgREST писались name/about мегабайтами, age 5,
+-- coins вне капа кошелька (delta-check ловил только скачок на update,
+-- insert и медленный дрейф проходили). ---
+create or replace function public.velvet_guard_profile()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
+    raise exception 'device_id must match account';
+  end if;
+  if char_length(new.device_id) > 80
+     or char_length(new.name) not between 1 and 40
+     or (new.age is not null and new.age not between 18 and 99)
+     or (new.height is not null and new.height not between 140 and 220)
+     or new.coins not between 0 and 999999
+     or char_length(coalesce(new.about, '')) > 300
+     or char_length(coalesce(new.profession, '')) > 60
+     or char_length(coalesce(new.city, '')) > 60
+     or char_length(coalesce(new.district, '')) > 60
+     or char_length(coalesce(new.pets, '')) > 60
+     or char_length(coalesce(new.goal, '')) > 60
+     or char_length(coalesce(new.gender, '')) > 40
+     or char_length(coalesce(new.body, '')) > 40
+     or char_length(coalesce(new.style, '')) > 40
+     or char_length(coalesce(new.skin, '')) > 40
+     or char_length(coalesce(new.hair_style, '')) > 40
+     or char_length(coalesce(new.hair_color, '')) > 40
+     or char_length(coalesce(new.outfit_color, '')) > 40 then
+    raise exception 'profile field out of bounds';
+  end if;
+  if cardinality(coalesce(new.languages, '{}')) > 20
+     or cardinality(coalesce(new.lifestyle, '{}')) > 20
+     or cardinality(coalesce(new.sport, '{}')) > 20
+     or cardinality(coalesce(new.traits, '{}')) > 20
+     or cardinality(coalesce(new.interests, '{}')) > 20
+     or exists (select 1 from unnest(coalesce(new.languages, '{}')
+                   || coalesce(new.lifestyle, '{}')
+                   || coalesce(new.sport, '{}')
+                   || coalesce(new.traits, '{}')
+                   || coalesce(new.interests, '{}')) as e
+                where char_length(e) > 40) then
+    raise exception 'profile list out of bounds';
+  end if;
+  if auth.uid() is not null then
+    if tg_op = 'INSERT' and new.vip then
+      raise exception 'vip is granted by server only';
+    end if;
+    if tg_op = 'UPDATE' then
+      if new.vip is distinct from old.vip then
+        raise exception 'vip is granted by server only';
+      end if;
+      if abs(new.coins - old.coins) > 10000 then
+        raise exception 'coin delta too large for one sync';
+      end if;
+      if old.user_id is distinct from new.user_id then
+        raise exception 'profile owner is immutable';
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_profile()
+  from public, anon, authenticated;
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before insert or update on public.profiles
+  for each row execute function public.velvet_guard_profile();
+
+-- --- 4. Проверка перед применением (вручную, не DDL):
+--   select device_id, pg_column_size(state) from public.app_state
+--    where pg_column_size(state) > 1048576;
+--   select user_id, char_length(name), age, coins from public.profiles
+--    where char_length(name) > 40 or age not between 18 and 99
+--       or coins not between 0 and 999999;
+-- Строки-нарушители сначала почистить service-role, иначе guard будет
+-- отклонять их следующий sync. Экономика остаётся клиент-авторитетной
+-- до переключения на RPC (grant/spend/claim закрыты от authenticated):
+-- guard-ы ограничивают невозможное, но не заменяют серверный кошелёк.

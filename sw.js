@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v44-max';
+const VERSION = 'velvet-v45-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -123,14 +123,25 @@ self.addEventListener('fetch', (event) => {
   // SWR отдавал бы старую версию ещё одну загрузку после обновления без бампа
   // версии — изменения PWA должны проявляться сразу; офлайн — из кэша.
   if (['/pwa.js','/rp-pass-b.js','/manifest.webmanifest','/offline.html'].includes(url.pathname)) {
+    // Медленная сеть не вешает загрузку скриптов оболочки при живом кэше:
+    // 1.5с на сеть, дальше — кэш; кэша нет — повтор без таймаута.
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 1500);
     event.respondWith(
-      fetch(request,{cache:'no-cache'}).then((res) => {
+      fetch(request,{cache:'no-cache',signal:ctl.signal}).then((res) => {
+        clearTimeout(timer);
         if (res && res.status === 200) {
           const copy = res.clone();
           event.waitUntil(caches.open(SHELL).then((c) => c.put(url.pathname, copy)).catch(() => {}));
         }
         return res;
-      }).catch(async () => (await matchOwn(url.pathname)) || new Response('', { status: 504 }))
+      }).catch(async () => {
+        clearTimeout(timer);
+        const cached = await matchOwn(url.pathname);
+        if (cached) return cached;
+        try { return await fetch(request,{cache:'no-cache'}); }
+        catch (e) { return new Response('', { status: 504 }); }
+      })
     );
     return;
   }
@@ -187,6 +198,7 @@ const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.starts
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) data = {}; // json null/строка/массив не роняют push
   // Payload серверный, но капим длины: гигантский title/body/tag не должен
   // раздувать уведомление и ломать рендер шторки.
   const cap = (v, n, dflt) => (typeof v === 'string' && v ? v.slice(0, n) : dflt);
