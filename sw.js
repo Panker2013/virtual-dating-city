@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v14-hero-jaffa';
+const VERSION = 'velvet-v15-live-elite';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [

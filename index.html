@@ -436,6 +436,39 @@ button.act:disabled,.cta:disabled,.chip:disabled{opacity:.68;cursor:default;colo
  .glass,[data-velvet-section]{opacity:1!important;transform:none!important}
 }
 
+/* --- v15: живой элит-проход — направленные переходы, бейджи, ритм карточек, перф --- */
+main.wrap{scroll-behavior:smooth}
+[data-velvet-section]:not(.sectionOff){animation:screenInF .3s cubic-bezier(.22,1,.36,1) both}
+main.wrap[data-dir="back"] [data-velvet-section]:not(.sectionOff){animation-name:screenInB}
+@keyframes screenInF{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes screenInB{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.velvetNav button{position:relative;transition:color .2s,transform .12s}
+.velvetNav button:active{transform:scale(.93)}
+.velvetNav button.on::after{content:"";position:absolute;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));width:18px;height:2px;border-radius:2px;transform:translateX(-50%);background:linear-gradient(90deg,var(--cyan),var(--champagne));box-shadow:0 0 8px rgba(57,230,255,.55)}
+.navBadge{position:absolute;top:5px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:linear-gradient(180deg,#f3d68b,#c9a24d);color:#1a1206;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.45);animation:badgePop .35s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes badgePop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.venueCard,.storyRow,.meetCard{content-visibility:auto;contain-intrinsic-size:auto 340px}
+.storyRow,.meetCard{contain-intrinsic-size:auto 96px}
+.venueCard{animation:cardIn .38s cubic-bezier(.22,1,.36,1) both}
+.venueCard:nth-child(2){animation-delay:.05s}.venueCard:nth-child(3){animation-delay:.1s}
+.venueCard:nth-child(4){animation-delay:.15s}.venueCard:nth-child(5){animation-delay:.2s}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.venueCard .vimg img{transition:transform .6s cubic-bezier(.22,1,.36,1)}
+@media(hover:hover) and (pointer:fine){.venueCard:hover .vimg img{transform:scale(1.05)}}
+button.act:active,.cta:active,.chip:active{transform:scale(.975)}
+button.act,.cta,.chip{transition:transform .12s,border-color .2s,filter .2s}
+.cta{position:relative;overflow:hidden}
+.cta::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:ctaSheen 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes ctaSheen{0%,55%{left:-60%}85%,100%{left:125%}}
+#clockPill{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+#clockPill b{color:var(--champagne);font-weight:800}
+@media(max-width:420px){#clockPill{display:none}}
+.liveDot{animation:livePulse 2s ease-in-out infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(57,230,255,.5)}50%{box-shadow:0 0 0 6px rgba(57,230,255,0)}}
+#chat{scroll-behavior:smooth}
+input,select,textarea{font-size:16px}
+@media(prefers-reduced-motion:reduce){.cta::after,.liveDot,.navBadge{animation:none!important}}
+
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -455,7 +488,7 @@ button.act:disabled,.cta:disabled,.chip:disabled{opacity:.68;cursor:default;colo
 </defs></svg>
 
 <div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div></div>
-<header><img src="assets/velvet-emblem.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<header><img src="assets/velvet-emblem.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><span id="clockPill" aria-label="Время в Иерусалиме"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()"><svg class="ic icCta" aria-hidden="true"><use href="#i-bolt"></use></svg>Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p>
 <div class="heroNav"><button onclick="showSection('character')">◉ Создать персонажа</button><button onclick="showSection('auth')">✦ Вход / регистрация</button></div></section>
@@ -527,7 +560,7 @@ button.act:disabled,.cta:disabled,.chip:disabled{opacity:.68;cursor:default;colo
 <h2 style="margin-top:20px">Совместная история</h2><small>Три главы вместе. Без пройденной истории контакты и реальная встреча не открываются — никак.</small>
 <div class="progress"><i id="storyBar" style="width:0%"></i></div><div id="story"></div>
 <label>Чат</label><div id="chat" dir="auto"></div>
-<div class="chatRow"><input id="msg" dir="auto" placeholder="Напишите сообщение… / כתבו הודעה…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" onclick="sendMsg()">Отправить</button></div>
+<div class="chatRow"><input id="msg" dir="auto" autocomplete="off" enterkeyhint="send" placeholder="Напишите сообщение… / כתבו הודעה…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="act" onclick="sendMsg()">Отправить</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="gift()">Подарок · 40 ◆</button><button class="act" onclick="aiReport()">ИИ-анализ · 80 ◆</button><button class="act" id="contactBtn" onclick="exchange()" disabled>Контакты закрыты</button></div>
 <div class="row" style="margin-top:10px"><button class="act" onclick="dateAct('Прогулка')">Свидание: прогулка · 15⚡</button><button class="act" onclick="dateAct('Кафе')">Свидание: кафе · 30◆</button><button class="act" onclick="dateAct('Комплимент')">Комплимент</button></div>
 <label>Мини-игра свидания · «Поймай настроение»</label><div id="miniGame"></div>
@@ -552,7 +585,7 @@ button.act:disabled,.cta:disabled,.chip:disabled{opacity:.68;cursor:default;colo
 <button data-nav="city" onclick="showSection('city')"><svg class="ic icNav" aria-hidden="true"><use href="#i-city"></use></svg><span>Город</span></button>
 <button data-nav="restaurants" onclick="showSection('restaurants')"><svg class="ic icNav" aria-hidden="true"><use href="#i-food"></use></svg><span>Рестораны</span></button>
 <button data-nav="bars" onclick="showSection('bars')"><svg class="ic icNav" aria-hidden="true"><use href="#i-bar"></use></svg><span>Бары</span></button>
-<button data-nav="meetings" onclick="showSection('meetings')"><svg class="ic icNav" aria-hidden="true"><use href="#i-heart"></use></svg><span>Встречи</span></button>
+<button data-nav="meetings" onclick="showSection('meetings')"><span class="navBadge" id="meetBadge" hidden></span><svg class="ic icNav" aria-hidden="true"><use href="#i-heart"></use></svg><span>Встречи</span></button>
 <button data-nav="stories" onclick="showSection('stories')"><svg class="ic icNav" aria-hidden="true"><use href="#i-book"></use></svg><span>Истории</span></button>
 <button data-nav="profile" onclick="showSection('profile')"><svg class="ic icNav" aria-hidden="true"><use href="#i-user"></use></svg><span>Профиль</span></button>
 </nav>
@@ -1289,20 +1322,33 @@ function miniPick(choiceIdx){if(!current)return note('Сначала откро�
  save();renderMini();renderStory()}
 // ===== VELVET SECTIONS: Город / Рестораны / Бары / Встречи / Истории / Профиль =====
 let curSection='auth';
-
+const SECTION_ORDER=['auth','character','city','restaurants','bars','meetings','stories','chat','profile'];
+const sectionScroll={};
+function navBadgeUpdate(){
+ const b=document.getElementById('meetBadge');if(!b)return;
+ let n=0;try{
+  n=(state.meetings||[]).filter(m=>m.status==='назначена').length
+   +NPCS.filter(x=>{const inv=rel(x.id).sealedInvitation;return inv&&!inv.opened&&inv.forDate<=today()}).length;
+ }catch(e){}
+ b.hidden=!n;b.textContent=n>9?'9+':String(n);
+}
 function showSection(name,scroll=true){
  // Gate: без персонажа доступны только вход и создание персонажа.
  if(!state.profile&&name!=='auth'&&name!=='character'){
   name='character';
   setTimeout(()=>charError('Сначала создайте персонажа — город, рестораны, встречи и истории откроются после этого.'),0)}
+ const wrap=document.querySelector('main.wrap');
+ if(wrap&&curSection!==name)sectionScroll[curSection]=wrap.scrollTop;
+ if(wrap)wrap.dataset.dir=SECTION_ORDER.indexOf(name)<SECTION_ORDER.indexOf(curSection)?'back':'fwd';
  curSection=name;
  document.querySelectorAll('[data-velvet-section]').forEach(el=>el.classList.toggle('sectionOff',el.dataset.velvetSection!==name));
  const navName=(name==='auth'||name==='character')?'profile':name==='chat'?'stories':name;
- document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===navName));
+ document.querySelectorAll('[data-nav]').forEach(b=>{const on=b.dataset.nav===navName;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  document.querySelectorAll('[data-velvet-section="'+name+'"]').forEach(el=>el.classList.add('in'));
  if(name==='city'){if(state.profile)showCity();else{const g=document.getElementById('cityGate');if(g)g.hidden=false;const c=document.getElementById('cityBox');if(c)c.hidden=true}}
- try{renderSections()}catch(e){}
- const wrap=document.querySelector('main.wrap');if(wrap)wrap.scrollTop=0;
+ try{renderSections(name)}catch(e){}
+ navBadgeUpdate();
+ if(wrap)wrap.scrollTop=scroll?(sectionScroll[name]||0):wrap.scrollTop;
  const hero=document.getElementById('heroBox');if(hero&&name==='auth')hero.scrollTop=0;
 }
 
@@ -1326,7 +1372,11 @@ function venueCard(v){const people=v.people.map(id=>NPCS.find(n=>n.id===id)).fil
  <div class="venueMenu">${v.menu.map(m=>`<button onclick="venueOrder('${v.name.replace(/'/g,'')}','${m[0]}',${m[1]})">${m[0]} · <b>${m[1]?m[1]+' ₪':'бесплатно'}</b></button>`).join('')}</div>
  <div class="venuePeople">Здесь сейчас: ${people.map(n=>n.name+' · '+compat(n)+'%').join(' · ')}</div>
  <div class="venueBtns"><button class="act" ${best?'':'disabled'} onclick="venueMeet('${v.loc}','${best?best.id:''}')">${best?'♥ Встретиться здесь':'⛔ Все здесь заблокировали отношения'}</button><button class="act" onclick="goVenue('${v.loc}')">✦ Открыть локацию</button></div></div></article>`}
-function renderVenues(){const r=document.getElementById('venueRestaurants'),b=document.getElementById('venueBars');
+let venuesSig='';
+function renderVenues(){
+ const sig=NPCS.map(n=>n.id+':'+compat(n)+':'+(boundaryOf(rel(n.id)).intimateBlocked?1:0)).join('|');
+ if(sig===venuesSig)return;venuesSig=sig;
+ const r=document.getElementById('venueRestaurants'),b=document.getElementById('venueBars');
  if(r)r.innerHTML=VENUES.filter(v=>v.kind==='restaurant').map(venueCard).join('');
  if(b)b.innerHTML=VENUES.filter(v=>v.kind==='bar').map(venueCard).join('')}
 function venueNotes(t){document.querySelectorAll('.venueNote').forEach(e=>e.textContent=t)}
@@ -1418,7 +1468,12 @@ function renderStories(){const e=document.getElementById('storyList');if(!e)retu
   return `<div class="storyRow"><div class="personModel">${modelSVG(n)}</div><div style="flex:1;min-width:0"><b style="font-size:19px;color:#f0d9a0">${n.name}, ${n.age}</b><br><small>${n.job} · ${n.city} · совместимость ${compat(n)}%<br>Глава ${Math.min(r.chapter+1,3)}/3 · доверие ${r.trust}/60 · ревность ${r.jealousy||0}<br>${r.intimateBlocked?'⛔ <b>Заблокировала чат и отношения</b>':'Границы: предупреждения <b>'+r.intimateWarnings+'/3</b>'} ${warnPips(r.intimateWarnings)}</small>
   <div class="progress"><i style="width:${Math.min(100,r.chapter/3*100)}%"></i></div></div>
   <button class="act" onclick="openPerson('${n.id}')">${r.intimateBlocked?'Посмотреть':'Открыть историю'}</button></div>`}).join('')}
-function renderSections(){renderVenues();renderMeetings();renderStories();if(current)renderBoundary()}
+function renderSections(name){
+ if(!name||name==='restaurants'||name==='bars')renderVenues();
+ if(!name||name==='meetings')renderMeetings();
+ if(!name||name==='stories')renderStories();
+ if(current&&(!name||name==='chat'))renderBoundary();
+}
 
 /* ===== VELVET Auth: Supabase email/password, 1 character per account ===== */
 function authMsg(t,kind){const e=document.getElementById('authStatus');if(e){e.textContent=t;e.className='authStatus '+(kind||'')}}
@@ -1540,4 +1595,21 @@ sp.addEventListener('pointerdown',()=>setTimeout(fade,Math.max(0,350-(performanc
 const fix=()=>{const b=hdr.querySelector('.velvetBell');if(b&&!b.dataset.svg){b.dataset.svg='1';b.innerHTML=ICON('bell');return true}return false};
 if(fix())return;const mo=new MutationObserver(()=>{if(fix())mo.disconnect()});
 mo.observe(hdr,{childList:true});setTimeout(()=>mo.disconnect(),8000)})();
+
+/* ===== v15: живые часы Иерусалима + погода по часу ===== */
+function renderClock(){
+ const e=document.getElementById('clockPill');if(!e)return;
+ try{const t=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'}).format(new Date());
+  e.innerHTML='Иерусалим <b>'+t+'</b>';}catch(err){e.textContent=''}
+}
+let lastWeatherHour=-1;
+function liveTick(){
+ if(document.hidden)return;
+ renderClock();navBadgeUpdate();
+ const h=jerusalemParts().hour;
+ if(h!==lastWeatherHour){lastWeatherHour=h;try{renderWeather()}catch(e){}}
+}
+renderClock();setInterval(liveTick,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
+setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 </script><script src="pwa.js" defer></script></body></html>
