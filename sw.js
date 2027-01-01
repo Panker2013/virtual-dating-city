@@ -1,21 +1,22 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v11-app-screens-aligned';
+const VERSION = 'velvet-v14-hero-jaffa';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [
   '/', '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js',
-  '/assets/velvet-emblem.webp', '/assets/velvet-splash-bg.webp', '/assets/velvet-hero.webp',
-  '/icons/icon-192.png', '/icons/icon-512.png',
-  '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
-  '/assets/locations/promenade.webp','/assets/locations/jaffa.webp','/assets/locations/market.webp','/assets/locations/cafe.webp','/assets/locations/restaurant.webp','/assets/locations/rooftop.webp','/assets/locations/park.webp','/assets/locations/cinema.webp',
-  '/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp', '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp', '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp', '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp'
+  '/assets/velvet-splash-bg.webp', '/assets/velvet-hero.webp', '/assets/velvet-emblem.webp',
+  '/icons/icon-192.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL)
-      .then((cache) => cache.addAll(PRECACHE))
+      // cache:'reload' — мимо HTTP-кэша (/assets/ живёт 7 дней), иначе новый hero не дойдёт до вернувшихся игроков.
+      .then((cache) => Promise.all(PRECACHE.map((u) =>
+        fetch(u, { cache: 'reload' }).then((res) => {
+          if (!res || !res.ok) throw new Error('precache ' + u);
+          return cache.put(u, res);
+        }))))
       .then(() => self.skipWaiting())
   );
 });
