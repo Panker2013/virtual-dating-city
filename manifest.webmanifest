@@ -103,7 +103,8 @@
         {
           "sizes": "192x192",
           "src": "/icons/icon-192.png",
-          "type": "image/png"
+          "type": "image/png",
+          "purpose": "any"
         }
       ]
     },
@@ -116,7 +117,8 @@
         {
           "sizes": "192x192",
           "src": "/icons/icon-192.png",
-          "type": "image/png"
+          "type": "image/png",
+          "purpose": "any"
         }
       ]
     }

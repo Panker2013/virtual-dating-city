@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// v1.59: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.59.0 / velvet-v63-max). Бамп чистит старые кэши (v61 и раньше) при активации;
+// v1.60: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
+// (1.60.0 / velvet-v64-max). Бамп чистит старые кэши (v61 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v63-max';
+const VERSION = 'velvet-v64-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -89,7 +89,10 @@ self.addEventListener('install', (event) => {
       // Оболочка первой и единственная обязательная: её 800КБ не конкурируют
       // с двумя десятками мелких файлов, а упавший index отменяет install
       // (старый SW продолжит отдавать живой город).
-      .then((cache) => precacheOne(cache, '/index.html')
+      // Один повтор и для оболочки: одиночный блип сети на index иначе
+      // отменял весь install и обновление ждало следующего reg.update().
+      .then((cache) => precacheOne(cache, '/index.html').catch(() =>
+          new Promise((r) => setTimeout(r, 600)).then(() => precacheOne(cache, '/index.html')))
         // Остальное — best-effort параллельно: один упавший ассет не должен
         // отменять весь SW и оставлять игроков без офлайна/обновлений.
         // Иконки могут ещё не быть задеплоены (порядок деплоя: код раньше
@@ -293,7 +296,11 @@ self.addEventListener('fetch', (event) => {
         if (lastReval.size > 200) lastReval.clear(); // карта не растёт от чужих путей
         lastReval.set(url.pathname, Date.now());
       }
-      const network = fetch(request,{cache:url.pathname.startsWith('/icons/')?'no-cache':'default'}).then((res) => {
+      // no-cache и для assets: с 'default' SWR-ревалидация упиралась в
+      // HTTP-кэш (max-age=86400 в vercel.json) и заменённая картинка с
+      // тем же именем не доходила сутки, несмотря на REVAL_MS=30мин.
+      // Запрос только при промахе/ревалидации, ответ обычно 304.
+      const network = fetch(request,{cache:'no-cache'}).then((res) => {
         res = unredirect(res);
         // HTML-заглушку (200 вместо картинки при кривом деплое) в кэш не
         // кладём и живую кэшированную картинку ею не перекрываем: иначе
@@ -356,7 +363,9 @@ self.addEventListener('push', (event) => {
     badge: '/icons/favicon-32.png',
     tag: cap(data.tag, 64, 'velvet'),
     renotify: true,
+    timestamp: Date.now(),
     vibrate: [80, 40, 80],
+    actions: [{ action: 'open', title: 'Открыть VELVET' }],
     data: { url: safePushUrl(data.url) }
   }));
 });
@@ -366,9 +375,17 @@ self.addEventListener('push', (event) => {
 self.addEventListener('pushsubscriptionchange', (event) => {
   const key = event.oldSubscription && event.oldSubscription.options &&
     event.oldSubscription.options.applicationServerKey;
-  if (!key || !self.registration.pushManager) return;
+  // Новая подписка бесполезна, пока сервер знает старый endpoint:
+  // будим клиентов, pwa.js пересинхронизирует velvet_push_subs.
+  // Нет открытого клиента — синхронизация случится при следующем
+  // запуске (subscribePush на регистрации при granted).
+  const notifyClients = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then((cs) => cs.forEach((c) => c.postMessage({ type: 'VELVET_PUSH_CHANGED' })))
+    .catch(() => {});
+  if (!key || !self.registration.pushManager) { event.waitUntil(notifyClients()); return; }
   event.waitUntil(self.registration.pushManager
-    .subscribe({ userVisibleOnly: true, applicationServerKey: key }).catch(() => {}));
+    .subscribe({ userVisibleOnly: true, applicationServerKey: key })
+    .then(notifyClients, notifyClients));
 });
 
 self.addEventListener('notificationclick', (event) => {

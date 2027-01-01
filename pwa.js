@@ -195,6 +195,11 @@
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
     isStandalone = true;
+    // Только что установленное приложение: persistent storage сразу,
+    // а не со следующего запуска из standalone (кэш оболочки не снесут).
+    if (navigator.storage && navigator.storage.persist) {
+      try { var _ip = navigator.storage.persist(); if (_ip && _ip.catch) _ip.catch(function () {}); } catch (e) {}
+    }
     hideIosSheet();
     hideBanner(true);
     notify('VELVET установлен ✦', 'Город теперь на вашем домашнем экране. История ждёт.');
@@ -263,6 +268,40 @@
     return out;
   }
   var pushSubInFlight = false;
+  var pushSyncedSig = '';
+  var pushSyncTries = 0;
+  // Подписка без серверной строки бесполезна: сендеру нужен endpoint+ключи
+  // в velvet_push_subs (RLS: только своя строка, anon закрыт). Таблица —
+  // заготовка supabase.sql: пока SQL не применён, upsert молча падает и
+  // повторится при следующем запуске/ротации, игра не ломается.
+  // Ключи в localStorage не кладём (capability URL + ключи шифрования).
+  function syncPushSub(sub) {
+    try {
+      if (!sub || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return;
+      var u = (typeof authUser === 'function') ? authUser() : null;
+      if (!u || typeof u.id !== 'string') {
+        // Сессия ещё восстанавливается на старте: пара повторов, не вечный таймер.
+        if (pushSyncTries++ < 3) setTimeout(function () { syncPushSub(sub); }, 15000);
+        return;
+      }
+      var j = (typeof sub.toJSON === 'function') ? sub.toJSON() : null;
+      var keys = (j && j.keys) || {};
+      if (!j || typeof j.endpoint !== 'string' || j.endpoint.length > 600 ||
+          !/^https:\/\//.test(j.endpoint) ||
+          !/^[A-Za-z0-9_-]{80,100}$/.test(keys.p256dh || '') ||
+          !/^[A-Za-z0-9_-]{20,32}$/.test(keys.auth || '')) return;
+      var sig = u.id + '|' + j.endpoint + '|' + keys.p256dh;
+      if (sig === pushSyncedSig) return; // уже ушла в этой сессии
+      var headers = (typeof authHeaders === 'function')
+        ? authHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' })
+        : null;
+      if (!headers) return;
+      fetch(window.SUPABASE_URL + '/rest/v1/velvet_push_subs?on_conflict=user_id,endpoint', {
+        method: 'POST', headers: headers,
+        body: JSON.stringify({ user_id: u.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth })
+      }).then(function (r) { if (r && r.ok) pushSyncedSig = sig; }).catch(function () {});
+    } catch (e) {}
+  }
   function subscribePush() {
     if (pushSubInFlight) return; // bell+permissions.onchange+старт гоняли unsubscribe/subscribe параллельно
     try { localStorage.removeItem('velvet-push-sub'); } catch (e) {}
@@ -285,7 +324,8 @@
         userVisibleOnly: true,
         applicationServerKey: wantKey
       });
-    }).catch(function () {}).then(function () { pushSubInFlight = false; });
+    }).then(function (sub) { syncPushSub(sub); })
+      .catch(function () {}).then(function () { pushSubInFlight = false; });
   }
 
   function requestNotifications() {
@@ -392,6 +432,9 @@
     });
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
+      // Push-подписка ротировалась на стороне push-сервиса: новый
+      // endpoint должен уехать на сервер, иначе уведомления умрут молча.
+      if (d.type === 'VELVET_PUSH_CHANGED') { pushSyncedSig = ''; subscribePush(); return; }
       if ((d.type !== 'VELVET_SW_ACTIVATED' && d.type !== 'VELVET_SW_VERSION') || !d.version || !('caches' in window)) return;
       // обновление до активации (installing ещё не waiting).
       // Регистрация ещё не разрешилась: состояние waiting/installing
@@ -492,7 +535,14 @@
           // в 30с: флапающая сеть не дёргает reg.update() по кругу.
           if (document.hidden || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
           lastUpdateCheck = Date.now();
-          reg.update().catch(function () {});
+          reg.update().catch(function () {}).then(function () {
+            // Долгая standalone-сессия: авто-чистка старых кэшей не только
+            // на запуске. При ждущей/устанавливающейся версии не чистим —
+            // её precache для старого SW выглядит чужим (см. sw.js).
+            if (!reg.waiting && !reg.installing && navigator.serviceWorker.controller) {
+              try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
+            }
+          });
         }
         setInterval(checkUpdate, 5 * 60 * 1000);
         document.addEventListener('visibilitychange', function () { checkUpdate(false); });
