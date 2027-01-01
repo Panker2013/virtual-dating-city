@@ -7,7 +7,7 @@
   var deferredPrompt = null;
   var registration = null;
 
-  var isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches ||
     window.navigator.standalone === true;
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -16,7 +16,7 @@
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '#velvetInstall{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;' +
+    '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 120px);overflow-y:auto;z-index:60;' +
     'background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.01) 45%,rgba(42,14,36,.35)),#0b0c14;border:1px solid rgba(232,200,122,.55);' +
     'border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
     'transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.25,1);max-width:560px;margin:auto}' +
@@ -34,7 +34,7 @@
     '#velvetIos{position:fixed;inset:0;z-index:61;background:rgba(3,3,7,.82);display:none;align-items:flex-end;justify-content:center}' +
     '#velvetIos.show{display:flex}' +
     '#velvetIos .sheet{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(42,14,36,.3)),#0b0c14;border:1px solid rgba(232,200,122,.55);border-bottom:0;' +
-    'border-radius:26px 26px 0 0;padding:24px 22px calc(26px + env(safe-area-inset-bottom));max-width:560px;width:100%;color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif}' +
+    'border-radius:26px 26px 0 0;padding:24px calc(22px + env(safe-area-inset-right,0px)) calc(26px + env(safe-area-inset-bottom,0px)) calc(22px + env(safe-area-inset-left,0px));max-height:calc(100dvh - env(safe-area-inset-top,0px));overflow-y:auto;max-width:560px;width:100%;color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif}' +
     '#velvetIos h3{font-family:Georgia,serif;letter-spacing:.2em;color:#e8c87a;margin:0 0 14px}' +
     '#velvetIos ol{margin:0;padding-left:22px;line-height:1.9;color:#f2e9d4}' +
     '#velvetIos button{width:100%;margin-top:18px;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(180deg,#f6e2a8,#dfba68 55%,#b98c34);color:#14101c;cursor:pointer}' +
@@ -42,6 +42,21 @@
     'border-radius:999px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}' +
     '.velvetBell.on{background:linear-gradient(90deg,rgba(57,230,255,.35),rgba(232,200,122,.4))}';
   document.head.appendChild(css);
+
+  /* Полный экран: реальная высота viewport (URL-бар/клавиатура/поворот) в --vvH. */
+  var vvRaf = 0;
+  function syncViewportHeight() {
+    if (vvRaf) return;
+    vvRaf = requestAnimationFrame(function () {
+      vvRaf = 0;
+      var h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      if (h) document.documentElement.style.setProperty('--vvH', Math.round(h) + 'px');
+    });
+  }
+  syncViewportHeight();
+  window.addEventListener('resize', syncViewportHeight);
+  window.addEventListener('orientationchange', syncViewportHeight);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
 
   /* ---------- install banner ---------- */
   var banner = document.createElement('div');
