@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v38-max';
+const VERSION = 'velvet-v39-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -13,7 +13,7 @@ const RUNTIME_MAX = 80; // потолок runtime-кэша: старые зап�
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
 const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
 const purgeOldCaches = () => caches.keys()
-  .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))));
+  .then((keys) => Promise.all(keys.filter((k) => k.startsWith('velvet-') && k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))));
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
