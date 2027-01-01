@@ -1,10 +1,10 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v3-israel';
+const VERSION = 'velvet-v4-elite-splash';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 const PRECACHE = [
   '/', '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js',
-  '/assets/velvet-heart.webp', '/assets/velvet-hero.webp', '/assets/velvet-logo.webp',
+  '/assets/velvet-emblem.webp', '/assets/velvet-splash-bg.webp', '/assets/velvet-hero.webp',
   '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/icon-maskable-192.png', '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
