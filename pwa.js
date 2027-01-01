@@ -139,21 +139,23 @@
     } catch (e) { return false; }
   }
   var bannerTries = 0;
+  var bannerTimer = 0; // одна цепочка ретраев: beforeinstallprompt+MO+iOS плодили параллельные таймеры
   function showBanner() {
+    if (bannerTimer) return;
     if (isStandalone || dismissedRecently()) return;
     if (!deferredPrompt && !isIOSInstallable) return;
     if (!document.body.classList.contains('hasProfile')) {
-      if (bannerTries++ < 60) setTimeout(showBanner, 5000);
+      if (bannerTries++ < 60) bannerTimer = setTimeout(function () { bannerTimer = 0; showBanner(); }, 5000);
       return;
     }
-    setTimeout(function () {
+    bannerTimer = setTimeout(function () { bannerTimer = 0;
       if (updateMode || dismissedRecently() || isStandalone) return;
       // Не поверх модалки/клавиатуры (Tab-порядок).
       if (document.body.classList.contains('hasProfile') &&
           !document.body.classList.contains('velvetModalOpen') &&
           !document.body.classList.contains('kbOpen') &&
           !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false);
-      else if (bannerTries++ < 60) setTimeout(showBanner, 5000);
+      else if (bannerTries++ < 60) bannerTimer = setTimeout(function () { bannerTimer = 0; showBanner(); }, 5000);
     }, 2800);
   }
   var iosReturnFocus = null;
@@ -171,6 +173,7 @@
     if (e.key === 'Escape') {
       if (iosSheet.classList.contains('show')) hideIosSheet();
       else if (!updateMode && banner.classList.contains('show')) hideBanner(false);
+      else if (updateMode && banner.classList.contains('show') && window.velvetSnoozeUpdateBanner) window.velvetSnoozeUpdateBanner();
     }
     // aria-modal: Tab не уводит фокус под шит.
     if (e.key === 'Tab' && iosSheet.classList.contains('show')) {
@@ -216,7 +219,11 @@
     else if (mq.addListener) mq.addListener(onMode);
   });
 
-  document.getElementById('velvetLaterBtn').addEventListener('click', function () { hideBanner(true); });
+  document.getElementById('velvetLaterBtn').addEventListener('click', function () {
+    // В update-режиме «Позже» — не отказ от установки: 7-дневный dismiss-ключ
+    // прятал install-баннер и терял само обновление до следующего запуска.
+    if (updateMode && window.velvetSnoozeUpdateBanner) window.velvetSnoozeUpdateBanner(); else if (!updateMode) hideBanner(true);
+  });
   document.getElementById('velvetIosClose').addEventListener('click', function () {
     hideIosSheet(); hideBanner(true);
   });
@@ -237,10 +244,12 @@
   });
 
   /* ---------- notifications ---------- */
-  function notify(title, body) {
+  function notify(title, body, tag) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
-    var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: 'velvet', renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
+    // Отдельный tag на тип события: обновление не затирало уведомление о сообщении и наоборот.
+    tag = (typeof tag === 'string' && /^[a-z0-9-]{1,32}$/.test(tag)) ? 'velvet-' + tag : 'velvet';
+    var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: tag, renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
     if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
     else { try { new Notification(title, opts); } catch (e) {} }
   }
@@ -253,11 +262,14 @@
     for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
     return out;
   }
+  var pushSubInFlight = false;
   function subscribePush() {
+    if (pushSubInFlight) return; // bell+permissions.onchange+старт гоняли unsubscribe/subscribe параллельно
     try { localStorage.removeItem('velvet-push-sub'); } catch (e) {}
     if (!registration || !('PushManager' in window) || !window.VAPID_PUBLIC_KEY) return;
     if (typeof window.VAPID_PUBLIC_KEY !== 'string' || !/^[A-Za-z0-9_-]{80,120}$/.test(window.VAPID_PUBLIC_KEY)) return;
     var wantKey; try { wantKey = urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY); } catch (e) { return; } if (!wantKey.length) return;
+    pushSubInFlight = true;
     registration.pushManager.getSubscription().then(function (sub) {
       if (sub) {
         var cur = sub.options && sub.options.applicationServerKey;
@@ -273,7 +285,7 @@
         userVisibleOnly: true,
         applicationServerKey: wantKey
       });
-    }).catch(function () {});
+    }).catch(function () {}).then(function () { pushSubInFlight = false; });
   }
 
   function requestNotifications() {
@@ -344,6 +356,7 @@
   /* ---------- service worker + update prompt ---------- */
   if ('serviceWorker' in navigator) {
     var hadController = !!navigator.serviceWorker.controller;
+    var sawWaitingWorker = false; // waiting видели: controllerchange = применённое обновление, не первая установка
     var autoReloaded = false;
     var updateReloadTimer = 0;
     function applyUpdateReload() {
@@ -366,6 +379,10 @@
       location.reload();
     }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
+      // Страница без контроллера (hard-reload bypass) + waiting: применение
+      // обновления давало controllerchange, который глотался как первая
+      // установка, и игрок оставался на старой версии.
+      if (!hadController && sawWaitingWorker) { hadController = true; applyUpdateReload(); return; }
       if (!hadController) { hadController = true; return; }
       if (autoReloaded) return;
       applyUpdateReload();
@@ -401,7 +418,18 @@
     // обновления/precache на медленной сети. Регистрация рендер не блокирует.
     // Fallback, если модалки обновления из index.html нет: баннер с кнопкой.
     // В busy-момент не теряем обновление, а повторяем показ позже.
+    var updateSnoozeTimer = 0;
+    function snoozeUpdateBanner() {
+      hideBanner(false);
+      if (updateSnoozeTimer) return;
+      updateSnoozeTimer = setTimeout(function () {
+        updateSnoozeTimer = 0;
+        if (registration && registration.waiting) showUpdateFallback(registration.waiting);
+      }, 10 * 60 * 1000);
+    }
+    window.velvetSnoozeUpdateBanner = snoozeUpdateBanner;
     function showUpdateFallback(worker) {
+      sawWaitingWorker = true;
       if (window.velvetUpdateBusy && window.velvetUpdateBusy()) {
         setTimeout(function () { if (registration && registration.waiting === worker) showUpdateFallback(worker); }, 30000);
         return;
@@ -410,6 +438,8 @@
       if (p) p.textContent = 'Вышло обновление VELVET. Нажмите «Обновить VELVET», чтобы обновить город.';
       var btn = document.getElementById('velvetInstallBtn');
       btn.textContent = 'Обновить VELVET';
+      var notifyBtn = document.getElementById('velvetNotifyBtn');
+      if (notifyBtn) notifyBtn.style.display = 'none'; // в update-баннере уведомления — лишний шум/тап
       // Без мгновенного reload: он гонялся с активацией и мог
       // перезагрузить старую версию. Reload — по controllerchange,
       // таймер только страховка, если событие потерялось.
@@ -440,7 +470,8 @@
         // а авто-SKIP_WAITING активировал бы её и чистил кэши посреди
         // чата/встречи, ломая deferred update.
         reg.update().catch(function () {}).then(function () {
-          if (reg.waiting && navigator.serviceWorker.controller) {
+          if (reg.waiting) {
+            sawWaitingWorker = true;
             window.velvetWaitingWorker = reg.waiting;
             if (announcedWaiting !== reg.waiting) {
               announcedWaiting = reg.waiting;
@@ -530,12 +561,13 @@
           if (!worker) return;
           worker.addEventListener('statechange', function () {
             if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              sawWaitingWorker = true;
               window.velvetWaitingWorker = worker;
               if (announcedWaiting === worker) return; // уже объявили через reg.update()
               announcedWaiting = worker;
               if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
               else showUpdateFallback(worker);
-              if (window.velvetNotify && !(window.velvetUpdateBusy && window.velvetUpdateBusy())) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».');
+              if (window.velvetNotify && !(window.velvetUpdateBusy && window.velvetUpdateBusy())) window.velvetNotify('Обновление VELVET ✦', 'Новая версия города готова. Откройте VELVET и нажмите «Обновить сейчас».', 'update');
             }
           });
         });

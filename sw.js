@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// v1.53: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.57.0 / velvet-v61-max). Бамп чистит старые кэши (v60 и раньше) при активации;
+// v1.58: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
+// (1.58.0 / velvet-v62-max). Бамп чистит старые кэши (v61 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v61-max';
+const VERSION = 'velvet-v62-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -26,8 +26,11 @@ const matchOwn = async (request, opts) => {
   // Параллельно: большинство картинок живёт в RUNTIME, последовательный
   // поиск платил два round-trip в Cache Storage на каждый ассет.
   // Приоритет прежний: SHELL важнее RUNTIME при хите в обоих.
+  // ignoreVary: precache-fetch и <img>/<script> шлют разные Accept, а Vercel
+  // может отдать Vary — без этого офлайн-хит по живой записи превращался в промах.
+  const matchOpts = Object.assign({ ignoreVary: true }, opts || {});
   const hits = await Promise.all([SHELL, RUNTIME].map((name) =>
-    caches.open(name).then((c) => c.match(request, opts)).catch(() => null)));
+    caches.open(name).then((c) => c.match(request, matchOpts)).catch(() => null)));
   return hits[0] || hits[1] || null;
 };
 // Номер сборки из имени кэша (velvet-v49-max-shell -> 47); null — legacy без номера.
@@ -93,7 +96,10 @@ self.addEventListener('install', (event) => {
         // icons/) — их 404 здесь пропуск, а не провал установки; runtime
         // подтянет их SWR-ом, как только появятся на домене.
         .then(() => Promise.all(PRECACHE.filter((u) => u !== '/index.html')
-          .map((u) => precacheOne(cache, u).catch(() => {})))))
+          // Один повтор: одиночный сетевой блип на pwa.js/rp-pass-b.js иначе
+          // оставлял офлайн-оболочку без PWA/RP до следующего обновления версии.
+          .map((u) => precacheOne(cache, u).catch(() =>
+            new Promise((r) => setTimeout(r, 600)).then(() => precacheOne(cache, u)).catch(() => {}))))))
       // БЕЗ skipWaiting на install: обновление ждёт в waiting, пока игрок
       // сам не нажмёт «Обновить сейчас» (SKIP_WAITING ниже) или не закроет
       // все вкладки. Иначе новый SW активировался и чистил кэши прямо
@@ -335,7 +341,7 @@ self.addEventListener('fetch', (event) => {
 const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') &&
   !u.startsWith('//') && !u.includes('\\') && !/^\/[^?#]*%/.test(u) && !/[\u0000-\u0020\u007f]/.test(u) && !/(?:^|\/)(?:\.|%2e){1,2}(?:\/|\?|#|$)/i.test(u) &&
   // Push не ведёт на служебные файлы: config.js/sw.js — не экраны города.
-  !/^\/(?:config|sw)\.js(?:[?#]|$)/.test(u)) ? u : '/?source=push';
+  !/(?:^\/(?:(?:config|sw)(?:\.js)?|supabase\.sql|vercel\.json|README\.md|offline(?:\.html)?)(?:[?#\/\.]|$)|^\/tests(?:\/|$))/i.test(u)) ? u : '/?source=push';
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }

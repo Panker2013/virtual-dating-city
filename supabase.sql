@@ -5569,6 +5569,10 @@ create index if not exists velvet_pair_messages_sender_idx on public.velvet_pair
 create index if not exists velvet_pair_messages_recipient_idx on public.velvet_pair_messages(recipient_id, created_at desc);
 alter table public.velvet_push_subs drop constraint if exists velvet_push_subs_endpoint_key;
 do $$ begin
+  -- Legacy-строки вне allowlist валили бы add constraint и весь файл:
+  -- невалидные подписки сендеру бесполезны, удаляем до constraint.
+  delete from public.velvet_push_subs
+   where endpoint !~ '^https://([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)/';
   if not exists (select 1 from pg_constraint where conname='velvet_push_subs_endpoint_https') then
     alter table public.velvet_push_subs add constraint velvet_push_subs_endpoint_https
       check (endpoint ~ '^https://([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)/');
@@ -5581,4 +5585,289 @@ comment on table public.velvet_presence is 'VELVET presence v1.57: accessory slo
 revoke all on public.velvet_push_subs from anon, public;
 revoke all on public.velvet_pair_messages from anon, public;
 revoke all on public.velvet_presence from anon, public;
+commit;
+
+
+-- ============================================================
+-- VELVET v1.58.0 проход C (заготовка, НЕ применено live; применять
+-- только целиком в одной транзакции staging -> проверки -> бэкап -> prod).
+-- Реальные дыры поверх v1.50-v1.57, а не маркеры:
+-- 1) presence guard так и не получил accessory-слоты клиента
+--    (glasses/earrings/necklace/hat/hairAccessory/watch/bag молча
+--    резались) и числовой диапазон figure/aura/groom/shine (проходила
+--    любая строка <=40); display_name/значения не чистились от
+--    control/bidi-символов (спуфинг имени в живом месте).
+-- 2) velvet_pair_messages: revoke был только от anon/public, а
+--    Supabase default privileges дают authenticated ALL на новой
+--    таблице — прямой insert в обход RPC (фильтр контактов,
+--    presence, rate-limit) оставался возможен. То же у push_subs
+--    сверх нужного CRUD (truncate/references/trigger).
+-- 3) zone-message rate-limit: count-then-insert без lock — параллельные
+--    вызовы обходили кап 12/мин; body не чистился от control/bidi.
+-- 4) push_subs: updated_at ставил клиент, p256dh/auth — любые строки,
+--    капа подписок на пользователя не было (спам-строки/SSRF-цели
+--    для будущего push-сендера).
+-- 5) spend replay возвращал устаревший balance_after вместо текущего
+--    баланса; deliver_gift при параллельной доставке двух подарков
+--    одного предмета падал check-violation на qty=999 вместо чистого
+--    отказа 'bag full' (подарок при этом не терялся, но ошибка врала).
+-- ============================================================
+begin;
+
+-- --- 1. Presence guard: полный whitelist клиента + числа + гигиена ---
+create or replace function public.velvet_presence_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  clean jsonb := '{}'::jsonb;
+  k text;
+  v text;
+begin
+  new.updated_at := now();
+  -- Имя: control/bidi/zero-width вырезаем, края триммим; пустое после
+  -- чистки или контакт — отказ, а не молчаливая публикация мусора.
+  new.display_name := btrim(regexp_replace(new.display_name,
+    '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g'));
+  if char_length(new.display_name) not between 1 and 40
+     or new.display_name ~ '[@]|[0-9]{7,}' then
+    raise exception 'presence display_name out of bounds';
+  end if;
+  foreach k in array array['gender','body','style','hairStyle','skin',
+      'hairColor','outfit','eyes','accessory','facialHair','tattoo',
+      'scene','glasses','earrings','necklace','hat','hairAccessory',
+      'watch','bag']
+  loop
+    v := new.appearance ->> k;
+    if v is not null then
+      v := btrim(regexp_replace(v,
+        '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g'));
+      if char_length(v) between 1 and 40 and v !~ '[@]|[0-9]{7,}' then
+        clean := clean || jsonb_build_object(k, v);
+      end if;
+    end if;
+  end loop;
+  -- Числовые слоты клиента: только целое -100..100 строкой.
+  foreach k in array array['figure','aura','groom','shine']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and v ~ '^-?(100|[0-9]{1,2})$' then
+      clean := clean || jsonb_build_object(k, v);
+    end if;
+  end loop;
+  new.appearance := clean;
+  return new;
+end $$;
+revoke execute on function public.velvet_presence_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_presence_guard on public.velvet_presence;
+create trigger velvet_presence_guard
+  before insert or update on public.velvet_presence
+  for each row execute function public.velvet_presence_guard();
+
+-- --- 2. Гранты: authenticated — ровно минимум, anon/public — ничего ---
+revoke all on public.velvet_pair_messages from public, anon, authenticated;
+grant select on public.velvet_pair_messages to authenticated;
+revoke all on public.velvet_push_subs from public, anon, authenticated;
+grant select, insert, update, delete on public.velvet_push_subs to authenticated;
+revoke all on public.velvet_presence from public, anon, authenticated;
+grant select, insert, update, delete on public.velvet_presence to authenticated;
+revoke all on public.velvet_gifts from public, anon, authenticated;
+grant select on public.velvet_gifts to authenticated;
+alter table public.velvet_pair_messages enable row level security;
+alter table public.velvet_push_subs enable row level security;
+alter table public.velvet_presence enable row level security;
+alter table public.velvet_gifts enable row level security;
+
+-- --- 3. Zone message: advisory-lock на отправителя + гигиена body ---
+create or replace function public.velvet_send_zone_message(p_recipient uuid, p_place text, p_body text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); recent int; clean_body text;
+begin
+  if uid is null or p_recipient is null or p_recipient = uid then
+    raise exception 'auth required';
+  end if;
+  clean_body := btrim(regexp_replace(coalesce(p_body, ''),
+    '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', ' ', 'g'));
+  if char_length(clean_body) < 1 or char_length(clean_body) > 500 then
+    raise exception 'bad body';
+  end if;
+  if public.velvet_contact_like(clean_body) then
+    raise exception 'contacts are closed until story, trust and Mutual Cipher';
+  end if;
+  -- Сериализуем отправителя: count-then-insert без lock обходился
+  -- параллельными вызовами (кап 12/мин не держался).
+  perform pg_advisory_xact_lock(hashtext('velvet-zone-msg:' || uid::text));
+  if not exists (select 1 from public.velvet_presence
+      where user_id = uid and place_id = p_place
+        and updated_at > now() - interval '3 minutes') then
+    raise exception 'sender not present';
+  end if;
+  if not exists (select 1 from public.velvet_presence
+      where user_id = p_recipient and place_id = p_place
+        and updated_at > now() - interval '3 minutes') then
+    raise exception 'recipient not present';
+  end if;
+  select count(*) into recent from public.velvet_pair_messages
+    where sender_id = uid and created_at > now() - interval '1 minute';
+  if recent >= 12 then raise exception 'rate limit'; end if;
+  if exists (select 1 from public.velvet_pair_messages
+      where sender_id = uid and recipient_id = p_recipient
+        and body = clean_body
+        and created_at > now() - interval '10 seconds') then
+    raise exception 'duplicate message';
+  end if;
+  insert into public.velvet_pair_messages(sender_id, recipient_id, place_id, body)
+    values (uid, p_recipient, p_place, clean_body);
+  return jsonb_build_object('ok', true);
+end $$;
+revoke execute on function public.velvet_send_zone_message(uuid, text, text)
+  from public, anon, authenticated;
+-- Клиент переключать на RPC только после staging-проверки фильтра и presence.
+
+-- --- 4. Push subs guard: серверный updated_at, формат ключей, кап 10 ---
+create or replace function public.velvet_push_subs_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  -- Ключи подписки — base64url: p256dh 65 байт (~87 симв.), auth 16 (~22).
+  if new.p256dh !~ '^[A-Za-z0-9_-]{80,100}$'
+     or new.auth !~ '^[A-Za-z0-9_-]{20,32}$' then
+    raise exception 'push subscription keys out of bounds';
+  end if;
+  if new.endpoint !~ '^https://([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)/' then
+    raise exception 'push endpoint not allowed';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-push-subs:' || new.user_id::text));
+  -- Кап устройств на пользователя: старые подписки вытесняются, таблица
+  -- и будущий сендер не тонут в спам-строках одного аккаунта.
+  delete from public.velvet_push_subs
+   where user_id = new.user_id
+     and endpoint <> new.endpoint
+     and endpoint in (select endpoint from public.velvet_push_subs
+                       where user_id = new.user_id
+                         and endpoint <> new.endpoint
+                       order by updated_at desc offset 9);
+  return new;
+end $$;
+revoke execute on function public.velvet_push_subs_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_push_subs_guard on public.velvet_push_subs;
+create trigger velvet_push_subs_guard
+  before insert or update on public.velvet_push_subs
+  for each row execute function public.velvet_push_subs_guard();
+-- Невалидные legacy-подписки (до constraint v1.57) сендеру бесполезны и
+-- валили бы добавление constraint при применении файла целиком.
+delete from public.velvet_push_subs
+ where endpoint !~ '^https://([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)/'
+    or p256dh !~ '^[A-Za-z0-9_-]{80,100}$'
+    or auth !~ '^[A-Za-z0-9_-]{20,32}$';
+
+-- --- 5a. Deliver gift: lock получатель+предмет, чистый 'bag full' ---
+create or replace function public.velvet_deliver_gift(p_gift_id uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); g public.velvet_gifts;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  select * into g from public.velvet_gifts
+    where id = p_gift_id and recipient_id = uid for update;
+  if not found then raise exception 'gift not found'; end if;
+  if g.status = 'delivered' then
+    return jsonb_build_object('ok', true, 'replay', true, 'status', 'delivered');
+  end if;
+  if g.status <> 'escrow' then raise exception 'gift is not in escrow'; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-bag:' || uid::text || ':' || g.item_id));
+  if coalesce((select qty from public.velvet_bag
+                where user_id = uid and item_id = g.item_id), 0) >= 999 then
+    raise exception 'bag full';
+  end if;
+  update public.velvet_gifts
+    set status = 'delivered', delivered_at = now() where id = g.id;
+  insert into public.velvet_bag(user_id, item_id, qty)
+    values (uid, g.item_id, 1)
+    on conflict (user_id, item_id)
+    do update set qty = least(999, public.velvet_bag.qty + 1);
+  return jsonb_build_object('ok', true, 'replay', false, 'status', 'delivered');
+end $$;
+revoke execute on function public.velvet_deliver_gift(uuid)
+  from public, anon, authenticated;
+
+-- --- 5b. Spend: replay с текущим балансом (копия v1.57 + lock до replay) ---
+create or replace function public.velvet_spend(p_item_id text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); price int; w public.velvet_wallets; prev public.velvet_ledger;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required';
+  end if;
+  price := public.velvet_catalog_price(p_item_id);
+  if price is null then raise exception 'unknown item'; end if;
+  price := least(price, coalesce(public.velvet_deal_price(p_item_id), price));
+  w := public.velvet_wallet_ensure(uid); -- lock до replay: баланс в ответе текущий, не balance_after старой операции
+  select * into prev from public.velvet_ledger
+    where user_id = uid and idempotency_key = p_idempotency_key;
+  if found then
+    if prev.kind <> 'spend' or prev.meta->>'item_id' is distinct from p_item_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true, 'balance', w.balance, 'amount', prev.amount);
+  end if;
+  if w.balance < price then raise exception 'insufficient funds'; end if;
+  if not public.velvet_item_giftable(p_item_id)
+     and p_item_id not in ('vip7', 'vip30')
+     and exists (select 1 from public.inventory
+                  where user_id = uid and item_id = p_item_id) then
+    raise exception 'already owned';
+  end if;
+  if public.velvet_item_tier(p_item_id) is not null
+     and exists (select 1 from public.inventory i
+                  where i.user_id = uid
+                    and public.velvet_item_tier(i.item_id) >= public.velvet_item_tier(p_item_id)
+                    and (i.item_id in ('studio','apartment','seaHouse','penthouse','villa'))
+                        = (p_item_id in ('studio','apartment','seaHouse','penthouse','villa'))) then
+    raise exception 'tier not higher than owned';
+  end if;
+  if public.velvet_item_giftable(p_item_id)
+     and coalesce((select qty from public.velvet_bag
+                    where user_id = uid and item_id = p_item_id), 0) >= 999 then
+    raise exception 'bag full';
+  end if;
+  if p_item_id in ('vip7', 'vip30')
+     and coalesce(w.vip_until, now()) >= now() + interval '366 days' then
+    raise exception 'vip already maxed';
+  end if;
+  update public.velvet_wallets set balance = balance - price, updated_at = now()
+    where user_id = uid returning * into w;
+  insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
+    values (uid, p_idempotency_key, 'spend', -price, w.balance, jsonb_build_object('item_id', p_item_id));
+  if public.velvet_item_giftable(p_item_id) then
+    insert into public.velvet_bag(user_id, item_id, qty) values (uid, p_item_id, 1)
+      on conflict (user_id, item_id) do update set qty = least(999, public.velvet_bag.qty + 1);
+  elsif p_item_id not in ('vip7', 'vip30') then
+    insert into public.inventory(device_id, user_id, item_id)
+      values ('user:' || uid::text, uid, p_item_id)
+      on conflict (user_id, item_id) where user_id is not null do nothing;
+  end if;
+  if p_item_id in ('vip7', 'vip30') then
+    update public.velvet_wallets
+      set vip_until = least(now() + interval '366 days',
+            greatest(now(), coalesce(vip_until, now()))
+            + (case p_item_id when 'vip7' then interval '7 days' else interval '30 days' end)),
+          updated_at = now()
+      where user_id = uid;
+  end if;
+  return jsonb_build_object('ok', true, 'replay', false, 'balance', w.balance, 'amount', -price);
+end $$;
+revoke execute on function public.velvet_spend(text, text)
+  from public, anon, authenticated;
+
 commit;
