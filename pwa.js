@@ -73,10 +73,20 @@
       return Date.now() - t < 7 * 24 * 3600 * 1000;
     } catch (e) { return false; }
   }
+  var bannerTries = 0;
   function showBanner() {
     if (isStandalone || dismissedRecently()) return;
     if (!deferredPrompt && !(isIOS && isSafari)) return;
-    setTimeout(function () { banner.classList.add('show'); }, 2800);
+    // Не поверх входа/анкеты: баннер только когда персонаж уже в городе.
+    if (!document.body.classList.contains('hasProfile')) {
+      if (bannerTries++ < 60) setTimeout(showBanner, 5000);
+      return;
+    }
+    setTimeout(function () {
+      if (document.body.classList.contains('hasProfile') &&
+          !(window.velvetUpdateBusy && window.velvetUpdateBusy())) banner.classList.add('show');
+      else if (bannerTries++ < 60) setTimeout(showBanner, 5000);
+    }, 2800);
   }
   function hideBanner(remember) {
     banner.classList.remove('show');
