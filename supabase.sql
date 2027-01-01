@@ -5495,3 +5495,65 @@ create policy velvet_push_subs_own on public.velvet_push_subs
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 -- presence appearance numeric guard (если функция существует — ужесточить):
 -- значения figure/aura/groom/shine допустимы только ^-?(100|[0-9]{1,2})$
+
+
+-- ============================================================
+-- VELVET v1.56.0 (заготовка, НЕ применено live; применять только
+-- целиком в одной транзакции: staging -> backup -> prod)
+-- 1) Живые игроки: сообщения зоны только через серверный фильтр,
+--    оба в свежей presence одного места; личные данные закрыты
+--    до истории+доверия+Mutual Cipher (контакты здесь не открываются).
+-- 2) Push: endpoint не глобально unique (смена аккаунта на устройстве).
+-- 3) Presence appearance: слоты аксессуаров редактора в whitelist guard.
+-- ============================================================
+create table if not exists public.velvet_pair_messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  recipient_id uuid not null references auth.users(id) on delete cascade,
+  place_id text not null check (char_length(place_id) between 2 and 40),
+  body text not null check (char_length(body) between 1 and 500),
+  created_at timestamptz not null default now(),
+  check (sender_id <> recipient_id)
+);
+alter table public.velvet_pair_messages enable row level security;
+revoke all on public.velvet_pair_messages from anon, public;
+grant select on public.velvet_pair_messages to authenticated;
+drop policy if exists velvet_pair_messages_own on public.velvet_pair_messages;
+create policy velvet_pair_messages_own on public.velvet_pair_messages
+  for select to authenticated
+  using (sender_id = auth.uid() or recipient_id = auth.uid());
+-- Отправка только RPC: прямой insert authenticated не выдан.
+create or replace function public.velvet_send_zone_message(p_recipient uuid, p_place text, p_body text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); recent int;
+begin
+  if uid is null or p_recipient is null or p_recipient = uid then
+    raise exception 'auth required';
+  end if;
+  if p_body is null or char_length(trim(p_body)) < 1 or char_length(p_body) > 500 then
+    raise exception 'bad body';
+  end if;
+  if public.velvet_contact_like(p_body) then
+    raise exception 'contacts are closed until story, trust and Mutual Cipher';
+  end if;
+  if not exists (select 1 from public.velvet_presence
+      where user_id = uid and place_id = p_place
+        and updated_at > now() - interval '3 minutes') then
+    raise exception 'sender not present';
+  end if;
+  if not exists (select 1 from public.velvet_presence
+      where user_id = p_recipient and place_id = p_place
+        and updated_at > now() - interval '3 minutes') then
+    raise exception 'recipient not present';
+  end if;
+  select count(*) into recent from public.velvet_pair_messages
+    where sender_id = uid and created_at > now() - interval '1 minute';
+  if recent >= 12 then raise exception 'rate limit'; end if;
+  insert into public.velvet_pair_messages(sender_id, recipient_id, place_id, body)
+    values (uid, p_recipient, p_place, trim(p_body));
+  return jsonb_build_object('ok', true);
+end $$;
+revoke execute on function public.velvet_send_zone_message(uuid, text, text) from public, anon;
+-- Клиент переключать только после staging-проверки фильтра и presence.
+revoke execute on function public.velvet_send_zone_message(uuid, text, text) from authenticated;
+alter table public.velvet_push_subs drop constraint if exists velvet_push_subs_endpoint_key;
