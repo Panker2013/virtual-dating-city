@@ -302,7 +302,7 @@
       var j = (typeof sub.toJSON === 'function') ? sub.toJSON() : null;
       var keys = (j && j.keys) || {};
       if (!j || typeof j.endpoint !== 'string' || j.endpoint.length > 600 ||
-          !/^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)\//.test(j.endpoint) ||
+          !/^https:\/\/(fcm\.googleapis\.com|[a-z0-9-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)\//.test(j.endpoint) ||
           !/^[A-Za-z0-9_-]{80,100}$/.test(keys.p256dh || '') ||
           !/^[A-Za-z0-9_-]{20,32}$/.test(keys.auth || '')) return;
       var sig = u.id + '|' + j.endpoint + '|' + keys.p256dh;

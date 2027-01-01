@@ -6623,3 +6623,207 @@ alter default privileges in schema public
   revoke execute on functions from public, anon, authenticated;
 
 commit;
+
+-- ===== VELVET v1.62.0 проход максимум (заготовка, НЕ применено live) =====
+-- Применять ТОЛЬКО целиком одной транзакцией: staging -> проверки
+-- тестовыми аккаунтами -> бэкап -> prod в тихое время.
+--   psql --single-transaction -v ON_ERROR_STOP=1 -f supabase.sql
+-- Ранние разделы файла создают anon-политики, закрываемые финальным
+-- sweep: обрыв применения до конца оставит prod открытым для anon.
+begin;
+set local lock_timeout = '5s';
+set local statement_timeout = '120s';
+
+-- --- 1. Блокировки и жалобы: без них pair-messages/escrow не включать ---
+create table if not exists public.velvet_blocks (
+  blocker_id uuid not null references auth.users(id) on delete cascade,
+  blocked_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id),
+  check (blocker_id <> blocked_id)
+);
+alter table public.velvet_blocks enable row level security;
+revoke all on public.velvet_blocks from public, anon, authenticated;
+grant select, insert, delete on public.velvet_blocks to authenticated;
+drop policy if exists velvet_blocks_own on public.velvet_blocks;
+create policy velvet_blocks_own on public.velvet_blocks
+  for all to authenticated
+  using (blocker_id = (select auth.uid()))
+  with check (blocker_id = (select auth.uid()));
+-- Проверка «меня заблокировали» для definer-RPC: RLS прячет чужие строки,
+-- поэтому security-barrier view по образцу velvet_presence_own.
+create or replace view public.velvet_blocks_involving
+  with (security_invoker = false, security_barrier = true) as
+  select blocker_id, blocked_id from public.velvet_blocks
+   where blocker_id = auth.uid() or blocked_id = auth.uid();
+revoke all on public.velvet_blocks_involving from public, anon, authenticated;
+grant select on public.velvet_blocks_involving to authenticated;
+
+create table if not exists public.velvet_reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reported_id uuid not null references auth.users(id) on delete cascade,
+  message_id uuid references public.velvet_pair_messages(id) on delete set null,
+  reason text not null check (reason in
+    ('contacts','harassment','spam','explicit','other')),
+  created_at timestamptz not null default now(),
+  check (reporter_id <> reported_id),
+  unique (reporter_id, message_id)
+);
+alter table public.velvet_reports enable row level security;
+revoke all on public.velvet_reports from public, anon, authenticated;
+grant insert on public.velvet_reports to authenticated;
+drop policy if exists velvet_reports_insert_own on public.velvet_reports;
+create policy velvet_reports_insert_own on public.velvet_reports
+  for insert to authenticated
+  with check (reporter_id = (select auth.uid()));
+-- Кап жалоб 20/день: жалоба — не спам-канал.
+create or replace function public.velvet_reports_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('velvet-report:' || new.reporter_id::text));
+  if (select count(*) from public.velvet_reports
+       where reporter_id = new.reporter_id
+         and created_at > now() - interval '1 day') >= 20 then
+    raise exception 'report rate limit';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_reports_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_reports_guard on public.velvet_reports;
+create trigger velvet_reports_guard
+  before insert on public.velvet_reports
+  for each row execute function public.velvet_reports_guard();
+
+-- --- 2. Pair-messages: идемпотентность retry + капы на пару/день ---
+alter table public.velvet_pair_messages
+  add column if not exists idempotency_key text
+  check (idempotency_key is null or char_length(idempotency_key) between 8 and 80);
+create unique index if not exists velvet_pair_messages_idem_idx
+  on public.velvet_pair_messages (sender_id, idempotency_key)
+  where idempotency_key is not null;
+create index if not exists velvet_pair_messages_pair_idx
+  on public.velvet_pair_messages (sender_id, recipient_id, created_at desc);
+-- Проверки в velvet_send_zone_message при включении RPC (staging):
+--   блок в любую сторону -> отказ; 3/мин на пару (sender,recipient);
+--   100/день на отправителя; повтор idempotency_key -> тот же результат.
+
+-- --- 3. Presence: анти-телепорт перебора мест ---
+alter table public.velvet_presence
+  add column if not exists place_since timestamptz not null default now();
+-- Guard при включении: при смене place_id ставить place_since=now();
+-- политика чтения требует own.place_since < now()-interval '5 seconds',
+-- чтобы перебор 18 мест не давал мгновенную картину всех игроков.
+-- Слоты аксессуаров appearance — только id-паттерн ^[a-z][a-zA-Z0-9]{1,39}$.
+
+-- --- 4. Push: точный allowlist хостов (синхронно с pwa.js v1.62) ---
+-- Сендер при появлении: без редиректов, таймаут, удалять подписку на
+-- 404/410, payload без личных данных, VAPID private только в секрете.
+do $$
+begin
+  if not exists (select 1 from pg_constraint
+                  where conname = 'velvet_push_subs_endpoint_allowlist') then
+    alter table public.velvet_push_subs
+      add constraint velvet_push_subs_endpoint_allowlist
+      check (endpoint ~ '^https://(fcm\.googleapis\.com|[a-z0-9-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/')
+      not valid;
+  end if;
+end $$;
+-- validate constraint — на staging после чистки legacy-подписок.
+
+-- --- 5. Velocity монет: прямой app_state не фармится повторными sync ---
+-- Guard дельты режет 10000 за один sync, но не частоту. Кап роста
+-- 25000/день (Asia/Jerusalem) на device_id: калибровать на staging по
+-- легитимной экономике (пакет 8000 + квесты), до RPC-экономики.
+create table if not exists public.velvet_coin_velocity (
+  device_id text not null,
+  day date not null,
+  gained int not null default 0 check (gained >= 0),
+  primary key (device_id, day)
+);
+alter table public.velvet_coin_velocity enable row level security;
+revoke all on public.velvet_coin_velocity from public, anon, authenticated;
+create or replace function public.velvet_coin_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  old_coins numeric := coalesce((old.state ->> 'coins')::numeric, 0);
+  new_coins numeric := coalesce((new.state ->> 'coins')::numeric, 0);
+  delta int := greatest(0, floor(new_coins - old_coins))::int;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  total int;
+begin
+  if tg_op = 'INSERT' or delta = 0 then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-velocity:' || new.device_id));
+  insert into public.velvet_coin_velocity (device_id, day, gained)
+  values (new.device_id, today_il, delta)
+  on conflict (device_id, day)
+  do update set gained = public.velvet_coin_velocity.gained + excluded.gained
+  returning gained into total;
+  if total > 25000 then
+    raise exception 'coin velocity cap';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_coin_velocity_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_coin_velocity_guard on public.app_state;
+create trigger velvet_coin_velocity_guard
+  before update on public.app_state
+  for each row execute function public.velvet_coin_velocity_guard();
+
+-- --- 6. Каталог 157 товаров / 143 подарка: зеркало клиента v1.62 ---
+create or replace function public.velvet_catalog_price(p_item_id text)
+returns int language sql immutable set search_path = public as $$
+  select case p_item_id when 'coffee' then 25 when 'roses' then 40 when 'chocolate' then 65 when 'knafeh' then 80 when 'perfume' then 180 when 'look' then 220 when 'pet' then 350 when 'jewelry' then 450 when 'earringsPearl' then 320 when 'braceletGold' then 540 when 'ringVelvet' then 890 when 'necklaceSea' then 420 when 'watchClassic' then 480 when 'watchSport' then 360 when 'watchVelvetGT' then 1250 when 'glassesGold' then 240 when 'sunRiviera' then 290 when 'glassesArt' then 380 when 'bagVelvet' then 520 when 'backpackCity' then 210 when 'clutchChampagne' then 640 when 'walletLeather' then 180 when 'hatVelvet' then 150 when 'tulips' then 55 when 'peonies' then 95 when 'orchid' then 160 when 'sunflowers' then 35 when 'macarons' then 70 when 'datesBox' then 45 when 'cakeVelvet' then 140 when 'halva' then 30 when 'wineGalilee' then 150 when 'coffeeBeans' then 60 when 'teaCeremony' then 85 when 'champagneVelvet' then 420 when 'bookPoetry' then 65 when 'bookPhoto' then 120 when 'bookHistory' then 90 when 'bookRare' then 260 when 'vinylJazz' then 180 when 'concertPair' then 220 when 'playlistCard' then 40 when 'guitarLesson' then 160 when 'yogaMat' then 90 when 'tennisSet' then 200 when 'surfLesson' then 240 when 'bikeHelmet' then 130 when 'jaffaTour' then 110 when 'deadSeaDay' then 380 when 'balloon' then 700 when 'mapGift' then 50 when 'candleVelvet' then 55 when 'blanket' then 120 when 'plantMonstera' then 75 when 'lampSunset' then 190 when 'creamGold' then 160 when 'bathSet' then 95 when 'lipstickVelvet' then 85 when 'spaDay' then 300 when 'flowerHair' then 45 when 'bowSilk' then 60 when 'earbuds' then 260 when 'powerbank' then 90 when 'photoPrinter' then 340 when 'smartWatch' then 520 when 'rooftopDinner' then 450 when 'picnicSet' then 150 when 'cinemaPair' then 80 when 'cookingClass' then 230 when 'hanukkahSet' then 90 when 'sukkotDecor' then 70 when 'purimBasket' then 85 when 'independencePicnic' then 120 when 'shavuotCheese' then 110 when 'roshGift' then 160 when 'moto' then 650 when 'car' then 900 when 'cabrio' then 1600 when 'gt' then 2900 when 'limo' then 5200 when 'studio' then 700 when 'apartment' then 1400 when 'seaHouse' then 2100 when 'penthouse' then 3200 when 'villa' then 6500 when 'earringsStuds' then 260 when 'earringsCuffs' then 340 when 'necklaceChoker' then 380 when 'necklacePearl' then 460 when 'pendantHeart' then 420 when 'glassesAviator' then 310 when 'glassesCatEye' then 330 when 'beretVelvet' then 170 when 'fedoraVelvet' then 230 when 'hairpinPearl' then 95 when 'headbandVelvet' then 110 when 'watchVintage' then 560 when 'braceletCharms' then 290 when 'toteVelvet' then 240 when 'crossbodyBag' then 320 when 'miniBagVelvet' then 360 when 'boardGame' then 140 when 'gameNight' then 190 when 'mangaSet' then 85 when 'comicRare' then 150 when 'fishingDawn' then 220 when 'telescopeNight' then 520 when 'volunteerDay' then 90 when 'yachtSunset' then 850 when 'climbingPass' then 180 when 'podcastMic' then 300 when 'festivalPass' then 260 when 'ceramicsClass' then 170 when 'standupPair' then 160 when 'motoRide' then 420 when 'streetPhotoWalk' then 130 when 'wineTourGalilee' then 480 when 'beachVolley' then 110 when 'kayakPair' then 240 when 'gymPass' then 200 when 'runKit' then 150 when 'swimPass' then 160 when 'footballPair' then 190 when 'martialArts' then 210 when 'pilatesPair' then 170 when 'padelPair' then 230 when 'promenadeWalk' then 60 when 'sushiSet' then 240 when 'grillNight' then 280 when 'italianDinner' then 320 when 'georgianFeast' then 260 when 'ethiopianCoffee' then 95 when 'israeliBreakfast' then 120 when 'homeCookKit' then 180 when 'vinylRock' then 170 when 'vinylSoul' then 170 when 'electroNight' then 200 when 'popIndieGig' then 210 when 'hiphopLatino' then 180 when 'classicalEvening' then 240 when 'workHomeKit' then 260 when 'shiftCareKit' then 130 when 'travelJournal' then 75 when 'pesachSeder' then 140 when 'tuBishvat' then 75 when 'lagBaomer' then 95 when 'hikeGalilee' then 210 when 'astroKit' then 190 when 'gardenKit' then 85 when 'yachtMorning' then 380 when 'podcastDuo' then 170 when 'cinemaRetro' then 110 when 'carDetail' then 160 when 'yogaSea' then 95 when 'boardCafe' then 90 when 'vip7' then 500 when 'vip30' then 1500 else null end
+$$;
+revoke execute on function public.velvet_catalog_price(text) from public, anon, authenticated;
+create or replace function public.velvet_item_giftable(p_item_id text)
+returns boolean language sql immutable set search_path = public as $$
+  select coalesce(p_item_id in ('coffee','roses','chocolate','knafeh','perfume','jewelry','earringsPearl','braceletGold','ringVelvet','necklaceSea','watchClassic','watchSport','watchVelvetGT','glassesGold','sunRiviera','glassesArt','bagVelvet','backpackCity','clutchChampagne','walletLeather','hatVelvet','tulips','peonies','orchid','sunflowers','macarons','datesBox','cakeVelvet','halva','wineGalilee','coffeeBeans','teaCeremony','champagneVelvet','bookPoetry','bookPhoto','bookHistory','bookRare','vinylJazz','concertPair','playlistCard','guitarLesson','yogaMat','tennisSet','surfLesson','bikeHelmet','jaffaTour','deadSeaDay','balloon','mapGift','candleVelvet','blanket','plantMonstera','lampSunset','creamGold','bathSet','lipstickVelvet','spaDay','flowerHair','bowSilk','earbuds','powerbank','photoPrinter','smartWatch','rooftopDinner','picnicSet','cinemaPair','cookingClass','hanukkahSet','sukkotDecor','purimBasket','independencePicnic','shavuotCheese','roshGift','earringsStuds','earringsCuffs','necklaceChoker','necklacePearl','pendantHeart','glassesAviator','glassesCatEye','beretVelvet','fedoraVelvet','hairpinPearl','headbandVelvet','watchVintage','braceletCharms','toteVelvet','crossbodyBag','miniBagVelvet','boardGame','gameNight','mangaSet','comicRare','fishingDawn','telescopeNight','volunteerDay','yachtSunset','climbingPass','podcastMic','festivalPass','ceramicsClass','standupPair','motoRide','streetPhotoWalk','wineTourGalilee','beachVolley','kayakPair','gymPass','runKit','swimPass','footballPair','martialArts','pilatesPair','padelPair','promenadeWalk','sushiSet','grillNight','italianDinner','georgianFeast','ethiopianCoffee','israeliBreakfast','homeCookKit','vinylRock','vinylSoul','electroNight','popIndieGig','hiphopLatino','classicalEvening','workHomeKit','shiftCareKit','travelJournal','pesachSeder','tuBishvat','lagBaomer','hikeGalilee','astroKit','gardenKit','yachtMorning','podcastDuo','cinemaRetro','carDetail','yogaSea','boardCafe'), false)
+$$;
+revoke execute on function public.velvet_item_giftable(text) from public, anon, authenticated;
+create or replace function public.velvet_gift_gain(p_item_id text)
+returns int language sql immutable set search_path = public as $$
+  select case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 when 'earringsStuds' then 7 when 'earringsCuffs' then 8 when 'necklaceChoker' then 8 when 'necklacePearl' then 9 when 'pendantHeart' then 9 when 'glassesAviator' then 7 when 'glassesCatEye' then 8 when 'beretVelvet' then 6 when 'fedoraVelvet' then 7 when 'hairpinPearl' then 5 when 'headbandVelvet' then 5 when 'watchVintage' then 9 when 'braceletCharms' then 7 when 'toteVelvet' then 7 when 'crossbodyBag' then 7 when 'miniBagVelvet' then 8 when 'boardGame' then 7 when 'gameNight' then 7 when 'mangaSet' then 6 when 'comicRare' then 7 when 'fishingDawn' then 8 when 'telescopeNight' then 9 when 'volunteerDay' then 6 when 'yachtSunset' then 10 when 'climbingPass' then 7 when 'podcastMic' then 8 when 'festivalPass' then 8 when 'ceramicsClass' then 7 when 'standupPair' then 7 when 'motoRide' then 9 when 'streetPhotoWalk' then 6 when 'wineTourGalilee' then 9 when 'beachVolley' then 6 when 'kayakPair' then 8 when 'gymPass' then 7 when 'runKit' then 6 when 'swimPass' then 6 when 'footballPair' then 7 when 'martialArts' then 7 when 'pilatesPair' then 7 when 'padelPair' then 8 when 'promenadeWalk' then 4 when 'sushiSet' then 8 when 'grillNight' then 8 when 'italianDinner' then 8 when 'georgianFeast' then 8 when 'ethiopianCoffee' then 6 when 'israeliBreakfast' then 6 when 'homeCookKit' then 7 when 'vinylRock' then 7 when 'vinylSoul' then 7 when 'electroNight' then 7 when 'popIndieGig' then 8 when 'hiphopLatino' then 7 when 'classicalEvening' then 8 when 'workHomeKit' then 7 when 'shiftCareKit' then 6 when 'travelJournal' then 5 when 'pesachSeder' then 7 when 'tuBishvat' then 5 when 'lagBaomer' then 6 when 'hikeGalilee' then 8 when 'astroKit' then 8 when 'gardenKit' then 5 when 'yachtMorning' then 9 when 'podcastDuo' then 7 when 'cinemaRetro' then 6 when 'carDetail' then 7 when 'yogaSea' then 6 when 'boardCafe' then 6 else null end
+$$;
+revoke execute on function public.velvet_gift_gain(text) from public, anon, authenticated;
+
+-- --- 7. Финальный sweep + ассерты атомарности ---
+revoke create on schema public from public, anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke all on sequences from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke execute on functions from public, anon, authenticated;
+do $$
+declare f record;
+begin
+  for f in
+    select format('%I.%I(%s)', n.nspname, p.proname,
+                  pg_get_function_identity_arguments(p.oid)) as sig
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname like 'velvet\_%'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+grant execute on function public.velvet_presence_cleanup() to service_role;
+grant execute on function public.velvet_return_stale_gifts() to service_role;
+grant execute on function public.velvet_pair_messages_cleanup() to service_role;
+grant execute on function public.velvet_push_subs_cleanup() to service_role;
+-- Пост-ассерт: падение = откат всей транзакции применения.
+do $$ begin
+  if exists (select 1 from pg_policies where schemaname = 'public'
+             and ('anon' = any(roles) or 'public' = any(roles))) then
+    raise exception 'anon/public policy survived sweep'; end if;
+  if exists (select 1 from pg_class c
+               join pg_namespace n on n.oid = c.relnamespace
+              where n.nspname = 'public' and c.relkind = 'r'
+                and not c.relrowsecurity) then
+    raise exception 'public table without RLS'; end if;
+end $$;
+
+commit;
