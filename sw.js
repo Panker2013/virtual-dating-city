@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v45-max';
+const VERSION = 'velvet-v46-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -7,11 +7,13 @@ const RUNTIME = VERSION + '-runtime'; // версионный: при обнов
 // (cache-first ниже), а не тормозят установку и обновление у всех игроков.
 const PRECACHE = [
   '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js', '/rp-pass-b.js',
-  '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp', '/assets/velvet-texture.webp', '/icons/icon-192.png'
+  '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp', '/assets/velvet-texture.webp',
+  '/icons/icon-192.png', '/icons/favicon-32.png' // favicon: офлайн-страница и push-badge без сети
 ];
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
 const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
+let runtimePuts = 0; // trim runtime-кэша проверяем не на каждой картинке, а раз в 10 записей
 // Матчим ТОЛЬКО свои кэши: caches.match() ищет по всем кэшам, включая
 // precache ждущей новой версии — старая страница подтягивала бы новые
 // index/pwa.js до активации обновления (смешанная версия в чате).
@@ -22,10 +24,38 @@ const matchOwn = async (request, opts) => {
   }
   return null;
 };
+// Номер сборки из имени кэша (velvet-v46-max-shell -> 45); null — legacy без номера.
+const cacheBuild = (name) => { const m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
+const OWN_BUILD = cacheBuild(VERSION);
+// Авто-чистка НЕ трогает кэши сборки новее своей: precache устанавливающейся/
+// ждущей версии для старого SW выглядит «чужим velvet-* кэшем», и purge по
+// таймеру/запуску сносил обновление ещё до активации (гонка install vs purge).
 const purgeOldCaches = () => caches.keys()
-  .then((keys) => Promise.all(keys.filter((k) => k.startsWith('velvet-') && k !== SHELL && k !== RUNTIME)
-    .map((k) => caches.delete(k).catch(() => false))))
+  .then((keys) => Promise.all(keys.filter((k) => {
+      if (!k.startsWith('velvet-') || k === SHELL || k === RUNTIME) return false;
+      const b = cacheBuild(k);
+      return b === null || OWN_BUILD === null || b < OWN_BUILD;
+    }).map((k) => caches.delete(k).catch(() => false))))
   .catch(() => {}); // одна упавшая чистка не блокирует activate/claim/обновление
+// Защита от «пустого контента»: 200 с чужим типом (HTML-заглушка деплоя вместо
+// JS/картинки) или пустое тело оболочки нельзя класть в кэш и показывать
+// вместо живого кэша — иначе пустой экран живёт до следующей версии.
+// Пустой content-type (нет заголовка) не считаем браком: брак — явный чужой тип.
+const ctOf = (res) => ((res && res.headers && res.headers.get && res.headers.get('content-type')) || '').toLowerCase();
+const typeOkFor = (pathname, res) => {
+  const ct = ctOf(res);
+  if (!ct) return true;
+  if (pathname.endsWith('.js')) return ct.includes('javascript') || ct.includes('ecmascript');
+  if (pathname.endsWith('.html') || pathname === '/') return ct.includes('text/html');
+  if (pathname.endsWith('.webmanifest')) return ct.includes('json') || ct.includes('manifest');
+  if (/\.(?:webp|png|jpe?g|gif|svg|ico|avif)$/.test(pathname)) return ct.startsWith('image/');
+  return true;
+};
+// Оболочка города — сотни КБ даже в gzip; явный крошечный content-length = пустой/обрезанный ответ.
+const shellBodyOk = (res) => {
+  const len = res && res.headers && res.headers.get && res.headers.get('content-length');
+  return len === null || len === undefined || len === '' || +len >= 4096;
+};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -36,7 +66,10 @@ self.addEventListener('install', (event) => {
       // SW и оставлять игроков без офлайна/обновлений до следующего релиза.
       .then((cache) => Promise.all(PRECACHE.map((u) =>
         fetch(u, { cache: 'reload' }).then((res) => {
-          if (!res || !res.ok) throw new Error('precache ' + u);
+          // Битый/пустой ответ не кэшируем: для index это отменяет install
+          // (старый SW продолжит отдавать живой город), остальные — пропуск.
+          if (!res || !res.ok || !typeOkFor(u, res) || (u === '/index.html' && !shellBodyOk(res)))
+            throw new Error('precache ' + u);
           return cache.put(u, res);
         }).catch((err) => { if (u === '/index.html') throw err; }))))
       // БЕЗ skipWaiting на install: обновление ждёт в waiting, пока игрок
@@ -65,11 +98,19 @@ self.addEventListener('message', (event) => {
   // Клиент просит чистку при каждом запуске: старый SW мог пересоздать свой
   // runtime-кэш fetch-ом уже после purge в activate — добиваем здесь.
   // PURGE от старого контроллера снёс бы precache ждущей новой версии
-  // (для него она «чужой velvet-* кэш») — при waiting чистку не делаем,
-  // её сделает activate новой версии после подтверждения игрока.
-  if (event.data.type === 'PURGE_CACHES' && !(self.registration && self.registration.waiting))
+  // (для него она «чужой velvet-* кэш») — при waiting И installing чистку
+  // не делаем (installing ещё не waiting, а precache уже пишется), её
+  // сделает activate новой версии; purgeOldCaches дополнительно бережёт
+  // кэши сборки новее своей на случай гонки уже запущенной чистки.
+  if (event.data.type === 'PURGE_CACHES' &&
+      !(self.registration && self.registration.waiting) &&
+      !(self.registration && self.registration.installing))
     event.waitUntil(purgeOldCaches());
 });
+
+// Элитная заглушка вместо битой картинки (офлайн/404/HTML вместо image).
+const imagePlaceholder = () => new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#160a14"/><text x="200" y="158" font-family="Georgia,serif" font-size="34" letter-spacing="10" fill="#e8c87a" text-anchor="middle">VELVET</text></svg>',
+  { status: 200, headers: { 'Content-Type': 'image/svg+xml' } });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -91,7 +132,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request, { signal: ctl.signal })
         .then(async (res) => { clearTimeout(timer);
-          if (res && res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
+          const isShellPage = url.pathname==='/'||url.pathname==='/index.html';
+          // Пустой/не-HTML 200 оболочки (битый деплой) — тот же тупик, что 500:
+          // не кэшируем его поверх живого города и не показываем пустой экран.
+          const shellOk = res && res.ok && typeOkFor('/index.html', res) && shellBodyOk(res);
+          if (shellOk && isShellPage) {
             const copy = res.clone();
             // waitUntil: без него SW могут остановить до записи свежей
             // оболочки, и офлайн остался бы со старой версией.
@@ -99,13 +144,23 @@ self.addEventListener('fetch', (event) => {
           }
           // Серверная ошибка оболочки (500/404 при деплое) — не тупик: отдаём
           // кэшированный город, он сам проверит обновление и подтянет свежее.
-          if (res && !res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
+          if (res && !res.ok && (isShellPage || url.pathname==='/offline.html')) {
+            const shell = await matchOwn(url.pathname==='/offline.html' ? '/offline.html' : '/index.html');
+            if (shell) return shell;
+          }
+          if (res && res.ok && !shellOk && isShellPage) {
             const shell = await matchOwn('/index.html');
             if (shell) return shell;
           }
           return res;
         })
         .catch(async () => { clearTimeout(timer);
+          // Прямой заход на /offline.html офлайн — сама офлайн-страница,
+          // а не город; остальные пути — оболочка города (SPA-вход).
+          if (url.pathname==='/offline.html') {
+            const off = await matchOwn('/offline.html');
+            if (off) return off;
+          }
           const shell = await matchOwn('/index.html');
           if (shell) return shell;
           // Кэша ещё нет (первый визит), а сеть просто медленная: таймаут
@@ -128,13 +183,17 @@ self.addEventListener('fetch', (event) => {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 1500);
     event.respondWith(
-      fetch(request,{cache:'no-cache',signal:ctl.signal}).then((res) => {
+      fetch(request,{cache:'no-cache',signal:ctl.signal}).then(async (res) => {
         clearTimeout(timer);
-        if (res && res.status === 200) {
+        if (res && res.status === 200 && typeOkFor(url.pathname, res)) {
           const copy = res.clone();
           event.waitUntil(caches.open(SHELL).then((c) => c.put(url.pathname, copy)).catch(() => {}));
+          return res;
         }
-        return res;
+        // Ошибка или HTML-заглушка вместо JS/manifest: живой кэш лучше
+        // пустого/битого скрипта (иначе PWA/RP молча не загружаются).
+        const cached = await matchOwn(url.pathname);
+        return cached || res;
       }).catch(async () => {
         clearTimeout(timer);
         const cached = await matchOwn(url.pathname);
@@ -150,6 +209,10 @@ self.addEventListener('fetch', (event) => {
   // stale-while-revalidate for assets.
   const cacheFirst = ['image', 'font'].includes(request.destination) ||
     url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/');
+  // Остальной same-origin GET (fetch/данные/чужие скрипты) SW не трогает:
+  // браузер идёт в сеть напрямую — без respondWith-оверхеда, без риска
+  // закэшировать персонализированный/устаревший ответ в runtime.
+  if (!cacheFirst) return;
   event.respondWith(
     matchOwn(request, { ignoreSearch: true }).then((cached) => {
       if (cached && cacheFirst && !url.pathname.startsWith('/assets/')) return cached; // assets: SWR, заменённая картинка дойдёт без бампа
@@ -164,24 +227,30 @@ self.addEventListener('fetch', (event) => {
       }
       const network = fetch(request,{cache:'no-cache'}).then((res) => {
         // HTML-заглушку (200 вместо картинки при кривом деплое) в кэш не
-        // кладём: иначе битая картинка живёт до следующей ревалидации.
-        const ct = (res && res.headers.get('content-type')) || '';
-        const typeOk = request.destination !== 'image' || ct.startsWith('image/');
+        // кладём и живую кэшированную картинку ею не перекрываем: иначе
+        // битая картинка живёт до следующей ревалидации. Тип проверяем и
+        // по расширению: у CSS-фонов destination пустой, не 'image'.
+        const typeOk = typeOkFor(url.pathname, res) &&
+          (request.destination !== 'image' || !ctOf(res) || ctOf(res).startsWith('image/'));
         if (res && res.status === 200 && typeOk) {
           const copy = res.clone();
           const target = PRECACHE.includes(url.pathname) ? SHELL : RUNTIME;
           caches.open(target).then(async (c) => {
             await c.put(url.pathname, copy);
             if (target !== RUNTIME) return; // shell/precache не триммим никогда
+            if (++runtimePuts % 10) return; // keys() на каждую картинку — лишняя работа при скролле
             const keys = await c.keys();
             // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
             if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-60).map((k)=>c.delete(k)));
           }).catch(() => {});
         }
+        if (cached && (!res || !res.ok || !typeOk)) return cached;
+        if (!cached && res && (!res.ok || !typeOk) &&
+            (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')))
+          return imagePlaceholder();
         return res;
-      }).catch(() => cached || (request.destination === 'image'
-        ? new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#160a14"/><text x="200" y="158" font-family="Georgia,serif" font-size="34" letter-spacing="10" fill="#e8c87a" text-anchor="middle">VELVET</text></svg>',
-            { status: 200, headers: { 'Content-Type': 'image/svg+xml' } })
+      }).catch(() => cached || (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')
+        ? imagePlaceholder()
         : new Response('', { status: 504 })));
       // SWR-ревалидация под waitUntil: при отдаче из кэша сеть иначе
       // обрывается остановкой SW и кэш никогда не обновляется.
@@ -220,7 +289,11 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if ('focus' in client) { client.navigate(target).catch(()=>{}); return client.focus(); }
+        if ('focus' in client) {
+          // navigate может упасть (неконтролируемая вкладка): цель не теряем.
+          return client.navigate(target).then(() => client.focus())
+            .catch(() => self.clients.openWindow(target));
+        }
       }
       return self.clients.openWindow(target);
     })

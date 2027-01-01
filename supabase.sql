@@ -541,6 +541,11 @@ begin
                     where user_id = uid and item_id = p_item_id), 0) >= 999 then
     raise exception 'bag full';
   end if;
+  -- VIP у потолка 366 дней не продаётся: иначе цена списывалась за 0 дней.
+  if p_item_id in ('vip7', 'vip30')
+     and coalesce(w.vip_until, now()) >= now() + interval '366 days' then
+    raise exception 'vip already maxed';
+  end if;
   update public.velvet_wallets set balance = balance - price, updated_at = now()
     where user_id = uid returning * into w;
   insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
@@ -1195,10 +1200,9 @@ begin
         and created_at >= day_start;
     if used >= 3 then raise exception 'daily job limit'; end if;
   end if;
-  -- У потолка 999999 в журнал идёт фактическая сумма, иначе сумма журнала
-  -- разойдётся с балансом. Полный кошелёк — отказ, дневной кап не сгорает.
-  amount := least(amount, 999999 - w.balance);
-  if amount <= 0 then raise exception 'wallet full'; end if;
+  -- All-or-nothing у потолка 999999, как клиент и velvet_claim: частичная
+  -- выплата сжигала дневной кап смен за обрезанную сумму.
+  if w.balance + amount > 999999 then raise exception 'wallet full'; end if;
   update public.velvet_wallets
     set balance = balance + amount, updated_at = now()
     where user_id = uid returning * into w;
@@ -1550,6 +1554,13 @@ begin
                         or (b.v #>> '{}')::numeric not between 0 and 999)) then
     raise exception 'bag out of bounds';
   end if;
+  -- Монеты целые и в капе кошелька даже без журнала (дробный/отрицательный
+  -- баланс прямым PostgREST не записывается; клиент clampInt всегда).
+  if new.state ? 'coins'
+     and ((new.state->>'coins')::numeric <> trunc((new.state->>'coins')::numeric)
+          or (new.state->>'coins')::numeric not between 0 and 999999) then
+    raise exception 'coins out of bounds';
+  end if;
   -- Claim-надгробия: клиент держит permanent + последние 200 датированных;
   -- серверный кап 600 с запасом, тип — массив коротких строк.
   if new.state ? 'claimIds'
@@ -1622,18 +1633,37 @@ begin
        or (rel ? 'trust' and jsonb_typeof(rel->'trust') <> 'number')
        or (rel ? 'chapter' and jsonb_typeof(rel->'chapter') <> 'number')
        or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number')
-       or (rel ? 'exchangedWarnings' and jsonb_typeof(rel->'exchangedWarnings') <> 'number') then
+       or (rel ? 'exchangedWarnings' and jsonb_typeof(rel->'exchangedWarnings') <> 'number')
+       or (rel ? 'intimateWarnings' and jsonb_typeof(rel->'intimateWarnings') <> 'number')
+       or (rel ? 'intimateBlocked' and jsonb_typeof(rel->'intimateBlocked') <> 'boolean')
+       or (rel ? 'jealousy' and jsonb_typeof(rel->'jealousy') <> 'number') then
       raise exception 'relationship field type mismatch';
     end if;
+    -- Целочисленность и диапазоны зеркалят clampInt в migrate(): дробные
+    -- chapter/trust и предупреждения вне 0..3 прямым PostgREST не пишутся.
+    if exists (select 1 from jsonb_each(rel) as f(k, v)
+               where f.k in ('trust','chapter','exchangedTrust','exchangedWarnings',
+                             'intimateWarnings','jealousy')
+                 and jsonb_typeof(f.v) = 'number'
+                 and (f.v #>> '{}')::numeric <> trunc((f.v #>> '{}')::numeric))
+       or coalesce((rel->>'intimateWarnings')::numeric, 0) not between 0 and 3
+       or coalesce((rel->>'exchangedWarnings')::numeric, 0) not between 0 and 3
+       or coalesce((rel->>'jealousy')::numeric, 0) not between 0 and 100
+       or coalesce((rel->>'exchangedTrust')::numeric, 0) not between 0 and 100 then
+      raise exception 'relationship value out of range';
+    end if;
     -- Супер-логика строго: exchanged только с 3 главами, обоими
-    -- подтверждениями и штампом exchangedTrust>=60. Отсутствие штампа
-    -- больше не пропуск: клиент v1.37 штампует его в migrate() всегда.
+    -- подтверждениями и штампом exchangedTrust>=60 (с предупреждением
+    -- о границах в момент церемонии — >=70, как в клиенте и RPC; v4
+    -- случайно ослабил порог до плоских 60, v1.41 восстанавливает).
+    -- Отсутствие штампа больше не пропуск: клиент штампует его всегда.
     if coalesce((rel->>'exchanged')::boolean, false)
        and not (coalesce((rel->>'chapter')::numeric, 0) >= 3
                 and coalesce((rel->>'cipherYou')::boolean, false)
                 and coalesce((rel->>'cipherPartner')::boolean, false)
-                and coalesce((rel->>'exchangedTrust')::numeric, 0) >= 60) then
-      raise exception 'contacts exchanged without story, trust 60 and mutual cipher';
+                and coalesce((rel->>'exchangedTrust')::numeric, 0)
+                    >= case when coalesce((rel->>'exchangedWarnings')::numeric, 0) > 0 then 70 else 60 end) then
+      raise exception 'contacts exchanged without story, trust 60/70 and mutual cipher';
     end if;
     if coalesce((rel->>'trust')::numeric, 0) not between 0 and 100
        or coalesce((rel->>'chapter')::numeric, 0) not between 0 and 3 then
@@ -1805,14 +1835,16 @@ begin
   end if;
   if amount is null then raise exception 'unknown or expired claim'; end if;
   w := public.velvet_wallet_ensure(uid);  -- lock до claim
-  if w.balance + amount > 999999 then raise exception 'wallet full'; end if;
   insert into public.velvet_claims(user_id, claim_key, amount)
     values (uid, p_claim_key, amount)
     on conflict (user_id, claim_key) do nothing;
   get diagnostics inserted = row_count;
   if inserted = 0 then
+    -- Replay уже полученной награды не падает на полном кошельке.
     return jsonb_build_object('ok', true, 'replay', true, 'balance', w.balance, 'amount', 0);
   end if;
+  -- Не влезает целиком — exception откатывает и claim: награда не сгорела.
+  if w.balance + amount > 999999 then raise exception 'wallet full'; end if;
   update public.velvet_wallets
     set balance = balance + amount, updated_at = now()
     where user_id = uid returning * into w;
@@ -1954,6 +1986,10 @@ revoke execute on function public.velvet_guard_app_state_size()
 drop trigger if exists app_state_size_guard on public.app_state;
 create trigger app_state_size_guard before insert or update on public.app_state
   for each row execute function public.velvet_guard_app_state_size();
+-- Старый check-constraint app_state_size (<512КБ, NOT VALID, но новые
+-- записи проверяет) противоречил guard-у 1МБ и клиентскому sync до
+-- 950КБ: state 512-950КБ отклонялся БД. Потолок теперь только триггер.
+alter table public.app_state drop constraint if exists app_state_size;
 
 -- --- 3. Guard профиля v3: v2 + диапазоны/длины полей, как migrate().
 -- Раньше прямым PostgREST писались name/about мегабайтами, age 5,

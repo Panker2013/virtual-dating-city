@@ -20,8 +20,8 @@ function trustNeed(r) { return (r && clamp(r.intimateWarnings, 0, 3, 0) > 0) ? 7
 /* Состояние церемонии одним взглядом: стадия + человеческие причины отказа. */
 function ceremonyState(r, now) {
   now = now || Date.now(); r = r || {};
-  const need = trustNeed(r), trust = clamp(r.trust, 0, 100, 0), chapter = clamp(r.chapter, 0, 3, 0);
-  const jealousy = clamp(r.jealousy, 0, 100, 0), warnings = clamp(r.intimateWarnings, 0, 3, 0);
+  const need = trustNeed(r), trust = Math.floor(clamp(r.trust, 0, 100, 0)), chapter = Math.floor(clamp(r.chapter, 0, 3, 0));
+  const jealousy = Math.floor(clamp(r.jealousy, 0, 100, 0)), warnings = Math.floor(clamp(r.intimateWarnings, 0, 3, 0));
   const reasons = [];
   if (r.exchanged) return { stage: 'exchanged', need, trust, chapter, reasons };
   if (r.intimateBlocked || warnings >= 3) reasons.push('партнёр заблокировал отношения (предупреждения 3/3)');
@@ -46,6 +46,10 @@ function applyCeremonyExpiry(r, now) {
   if (!r || r.exchanged) return out;
   if (r.cipherYou && !r.cipherYouAt) { r.cipherYouAt = now; out.legacyStamped = true; }
   if (r.cipherPartner && !r.cipherPartnerAt) { r.cipherPartnerAt = now; out.legacyStamped = true; }
+  // Штамп из будущего (быстрые часы второго устройства, merge берёт max)
+  // не продлевает согласие за пределы 72ч от сейчас.
+  if (r.cipherYou && r.cipherYouAt > now) r.cipherYouAt = now;
+  if (r.cipherPartner && r.cipherPartnerAt > now) r.cipherPartnerAt = now;
   if (r.cipherYou && r.cipherWithdrawnAt && r.cipherWithdrawnAt >= (r.cipherYouAt || 0)) {
     r.cipherYou = false; r.cipherYouAt = 0; out.withdrawn = true;
   }
@@ -63,7 +67,10 @@ function jealousyDecay(r, todayStr) {
   if (!r || !todayStr) return 0;
   if (!r.jealousyDecayDate) { r.jealousyDecayDate = todayStr; return 0; }
   const days = Math.round((Date.parse(todayStr + 'T12:00:00Z') - Date.parse(r.jealousyDecayDate + 'T12:00:00Z')) / 86400000);
-  if (!(days > 0)) return 0;
+  // Дата из будущего (merge берёт max) иначе заморозила бы распад навсегда
+  // и ревность >=45 закрыла церемонию без пути назад.
+  if (!Number.isFinite(days) || days < 0) { r.jealousyDecayDate = todayStr; return 0; }
+  if (days === 0) return 0;
   r.jealousyDecayDate = todayStr;
   const before = clamp(r.jealousy, 0, 100, 0);
   r.jealousy = Math.max(0, before - 6 * days);
@@ -115,15 +122,25 @@ const WEEKLY_POOL = [
   ['w-jobs', 'Дело недели', 'Выполните 5 дел или работ', 'jobs', 5, 180],
   ['w-chapters', 'Истории недели', 'Пройдите 3 главы совместных историй', 'chapters', 3, 300]];
 function weeklyQuests(wk) {
-  const n = parseInt(String(wk).slice(-2), 10) || 0;
-  return [0, 1, 2].map(i => WEEKLY_POOL[(n + i * 2) % WEEKLY_POOL.length]);
+  // Все 20 сочетаний 3 из 6, шаг по абсолютной неделе гарантирует, что
+  // соседние недели не повторяют набор. Прежняя формула (n, n+2, n+4)
+  // давала только 2 набора по чётности и повторяла набор на стыке W53->W01.
+  const m = /^(\d{4})-W(\d{2})$/.exec(String(wk));
+  const abs = m ? Number(m[1]) * 53 + Number(m[2]) : 0;
+  const combos = [];
+  for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++)
+    for (let c = b + 1; c < 6; c++) combos.push([a, b, c]);
+  const pick = combos[(abs * 7 + Math.floor(abs / 20) * 3) % combos.length];
+  return pick.map(i => WEEKLY_POOL[i]);
 }
 
 /* Реальная погода клиента -> игровая запись. Устаревшая (>90 мин) не врёт:
    возвращаем null, и город честно переходит на игровую погоду. Имя записи
    сохраняем базовое — на нём завязаны правила скидок/энергии в ядре. */
 function weatherEntryFor(client, at, now, weathers, hour) {
-  if (!client || !at || now - at > 90 * 60 * 1000) return null;
+  // Штамп из будущего не считается вечно свежим; битые temp/code — не погода.
+  if (!client || !at || at > now + 5 * 60 * 1000 || now - at > 90 * 60 * 1000) return null;
+  if (!Number.isFinite(client.temp) || !Number.isFinite(client.code)) return null;
   const pick = (name, text) => { const w = (weathers || []).find(x => x.name === name);
     return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text }) : null; };
   const code = client.code;
@@ -133,7 +150,8 @@ function weatherEntryFor(client, at, now, weathers, hour) {
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return pick('Лёгкий дождь');
   if (code === 45 || code === 48) return pick('Туман с моря');
   if (client.temp >= 32) return pick('Хамсин');
-  if (!client.isDay) return pick('Ясная ночь');
+  const isDay = typeof client.isDay === 'boolean' ? client.isDay : (hour >= 6 && hour < 20);
+  if (!isDay) return pick('Ясная ночь');
   if (hour >= 17 && hour < 20) return pick('Золотой закат');
   if (code === 3) return pick('Морской бриз', 'Пасмурно над городом, но море рядом и воздух мягкий. Хороший день для прогулки без жары.');
   if (hour >= 5 && hour < 9) return pick('Морской бриз', 'Ясное израильское утро: кофе, море и город, который только просыпается.');
@@ -306,7 +324,7 @@ function ceremonyPrep(announce) {
   return r;
 }
 root.velvetWithdrawCipher = function () {
-  if (!current || !ownProfile()) return;
+  if (typeof current === 'undefined' || !current || !ownProfile()) return;
   const r = curRel(); if (!r || r.exchanged) return;
   r.cipherYou = false; r.cipherYouAt = 0; r.cipherWithdrawnAt = Date.now();
   r.chat.push('✦ Вы отозвали своё подтверждение Mutual Cipher. Согласие должно быть свободным — церемония подождёт, контакты остаются закрыты.');
@@ -355,6 +373,9 @@ root.confirmCipher._rpB = true;
 /* --- история: эпилог, статус церемонии, память пары с датами --- */
 const renderStoryGuarded = root.renderStory;
 root.renderStory = function () {
+  // Ядро не загрузилось (SyntaxError/частичный деплой): no-op, а не второй
+  // ReferenceError поверх пустого контента.
+  if (typeof renderStoryGuarded !== 'function' || typeof current === 'undefined') return;
   if (current) ceremonyPrep(false);
   const out = renderStoryGuarded.apply(this, arguments);
   const box = el('story'); if (!box || !current) return out;

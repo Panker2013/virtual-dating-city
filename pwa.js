@@ -135,6 +135,7 @@
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
+    bannerTries = 0; // промпт мог прийти после исчерпания ретраев ожидания профиля
     showBanner();
   });
   window.addEventListener('appinstalled', function () {
@@ -147,7 +148,9 @@
   // ретраи showBanner конечны, поэтому появление hasProfile ловим наблюдателем.
   if (!isStandalone && window.MutationObserver) {
     var profileMo = new MutationObserver(function () {
-      if (document.body.classList.contains('hasProfile')) { profileMo.disconnect(); showBanner(); }
+      // Регистрация/анкета дольше ретраев showBanner: сбрасываем счётчик,
+      // иначе баннер установки не покажется уже никогда в этой сессии.
+      if (document.body.classList.contains('hasProfile')) { profileMo.disconnect(); bannerTries = 0; showBanner(); }
     });
     profileMo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
@@ -279,17 +282,29 @@
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
       if ((d.type !== 'VELVET_SW_ACTIVATED' && d.type !== 'VELVET_SW_VERSION') || !d.version || !('caches' in window)) return;
-      // Ждущая новая версия: её precache для старого контроллера — «чужой»
-      // velvet-* кэш. Чистка сейчас снесла бы обновление до активации.
+      // Ждущая/устанавливающаяся новая версия: её precache для старого
+      // контроллера — «чужой» velvet-* кэш. Чистка сейчас снесла бы
+      // обновление до активации (installing ещё не waiting).
       if (registration && registration.waiting) return;
+      if (registration && registration.installing) return;
       var keep = [d.version + '-shell', d.version + '-runtime'];
+      // Ответ GET_VERSION мог прийти от старого контроллера уже после
+      // установки новой версии: кэши сборки новее названной не трогаем.
+      var buildOf = function (name) { var m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
+      var ownBuild = buildOf(d.version);
       caches.keys().then(function (keys) {
         return Promise.all(keys.filter(function (k) {
-          return k.indexOf('velvet-') === 0 && keep.indexOf(k) < 0;
+          if (k.indexOf('velvet-') !== 0 || keep.indexOf(k) >= 0) return false;
+          var b = buildOf(k);
+          return b === null || ownBuild === null || b < ownBuild;
         }).map(function (k) { return caches.delete(k).catch(function () {}); }));
       }).catch(function () {});
     });
-    window.addEventListener('load', function () {
+    // pwa.js подключён с defer (DOM уже распарсен): регистрируем SW сразу,
+    // а не по window load — load ждёт все картинки и откладывал проверку
+    // обновления/precache на медленной сети. Регистрация рендер не блокирует.
+    var announcedWaiting = null; // один waiting-воркер объявляем один раз (updatefound + reg.update гоняются)
+    (function () {
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
         registration = reg;
         window.velvetSWRegistration = reg;
@@ -300,7 +315,10 @@
         reg.update().catch(function () {}).then(function () {
           if (reg.waiting && navigator.serviceWorker.controller) {
             window.velvetWaitingWorker = reg.waiting;
-            if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
+            if (announcedWaiting !== reg.waiting) {
+              announcedWaiting = reg.waiting;
+              if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
+            }
           } else if (navigator.serviceWorker.controller) {
             // Добить старые кэши при каждом запуске (см. PURGE_CACHES в sw.js).
             try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
@@ -330,6 +348,8 @@
           worker.addEventListener('statechange', function () {
             if (worker.state === 'installed' && navigator.serviceWorker.controller) {
               window.velvetWaitingWorker = worker;
+              if (announcedWaiting === worker) return; // уже объявили через reg.update()
+              announcedWaiting = worker;
               if (window.velvetShowUpdate) window.velvetShowUpdate({ ready: true });
               else if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) {
                 var p = banner.querySelector('p');
@@ -340,8 +360,15 @@
                 // перезагрузить старую версию. Reload — по controllerchange,
                 // таймер только страховка, если событие потерялось.
                 updateMode = true;
+                var applying = false;
                 btn.onclick = function () {
+                  if (applying) return; // двойной тап не шлёт SKIP_WAITING/reload дважды
+                  // Баннер мог висеть, пока игрок зашёл в чат/встречу:
+                  // обновление не прерывает их (конфликт deferred update).
+                  if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { hideBanner(false); return; }
+                  applying = true;
                   hideBanner(false);
+                  try { if (window.velvetSaveUpdateRestore) window.velvetSaveUpdateRestore(); } catch (e) {}
                   worker.postMessage({ type: 'SKIP_WAITING' });
                   setTimeout(function () {
                     if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) location.reload();
@@ -354,6 +381,6 @@
           });
         });
       }).catch(function () {});
-    });
+    })();
   }
 })();
