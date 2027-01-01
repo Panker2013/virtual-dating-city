@@ -1,0 +1,83 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Виртуальный город знакомств</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05070d;color:#f4ead2;font-family:Inter,system-ui,sans-serif}
+.hero{min-height:46vh;background:linear-gradient(180deg,rgba(5,7,13,.15),#05070d),url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1600') center/cover;padding:28px 18px;display:flex;flex-direction:column;justify-content:flex-end}
+h1{font-family:Georgia,serif;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(28px,7vw,54px);margin:0;line-height:1.05}h1 b{color:#d8b45a}
+.sub{max-width:640px;color:#e8e2d0;font-size:17px;line-height:1.5}
+.wrap{max-width:980px;margin:auto;padding:16px}
+.glass{background:rgba(13,17,28,.82);border:1px solid rgba(216,180,90,.45);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 0 0 1px rgba(64,224,255,.12),0 18px 50px rgba(0,0,0,.5)}
+label{display:block;letter-spacing:.22em;text-transform:uppercase;color:#d8b45a;font-size:12px;margin:18px 0 8px}
+input,select,textarea{width:100%;background:#0b0f1a;color:#fff;border:1px solid rgba(216,180,90,.5);border-radius:14px;padding:14px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chip{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#eee;border-radius:14px;padding:11px;cursor:pointer;text-align:left}
+.chip.on{border-color:#40e0ff;color:#fff;box-shadow:inset 0 0 0 1px #d8b45a}
+.cta{width:100%;border:0;border-radius:16px;padding:17px;font-size:17px;font-weight:800;letter-spacing:.06em;background:linear-gradient(90deg,#b98a2e,#f0d48a,#b98a2e);color:#171106;cursor:pointer;margin-top:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{flex:1;min-width:100px}
+.card{display:flex;gap:14px;align-items:center}.ava{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:radial-gradient(circle at 30% 25%,#3a2b63,#0b0f1a);border:2px solid #d8b45a;flex:none}
+.ring{margin-left:auto;text-align:center;color:#40e0ff;font-weight:900;font-size:22px}
+small{color:#cbbf9f}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+button.act{background:#101827;color:#f4ead2;border:1px solid rgba(64,224,255,.55);border-radius:14px;padding:12px;cursor:pointer}
+#chat{white-space:pre-wrap;line-height:1.55;min-height:90px}
+.pill{display:inline-block;border:1px solid rgba(64,224,255,.6);border-radius:999px;padding:7px 12px;color:#bffcff}
+</style></head><body>
+<div class="hero"><span class="pill">● Парк · Фонтан · 18+</span><h1>Виртуальный город <b>знакомств</b></h1>
+<p class="sub">Создайте персонажа по своему подобию, гуляйте по парку, кафе и ресторану, ходите на виртуальные свидания — контакты откроются после 3 свиданий и доверия 60+.</p>
+<div id="coins"></div></div>
+<div class="wrap" id="app"></div>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const deviceId=localStorage.deviceId||(localStorage.deviceId=crypto.randomUUID());
+let S=JSON.parse(localStorage.vdc||'null')||{profile:null,coins:600,rel:{},inv:[],msgs:{}};
+const save=async()=>{localStorage.vdc=JSON.stringify(S);renderCoins();
+ if(window.SUPABASE_URL&&window.SUPABASE_ANON_KEY){try{await fetch(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+window.SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({device_id:deviceId,state:S,updated_at:new Date().toISOString()})})}catch(e){}}};
+const loadRemote=async()=>{if(!(window.SUPABASE_URL&&window.SUPABASE_ANON_KEY))return;try{let r=await fetch(window.SUPABASE_URL+'/rest/v1/app_state?device_id=eq.'+deviceId+'&select=state',{headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+window.SUPABASE_ANON_KEY}});let j=await r.json();if(j[0]?.state){S=j[0].state;localStorage.vdc=JSON.stringify(S)}}catch(e){}};
+const NPCS=[
+{id:'masha',name:'Маша',age:27,emoji:'👩',job:'Дизайнер',city:'Тель-Авив',ints:['Музыка','Путешествия','Кофе и кафе','Фотография'],loc:'Парк'},
+{id:'david',name:'Давид',age:31,emoji:'🧔',job:'Предприниматель',city:'Холон',ints:['Автомобили','Спорт','Рыбалка','Технологии'],loc:'Кафе'},
+{id:'sofia',name:'София',age:26,emoji:'👱‍♀️',job:'Врач',city:'Хайфа',ints:['Книги','Природа','Йога','Кино'],loc:'Набережная'},
+{id:'alex',name:'Алекс',age:29,emoji:'👨',job:'Программист',city:'Рамат-Ган',ints:['Игры','Технологии','Музыка','Настольные игры'],loc:'Кинотеатр'},
+{id:'noa',name:'Ноа',age:25,emoji:'👩🏽',job:'Архитектор',city:'Иерусалим',ints:['Танцы','Готовка','Животные','Путешествия'],loc:'Ресторан'},
+{id:'igor',name:'Игорь',age:34,emoji:'🧑',job:'Шеф-повар',city:'Бат-Ям',ints:['Готовка','Вино','Путешествия','Спорт'],loc:'Крыша-лаунж'}];
+const INTS=['Музыка','Кино','Путешествия','Спорт','Кофе и кафе','Танцы','Книги','Технологии','Игры','Фотография','Готовка','Природа','Рыбалка','Автомобили','Животные','Йога','Настольные игры','Вино','Мода','Бизнес'];
+const SHOP=[['car','🚗 Машина',900],['moto','🏍 Мотоцикл',650],['flowers','💐 Цветы',60],['coffee','☕ Кофе в подарок',35],['perfume','✨ Парфюм',180],['spa','🛁 СПА на двоих',320],['flat','🏠 Квартира',2500],['penthouse','🌆 Пентхаус',6000],['cat','🐱 Кот',240],['dog','🐶 Собака',280],['vip','👑 VIP-статус',990]];
+let sel=new Set(S.profile?.interests||['Музыка','Кино','Путешествия']);
+const compat=n=>{let p=S.profile?.interests||[];let common=n.ints.filter(i=>p.includes(i)).length;return Math.min(97,48+common*13+(n.city===S.profile?.city?7:0))};
+const rel=id=>S.rel[id]||(S.rel[id]={trust:0,dates:0,liked:false,contacts:false});
+function renderCoins(){$('#coins').innerHTML=S.profile?`<span class="pill">◆ ${S.coins} монет ${S.inv.includes('vip')?'· VIP':''}</span>`:''}
+function createView(){$('#app').innerHTML=`<div class="glass"><h2>Создание персонажа</h2>
+<div class="row"><div><label>Имя</label><input id="name" placeholder="Ваше имя" value="${S.profile?.name||''}"></div>
+<div><label>Пол</label><select id="gender"><option>Мужчина</option><option>Женщина</option></select></div>
+<div><label>Возраст</label><input id="age" type="number" value="28" min="18" max="99"></div></div>
+<div class="row"><div><label>Рост, см</label><input id="height" type="number" value="180"></div>
+<div><label>Телосложение</label><select id="body"><option>Спортивное</option><option>Стройное</option><option>Обычное</option><option>Крепкое</option></select></div>
+<div><label>Причёска</label><select id="hair"><option>Короткие</option><option>Длинные</option><option>Каре</option><option>Кудри</option><option>Ирокез</option><option>Лысый</option></select></div></div>
+<div class="row"><div><label>Профессия</label><input id="job" placeholder="Предприниматель"></div>
+<div><label>Город</label><input id="city" placeholder="Холон"></div>
+<div><label>Языки</label><input id="langs" placeholder="Русский, иврит, английский"></div></div>
+<div class="row"><div><label>Стиль одежды</label><select id="style"><option>Элегантный</option><option>Спортивный</option><option>Кэжуал</option><option>Вечерний</option></select></div>
+<div><label>Питомцы</label><select id="pets"><option>Кот и собака</option><option>Кот</option><option>Собака</option><option>Нет</option></select></div>
+<div><label>Цель</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option></select></div></div>
+<label>Увлечения — по ним ИИ считает совместимость (до 8)</label><div class="grid">${INTS.map(i=>`<button class="chip ${sel.has(i)?'on':''}" onclick="toggleInt('${i}',this)">${i}</button>`).join('')}</div>
+<label>О себе</label><textarea id="about" placeholder="Пара слов о себе..."></textarea>
+<button class="cta" onclick="createProfile()">Войти в виртуальный город</button>
+<p><small>Стартовый бонус 600 монет · данные сохраняются на сервере и переживают перезагрузку.</small></p></div>`;renderCoins()}
+window.toggleInt=(i,el)=>{sel.has(i)?sel.delete(i):sel.size<8&&sel.add(i);el.classList.toggle('on')};
+window.createProfile=async()=>{S.profile={name:$('#name').value||'Андрей',gender:$('#gender').value,age:+$('#age').value,height:+$('#height').value,body:$('#body').value,hair:$('#hair').value,job:$('#job').value,city:$('#city').value,langs:$('#langs').value,style:$('#style').value,pets:$('#pets').value,goal:$('#goal').value,about:$('#about').value,interests:[...sel]};await save();cityView()};
+function cityView(tab='people'){let body='';
+ if(tab==='people')body=NPCS.map(n=>{let r=rel(n.id);return `<div class="glass card"><div class="ava">${n.emoji}</div><div><b>${n.name}, ${n.age}</b><br><small>${n.job} · ${n.city} · ${n.loc}<br>${n.ints.join(' · ')}<br>Доверие ${r.trust} · свиданий ${r.dates}/3 ${r.contacts?'· контакты открыты':''}</small></div><div class="ring">${compat(n)}%<br><small>ИИ</small></div></div>
+ <div class="row"><button class="act" onclick="chat('${n.id}')">💬 Чат</button><button class="act" onclick="dateNpc('${n.id}')">🌆 Свидание</button><button class="act" onclick="gift('${n.id}')">💐 Подарок 60</button><button class="act" onclick="contacts('${n.id}')">🔓 Контакты</button></div>`}).join('');
+ if(tab==='shop')body=`<div class="glass"><h2>Магазин-бутик</h2><div class="grid">${SHOP.map(([id,n,p])=>`<button class="chip" onclick="buy('${id}',${p})">${n}<br><b>${p} монет</b>${S.inv.includes(id)?'<br>Куплено':''}</button>`).join('')}</div>
+ <button class="cta" onclick="S.coins+=1500;save();cityView('shop')">Демо-пакет +1500 монет</button></div>`;
+ if(tab==='profile')body=`<div class="glass"><h2>${S.profile.name}, ${S.profile.age}</h2><p>${S.profile.job||''} · ${S.profile.city||''} · ${S.profile.style} стиль · ${S.profile.pets}</p><p>${S.profile.interests.join(' · ')}</p><p>Инвентарь: ${S.inv.join(', ')||'пусто'}</p><button class="act" onclick="createView()">Изменить персонажа</button></div>`;
+ $('#app').innerHTML=`<div class="tabs">${[['people','🌆 Город и люди'],['shop','🛍 Магазин'],['profile','👤 Профиль']].map(([t,n])=>`<button class="act tab" onclick="cityView('${t}')">${n}</button>`).join('')}</div><div id="panel">${body}</div><div class="glass" id="chatbox" style="display:none"><div id="chat"></div><div class="row"><input id="msg" placeholder="Напишите сообщение..."><button class="act" id="send">Отправить</button></div></div>`;renderCoins()}
+window.cityView=cityView;
+window.buy=async(id,p)=>{if(S.inv.includes(id))return alert('Уже куплено');if(S.coins<p)return alert('Не хватает монет');S.coins-=p;S.inv.push(id);await save();cityView('shop')};
+window.gift=async id=>{if(S.coins<60)return alert('Не хватает монет');S.coins-=60;rel(id).trust+=12;await save();cityView()};
+window.dateNpc=async id=>{let r=rel(id);r.dates++;r.trust+=18;S.coins+=50;await save();alert('Свидание завершено: +50 монет, доверие '+r.trust);cityView()};
+window.contacts=async id=>{let r=rel(id);if(r.dates>=3&&r.trust>=60){r.contacts=true;await save();alert('Контакты открыты! Теперь можно встретиться в реальном мире.')}else alert(`Рано: нужно 3 свидания и доверие 60+. Сейчас свиданий ${r.dates}, доверие ${r.trust}.`);cityView()};
+window.chat=id=>{let n=NPCS.find(x=>x.id===id);$('#chatbox').style.display='block';let h=S.msgs[id]||[];$('#chat').textContent=h.join('\n')||`${n.name}: Привет! Я сейчас в локации «${n.loc}». Расскажи о себе :)`;
+ $('#send').onclick=async()=>{let v=$('#msg').value.trim();if(!v)return;h.push('Вы: '+v);h.push(`${n.name}: Интересно! У нас совпадают интересы: ${n.ints.filter(i=>S.profile.interests.includes(i)).join(', ')||'пока ищем общее'}. Пойдём на виртуальное свидание?`);S.msgs[id]=h;rel(id).trust+=4;await save();chat(id)};$('#chatbox').scrollIntoView({behavior:'smooth'})};
+(async()=>{await loadRemote();S.profile?cityView():createView()})();
+</script></body></html>
