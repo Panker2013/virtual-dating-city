@@ -112,7 +112,7 @@ create policy guest_state on public.app_state
 
 -- Keep updated_at fresh on the account character.
 create or replace function public.velvet_touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end $$;
 drop trigger if exists profiles_touch on public.profiles;
 create trigger profiles_touch before update on public.profiles
@@ -132,6 +132,15 @@ create trigger app_state_touch before update on public.app_state
 -- Перед переключением клиента на RPC: service-role сидинг кошельков
 -- из app_state (velvet_wallets.balance), затем клиент читает баланс
 -- только из RPC/кошелька. До этого RPC можно применять параллельно.
+--
+-- СТАТУС на v1.23.0: клиент на RPC НЕ переключён и переключать рано —
+-- сначала применить этот файл на проде, засеять кошельки (шаг 4) и
+-- сверить баланс журнала; до этого live-клиент пишет app_state+profiles,
+-- а guard-триггеры ниже — страж, RPC — готовая заготовка. Гости (без
+-- аккаунта) остаются на клиентском журнале: RPC требуют auth.uid().
+-- Доверие на сервере пока двигают только главы (+12) и подарки (кап 10):
+-- чат/свидания/локации/салон серверно не начисляются, поэтому церемония
+-- по RPC достижима, но медленнее клиентской — это честная граница.
 --
 -- ПОРЯДОК ПРИМЕНЕНИЯ (Supabase SQL Editor, файл идемпотентен):
 --  1. Сначала на staging/копии: весь файл целиком, затем проверки
@@ -160,6 +169,7 @@ alter table public.relationships add column if not exists cipher_partner boolean
 alter table public.relationships add column if not exists intimate_warnings int not null default 0;
 alter table public.relationships add column if not exists intimate_blocked boolean not null default false;
 alter table public.relationships add column if not exists exchanged_at timestamptz;
+alter table public.relationships add column if not exists trust_at_exchange int;
 create unique index if not exists relationships_one_per_account_npc
   on public.relationships(user_id, npc_id) where user_id is not null;
 create unique index if not exists inventory_one_per_account_item
@@ -184,7 +194,7 @@ begin
     --   alter table public.relationships drop constraint relationships_exchange_invariant;
     -- и прогнать файл ещё раз.
     ('relationships','relationships_exchange_invariant',
-      'not contacts_exchanged or (chapter >= 3 and cipher_you and cipher_partner)'),
+      'not contacts_exchanged or (chapter >= 3 and cipher_you and cipher_partner and (trust_at_exchange is null or trust_at_exchange >= 60))'),
     ('messages','messages_body_len','char_length(body) between 1 and 2000'),
     ('messages','messages_sender_kind','sender in (''user'',''npc'',''system'')'),
     ('inventory','inventory_item_len','char_length(item_id) between 1 and 60'),
@@ -220,8 +230,13 @@ begin
     if coalesce((rel->>'exchanged')::boolean, false)
        and not (coalesce((rel->>'chapter')::int, 0) >= 3
                 and coalesce((rel->>'cipherYou')::boolean, false)
-                and coalesce((rel->>'cipherPartner')::boolean, false)) then
-      raise exception 'contacts exchanged without story and mutual cipher';
+                and coalesce((rel->>'cipherPartner')::boolean, false)
+                -- доверие в момент церемонии (клиент v1.23+ штампует
+                -- exchangedTrust); legacy без штампа проходит по главам+
+                -- cipher, терминальность не ломаем старым парам.
+                and (rel->>'exchangedTrust' is null
+                     or coalesce((rel->>'exchangedTrust')::numeric, 0) >= 60)) then
+      raise exception 'contacts exchanged without story, trust 60 and mutual cipher';
     end if;
     if coalesce((rel->>'trust')::numeric, 0) not between 0 and 100
        or coalesce((rel->>'chapter')::numeric, 0) not between 0 and 3 then
@@ -490,12 +505,18 @@ begin
   select * into prev from public.velvet_ledger
     where user_id = uid and idempotency_key = p_idempotency_key;
   if found then
+    if prev.kind <> 'spend' or prev.meta->>'item_id' is distinct from p_item_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
     return jsonb_build_object('ok', true, 'replay', true, 'balance', prev.balance_after, 'amount', prev.amount);
   end if;
   w := public.velvet_wallet_ensure(uid);
   select * into prev from public.velvet_ledger
     where user_id = uid and idempotency_key = p_idempotency_key;
   if found then
+    if prev.kind <> 'spend' or prev.meta->>'item_id' is distinct from p_item_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
     return jsonb_build_object('ok', true, 'replay', true, 'balance', prev.balance_after, 'amount', prev.amount);
   end if;
   if w.balance < price then raise exception 'insufficient funds'; end if;
@@ -565,12 +586,18 @@ begin
   select * into prev from public.velvet_ledger
     where user_id = uid and idempotency_key = p_idempotency_key;
   if found then
+    if prev.kind <> 'grant' or prev.meta->>'reason' is distinct from p_reason then
+      raise exception 'idempotency key reused for another operation';
+    end if;
     return jsonb_build_object('ok', true, 'replay', true, 'balance', prev.balance_after, 'amount', prev.amount);
   end if;
   w := public.velvet_wallet_ensure(uid);  -- lock кошелька сериализует капы
   select * into prev from public.velvet_ledger
     where user_id = uid and idempotency_key = p_idempotency_key;
   if found then
+    if prev.kind <> 'grant' or prev.meta->>'reason' is distinct from p_reason then
+      raise exception 'idempotency key reused for another operation';
+    end if;
     return jsonb_build_object('ok', true, 'replay', true, 'balance', prev.balance_after, 'amount', prev.amount);
   end if;
   if p_reason like 'job_%' then
@@ -598,7 +625,7 @@ end $$;
 
 -- Claim: награды один раз. Ключи:
 --   daily:YYYY-MM-DD:chat|date|job|chapter|event (дата = сегодня, Иерусалим)
---   quest:q0..q6 · trophy:<loc>|<kind>|<npc> · mini:YYYY-MM-DD:<npc> · ritual:YYYY-MM-DD
+--   quest:q0..q11 · trophy:<loc>|<kind>|<npc> · mini:YYYY-MM-DD:<npc> · ritual:YYYY-MM-DD
 -- Локация/вид/npc трофея и npc mini — только из whitelist-ов: выдуманный
 -- ключ не должен печатать монеты (раньше regex пропускал любые строки).
 create or replace function public.velvet_claim(p_claim_key text)
@@ -625,6 +652,11 @@ begin
     when p_claim_key = 'quest:q4' then 160
     when p_claim_key = 'quest:q5' then 200
     when p_claim_key = 'quest:q6' then 400
+    when p_claim_key = 'quest:q7' then 250
+    when p_claim_key = 'quest:q8' then 600
+    when p_claim_key = 'quest:q9' then 300
+    when p_claim_key = 'quest:q10' then 350
+    when p_claim_key = 'quest:q11' then 800
     when p_claim_key = 'ritual:' || today_il then 80
     else null end;
   if amount is null and p_claim_key like 'trophy:%' then
@@ -657,6 +689,14 @@ begin
   update public.velvet_wallets
     set balance = balance + amount, updated_at = now()
     where user_id = uid returning * into w;
+  -- Ключ журнала claim-а не должен быть занят чужой операцией (иначе
+  -- кошелёк вырос бы без записи журнала и сумма разошлась бы).
+  if exists (select 1 from public.velvet_ledger
+              where user_id = uid
+                and idempotency_key = 'claim:' || p_claim_key
+                and kind <> 'claim') then
+    raise exception 'idempotency key reused for another operation';
+  end if;
   insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
     values (uid, 'claim:' || p_claim_key, 'claim', amount, w.balance,
             jsonb_build_object('claim_key', p_claim_key))
@@ -771,7 +811,8 @@ begin
     where id = r.id returning * into r;
   if r.cipher_you and r.cipher_partner then
     update public.relationships
-      set contacts_exchanged = true, exchanged_at = now()
+      set contacts_exchanged = true, exchanged_at = now(),
+          trust_at_exchange = r.trust
       where id = r.id returning * into r;
   end if;
   return jsonb_build_object('ok', true, 'replay', false,
@@ -797,7 +838,8 @@ begin
     raise exception 'story, trust 60 and mutual cipher required';
   end if;
   update public.relationships
-    set contacts_exchanged = true, exchanged_at = now()
+    set contacts_exchanged = true, exchanged_at = now(),
+        trust_at_exchange = r.trust
     where id = r.id;
   return jsonb_build_object('ok', true, 'replay', false, 'exchanged', true);
 end $$;
@@ -821,3 +863,9 @@ grant execute on function public.velvet_rel_ensure(text) to authenticated;
 grant execute on function public.velvet_chapter_complete(text) to authenticated;
 grant execute on function public.velvet_gift(text, text, text) to authenticated;
 grant execute on function public.velvet_cipher_confirm(text, text) to authenticated;
+
+-- Служебные trigger-функции клиентским ролям не вызываются напрямую.
+revoke execute on function public.velvet_touch_updated_at() from public, anon, authenticated;
+revoke execute on function public.velvet_guard_app_state() from public, anon, authenticated;
+revoke execute on function public.velvet_guard_relationship() from public, anon, authenticated;
+revoke execute on function public.velvet_guard_profile() from public, anon, authenticated;

@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v25-max';
+const VERSION = 'velvet-v27-visibility';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -7,8 +7,7 @@ const RUNTIME = VERSION + '-runtime';
 // (cache-first ниже), а не тормозят установку и обновление у всех игроков.
 const PRECACHE = [
   '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js',
-  '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp',
-  '/icons/icon-192.png'
+  '/assets/velvet-splash-bg.webp', '/assets/velvet-emblem-v2.webp'
 ];
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 
