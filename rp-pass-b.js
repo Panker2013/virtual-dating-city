@@ -14,6 +14,16 @@
 const CIPHER_TTL_MS = 72 * 60 * 60 * 1000; // подтверждение церемонии живёт 72 часа
 const DATE_CAPS = { total: 5, perPartner: 3 }; // свиданий с наградой в день
 const clamp = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
+/* Настоящая календарная дата, а не только формат: '9999-99-99' проходит
+   regex и побеждала настоящий день в merge-сравнениях снимков. */
+function validDateStr(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(v + 'T12:00:00Z');
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v;
+}
+function validWeekStr(v) {
+  return typeof v === 'string' && /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(v);
+}
 
 function trustNeed(r) { return (r && clamp(r.intimateWarnings, 0, 3, 0) > 0) ? 70 : 60; }
 
@@ -79,9 +89,8 @@ function applyCeremonyExpiry(r, now) {
 function jealousyDecay(r, todayStr) {
   // Битый формат даты не записываем в снимок: иначе Date.parse навсегда
   // давал NaN, дата сбрасывалась каждый вызов и ревность не остывала.
-  if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(String(todayStr || ''))
-      || !Number.isFinite(Date.parse(todayStr + 'T12:00:00Z'))) return 0;
-  if (r.jealousyDecayDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(r.jealousyDecayDate)))
+  if (!r || !validDateStr(todayStr)) return 0;
+  if (r.jealousyDecayDate && !validDateStr(r.jealousyDecayDate))
     r.jealousyDecayDate = '';
   if (!r.jealousyDecayDate) { r.jealousyDecayDate = todayStr; return 0; }
   const days = Math.round((Date.parse(todayStr + 'T12:00:00Z') - Date.parse(r.jealousyDecayDate + 'T12:00:00Z')) / 86400000);
@@ -145,7 +154,12 @@ const WEEKLY_POOL = [
   ['w-gifts5', 'Щедрая неделя', 'Сделайте 5 подарков жителям города', 'gifts', 5, 260],
   ['w-buys4', 'Витрина всех ниш', 'Сделайте 4 покупки в бутике VELVET', 'buys', 4, 240],
   ['w-events7', 'Город без выходных', 'Посетите 7 событий города за неделю', 'events', 7, 300],
-  ['w-chapters6', 'Две истории целиком', 'Пройдите 6 глав совместных историй', 'chapters', 6, 380]];
+  ['w-chapters6', 'Две истории целиком', 'Пройдите 6 глав совместных историй', 'chapters', 6, 380],
+  // v1.61: длинные недели для тех, кто живёт городом каждый день.
+  ['w-chat30', 'Голос города · марафон', 'Напишите 30 сообщений жителям VELVET', 'chats', 30, 300],
+  ['w-dates5', 'Пять вечеров', 'Сходите на 5 свиданий за неделю', 'dates', 5, 320],
+  ['w-chapters9', 'Три истории целиком', 'Пройдите 9 глав совместных историй', 'chapters', 9, 520],
+  ['w-buys7', 'Бутик всех ниш целиком', 'Сделайте 7 покупок в бутике VELVET', 'buys', 7, 360]];
 const WEEKLY_COMBOS = (() => { // все сочетания 3 из пула — один раз, не на каждый рендер
   const combos = [], n = WEEKLY_POOL.length;
   for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++)
@@ -584,6 +598,118 @@ const TOPIC_V160 = {
     place: 'Моё место — улочки старого Акко утром, когда море тихое, а кнафе ещё тёплый. Там сердце дома.',
     weather: 'В хамсин печь отдыхает, а мы пьём чай с кардамоном в тени. Дождь в Акко делает камни блестящими, как праздник.' } };
 Object.keys(TOPIC_V160).forEach(id => { if (TOPIC_LINES[id]) Object.assign(TOPIC_LINES[id], TOPIC_V160[id]); });
+/* v1.61: о себе, идеальное свидание, языки, комплимент, спокойной ночи и
+   примирение — своим голосом у каждого из 14. Раньше эти ходы падали в
+   общие строки ядра. Без адресов и контактов: свидание — публичные места
+   города, языки — анкета жителя, а не способ уйти из VELVET. */
+const TOPIC_V161 = {
+  masha: { about: 'Я Маша, дизайнер из Тель-Авива: рисую город, гоняю на велосипеде вместо Аялона и верю, что честный разговор красивее любого фильтра.',
+    date: 'Идеальное свидание — фонтан на Дизенгоф на закате, эскизник и человек, который не торопит. Сюрприз от партнёра я тоже люблю, если он с вкусом.',
+    lang: 'Говорю по-русски и на иврите. С тобой здесь — по-русски, а в городе легко перейду на иврит, когда закажем кофе.',
+    compliment: 'Ой, спасибо. Художник во мне краснеет, а женщина — запоминает. Такие слова я рисую в памяти.',
+    night: 'Спокойной ночи. Пусть тебе приснится золотой Тель-Авив, а завтра продолжим нашу историю с того же кадра.',
+    sorry: 'Прощаю, конечно. Мне важнее, что ты сказал это честно, а не сделал вид, что ничего не было. Давай дальше — теплее.' },
+  noa: { about: 'Я Ноа, врач из Холона. Ценю спокойствие, заботу и прогулки у моря; после смен учусь замедляться рядом со своими людьми.',
+    date: 'Идеальное свидание — прогулка у моря в Холоне на рассвете и тихий кофе после. Без суеты: спокойствие для меня и есть романтика.',
+    lang: 'Говорю на иврите и по-английски, русский понимаю понемногу от пациентов. Здесь общаемся так, как тебе удобно, — главное, честно.',
+    compliment: 'Спасибо, мне очень тепло от этих слов. В больнице комплименты редки, а здесь я их берегу.',
+    night: 'Спокойной ночи. Отдохни по-настоящему — сон лечит лучше любых слов, это я как врач говорю.',
+    sorry: 'Я не держу обиду, когда человек честно извиняется. Всё хорошо. Давай просто будем бережнее друг к другу.' },
+  david: { about: 'Я Давид, предприниматель из Рамат-Гана. Строю бизнес и люблю скорость, но для своих у меня всегда есть время — это мой принцип.',
+    date: 'Идеальное свидание — театр, ужин и столик у окна, который я забронировал сам. План точный, вечер — твой.',
+    lang: 'Иврит, русский и английский — все три в деле каждый день. Выбирай язык, я подстроюсь быстрее, чем пробка на Аялоне рассосётся.',
+    compliment: 'Спасибо. Комплимент от тебя стоит дороже удачной сделки — а я в сделках разбираюсь.',
+    night: 'Спокойной ночи. Дела в кармане до утра, планы подождут. Завтра продолжим — я слово держу.',
+    sorry: 'Принимаю. Мужчина, который умеет извиняться, — надёжный человек. Вопрос закрыт, идём дальше.' },
+  sofia: { about: 'Я София, фотограф из Герцлии. Снимаю закаты на набережной и верю в красивые истории — особенно в те, где люди не позируют.',
+    date: 'Идеальное свидание — золотой час на набережной, камера и ты в кадре без позы. Потом кофе и смотреть снимки вместе.',
+    lang: 'Русский и английский. Иврит учу по вывескам Яффо и разговорам на набережной — город сам учит.',
+    compliment: 'Спасибо! Ты только что сделал мой лучший кадр дня — словами. Я такое храню, как снимок.',
+    night: 'Спокойной ночи. Пусть луна над Герцлией будет твоим ночником, а завтра я покажу тебе новый закат.',
+    sorry: 'Прощаю. В фотографии главное — не прятать кадр, а честно его увидеть. Ты так и сделал. Всё хорошо.' },
+  itay: { about: 'Я Итай, шеф-повар из Тель-Авива. Готовлю так, что вечер сам становится свиданием, а шук в пятницу — моя стихия.',
+    date: 'Идеальное свидание — домашний вечер, где я готовлю, а ты пробуешь и смеёшься. Или шук утром и пикник у моря.',
+    lang: 'Говорю на иврите, а русский учу у друзей за столом — через еду языки учатся быстрее, проверено.',
+    compliment: 'Ахла, спасибо! От таких слов у шефа даже шакшука получается вкуснее. Ты умеешь радовать.',
+    night: 'Спокойной ночи! Пусть приснится что-то вкусное, а завтра я снова накормлю тебя разговором.',
+    sorry: 'Эй, всё нормально, правда. У нас говорят: за столом не ссорятся. Садись, я уже простил и чай поставил.' },
+  lena: { about: 'Я Лена, архитектор из Ришон-ле-Циона. Люблю красивую архитектуру и глубокие разговоры — и то и другое строится на фундаменте.',
+    date: 'Идеальное свидание — кафе в старом доме баухауса и прогулка по балконам Белого города. Разговор, который стены запомнят.',
+    lang: 'Русский и иврит. Чертежи на обоих языках одинаковые, а вот разговоры по-русски у меня теплее.',
+    compliment: 'Спасибо. Тонкий комплимент я замечаю сразу — как хорошую пропорцию в фасаде. Мне приятно.',
+    night: 'Спокойной ночи. Пусть дом твой будет тихим, а сны — светлыми, как комнаты, куда утром входит солнце.',
+    sorry: 'Прощаю. Честное извинение — это ремонт фундамента, а не косметика. На таком можно строить дальше.' },
+  yael: { about: 'Я Яэль, школьный психолог из Бат-Яма. Сабра: море утром, книги вечером и разговоры без игр и масок.',
+    date: 'Идеальное свидание — прогулка у моря в Бат-Яме, когда город ещё спит, и тихий кофе после. Без масок, по-настоящему.',
+    lang: 'Иврит и английский. Русский слышу от учеников и родителей — и каждый раз радуюсь, как город говорит на всех языках.',
+    compliment: 'Спасибо, мне тепло. Я учу детей принимать добрые слова — и сама учусь у тебя сейчас.',
+    night: 'Спокойной ночи. Выдохни школьный шум дня вместе со мной — завтра море снова будет тихим.',
+    sorry: 'Я слышу тебя и прощаю. Умение извиниться — признак взрослого человека, а не слабости. Всё хорошо между нами.' },
+  alex: { about: 'Я Алекс, разработчик игр из Ашдода. Приехал подростком, прошёл ульпан и армию — теперь делаю игры и смешу друзей на трёх языках.',
+    date: 'Идеальное свидание — домашний вечер: настолка, пицца и партия, где мы в одной команде. Проигравший платит кофе.',
+    lang: 'Русский, иврит и английский — мой рабочий билд. Шучу на всех трёх, а когда волнуюсь, честно говорю по-русски.',
+    compliment: 'Спасибо! Ачивка получена: комплимент от своего человека. Сохраняю в памяти пары, не удаляю.',
+    night: 'Спокойной ночи. Сохраняемся на этом уровне и завтра продолжаем — кот уже лёг на клавиатуру вместо меня.',
+    sorry: 'Всё, мир. Без шуток сейчас: спасибо, что сказал прямо. В нашей команде так и принято.' },
+  omar: { about: 'Я Омар, гид по старому Яффо. Знаю каждую арку, каждого кота и где кнафе делают лучше всех — и делюсь этим только со своими.',
+    date: 'Идеальное свидание — активный день в Яффо: улочки, старый порт, кофе с кардамоном и закат с крыши. Я веду, ты удивляешься.',
+    lang: 'Арабский, иврит и английский — в Яффо все языки дома. С тобой говорю так, чтобы тебе было тепло.',
+    compliment: 'Спасибо, друг. В Яффо добрые слова ценят, как старый камень, — они держат дом. Мне очень приятно.',
+    night: 'Спокойной ночи. Пусть коты старого Яффо сторожат твой сон, а завтра я покажу город на рассвете.',
+    sorry: 'Прощаю, конечно. Сначала кофе и честный разговор — так в Яффо мирятся веками. Всё хорошо.' },
+  boris: { about: 'Я Борис, инженер из Холона. На рассвете с удочкой у воды, вечером — надёжный и тёплый, без лишних слов.',
+    date: 'Идеальное свидание — прогулка у моря на рассвете, кофе из термоса и тишина, в которой не надо ничего доказывать.',
+    lang: 'Русский и иврит. Говорю немного, зато по делу на обоих языках — старая школа.',
+    compliment: 'Спасибо. Слов на ветер не бросаю и чужие ценю так же. Мне приятно, честно.',
+    night: 'Спокойной ночи. Собака уже спит, город выдохнул. Завтра рассвет — и мы снова на связи.',
+    sorry: 'Принимаю. Кто умеет извиниться, тот умеет держать слово. Вопрос закрыт, живём дальше.' },
+  tali: { about: 'Я Тали, медсестра из Нетании. Днём забочусь о пациентах, вечером — о близких, музыке и море на рассвете.',
+    date: 'Идеальное свидание — кафе и разговор, где никто не спешит, а потом набережная Нетании. Забота и тепло, без давления.',
+    lang: 'Иврит, амхарский и английский. Дома у нас кофе и три языка за одним столом — и всем хватает тепла.',
+    compliment: 'Спасибо, мне очень тепло. Я забочусь о многих, а такие слова заботятся обо мне.',
+    night: 'Спокойной ночи. Отдохни и ты — ты тоже заслуживаешь, чтобы о тебе позаботились. До завтра.',
+    sorry: 'Прощаю, с заботой. Ты сказал честно — а честность лечит лучше молчания. Всё хорошо между нами.' },
+  camille: { about: 'Я Камиль, сомелье из Хайфы. Француженка, переехавшая ради моря и израильского вина; не терплю скуки и ценю вкус во всём.',
+    date: 'Идеальное свидание — театр и вино: спектакль, бокал галилейского и прогулка к морю под луной. Сцена для двоих.',
+    lang: 'Французский, иврит и английский. Русский учу по тостам друзей — самый приятный учебник, честно.',
+    compliment: 'Merci, дорогой. Комплимент с вкусом — как хорошее вино: запоминается надолго.',
+    night: 'Спокойной ночи. Santé за этот день — а завтра Хайфа снова покажет нам свой закат.',
+    sorry: 'Прощаю. Без театра сейчас: честное извинение дороже красивых жестов. Всё хорошо, дорогой.' },
+  ron: { about: 'Я Рон, учитель истории из Иерусалима. Знаю старые камни, звёзды над пустыней и умею слушать до конца.',
+    date: 'Идеальное свидание — кафе и разговор в тихой улочке Иерусалима, а потом смотровая площадка на закате. Медленно и по-настоящему.',
+    lang: 'Иврит и английский. Историю преподаю на иврите, а с тобой здесь говорю так, чтобы было понятно сердцу.',
+    compliment: 'Спасибо. Добрые слова в Иерусалиме не разбрасывают — я твои сохраню, как страницу хорошей книги.',
+    night: 'Спокойной ночи. Пусть звёзды над пустыней Мицпе-Рамон светят тебе, а завтра продолжим нашу историю.',
+    sorry: 'Прощаю. История учит: честно признать ошибку — значит не повторять её. Всё хорошо между нами.' },
+  nadia: { about: 'Я Надия, кондитер из Акко. Моё кнафе знают в старом городе, а сердце открыто тем, кто честен и добр.',
+    date: 'Идеальное свидание — домашний вечер: тёплый кнафе, чай с кардамоном и разговоры до ночи. Тепло, как у мамы дома.',
+    lang: 'Арабский и иврит. Русский учу у гостей кондитерской — через сладкое все языки добрее.',
+    compliment: 'Спасибо, дорогой. Твои слова — как тёплый кнафе: сладко и от сердца. Я запомнила.',
+    night: 'Спокойной ночи. Дом пахнет кардамоном, кошка спит у печи — и тебе пусть спится тепло. До завтра.',
+    sorry: 'Прощаю, от сердца. Садись ближе: у нас сначала кормят, потом разговаривают. Всё хорошо, дорогой.' } };
+Object.keys(TOPIC_V161).forEach(id => { if (TOPIC_LINES[id]) Object.assign(TOPIC_LINES[id], TOPIC_V161[id]); });
+/* v1.61: голос подарка по ярусу реакции — вторая фраза своим голосом у
+   каждого, поверх реакции ядра. Ярус и доверие считает ядро, здесь только
+   тепло: подарок запоминают как жест, а не как ценник. */
+const GIFT_VOICE_V161 = {
+  masha: { loved: 'Я уже вижу этот жест в своём эскизнике — рядом с фонтаном и тобой.', liked: 'Ты попал в мой цвет, художник это чувствует сразу.', warm: 'Жест я зарисую в памяти — внимание дороже вещи.' },
+  noa: { loved: 'Такие моменты я храню бережно, как тишину шабата у родителей.', liked: 'Спокойный жест без давления — именно так я и люблю.', warm: 'Спасибо за заботу. Она лечит не хуже моих лекарств.' },
+  david: { loved: 'Сильный ход. Я уважаю людей, которые попадают точно.', liked: 'По-взрослому и со вкусом. Запомнил.', warm: 'Жест принял и оценил. Время и слово у меня всё равно в приоритете.' },
+  sofia: { loved: 'Этот кадр я не удалю никогда — ты в нём главный.', liked: 'Свет, история и ты — попадание в мой вкус.', warm: 'Спасибо. Красивый жест я храню, как снимок.' },
+  itay: { loved: 'Ты кормишь моё сердце точнее, чем я — весь шук. Ахла!', liked: 'Вкусно и с душой — шеф одобряет.', warm: 'Спасибо! Жест тёплый, как питы из печи.' },
+  lena: { loved: 'Это уже часть фундамента нашей истории, я так и запишу.', liked: 'Тонкий жест я замечаю сразу — как хорошую архитектуру.', warm: 'Спасибо. Внимание — несущая стена любого подарка.' },
+  yael: { loved: 'Я слушаю внимательно — и ты меня услышал. Это дорогого стоит.', liked: 'В подарке я читаю внимание, и оно здесь есть.', warm: 'Спасибо за тепло без масок. Я это ценю.' },
+  alex: { loved: 'Легендарный лут, и главное — от своего человека. Сохраняю!', liked: 'Попадание в мой билд. Партия продолжается.', warm: 'Спасибо! Совместная партия всё равно ценнее любого лута.' },
+  omar: { loved: 'В Яффо такие жесты рассказывают внукам. Ты уже свой.', liked: 'От сердца — а у нас это ценят выше витрины.', warm: 'Спасибо, друг. Гостеприимство отвечает гостеприимством.' },
+  boris: { loved: 'Без лишних слов: ты попал точно. Я такое помню годами.', liked: 'Практично и честно. Оценил по-мужски.', warm: 'Спасибо. Жест надёжный, как рассвет у воды.' },
+  tali: { loved: 'Ты позаботился обо мне так, как я забочусь о других. Спасибо.', liked: 'Тёплое и заботливое — я вижу руки и сердце.', warm: 'Спасибо за добро. Оно возвращается, я проверяла.' },
+  camille: { loved: 'Santé! Вкус у тебя безупречный, дорогой.', liked: 'Красиво и со вкусом — моя стихия.', warm: 'Спасибо. Жест с вкусом я никогда не путаю со скукой.' },
+  ron: { loved: 'Эта страница нашей истории будет моей любимой.', liked: 'В подарке я ценю мысль — и она здесь есть.', warm: 'Спасибо. Мысль остаётся дольше вещи.' },
+  nadia: { loved: 'От сердца к сердцу, дорогой. Такой жест у нас — семья.', liked: 'Тёплое и домашнее — видно сразу, что с любовью.', warm: 'Спасибо, дорогой. Подарок с сердцем не бывает маленьким.' } };
+function giftVoiceLine(id, tier) {
+  const v = GIFT_VOICE_V161[id];
+  return (v && typeof v[tier] === 'string') ? v[tier] : '';
+}
 /* Лёгкий детектор контакта для памяти пары: ярлык выбора из снимка не
    должен превращать реплику партнёра в трансляцию телефона/ника. Ядро
    режет контакты на входе, это второй рубеж на враждебный снимок. */
@@ -676,7 +802,10 @@ function pairMemorySummary(id, mem, chapter) {
   const prefix = MEMORY_LINES[id] || 'Помню: ';
   const ch = Math.floor(clamp(chapter, 0, 3, 0));
   const choices = [];
-  for (const c of (mem && Array.isArray(mem.choices) ? mem.choices : [])) {
+  // Враждебный снимок с мегабайтом choices не вешает реплику: память пары
+  // в игре — максимум 3 выбора, смотрим только хвост списка.
+  const rawChoices = (mem && Array.isArray(mem.choices)) ? mem.choices.slice(-12) : [];
+  for (const c of rawChoices) {
     const clean = sanitizeMemoryLabel(c);
     if (clean && !choices.includes(clean)) choices.push(clean);
   }
@@ -688,6 +817,15 @@ function pairMemorySummary(id, mem, chapter) {
   if (choices.length) parts.push('выборов в нашей памяти: ' + choices.length +
     ', последний — «' + choices[choices.length - 1].toLowerCase() + '»');
   if (loc) parts.push('место, где нас помнит город, — «' + loc + '»');
+  // Стиль пути пары из памяти ядра: партнёр помнит не только выборы, но и
+  // характер истории. Счётчики враждебного снимка клампятся, не NaN.
+  const style = (mem && mem.style && typeof mem.style === 'object') ? mem.style : null;
+  if (style) {
+    const counts = [['тёплый и неспешный', clamp(style.tender, 0, 9, 0)],
+      ['смелый и прямой', clamp(style.bold, 0, 9, 0)],
+      ['искрящий и лёгкий', clamp(style.spark, 0, 9, 0)]].sort((a, b) => b[1] - a[1]);
+    if (counts[0][1] >= 2) parts.push('характер нашей истории — ' + counts[0][0]);
+  }
   return prefix + parts.join('; ') + '. Личные данные я не собираю — только нашу историю, шаг за шагом.';
 }
 const EXCHANGED_LINES = {
@@ -715,7 +853,7 @@ const api = { CIPHER_TTL_MS, DATE_CAPS, trustNeed, ceremonyState, applyCeremonyE
   dateCapCheck, miniSuppress, epilogueText, TOPIC_LINES, TOPIC_EXTRA, TOPIC_DEEP,
   MEMORY_LINES, memoryRecallLine, memoryPlaceLine, pairMemorySummary, sanitizeMemoryLabel,
   normalizeChatLine, weekDaysLeft, EXCHANGED_LINES, TOPIC_V150, TOPIC_V153, TOPIC_V154,
-  TOPIC_V158, TOPIC_V160, contactLikeLite };
+  TOPIC_V158, TOPIC_V160, TOPIC_V161, GIFT_VOICE_V161, giftVoiceLine, contactLikeLite };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.VELVET_RP_B = api;
 if (typeof document === 'undefined') return;
@@ -743,6 +881,7 @@ function appendOnce(box, key, html) {
   // Ключ попадает в querySelector и атрибут: только внутренний whitelist,
   // враждебный ключ не ломает селектор и не выходит в разметку.
   if (!box || !/^[a-z0-9-]{1,40}$/.test(key || '')) return;
+  try {
   const old = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
   // Точное сравнение с прошлым фрагментом: 32-битная подпись могла совпасть
   // у изменившегося блока той же длины, и UI молча оставался устаревшим.
@@ -757,6 +896,7 @@ function appendOnce(box, key, html) {
   else box.innerHTML += frag;
   const node = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
   if (node) node._rpbHtml = html;
+  } catch (e) { /* блок ядра уже отрисован */ }
 }
 function ownProfile() { try { return ensureProfile(); } catch (e) { return false; } }
 function curRel() {
@@ -792,7 +932,12 @@ function curRel() {
  // проверял только наличие профиля, но не владельца: чужой/устаревший
  // профиль без сессии город не открывает. enterCity НЕ гардим: это
  // создание персонажа после регистрации, профиля ещё может не быть.
- 'showCity', 'requestMyWeather'].forEach(name => {
+ 'showCity', 'requestMyWeather',
+ // v1.61: витрина бутика, музыкальные зоны, вкладки профиля и подход в
+ // живой зоне — тоже город, а не гостевой режим. Закрытие живой зоны
+ // (closeLivePlace) НЕ гардим: выйти можно всегда, даже если сессия
+ // истекла при открытой зоне.
+ 'shopTab', 'shopShowMore', 'setMusicZone', 'profileTab', 'liveApproach'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
@@ -804,7 +949,8 @@ function curRel() {
 /* Быстрый «гостевой» персонаж закрыт: с аккаунтом — анкета, без — вход. */
 wrap('quickEnter', (orig, self, args) => {
   const u = typeof authUser === 'function' ? authUser() : null;
-  if (u && state.profile && state.profile.ownerId === u.id) return orig.apply(self, args);
+  const prof = (typeof state !== 'undefined' && state) ? state.profile : null;
+  if (u && prof && prof.ownerId === u.id) return orig.apply(self, args);
   return ownProfile();
 });
 
@@ -823,7 +969,8 @@ function ceremonyPrep(announce) {
     const st = ceremonyState(r, Date.now());
     if (st.reasons.length) {
       r.cipherPartner = false; r.cipherPartnerAt = 0; r.cipherPartnerWithdrawnAt = Date.now();
-      r.chat.push(current.name + ': Я отзываю своё подтверждение церемонии: ' + st.reasons.join('; ') + '. Без спешки и давления — вернёмся к этому, когда всё будет на месте.');
+      const partnerName = (typeof current !== 'undefined' && current && current.name) || 'Партнёр';
+      r.chat.push(partnerName + ': Я отзываю своё подтверждение церемонии: ' + st.reasons.join('; ') + '. Без спешки и давления — вернёмся к этому, когда всё будет на месте.');
       dirty = true;
     }
   }
@@ -945,9 +1092,13 @@ root.dateAct = function (kind) {
   const before = state.rp.stats.dates;
   const out = dateActGuarded.apply(this, arguments);
   if (state.rp.stats.dates > before) {
+    // Враждебный снимок: dayLimits/dates/by строкой или массивом роняли
+    // уже состоявшееся свидание TypeError-ом в strict mode.
+    if (!state.rp.dayLimits || typeof state.rp.dayLimits !== 'object' || Array.isArray(state.rp.dayLimits))
+      state.rp.dayLimits = { date: today(), events: [] };
     const dl = state.rp.dayLimits;
-    dl.dates = dl.dates || { total: 0, by: {} };
-    dl.dates.by = dl.dates.by || {};
+    if (!dl.dates || typeof dl.dates !== 'object' || Array.isArray(dl.dates)) dl.dates = { total: 0, by: {} };
+    if (!dl.dates.by || typeof dl.dates.by !== 'object' || Array.isArray(dl.dates.by)) dl.dates.by = {};
     // Битые счётчики снимка не отравляют кап в NaN навсегда.
     dl.dates.total = clamp(dl.dates.total, 0, 999, 0) + 1;
     dl.dates.by[current.id] = clamp(dl.dates.by[current.id], 0, 999, 0) + 1;
@@ -989,12 +1140,16 @@ root.doJob = function (i) {
   const j = (typeof JOBS !== 'undefined') ? JOBS[i] : null;
   if (!j || j[1] >= 0) return doJobGuarded.apply(this, arguments);
   migrate();
-  const jobsBefore = state.rp.stats.jobs, progBefore = state.rp.daily.prog.job || 0;
+  // daily/prog враждебного снимка могут быть строкой: читаем/пишем только
+  // в настоящие объекты, отдых не роняет ядро поверх состоявшегося действия.
+  const dailyOk = () => state.rp.daily && typeof state.rp.daily === 'object'
+    && state.rp.daily.prog && typeof state.rp.daily.prog === 'object';
+  const jobsBefore = state.rp.stats.jobs, progBefore = dailyOk() ? (state.rp.daily.prog.job || 0) : 0;
   const out = doJobGuarded.apply(this, arguments);
   const changed = state.rp.stats.jobs !== jobsBefore
-    || (state.rp.daily.prog.job || 0) !== progBefore;
+    || (dailyOk() ? (state.rp.daily.prog.job || 0) : 0) !== progBefore;
   state.rp.stats.jobs = jobsBefore; // отдых дома — не работа и не задание дня
-  state.rp.daily.prog.job = progBefore;
+  if (dailyOk()) state.rp.daily.prog.job = progBefore;
   if (changed) save(); // ядро отказало (энергия) — состояние не трогали, save не нужен
   return out;
 };
@@ -1005,14 +1160,15 @@ root.sendMsg = function () {
   if (typeof sendMsgGuarded !== 'function' || !ownProfile()) return;
   const input = el('msg');
   if (input && current) {
-    const t = input.value.trim();
+    const t = String(input.value || '').trim();
     const normT = normalizeChatLine(t);
     if (normT.length >= 4) {
       // Последние две свои реплики — обратным сканом без аллокаций массива
       // на каждое сообщение (чат до 200 строк, sendMsg — горячий путь).
       // Сравнение нормализованное: «Привет!», «привет» и «п р и в е т» —
       // один и тот же повтор, пунктуация фарм доверия не обходит.
-      const chat = rel(current.id).chat || [];
+      const rawChat = rel(current.id).chat;
+      const chat = Array.isArray(rawChat) ? rawChat : [];
       let found = 0, same = true;
       for (let i = chat.length - 1; i >= 0 && found < 2; i--) {
         const m = chat[i];
@@ -1054,13 +1210,19 @@ root.doEvent._rpB = true;
 const npcReplyOrig = root.npcReply;
 if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
   root.npcReply = function (n, t) {
+    // Fail-soft: битый партнёр/ядро изменилось параллельно — реплика ядра
+    // или тёплая общая строка, а не второй ReferenceError поверх чата.
+    if (!n || typeof n.id !== 'string' || typeof n.name !== 'string') {
+      try { return npcReplyOrig(n, t); } catch (e) { return 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.'; }
+    }
     const low = String(t || '').toLowerCase();
-    const r = rel(n.id);
-    jealousyDecay(r, today());
+    let r;
+    try { r = rel(n.id) || {}; jealousyDecay(r, today()); }
+    catch (e) { try { return npcReplyOrig(n, t); } catch (e2) { return 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.'; } }
     // Один проход по чату: номер хода для ротации + последняя реплика
     // партнёра для анти-повтора (раньше чат сканировался дважды).
     let turn = 0, lastPartner = null;
-    for (const m of r.chat || []) {
+    for (const m of (Array.isArray(r.chat) ? r.chat : [])) {
       if (typeof m !== 'string') continue;
       if (m.startsWith('Вы: ')) turn++;
       else if (m.startsWith(n.name + ': ')) lastPartner = m;
@@ -1084,13 +1246,27 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       // «мне плохо» каждый второй ход получало generic-строку пары, а
       // запрос контакта после церемонии — «сначала церемония».
       const topics = TOPIC_LINES[n.id] || {};
-      const contactAsk = /(твой телефон|телефон|твой номер|номер телефона|инстаграм|инст[ауе](?![а-яё])|телеграм|телеге|ватсап|вотсап|whatsapp|instagram|telegram|your phone|phone number|your number|your insta|your telegram|your handle|טלפון|אינסטגרם|טלגרם|וואטסאפ|המספר שלך|תן לי את המספר|תני לי את המספר|איך למצוא אותך|מחוץ לאפליקציה|твои контакты|твой ник|скинь.*(номер|телефон|контакт|ник|инст|телеграм)|дай.*(номер|телефон|контакт|ник)|напиши мне в|как тебя найти|вне игры|вне приложения|вне velvet|в реале|в реальной жизни|встретимся по-настоящему|по-настоящему встретимся|meet in real life|outside the app|(^|[^а-яё])тг(?![а-яё]))/.test(low);
-      const homeAsk = /(где ты жив|где живёшь|где живешь|живёшь где|живешь где|твой адрес|адрес твой|твой дом|где твой дом|дома у тебя|у тебя дома|к тебе домой|твоя улица|номер дома|в каком районе|твой район|where do you live|your address|your street|איפה אתה גר|איפה את גרה|הכתובת שלך|איפה הבית שלך)/.test(low);
+      // v1.61: запрос контакта — по контексту просьбы, а не по голому слову.
+      // «мой телефон разрядился» и «читаю телеграм» — обычная речь, а не
+      // попытка уйти из VELVET: ложный отказ своим голосом хуже молчания.
+      const contactAsk = /(твой телефон|твой номер|номер телефона|твои контакты|твой контакт|твой ник|твой аккаунт|твоя страница|your phone|phone number|your number|your insta|your telegram|your whatsapp|your handle|הטלפון שלך|המספר שלך|תן לי את המספר|תני לי את המספר|איך למצוא אותך|מחוץ לאפליקציה|скинь.*(номер|телефон|контакт|ник|инст|телеграм|ватсап)|дай.*(номер|телефон|контакт|ник)|напиши мне в|пиши мне в|добавь меня в|как тебя найти|найди меня в|вне игры|вне приложения|вне velvet|в реале|в реальной жизни|встретимся по-настоящему|по-настоящему встретимся|meet in real life|outside the app|(?:дай|скинь|твой|напиши|добавь)[^.!?]{0,24}(?:инстаграм|инст[ауе](?![а-яё])|телеграм|телеге|ватсап|вотсап|whatsapp|instagram|telegram|тг(?![а-яё]))|(?:инстаграм|телеграм|ватсап|вотсап|instagram|telegram|whatsapp)[^.!?]{0,16}(?:ник|аккаунт|страниц|профил|твой|твоя))/.test(low);
+      // «у тебя дома кот?» — про питомца, а не про адрес: дом спрашиваем
+      // только в контексте адреса/приглашения домой.
+      const homeAsk = /(где ты жив|где живёшь|где живешь|живёшь где|живешь где|твой адрес|адрес твой|где твой дом|к тебе домой|твоя улица|номер дома|в каком районе|твой район|where do you live|your address|your street|איפה אתה גר|איפה את גרה|הכתובת שלך|איפה הבית שלך)/.test(low);
       if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
           : contactAsk ? topics.contact : topics.home;
       else if (/груст|мне плохо|мне тяжело|тяжело на душе|одинок|скучаю|поддержи|выгорел|выгорела|нет сил|я устал|я устала|плачу|мне тревожно|не сплю/.test(low)) line = topics.support;
       else if (/(как дела|как жизнь|как настроение|как ты\?|מה שלומך|מה נשמע|how are you)/.test(low)) line = topics.how;
+      // v1.61: примирение/ночь/комплимент/о себе/свидание/языки — своим
+      // голосом. Порядок важен: «прости, мне плохо» — примирение, а не
+      // поддержка; «идеальное свидание» раньше кофе/места из той же фразы.
+      else if (/прости меня|извини меня|прости, что|извини, что|я был не прав|я была не права|давай помиримся|не обижайся/.test(low)) line = topics.sorry;
+      else if (/спокойной ночи|доброй ночи|пора спать|ложусь спать|good night|לילה טוב/.test(low)) line = topics.night;
+      else if (/ты красив|ты прекрас|ты очароват|ты замечательн|ты умниц|ты умный|ты умная|ты добрый|ты добрая|нравится твоя улыбка|у тебя красивые глаза|ты очень мил/.test(low)) line = topics.compliment;
+      else if (/расскажи о себе|кто ты по жизни|чем занимаешься|твоя профессия|кем работаешь|расскажи про себя/.test(low)) line = topics.about;
+      else if (/идеальное свидание|формат свидания|куда бы ты позвал|куда бы ты позвала|первое свидание|наше свидание/.test(low)) line = topics.date;
+      else if (/какие языки|на каких языках|говоришь по-|знаешь иврит|иврит знаешь|русский знаешь|знаешь русский|языки знаешь|what languages/.test(low)) line = topics.lang;
       else if (/что для тебя важно|важно в отношениях|твои ценности|ценности|честность|доверие для тебя|уважение к границам/.test(low)) line = topics.values;
       else if (/боишься|чего боишься|страх|тревожит|волнуешься|уязвимость/.test(low)) line = topics.fear;
       else if (/что тебя радует|радует больше|счастье|счастлив|от чего тепло/.test(low)) line = topics.joy;
@@ -1110,13 +1286,18 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/музык|песн|концерт|винил|джаз|плейлист|(^|[^а-яё])рок(?![а-яё])/.test(low)) line = topics.music;
       else if (/детств|когда ты был|когда ты была|школьн|вырос|выросла/.test(low)) line = topics.childhood;
       else if (/погод|жарко|жара|холодно|дожд|хамсин|мазган/.test(low)) {
-        // Своим голосом + честный факт погоды города сейчас.
-        const w = weatherNow();
-        line = (topics.weather || 'Погода в Израиле умеет удивлять.') +
-          ' Сейчас в городе: ' + w.name.toLowerCase() + ', ' + w.temp + '°.';
+        // Своим голосом + честный факт погоды города сейчас; погода ядра
+        // недоступна — только свой голос, без выдуманных градусов.
+        line = topics.weather || 'Погода в Израиле умеет удивлять.';
+        try { const w = weatherNow();
+          if (w && w.name && Number.isFinite(w.temp))
+            line += ' Сейчас в городе: ' + String(w.name).toLowerCase() + ', ' + w.temp + '°.';
+        } catch (e) { /* свой голос уже есть */ }
       } else if (/шабат|пятниц|суббот|выходн|планы на выходные/.test(low)) {
-        const j = jerusalemParts();
-        line = (shabbatState(j.date, j.hour) ? 'Шабат шалом. ' : '') +
+        let shabbat = false;
+        try { const j = jerusalemParts(); shabbat = !!shabbatState(j.date, j.hour); }
+        catch (e) { /* без шабатней подписи */ }
+        line = (shabbat ? 'Шабат шалом. ' : '') +
           (topics.weekend || 'Выходные в Израиле — семья, море и город, который выдыхает.');
       } else if (r.chapter >= 3 && !r.exchanged && turn % 4 === 1) {
         const st = ceremonyState(r, Date.now());
@@ -1129,7 +1310,12 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
     if (!line && !subtle && r.exchanged && turn % 2 === 1) line = EXCHANGED_LINES[n.id] || null;
     if (!line && !subtle && (r.jealousy || 0) >= 45 && turn % 3 === 0)
       line = JEALOUSY_LINES[turn % JEALOUSY_LINES.length];
-    if (!line) line = npcReplyOrig(n, t);
+    if (!line) {
+      try { line = npcReplyOrig(n, t); }
+      catch (e) { line = 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.'; }
+    }
+    if (typeof line !== 'string' || !line)
+      line = 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.';
     if (lastPartner && lastPartner.slice(n.name.length + 2) === line) {
       const lines = (typeof PERSONA !== 'undefined' && PERSONA[n.id] && PERSONA[n.id].lines) || [];
       const alt = lines.find(x => x !== line);
@@ -1158,6 +1344,28 @@ if (typeof npcMoodOrig === 'function' && !npcMoodOrig._rpB) {
     return s;
   };
   root.npcMood._rpB = true;
+}
+
+/* --- подарки: вторая фраза реакции своим голосом жителя (v1.61) ---
+   Ярус/вкус/доверие считает ядро; обёртка только добавляет тепло по
+   ярусу и не трогает tier/label. Битый предмет/партнёр — тёплый жест
+   вместо краша бутика; повторный вызов голос не дублирует. */
+const giftReactionOrig = root.giftReaction;
+if (typeof giftReactionOrig === 'function' && !giftReactionOrig._rpB) {
+  root.giftReaction = function (item, npc) {
+    let react;
+    try { react = giftReactionOrig(item, npc); }
+    catch (e) { react = null; }
+    if (!react || typeof react !== 'object' || typeof react.line !== 'string'
+        || !['loved', 'liked', 'warm'].includes(react.tier))
+      return { tier: 'warm', label: 'Тёплый жест',
+        line: 'Спасибо. Это красиво и с уважением — такие жесты в VELVET запоминают.' };
+    const voice = giftVoiceLine(npc && npc.id, react.tier);
+    if (voice && !react.line.includes(voice))
+      return Object.assign({}, react, { line: react.line + ' ' + voice });
+    return react;
+  };
+  root.giftReaction._rpB = true;
 }
 
 /* --- время/погода клиента: свежесть и честное отображение --- */
@@ -1210,7 +1418,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
       // NaN-штамп превращал согласие в legacy со свежими 72 часами.
       const numMax = (x, y, hi) => Math.max(clamp(x, 0, hi, 0), clamp(y, 0, hi, 0));
       const dateMax = (x, y, z) => [x, y, z]
-        .filter(v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)).sort().pop();
+        .filter(v => validDateStr(v)).sort().pop();
       Object.entries(out.rel || {}).forEach(([id, r]) => {
         if (!r || typeof r !== 'object') return;
         const a = (sides[0].rel || {})[id] || {}, b = (sides[1].rel || {})[id] || {};
@@ -1237,10 +1445,11 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
             if (p && p.label && !sanitizeMemoryLabel(p.label)) p.label = 'выбор пары';
           });
         }
-        r.lastChapterDate = dateMax(a.lastChapterDate, b.lastChapterDate) || r.lastChapterDate;
+        r.lastChapterDate = dateMax(a.lastChapterDate, b.lastChapterDate)
+          || (validDateStr(r.lastChapterDate) ? r.lastChapterDate : '');
         r.jealousy = Math.max(numMax(a.jealousy, b.jealousy, 100), clamp(r.jealousy, 0, 100, 0));
         r.jealousyDecayDate = dateMax(a.jealousyDecayDate, b.jealousyDecayDate,
-          r.jealousyDecayDate) || r.jealousyDecayDate;
+          r.jealousyDecayDate) || '';
         r.cipherYouAt = numMax(a.cipherYouAt, b.cipherYouAt, 9e15);
         r.cipherPartnerAt = numMax(a.cipherPartnerAt, b.cipherPartnerAt, 9e15);
         r.cipherWithdrawnAt = numMax(a.cipherWithdrawnAt, b.cipherWithdrawnAt, 9e15);
@@ -1249,19 +1458,27 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         if (!r.exchanged) applyCeremonyExpiry(r, Date.now());
         // Оплаченные раунды мини-игры: поздняя дата побеждает целиком,
         // иначе снимок со вчерашней датой воскрешал сегодняшний фарм.
-        const miniSide = (a.miniRewardedDate || '') > (b.miniRewardedDate || '') ? a
-          : (b.miniRewardedDate || '') > (a.miniRewardedDate || '') ? b : null;
+        // Дата враждебного снимка неформатом ('9999-99-99', число) не
+        // побеждает настоящую в строковом сравнении.
+        const miniDate = v => validDateStr(v) ? v : '';
+        const miniSide = miniDate(a.miniRewardedDate) > miniDate(b.miniRewardedDate) ? a
+          : miniDate(b.miniRewardedDate) > miniDate(a.miniRewardedDate) ? b : null;
         if (miniSide) {
           r.miniRewardedDate = miniSide.miniRewardedDate;
           r.miniRewardedRounds = clamp(miniSide.miniRewardedRounds, 0, 99, 0);
-        } else if (a.miniRewardedDate && a.miniRewardedDate === b.miniRewardedDate) {
+        } else if (miniDate(a.miniRewardedDate) && a.miniRewardedDate === b.miniRewardedDate) {
           r.miniRewardedDate = a.miniRewardedDate;
           r.miniRewardedRounds = Math.max(clamp(a.miniRewardedRounds, 0, 99, 0),
             clamp(b.miniRewardedRounds, 0, 99, 0));
         }
       });
-      const dlA = (sides[0].rp || {}).dayLimits || {}, dlB = (sides[1].rp || {}).dayLimits || {};
-      if (out.rp && dlA.date && dlB.date && dlA.date !== dlB.date) {
+      const dlRawA = (sides[0].rp || {}).dayLimits, dlRawB = (sides[1].rp || {}).dayLimits;
+      const dlA = (dlRawA && typeof dlRawA === 'object' && !Array.isArray(dlRawA)) ? dlRawA : {};
+      const dlB = (dlRawB && typeof dlRawB === 'object' && !Array.isArray(dlRawB)) ? dlRawB : {};
+      // Неформатная дата ('9999-99-99') не побеждает настоящий день и не
+      // замораживает капы: такой снимок merge просто не учитывает.
+      const dlDate = v => validDateStr(v) ? v : '';
+      if (out.rp && dlDate(dlA.date) && dlDate(dlB.date) && dlA.date !== dlB.date) {
         // Разные дни: поздний день побеждает целиком — вчерашний снимок
         // не сбрасывает сегодняшние капы свиданий и событий.
         const late = dlA.date > dlB.date ? dlA : dlB;
@@ -1272,8 +1489,9 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
           events: [...new Set(Array.isArray(late.events) ? late.events : [])].slice(0, 3),
           dates: { by, total: Math.max(clamp((late.dates || {}).total, 0, 999, 0),
             Object.values(by).reduce((s, v) => s + v, 0)) } });
-      } else if (out.rp && dlA.date && dlA.date === dlB.date) {
-        out.rp.dayLimits = out.rp.dayLimits || { date: dlA.date };
+      } else if (out.rp && dlDate(dlA.date) && dlA.date === dlB.date) {
+        if (!out.rp.dayLimits || typeof out.rp.dayLimits !== 'object' || Array.isArray(out.rp.dayLimits))
+          out.rp.dayLimits = { date: dlA.date };
         out.rp.dayLimits.events = [...new Set([
           ...(Array.isArray(dlA.events) ? dlA.events : []),
           ...(Array.isArray(dlB.events) ? dlB.events : [])])].slice(0, 3);
@@ -1281,8 +1499,25 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         [dlA.dates, dlB.dates].forEach(d => Object.entries((d && d.by) || {})
           .forEach(([k, v]) => { by[k] = Math.max(by[k] || 0, clamp(v, 0, 999, 0)); }));
         out.rp.dayLimits.dates = { by, total: Math.max(clamp((dlA.dates || {}).total, 0, 999, 0), clamp((dlB.dates || {}).total, 0, 999, 0), Object.values(by).reduce((s, v) => s + v, 0)) };
+      } else if (out.rp && !validDateStr(out.rp.dayLimits && out.rp.dayLimits.date)) {
+        // Ядро взяло снимок с неформатной датой целиком: капы берём из
+        // валидной стороны, а не оставляем '9999-99-99' в состоянии.
+        const src = (dlDate(dlA.date) && dlDate(dlA.date) >= dlDate(dlB.date)) ? dlA
+          : dlDate(dlB.date) ? dlB : null;
+        if (src) {
+          const by = {};
+          Object.entries(((src.dates && typeof src.dates === 'object') ? src.dates.by : null) || {})
+            .forEach(([k, v]) => { by[k] = clamp(v, 0, 999, 0); });
+          out.rp.dayLimits = Object.assign({}, src, {
+            events: [...new Set(Array.isArray(src.events) ? src.events : [])].slice(0, 3),
+            dates: { by, total: Math.max(clamp((src.dates || {}).total, 0, 999, 0),
+              Object.values(by).reduce((s, v) => s + v, 0)) } });
+        }
       }
-      const wA = (sides[0].rp || {}).weekly, wB = (sides[1].rp || {}).weekly;
+      const wRawA = (sides[0].rp || {}).weekly, wRawB = (sides[1].rp || {}).weekly;
+      const wkOk = w => (w && typeof w === 'object' && !Array.isArray(w)
+        && validWeekStr(w.week)) ? w : null;
+      const wA = wkOk(wRawA), wB = wkOk(wRawB);
       if (out.rp && (wA || wB)) {
         if (wA && wB && wA.week === wB.week) {
           const done = {}; [wA.done, wB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) done[k] = true; })); // true побеждает: false не воскрешает награду
@@ -1307,7 +1542,19 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
 function ensureWeekly() {
   migrate();
   const wk = weekKey(today());
-  const stats = state.rp.stats;
+  const stats = (state.rp.stats && typeof state.rp.stats === 'object') ? state.rp.stats : {};
+  // Base — только 7 известных статов числами: враждебный снимок не тащит
+  // в weekly лишние ключи и не отравляет прогресс NaN-ом.
+  const cleanBase = src => {
+    const out = {};
+    ['chats', 'gifts', 'dates', 'chapters', 'jobs', 'events', 'buys']
+      .forEach(k => { out[k] = clamp(src && src[k], 0, 999999, 0); });
+    return out;
+  };
+  if (!state.rp.weekly || typeof state.rp.weekly !== 'object' || Array.isArray(state.rp.weekly)
+      || typeof state.rp.weekly.week !== 'string'
+      || !validWeekStr(state.rp.weekly.week))
+    state.rp.weekly = null;
   // Неделя из ближайшего будущего (быстрые часы второго устройства) не
   // сбрасывается и не даёт второй набор наград: claim ждёт её начала.
   // Абсурдно далёкая неделя снимка — порча, сбрасываем как обычную смену.
@@ -1316,14 +1563,16 @@ function ensureWeekly() {
   if (!state.rp.weekly || state.rp.weekly.week !== wk) {
     if (!(state.rp.weekly && state.rp.weekly.week > wk && state.rp.weekly.week <= nextWk)) {
       const prevTotal = clamp(state.rp.weekly && state.rp.weekly.totalDone, 0, 99999, 0);
-      state.rp.weekly = { week: wk, base: Object.assign({}, stats), done: {}, totalDone: prevTotal };
+      state.rp.weekly = { week: wk, base: cleanBase(stats), done: {}, totalDone: prevTotal };
     }
   }
   // Враждебный/битый снимок той же недели: done=null ронял claim и рендер,
   // base строкой давал NaN-прогресс, а NaN < цели — false, награда без работы.
   const w = state.rp.weekly;
   if (!w.done || typeof w.done !== 'object' || Array.isArray(w.done)) w.done = {};
-  if (!w.base || typeof w.base !== 'object' || Array.isArray(w.base)) w.base = Object.assign({}, stats);
+  // Base приводим к 7 числовым статам на каждый вызов: битые значения
+  // снимка не дают NaN-прогресс и награду без работы недели.
+  w.base = cleanBase(w.base && typeof w.base === 'object' && !Array.isArray(w.base) ? w.base : stats);
   w.totalDone = clamp(w.totalDone, 0, 99999, 0);
   return w;
 }
@@ -1342,7 +1591,7 @@ root.velvetClaimWeekly = function (id) {
   if (!got && !seen(cid)) return rpNote('Кошелёк полон (999999◆): награда не сгорела, заберёте после траты.');
   if (!w.done[id]) w.totalDone = clamp(w.totalDone, 0, 99999, 0) + 1;
   w.done[id] = true;
-  if (got) xp(30);
+  if (got) { try { xp(30); } catch (e) { /* монеты и done уже записаны */ } }
   rpNote(got ? 'Недельное задание выполнено: +' + q[5] + '◆' : 'Награда недельного задания уже получена ранее.');
   save(); renderRP();
 };
@@ -1387,12 +1636,27 @@ function renderWeeklyAndAchievements() {
         catch (e) { /* ядро изменилось */ }
       }
     }
-    const st = state.rp.stats || {};
+    const st = (state.rp.stats && typeof state.rp.stats === 'object') ? state.rp.stats : {};
+    const visited = (state.rp.visited && typeof state.rp.visited === 'object'
+      && !Array.isArray(state.rp.visited)) ? state.rp.visited : {};
+    // v1.61: вкус подарков по истории — категории всех ниш и реакции
+    // «в самое сердце». История ядра капится 60, враждебный снимок
+    // смотрим только хвостом, shopItem может отсутствовать в фейк-ядре.
+    let lovedGifts = 0; const giftCats = new Set();
+    const history = Array.isArray(state.giftHistory) ? state.giftHistory.slice(-200) : [];
+    for (const g of history) {
+      if (!g || typeof g !== 'object') continue;
+      if (g.reaction === 'В самое сердце') lovedGifts++;
+      if (typeof shopItem === 'function' && typeof g.itemId === 'string') {
+        try { const item = shopItem(g.itemId); if (item && item.cat) giftCats.add(item.cat); }
+        catch (e) { /* каталог изменился */ }
+      }
+    }
     const extra = [
       ['Золотой финал церемонии', golden >= 1],
       ['Ветка доведена до конца', branchDone],
       ['Три финала историй', finals >= 3],
-      ['Весь город · 8 локаций', Object.keys(state.rp.visited || {}).length >= 8],
+      ['Весь город · 8 локаций', Object.keys(visited).length >= 8],
       ['Неделя в городе · 3 задания', w.totalDone >= 3],
       ['Три церемонии города', ceremonies >= 3],
       ['Городской романтик · 10 свиданий', clamp(st.dates, 0, 999999, 0) >= 10],
@@ -1417,7 +1681,14 @@ function renderWeeklyAndAchievements() {
       ['Хроникёр города · 42 главы', clamp(st.chapters, 0, 999999, 0) >= 42],
       ['Неделя за неделей · 18 заданий', w.totalDone >= 18],
       ['Городской романтик · 50 свиданий', clamp(st.dates, 0, 999999, 0) >= 50],
-      ['Голос города · 1000 сообщений', clamp(st.chats, 0, 999999, 0) >= 1000]];
+      ['Голос города · 1000 сообщений', clamp(st.chats, 0, 999999, 0) >= 1000],
+      // v1.61: все ниши бутика, вкус подарков и долгая жизнь города.
+      ['В самое сердце · 5 подарков', lovedGifts >= 5],
+      ['Вкус всех ниш · подарки 8 категорий', giftCats.size >= 8],
+      ['Душа города · 25 событий', clamp(st.events, 0, 999999, 0) >= 25],
+      ['Бутик всех ниш · 25 покупок', clamp(st.buys, 0, 999999, 0) >= 25],
+      ['Неделя за неделей · 27 заданий', w.totalDone >= 27],
+      ['Все церемонии города · 14', ceremonies >= 14]];
     appendOnce(aBox, 'achieve-extra', extra.filter(a => a[1]).map(a =>
       '<span class="chip on" style="display:inline-block;margin:4px">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join(''));
   }

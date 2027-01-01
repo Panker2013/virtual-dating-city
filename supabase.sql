@@ -6308,3 +6308,318 @@ alter default privileges in schema public
   revoke execute on functions from public, anon, authenticated;
 
 commit;
+
+-- ============================================================
+-- VELVET v1.61.0 проход C (заготовка, НЕ применено live; применять
+-- только целиком в одной транзакции staging -> backup -> prod).
+-- Реальные дыры поверх v1.50-v1.60, а не маркеры:
+-- 1) Presence: цветовые слоты skin/hairColor/outfit/eyes и gender
+--    проходили свободным текстом <=40 (только контакт-фильтр) —
+--    канал закодированных личных данных всем в месте
+--    ('anna dot smith at mail dot ru' фильтр не ловит). Клиент шлёт
+--    hex-цвета и Мужчина/Женщина: сервер теперь требует именно их,
+--    остальное молча вырезается, как прочие невалидные слоты.
+-- 2) Push subs: смена аккаунта на устройстве при ПАРАЛЛЕЛЬНЫХ
+--    upsert двух пользователей одним endpoint — advisory-lock был
+--    только по user_id, delete чужих строк не видел незакоммиченную
+--    строку, оба аккаунта оставались владельцами endpoint и push
+--    уходил на чужое устройство. Lock по endpoint до lock по user.
+-- 3) Gift escrow send: списание из сумки без bag-lock, который
+--    берут spend/deliver/return-stale, — гонка send+deliver/spend
+--    одного предмета обходила проверку qty у соседней операции.
+-- 4) Retention: pair_messages и push_subs росли вечно. Чистки
+--    только service_role: сообщения старше 90 дней, подписки без
+--    обновления 180 дней (endpoint давно мёртв, сендеру бесполезны).
+-- 5) Финальный sweep: anon/public политик нет, RPC закрыты
+--    клиентским ролям, service_role — только чистки/return-stale,
+--    authenticated — ровно минимум клиента. Гостя нет, супер-
+--    логика (3 главы + доверие 60/70 + Mutual Cipher) не ослаблена.
+-- ============================================================
+begin;
+
+-- --- 1. Presence guard: hex-цвета и gender, остальное как v1.60 ---
+create or replace function public.velvet_presence_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  clean jsonb := '{}'::jsonb;
+  k text;
+  v text;
+begin
+  new.display_name := btrim(regexp_replace(new.display_name,
+    '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g'));
+  if char_length(new.display_name) not between 1 and 40
+     or public.velvet_contact_like(new.display_name) then
+    raise exception 'presence display_name out of bounds';
+  end if;
+  -- Пол — только значения клиента, не свободный текст.
+  v := new.appearance ->> 'gender';
+  if v in ('Мужчина', 'Женщина') then
+    clean := clean || jsonb_build_object('gender', v);
+  end if;
+  foreach k in array array['body','style','hairStyle','accessory',
+      'facialHair','tattoo','scene','glasses','earrings','necklace',
+      'hat','hairAccessory','watch','bag','eyesColor','outfitType',
+      'makeup','hairLength','jewelryMetal']
+  loop
+    v := new.appearance ->> k;
+    if v is not null then
+      v := btrim(regexp_replace(v,
+        '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g'));
+      if char_length(v) between 1 and 40
+         and not public.velvet_contact_like(v) then
+        clean := clean || jsonb_build_object(k, v);
+      end if;
+    end if;
+  end loop;
+  -- Цветовые слоты клиента — только hex, как accent.
+  foreach k in array array['skin','hairColor','outfit','eyes','accent']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and v ~ '^#[0-9a-fA-F]{6}$' then
+      clean := clean || jsonb_build_object(k, lower(v));
+    end if;
+  end loop;
+  foreach k in array array['figure','aura','groom','shine']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and v ~ '^-?(100|[0-9]{1,2})$' then
+      clean := clean || jsonb_build_object(k, v);
+    end if;
+  end loop;
+  v := new.appearance ->> 'height';
+  if v is not null and v ~ '^(1[4-9][0-9]|2[01][0-9]|220)$' then
+    clean := clean || jsonb_build_object('height', v);
+  end if;
+  if tg_op = 'UPDATE'
+     and old.place_id = new.place_id
+     and old.display_name = new.display_name
+     and old.appearance = clean
+     and old.updated_at > now() - interval '5 seconds' then
+    return old;
+  end if;
+  new.appearance := clean;
+  new.updated_at := now();
+  return new;
+end $$;
+revoke execute on function public.velvet_presence_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_presence_guard on public.velvet_presence;
+create trigger velvet_presence_guard
+  before insert or update on public.velvet_presence
+  for each row execute function public.velvet_presence_guard();
+comment on table public.velvet_presence is
+  'VELVET presence v1.61: gender enum, skin/hairColor/outfit/eyes/accent hex only, numeric -100..100, height 140-220, 5s identical-write no-op; no contacts/bio/email';
+
+-- --- 2. Push subs guard: lock по endpoint до lock по пользователю ---
+create or replace function public.velvet_push_subs_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  if new.p256dh !~ '^[A-Za-z0-9_-]{80,100}$'
+     or new.auth !~ '^[A-Za-z0-9_-]{20,32}$' then
+    raise exception 'push subscription keys out of bounds';
+  end if;
+  if new.endpoint !~ '^https://([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)/' then
+    raise exception 'push endpoint not allowed';
+  end if;
+  -- Порядок lock единый для всех вызовов guard: endpoint, затем user.
+  -- Без endpoint-lock параллельная смена аккаунта оставляла endpoint
+  -- у обоих владельцев (delete не видел незакоммиченную строку).
+  perform pg_advisory_xact_lock(hashtext('velvet-push-endpoint:' || new.endpoint));
+  perform pg_advisory_xact_lock(hashtext('velvet-push-subs:' || new.user_id::text));
+  delete from public.velvet_push_subs
+   where endpoint = new.endpoint and user_id <> new.user_id;
+  delete from public.velvet_push_subs
+   where user_id = new.user_id
+     and endpoint <> new.endpoint
+     and endpoint in (select endpoint from public.velvet_push_subs
+                       where user_id = new.user_id
+                         and endpoint <> new.endpoint
+                       order by updated_at desc offset 9);
+  return new;
+end $$;
+revoke execute on function public.velvet_push_subs_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_push_subs_guard on public.velvet_push_subs;
+create trigger velvet_push_subs_guard
+  before insert or update on public.velvet_push_subs
+  for each row execute function public.velvet_push_subs_guard();
+
+-- --- 3. Gift escrow send: bag-lock до списания (копия v1.53 + lock) ---
+create or replace function public.velvet_send_gift_escrow(
+  p_recipient_id uuid, p_item_id text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); existing public.velvet_gifts; sent_today int;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  gift_id uuid;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_recipient_id is null or p_recipient_id = uid then
+    raise exception 'recipient required'; end if;
+  if p_idempotency_key is null
+     or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required'; end if;
+  if not public.velvet_item_giftable(p_item_id) then
+    raise exception 'item is not giftable'; end if;
+  select * into existing from public.velvet_gifts
+    where sender_id = uid and idempotency_key = p_idempotency_key;
+  if found then
+    if existing.recipient_id is distinct from p_recipient_id
+       or existing.item_id is distinct from p_item_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true,
+      'gift_id', existing.id, 'status', existing.status);
+  end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-gift:' || uid::text));
+  select * into existing from public.velvet_gifts
+    where sender_id = uid and idempotency_key = p_idempotency_key;
+  if found then
+    if existing.recipient_id is distinct from p_recipient_id
+       or existing.item_id is distinct from p_item_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true,
+      'gift_id', existing.id, 'status', existing.status);
+  end if;
+  select count(*) into sent_today from public.velvet_gifts
+    where sender_id = uid
+      and (created_at at time zone 'Asia/Jerusalem')::date = today_il
+      and status in ('escrow', 'delivered');
+  if sent_today >= 3 then
+    raise exception 'daily player gift cap reached'; end if;
+  -- Тот же bag-lock, что в spend/deliver/return-stale: без него
+  -- send+deliver одного предмета при граничном qty обходили
+  -- проверку соседней операции и предмет терялся/дублировался.
+  perform pg_advisory_xact_lock(
+    hashtext('velvet-bag:' || uid::text || ':' || p_item_id));
+  update public.velvet_bag set qty = qty - 1
+    where user_id = uid and item_id = p_item_id and qty > 0;
+  if not found then raise exception 'gift not in bag'; end if;
+  insert into public.velvet_gifts
+    (sender_id, recipient_id, item_id, idempotency_key, status)
+    values (uid, p_recipient_id, p_item_id, p_idempotency_key, 'escrow')
+    returning id into gift_id;
+  return jsonb_build_object('ok', true, 'replay', false,
+    'gift_id', gift_id, 'status', 'escrow');
+end $$;
+revoke execute on function public.velvet_send_gift_escrow(uuid, text, text)
+  from public, anon, authenticated;
+
+-- --- 4. Retention-чистки: только service_role, батчами ---
+create index if not exists velvet_pair_messages_created_idx
+  on public.velvet_pair_messages (created_at);
+create or replace function public.velvet_pair_messages_cleanup()
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  delete from public.velvet_pair_messages
+   where id in (select id from public.velvet_pair_messages
+                 where created_at < now() - interval '90 days'
+                 order by created_at limit 5000);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.velvet_pair_messages_cleanup()
+  from public, anon, authenticated;
+grant execute on function public.velvet_pair_messages_cleanup() to service_role;
+create or replace function public.velvet_push_subs_cleanup()
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  delete from public.velvet_push_subs
+   where (user_id, endpoint) in
+     (select user_id, endpoint from public.velvet_push_subs
+       where updated_at < now() - interval '180 days'
+       order by updated_at limit 5000);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.velvet_push_subs_cleanup()
+  from public, anon, authenticated;
+grant execute on function public.velvet_push_subs_cleanup() to service_role;
+
+-- --- 5. Финальный sweep v1.61: anon закрыт, RPC закрыты ---
+do $$
+declare p record;
+begin
+  for p in
+    select policyname, tablename from pg_policies
+     where schemaname = 'public'
+       and tablename in ('profiles','relationships','messages','inventory',
+                         'transactions','app_state','velvet_wallets',
+                         'velvet_ledger','velvet_claims','velvet_bag',
+                         'velvet_trust_caps','velvet_presence','velvet_gifts',
+                         'velvet_push_subs','velvet_pair_messages')
+       and ('anon' = any(roles) or 'public' = any(roles))
+  loop
+    execute format('drop policy if exists %I on public.%I', p.policyname, p.tablename);
+  end loop;
+end $$;
+alter table public.profiles enable row level security;
+alter table public.relationships enable row level security;
+alter table public.messages enable row level security;
+alter table public.inventory enable row level security;
+alter table public.transactions enable row level security;
+alter table public.app_state enable row level security;
+alter table public.velvet_wallets enable row level security;
+alter table public.velvet_ledger enable row level security;
+alter table public.velvet_claims enable row level security;
+alter table public.velvet_bag enable row level security;
+alter table public.velvet_trust_caps enable row level security;
+alter table public.velvet_presence enable row level security;
+alter table public.velvet_gifts enable row level security;
+alter table public.velvet_push_subs enable row level security;
+alter table public.velvet_pair_messages enable row level security;
+revoke all on public.app_state, public.profiles,
+  public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps,
+  public.velvet_presence, public.velvet_gifts, public.velvet_push_subs,
+  public.velvet_pair_messages
+  from public, anon, authenticated;
+grant select, insert, update on public.app_state to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps,
+  public.velvet_gifts, public.velvet_pair_messages
+  to authenticated;
+grant select, insert, update, delete on public.velvet_presence
+  to authenticated;
+grant select, insert, update, delete on public.velvet_push_subs
+  to authenticated;
+revoke all on public.velvet_presence_own from public, anon, authenticated;
+grant select on public.velvet_presence_own to authenticated;
+do $$
+declare f record;
+begin
+  for f in
+    select format('%I.%I(%s)', n.nspname, p.proname,
+                  pg_get_function_identity_arguments(p.oid)) as sig
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname like 'velvet\_%'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+grant execute on function public.velvet_presence_cleanup() to service_role;
+grant execute on function public.velvet_return_stale_gifts() to service_role;
+grant execute on function public.velvet_pair_messages_cleanup() to service_role;
+grant execute on function public.velvet_push_subs_cleanup() to service_role;
+alter default privileges in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges in schema public
+  revoke execute on functions from public, anon, authenticated;
+
+commit;

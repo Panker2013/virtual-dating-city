@@ -41,6 +41,31 @@
       "source": "/.git/(.*)",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/.env",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/.env.(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/.vercel/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/package.json",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/package-lock.json",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "headers": [
@@ -60,11 +85,11 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), payment=(), usb=(), geolocation=(self), interest-cohort=(), browsing-topics=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), serial=(), hid=(), midi=(), display-capture=(), xr-spatial-tracking=(), autoplay=(self), fullscreen=(self), picture-in-picture=(), web-share=(self), screen-wake-lock=()"
+          "value": "camera=(), microphone=(), payment=(), usb=(), geolocation=(self), interest-cohort=(), browsing-topics=(), accelerometer=(), gyroscope=(), magnetometer=(), bluetooth=(), serial=(), hid=(), midi=(), display-capture=(), xr-spatial-tracking=(), autoplay=(self), fullscreen=(self), picture-in-picture=(), web-share=(self), screen-wake-lock=(), clipboard-read=(), clipboard-write=(self), identity-credentials-get=(), otp-credentials=(), publickey-credentials-get=(), publickey-credentials-create=(), local-fonts=(), window-management=()"
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; frame-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://api.open-meteo.com https://geocoding-api.open-meteo.com; media-src 'self' blob:; worker-src 'self'; child-src 'none'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; frame-src 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",

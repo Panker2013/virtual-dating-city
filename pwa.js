@@ -252,6 +252,17 @@
   function notify(title, body, tag) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
+    // Уведомление видно на экране блокировки, а личные данные закрыты
+    // до истории+доверия+Mutual Cipher: контакт/ссылка/телефон в тексте
+    // заменяем нейтральным, даже если вызывающий код ошибся.
+    var contactLike = function (v) {
+      return /[@]|https?:|www\.|t\.me|wa\.me/i.test(v) ||
+        v.replace(/[^0-9]/g, '').length >= 7 ||
+        /instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|телеграм|инстаграм|ватсап|вотсап/
+          .test(v.toLowerCase().replace(/[^a-zа-яё0-9]/g, ''));
+    };
+    if (contactLike(title)) title = 'VELVET';
+    if (contactLike(body)) body = 'В городе VELVET что-то происходит. Загляните ✦';
     // Отдельный tag на тип события: обновление не затирало уведомление о сообщении и наоборот.
     tag = (typeof tag === 'string' && /^[a-z0-9-]{1,32}$/.test(tag)) ? 'velvet-' + tag : 'velvet';
     var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: tag, renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
@@ -278,6 +289,10 @@
   function syncPushSub(sub) {
     try {
       if (!sub || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return;
+      // Authorization уходит только на настоящий Supabase-хост: битый/
+      // подменённый SUPABASE_URL в config не должен увести токен сессии
+      // и endpoint подписки на чужой origin.
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(window.SUPABASE_URL)) return;
       var u = (typeof authUser === 'function') ? authUser() : null;
       if (!u || typeof u.id !== 'string') {
         // Сессия ещё восстанавливается на старте: пара повторов, не вечный таймер.
@@ -287,7 +302,7 @@
       var j = (typeof sub.toJSON === 'function') ? sub.toJSON() : null;
       var keys = (j && j.keys) || {};
       if (!j || typeof j.endpoint !== 'string' || j.endpoint.length > 600 ||
-          !/^https:\/\//.test(j.endpoint) ||
+          !/^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)\//.test(j.endpoint) ||
           !/^[A-Za-z0-9_-]{80,100}$/.test(keys.p256dh || '') ||
           !/^[A-Za-z0-9_-]{20,32}$/.test(keys.auth || '')) return;
       var sig = u.id + '|' + j.endpoint + '|' + keys.p256dh;
@@ -568,6 +583,7 @@
         // не жрёт трафик на saveData/2G, SW сам положит в кэш и не дёрнет
         // сеть повторно внутри окна ревалидации.
         (function warmRuntime() {
+         var startWarm = function () {
           var conn = navigator.connection || {};
           if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
           // Порциями по 3 с низким приоритетом: 20 параллельных fetch
@@ -605,6 +621,22 @@
           };
           if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 8000 });
           else setTimeout(warm, 4000);
+         };
+         // Runtime уже догрет: повторный догрев на каждом запуске дёргал
+         // сеть (память ревалидации SW сбрасывается при его рестарте).
+         // После обновления purge сносит runtime — догрев снова нужен.
+         if (!('caches' in window)) { startWarm(); return; }
+         caches.keys().then(function (names) {
+           var runtimes = names.filter(function (n) { return /^velvet-v\d+.*-runtime$/.test(n); });
+           if (!runtimes.length) { startWarm(); return; }
+           return Promise.all(runtimes.map(function (n) {
+             return caches.open(n).then(function (c) { return c.keys(); })
+               .then(function (ks) { return ks.length; }).catch(function () { return 0; });
+           })).then(function (counts) {
+             var total = counts.reduce(function (a, b) { return a + b; }, 0);
+             if (total < 16) startWarm();
+           });
+         }).catch(function () { startWarm(); });
         })();
         reg.addEventListener('updatefound', function () {
           var worker = reg.installing;

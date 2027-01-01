@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-// v1.60: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.60.0 / velvet-v64-max). Бамп чистит старые кэши (v61 и раньше) при активации;
+// v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
+// (1.61.0 / velvet-v65-max). Бамп чистит старые кэши (v61 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v64-max';
+const VERSION = 'velvet-v65-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -345,10 +345,13 @@ self.addEventListener('fetch', (event) => {
 
 /* Web Push: works once a server sends pushes with VAPID keys (see README).
    Payload JSON: {title, body, url, tag} — all optional. */
-const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') &&
-  !u.startsWith('//') && !u.includes('\\') && !/^\/[^?#]*%/.test(u) && !/[\u0000-\u0020\u007f]/.test(u) && !/(?:^|\/)(?:\.|%2e){1,2}(?:\/|\?|#|$)/i.test(u) &&
-  // Push не ведёт на служебные файлы: config.js/sw.js — не экраны города.
-  !/(?:^\/(?:(?:config|sw)(?:\.js)?|supabase\.sql|vercel\.json|README\.md|offline(?:\.html)?)(?:[?#\/\.]|$)|^\/tests(?:\/|$))/i.test(u)) ? u : '/?source=push';
+// Push ведёт только на экран города: без hash (auth-callback в hash —
+// фиксация чужой сессии), query — только source=<safe>, без файловых
+// расширений и служебных путей (config/sw/sql/tests/assets/icons).
+const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') && !u.includes('#') &&
+  !u.startsWith('//') && !u.includes('\\') && !/^\/[^?]*%/.test(u) && !/[\u0000-\u0020\u007f]/.test(u) &&
+  !/(?:^|\/)(?:\.|%2e){1,2}(?:\/|\?|$)/i.test(u) && !/\.[a-z0-9]{1,10}(?:\?|$)/i.test(u) &&
+  !/^\/(?:assets|icons|tests|offline|config|sw|supabase|vercel|readme)(?:[/?]|$)/i.test(u) && (!u.includes('?') || /^\/[^?]*\?source=[a-z0-9-]{1,32}$/.test(u))) ? u : '/?source=push';
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
@@ -356,12 +359,21 @@ self.addEventListener('push', (event) => {
   // Payload серверный, но капим длины: гигантский title/body/tag не должен
   // раздувать уведомление и ломать рендер шторки.
   const cap = (v, n, dflt) => (typeof v === 'string' && v ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n) : dflt);
-  const title = cap(data.title, 80, 'VELVET');
+  // Личные данные запрещены до истории+доверия+Mutual Cipher, а push
+  // виден на экране блокировки: контакт/ссылка/телефон в payload
+  // сендера не показываем вообще, заменяем нейтральным текстом.
+  const contactLike = (v) => /[@]|https?:|www\.|t\.me|wa\.me/i.test(v) ||
+    v.replace(/[^0-9]/g, '').length >= 7 ||
+    /instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|телеграм|инстаграм|ватсап|вотсап/
+      .test(v.toLowerCase().replace(/[^a-zа-яё0-9]/g, ''));
+  const rawTitle = cap(data.title, 80, 'VELVET');
+  const rawBody = cap(data.body, 240, 'В городе VELVET что-то происходит. Загляните ✦');
+  const title = contactLike(rawTitle) ? 'VELVET' : rawTitle;
   event.waitUntil(self.registration.showNotification(title, {
-    body: cap(data.body, 240, 'В городе VELVET что-то происходит. Загляните ✦'),
+    body: contactLike(rawBody) ? 'В городе VELVET что-то происходит. Загляните ✦' : rawBody,
     icon: '/icons/icon-192.png',
     badge: '/icons/favicon-32.png',
-    tag: cap(data.tag, 64, 'velvet'),
+    tag: (typeof data.tag === 'string' && /^[a-z0-9-]{1,32}$/.test(data.tag)) ? data.tag : 'velvet',
     renotify: true,
     timestamp: Date.now(),
     vibrate: [80, 40, 80],
