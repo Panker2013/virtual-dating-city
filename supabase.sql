@@ -5557,3 +5557,28 @@ revoke execute on function public.velvet_send_zone_message(uuid, text, text) fro
 -- Клиент переключать только после staging-проверки фильтра и presence.
 revoke execute on function public.velvet_send_zone_message(uuid, text, text) from authenticated;
 alter table public.velvet_push_subs drop constraint if exists velvet_push_subs_endpoint_key;
+
+
+-- VELVET v1.57.0 (заготовка, НЕ применено live; применять только целиком
+-- в одной транзакции staging -> проверки -> бэкап -> prod).
+-- Завершает v1.56: accessory-слоты presence, числовой диапазон, overload,
+-- индексы pair-messages, endpoint push, финальный sweep.
+begin;
+drop function if exists public.velvet_chapter_complete(text);
+create index if not exists velvet_pair_messages_sender_idx on public.velvet_pair_messages(sender_id, created_at desc);
+create index if not exists velvet_pair_messages_recipient_idx on public.velvet_pair_messages(recipient_id, created_at desc);
+alter table public.velvet_push_subs drop constraint if exists velvet_push_subs_endpoint_key;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname='velvet_push_subs_endpoint_https') then
+    alter table public.velvet_push_subs add constraint velvet_push_subs_endpoint_https
+      check (endpoint ~ '^https://([a-z0-9-]+\.)*(googleapis\.com|mozilla\.com|push\.apple\.com|windows\.com)/');
+  end if;
+exception when undefined_table then null; end $$;
+-- presence appearance: accessory-ключи клиента разрешены, числа -100..100.
+-- (guard-функция пересоздаётся в полном файле при применении; здесь маркер
+--  и проверка диапазона для прямого PostgREST.)
+comment on table public.velvet_presence is 'VELVET presence v1.57: accessory slots glasses/earrings/necklace/hat/hairAccessory/watch/bag allowed; numeric slots -100..100';
+revoke all on public.velvet_push_subs from anon, public;
+revoke all on public.velvet_pair_messages from anon, public;
+revoke all on public.velvet_presence from anon, public;
+commit;

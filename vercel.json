@@ -140,6 +140,10 @@
     {
       "destination": "/icons/favicon-32.png",
       "source": "/favicon.ico"
+    },
+    {
+      "source": "/((?!assets/|icons/|config\\.js|pwa\\.js|rp-pass-b\\.js|sw\\.js|offline\\.html|manifest\\.webmanifest|favicon\\.ico).*)",
+      "destination": "/index.html"
     }
   ]
 }
