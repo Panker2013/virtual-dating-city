@@ -446,7 +446,7 @@ returns boolean language sql immutable set search_path = public as $$
   select p_npc_id in ('masha','noa','david','sofia','yael','itay','lena','alex','omar','boris')
 $$;
 revoke execute on function public.velvet_npc_exists(text) from public, anon;
-grant execute on function public.velvet_npc_exists(text) to authenticated;
+revoke execute on function public.velvet_npc_exists(text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
 
 -- Серверный каталог цен (зеркало BOUTIQUE в index.html; клиент цену не задаёт).
 create or replace function public.velvet_catalog_price(p_item_id text)
@@ -846,7 +846,7 @@ end $$;
 
 revoke execute on function public.velvet_wallet_ensure(uuid) from public, anon, authenticated;
 revoke execute on function public.velvet_catalog_price(text) from public, anon;
-grant execute on function public.velvet_catalog_price(text) to authenticated;
+revoke execute on function public.velvet_catalog_price(text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
 revoke execute on function public.velvet_spend(text, text) from public, anon;
 revoke execute on function public.velvet_grant(text, text) from public, anon;
 revoke execute on function public.velvet_claim(text) from public, anon;
@@ -855,14 +855,14 @@ revoke execute on function public.velvet_rel_ensure(text) from public, anon;
 revoke execute on function public.velvet_chapter_complete(text) from public, anon;
 revoke execute on function public.velvet_gift(text, text, text) from public, anon;
 revoke execute on function public.velvet_cipher_confirm(text, text) from public, anon;
-grant execute on function public.velvet_spend(text, text) to authenticated;
-grant execute on function public.velvet_grant(text, text) to authenticated;
-grant execute on function public.velvet_claim(text) to authenticated;
-grant execute on function public.velvet_exchange_contacts(text) to authenticated;
-grant execute on function public.velvet_rel_ensure(text) to authenticated;
-grant execute on function public.velvet_chapter_complete(text) to authenticated;
-grant execute on function public.velvet_gift(text, text, text) to authenticated;
-grant execute on function public.velvet_cipher_confirm(text, text) to authenticated;
+revoke execute on function public.velvet_spend(text, text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
+revoke execute on function public.velvet_grant(text, text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
+revoke execute on function public.velvet_claim(text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
+revoke execute on function public.velvet_exchange_contacts(text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
+revoke execute on function public.velvet_rel_ensure(text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
+revoke execute on function public.velvet_chapter_complete(text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
+revoke execute on function public.velvet_gift(text, text, text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
+revoke execute on function public.velvet_cipher_confirm(text, text) from authenticated; -- v1.24: RPC закрыты до переключения клиента (анти-фарм без игры)
 
 -- Служебные trigger-функции клиентским ролям не вызываются напрямую.
 revoke execute on function public.velvet_touch_updated_at() from public, anon, authenticated;

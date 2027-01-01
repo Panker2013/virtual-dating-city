@@ -1,7 +1,7 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v27-visibility';
+const VERSION = 'velvet-v28-elite-max';
 const SHELL = VERSION + '-shell';
-const RUNTIME = VERSION + '-runtime';
+const RUNTIME = 'velvet-runtime'; // вне версии: картинки не сносятся при обновлении
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
 // hero/texture/локации/модели подтянутся lazy в runtime-кэш при первом показе
 // (cache-first ниже), а не тормозят установку и обновление у всех игроков.
@@ -15,7 +15,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL)
       // cache:'reload' — мимо HTTP-кэша (/assets/ живёт 7 дней), иначе новый hero не дойдёт до вернувшихся игроков.
-      .then((cache) => Promise.all(PRECACHE.map((u) =>
+      .then((cache) => Promise.allSettled(PRECACHE.map((u) =>
         fetch(u, { cache: 'reload' }).then((res) => {
           if (!res || !res.ok) throw new Error('precache ' + u);
           return cache.put(u, res);
@@ -27,7 +27,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -48,9 +48,9 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     // Network-first pages, offline fallback to cached shell.
     event.respondWith(
-      fetch(request)
+      Promise.race([fetch(request), new Promise((_,rej)=>setTimeout(()=>rej(new Error('nav timeout')),3000))])
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
             const copy = res.clone();
             caches.open(SHELL).then((c) => c.put('/index.html', copy));
           }
@@ -67,11 +67,11 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/');
   event.respondWith(
     caches.match(request, { ignoreSearch: true }).then((cached) => {
-      if (cached && cacheFirst) return cached;
+      if (cached && cacheFirst && !url.pathname.startsWith('/assets/')) return cached; // assets: SWR, заменённая картинка дойдёт без бампа
       const network = fetch(request).then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(RUNTIME).then(async (c) => {
+          caches.open(PRECACHE.includes(url.pathname)?SHELL:RUNTIME).then(async (c) => {
             await c.put(url.pathname, copy);
             const keys = await c.keys();
             // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
@@ -98,7 +98,7 @@ self.addEventListener('push', (event) => {
     tag: data.tag || 'velvet',
     renotify: true,
     vibrate: [80, 40, 80],
-    data: { url: data.url || '/?source=push' }
+    data: { url: (typeof data.url==='string'&&data.url.startsWith('/')&&!data.url.startsWith('//'))?data.url:'/?source=push' }
   }));
 });
 
@@ -108,7 +108,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if ('focus' in client) { client.navigate(target); return client.focus(); }
+        if ('focus' in client) { client.navigate(target).catch(()=>{}); return client.focus(); }
       }
       return self.clients.openWindow(target);
     })
