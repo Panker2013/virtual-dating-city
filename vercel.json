@@ -66,6 +66,16 @@
       "source": "/package-lock.json",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/icons/apple-touch-icon.png",
+      "permanent": false
+    },
+    {
+      "source": "/apple-touch-icon-precomposed.png",
+      "destination": "/icons/apple-touch-icon.png",
+      "permanent": false
     }
   ],
   "headers": [
@@ -121,6 +131,15 @@
         }
       ],
       "source": "/(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ],
+      "source": "/((?!assets/|icons/|favicon\\.ico).*)"
     },
     {
       "headers": [

@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.62.0 / velvet-v66-max). Бамп чистит старые кэши (v62 и раньше) при активации;
+// (1.63.0 / velvet-v67-max). Бамп чистит старые кэши (v62 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v66-max';
+const VERSION = 'velvet-v67-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -22,6 +22,7 @@ let runtimePuts = 0; // trim runtime-кэша проверяем не на ка�
 // Матчим ТОЛЬКО свои кэши: caches.match() ищет по всем кэшам, включая
 // precache ждущей новой версии — старая страница подтягивала бы новые
 // index/pwa.js до активации обновления (смешанная версия в чате).
+let ownCachePs = null; // Cache-объекты своих кэшей: caches.open() на каждый ассет — лишний IPC в Cache Storage
 const matchOwn = async (request, opts) => {
   // Параллельно: большинство картинок живёт в RUNTIME, последовательный
   // поиск платил два round-trip в Cache Storage на каждый ассет.
@@ -29,8 +30,9 @@ const matchOwn = async (request, opts) => {
   // ignoreVary: precache-fetch и <img>/<script> шлют разные Accept, а Vercel
   // может отдать Vary — без этого офлайн-хит по живой записи превращался в промах.
   const matchOpts = Object.assign({ ignoreVary: true }, opts || {});
-  const hits = await Promise.all([SHELL, RUNTIME].map((name) =>
-    caches.open(name).then((c) => c.match(request, matchOpts)).catch(() => null)));
+  if (!ownCachePs) ownCachePs = [SHELL, RUNTIME].map((name) => caches.open(name).catch(() => null));
+  const hits = await Promise.all(ownCachePs.map((p) =>
+    p.then((c) => (c ? c.match(request, matchOpts) : null)).catch(() => null)));
   return hits[0] || hits[1] || null;
 };
 // Номер сборки из имени кэша (velvet-v49-max-shell -> 47); null — legacy без номера.
@@ -58,6 +60,11 @@ const typeOkFor = (pathname, res) => {
   if (pathname.endsWith('.html') || pathname === '/') return ct.includes('text/html');
   if (pathname.endsWith('.webmanifest')) return ct.includes('json') || ct.includes('manifest');
   if (/\.(?:webp|png|jpe?g|gif|svg|ico|avif)$/.test(pathname)) return ct.startsWith('image/');
+  // HTML-заглушка вместо шрифта/CSS иначе кэшировалась как «шрифт» и
+  // жила cache-first: брак — явный чужой тип, как у картинок выше.
+  if (/\.(?:woff2?|ttf|otf|eot)$/.test(pathname))
+    return ct.startsWith('font/') || ct.includes('font') || ct === 'application/octet-stream';
+  if (pathname.endsWith('.css')) return ct.includes('text/css');
   return true;
 };
 // Оболочка города — сотни КБ даже в gzip; явный крошечный content-length = пустой/обрезанный ответ.
@@ -328,11 +335,15 @@ self.addEventListener('fetch', (event) => {
         // сбрасывает lastReval: иначе каждый рендер дёргал бы сеть заново
         // вместо одной попытки в REVAL_MS; кэш при этом отдаётся как был.
         if (cached && (!res || !res.ok || !typeOk)) return cached;
-        if (!cached && res && (!res.ok || !typeOk) &&
-            (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')))
+        // SVG-заглушка — только картинкам: шрифту/CSS она ломала декодирование
+        // хуже честного 504 (браузер хотя бы уходит в fallback-шрифт).
+        const wantPlaceholder = request.destination !== 'font' && request.destination !== 'style' &&
+          (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'));
+        if (!cached && res && (!res.ok || !typeOk) && wantPlaceholder)
           return imagePlaceholder();
         return res;
-      }).catch(() => cached || (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')
+      }).catch(() => cached || ((request.destination !== 'font' && request.destination !== 'style' &&
+          (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')))
         ? imagePlaceholder()
         : new Response('', { status: 504 })));
       // SWR-ревалидация под waitUntil: при отдаче из кэша сеть иначе
@@ -362,10 +373,23 @@ self.addEventListener('push', (event) => {
   // Личные данные запрещены до истории+доверия+Mutual Cipher, а push
   // виден на экране блокировки: контакт/ссылка/телефон в payload
   // сендера не показываем вообще, заменяем нейтральным текстом.
-  const contactLike = (v) => /[@]|https?:|www\.|t\.me|wa\.me/i.test(v) ||
-    v.replace(/[^0-9]/g, '').length >= 7 ||
-    /instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|телеграм|инстаграм|ватсап|вотсап/
-      .test(v.toLowerCase().replace(/[^a-zа-яё0-9]/g, ''));
+  // Тот же второй рубеж, что contactLikeLite в rp-pass-b: арабские/
+  // полноширинные цифры, никуд, иврит-платформы, домен с пробелами и
+  // телефон словами раньше проходили в push на экран блокировки.
+  const contactLike = (v) => {
+    const s = v.toLowerCase().replace(/ё/g, 'е')
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
+      .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x6F0))
+      .replace(/[\uFF10-\uFF19]/g, (d) => String(d.charCodeAt(0) - 0xFF10))
+      .replace(/[\u0591-\u05C7\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
+    if (/@|https?:|www\./.test(s) || s.replace(/[^0-9]/g, '').length >= 7) return true;
+    if (/\b[a-z0-9-]+\s*(\.|dot|точка)\s*(com|net|org|io|me|co|il|ru)\b/.test(s)) return true;
+    const digitWords = s.split(/[^a-zа-я\u0590-\u05ff]+/)
+      .filter((w) => /^(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|zero|oh|one|two|three|four|five|six|seven|eight|nine|אפס|אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה)$/.test(w)).length;
+    if (digitWords >= 5) return true;
+    return /instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|snapchat|viber|skype|телеграм|телеге|инстаграм|инсте|ватсап|вотсап|дискорд|снапчат|вайбер|скайп|фейсбук|тикток|טלגרם|אינסטגרם|וואטסאפ|פייסבוק|טיקטוק|דיסקורד/
+      .test(s.replace(/[^a-zа-я0-9\u0590-\u05ff]/g, ''));
+  };
   const rawTitle = cap(data.title, 80, 'VELVET');
   const rawBody = cap(data.body, 240, 'В городе VELVET что-то происходит. Загляните ✦');
   const title = contactLike(rawTitle) ? 'VELVET' : rawTitle;
@@ -379,7 +403,7 @@ self.addEventListener('push', (event) => {
     vibrate: [80, 40, 80],
     actions: [{ action: 'open', title: 'Открыть VELVET' }],
     data: { url: safePushUrl(data.url) }
-  }));
+  }).catch(() => {})); // разрешение отозвали между отправкой и доставкой: push не падает ошибкой SW
 });
 
 // Подписка истекла/ротировалась на стороне push-сервиса: без переподписки

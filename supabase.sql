@@ -6827,3 +6827,722 @@ do $$ begin
 end $$;
 
 commit;
+
+-- ===== VELVET v1.63.0 проход C (заготовка, НЕ применено live) =====
+-- Применять ТОЛЬКО целиком одной транзакцией:
+--   staging -> проверки тестовыми аккаунтами -> бэкап -> prod.
+--   psql --single-transaction -v ON_ERROR_STOP=1 -f supabase.sql
+-- Ранние разделы создают anon-политики, закрываемые финальными
+-- sweep: обрыв применения до конца оставит prod открытым для anon.
+-- Реальные дыры поверх v1.62, а не маркеры:
+-- 1) v1.62 оставила блоки/капы/idempotency pair-messages, place_since
+--    presence и validate push-allowlist только комментариями TODO:
+--    velvet_send_zone_message не проверяла блоки вообще, presence
+--    place_since никем не ставился и политикой не читался.
+-- 2) Жалоба принимала чужой message_id и reported_id, не связанный с
+--    сообщением; блоки не имели капа и не скрывали presence/escrow.
+-- 3) Coin velocity ключевалась клиентским device_id: ротация
+--    device_id обходила кап, INSERT app_state не считался, а прямые
+--    update profiles.coins частотного капа не имели вовсе.
+-- 4) velvet_deal_price держала список сделок v1.54 (131): 12 новых
+--    подарков v1.62 (143) никогда не попадали в сделки дня.
+-- 5) Push guard держал широкий allowlist (*.googleapis.com и т.д.),
+--    точный constraint v1.62 остался NOT VALID рядом со старым.
+-- 6) Пост-ассерт v1.62 падал от ЛЮБОЙ public-таблицы без RLS и любой
+--    anon-политики в схеме (чужие расширения = откат всего файла);
+--    sweep не переутверждал гранты blocks/reports/velocity.
+-- Гостя нет, супер-логика (3 главы + доверие 60/70 + Mutual Cipher)
+-- не ослаблена, каталог 157 товаров / 143 подарка не изменён.
+begin;
+set local lock_timeout = '5s';
+set local statement_timeout = '120s';
+
+-- --- 1. Блоки: кап 500, pair-lock общий с сообщениями/escrow ---
+-- Pair-lock сериализует «заблокировал» против «успел отправить»:
+-- без него блок и сообщение в параллельных транзакциях не видели
+-- друг друга и сообщение проходило уже после блокировки.
+create or replace function public.velvet_blocks_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(hashtext(
+    'velvet-pair:' || least(new.blocker_id, new.blocked_id)::text
+    || ':' || greatest(new.blocker_id, new.blocked_id)::text));
+  perform pg_advisory_xact_lock(
+    hashtext('velvet-blocks:' || new.blocker_id::text));
+  if (select count(*) from public.velvet_blocks
+       where blocker_id = new.blocker_id) >= 500 then
+    raise exception 'block list full';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_blocks_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_blocks_guard on public.velvet_blocks;
+create trigger velvet_blocks_guard
+  before insert on public.velvet_blocks
+  for each row execute function public.velvet_blocks_guard();
+create index if not exists velvet_blocks_blocked_idx
+  on public.velvet_blocks (blocked_id, blocker_id);
+
+-- --- 2. Жалобы: сообщение должно быть своим входящим ---
+-- Раньше reporter мог сослаться на любое сообщение и любого
+-- reported_id: модерация получала несвязанные пары, а перебор
+-- message_id подтверждал существование чужих сообщений.
+create or replace function public.velvet_reports_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('velvet-report:' || new.reporter_id::text));
+  if new.message_id is not null and not exists (
+       select 1 from public.velvet_pair_messages m
+        where m.id = new.message_id
+          and m.sender_id = new.reported_id
+          and m.recipient_id = new.reporter_id) then
+    raise exception 'reported message not found';
+  end if;
+  if (select count(*) from public.velvet_reports
+       where reporter_id = new.reporter_id
+         and created_at > now() - interval '1 day') >= 20 then
+    raise exception 'report rate limit';
+  end if;
+  if (select count(*) from public.velvet_reports
+       where reporter_id = new.reporter_id
+         and reported_id = new.reported_id
+         and created_at > now() - interval '1 day') >= 3 then
+    raise exception 'report rate limit for this player';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_reports_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_reports_guard on public.velvet_reports;
+create trigger velvet_reports_guard
+  before insert on public.velvet_reports
+  for each row execute function public.velvet_reports_guard();
+create index if not exists velvet_reports_reporter_time_idx
+  on public.velvet_reports (reporter_id, created_at desc);
+create index if not exists velvet_reports_reported_time_idx
+  on public.velvet_reports (reported_id, created_at desc);
+
+-- --- 3. Pair-messages: блоки, капы пары/суток, idempotency ---
+-- Реализует TODO v1.62. Контакт-фильтр прежний: личные данные
+-- закрыты до истории + доверия + Mutual Cipher, здесь не открываются.
+-- 4-арг версия — основная; 3-арг обёртка сохранена для клиента,
+-- который ещё не шлёт ключ (RPC всё равно закрыты authenticated
+-- до staging-проверки и переключения клиента).
+create or replace function public.velvet_send_zone_message(
+  p_recipient uuid, p_place text, p_body text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  recent int;
+  pair_recent int;
+  day_count int;
+  clean_body text;
+  existing public.velvet_pair_messages;
+  msg_id uuid;
+begin
+  if uid is null or p_recipient is null or p_recipient = uid then
+    raise exception 'auth required';
+  end if;
+  if p_idempotency_key is not null
+     and char_length(p_idempotency_key) not between 8 and 80 then
+    raise exception 'bad idempotency key';
+  end if;
+  clean_body := btrim(regexp_replace(coalesce(p_body, ''),
+    '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', ' ', 'g'));
+  if char_length(clean_body) < 1 or char_length(clean_body) > 500 then
+    raise exception 'bad body';
+  end if;
+  if public.velvet_contact_like(clean_body) then
+    raise exception 'contacts are closed until story, trust and Mutual Cipher';
+  end if;
+  -- Порядок lock: пара, затем отправитель (как в blocks guard пара
+  -- берётся первой) — дедлока блок/сообщение нет.
+  perform pg_advisory_xact_lock(hashtext(
+    'velvet-pair:' || least(uid, p_recipient)::text
+    || ':' || greatest(uid, p_recipient)::text));
+  perform pg_advisory_xact_lock(hashtext('velvet-zone-msg:' || uid::text));
+  if p_idempotency_key is not null then
+    select * into existing from public.velvet_pair_messages
+     where sender_id = uid and idempotency_key = p_idempotency_key;
+    if found then
+      if existing.recipient_id is distinct from p_recipient
+         or existing.place_id is distinct from p_place
+         or existing.body is distinct from clean_body then
+        raise exception 'idempotency key reused for another operation';
+      end if;
+      return jsonb_build_object('ok', true, 'replay', true,
+        'message_id', existing.id);
+    end if;
+  end if;
+  if exists (select 1 from public.velvet_blocks
+              where (blocker_id = uid and blocked_id = p_recipient)
+                 or (blocker_id = p_recipient and blocked_id = uid)) then
+    raise exception 'blocked';
+  end if;
+  -- Анти-телепорт: отправитель в месте не меньше 5 секунд, иначе
+  -- перебор 18 мест рассылает сообщения всем игрокам города.
+  if not exists (select 1 from public.velvet_presence
+      where user_id = uid and place_id = p_place
+        and updated_at > now() - interval '3 minutes'
+        and place_since < now() - interval '5 seconds') then
+    raise exception 'sender not present';
+  end if;
+  if not exists (select 1 from public.velvet_presence
+      where user_id = p_recipient and place_id = p_place
+        and updated_at > now() - interval '3 minutes') then
+    raise exception 'recipient not present';
+  end if;
+  select count(*) into recent from public.velvet_pair_messages
+    where sender_id = uid and created_at > now() - interval '1 minute';
+  if recent >= 12 then raise exception 'rate limit'; end if;
+  select count(*) into pair_recent from public.velvet_pair_messages
+    where sender_id = uid and recipient_id = p_recipient
+      and created_at > now() - interval '1 minute';
+  if pair_recent >= 3 then raise exception 'rate limit for this player'; end if;
+  select count(*) into day_count from public.velvet_pair_messages
+    where sender_id = uid and created_at > now() - interval '1 day';
+  if day_count >= 100 then raise exception 'daily message cap reached'; end if;
+  if exists (select 1 from public.velvet_pair_messages
+      where sender_id = uid and recipient_id = p_recipient
+        and body = clean_body
+        and created_at > now() - interval '10 seconds') then
+    raise exception 'duplicate message';
+  end if;
+  insert into public.velvet_pair_messages
+    (sender_id, recipient_id, place_id, body, idempotency_key)
+    values (uid, p_recipient, p_place, clean_body, p_idempotency_key)
+    returning id into msg_id;
+  return jsonb_build_object('ok', true, 'replay', false,
+    'message_id', msg_id);
+end $$;
+revoke execute on function
+  public.velvet_send_zone_message(uuid, text, text, text)
+  from public, anon, authenticated;
+create or replace function public.velvet_send_zone_message(
+  p_recipient uuid, p_place text, p_body text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  return public.velvet_send_zone_message(p_recipient, p_place, p_body, null);
+end $$;
+revoke execute on function
+  public.velvet_send_zone_message(uuid, text, text)
+  from public, anon, authenticated;
+
+-- --- 4. Presence: place_since ставит сервер, блоки скрывают ---
+-- Текстовые слоты внешности — только буквы/пробел/дефис/слэш:
+-- значения клиента это enum-подписи («Каффы», «Часы / браслет»,
+-- 'beard'), а свободный текст с цифрами был каналом закодированных
+-- личных данных всем в месте в обход контакт-фильтра. Невалидный
+-- слот молча вырезается, как прочие, а не валит heartbeat.
+create or replace function public.velvet_presence_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  clean jsonb := '{}'::jsonb;
+  k text;
+  v text;
+begin
+  new.display_name := btrim(regexp_replace(new.display_name,
+    '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g'));
+  if char_length(new.display_name) not between 1 and 40
+     or public.velvet_contact_like(new.display_name) then
+    raise exception 'presence display_name out of bounds';
+  end if;
+  v := new.appearance ->> 'gender';
+  if v in ('Мужчина', 'Женщина') then
+    clean := clean || jsonb_build_object('gender', v);
+  end if;
+  foreach k in array array['body','style','hairStyle','accessory',
+      'facialHair','tattoo','scene','glasses','earrings','necklace',
+      'hat','hairAccessory','watch','bag','eyesColor','outfitType',
+      'makeup','hairLength','jewelryMetal']
+  loop
+    v := new.appearance ->> k;
+    if v is not null then
+      v := btrim(regexp_replace(v,
+        '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g'));
+      if char_length(v) between 1 and 40
+         and v ~ '^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё /-]*$'
+         and not public.velvet_contact_like(v) then
+        clean := clean || jsonb_build_object(k, v);
+      end if;
+    end if;
+  end loop;
+  foreach k in array array['skin','hairColor','outfit','eyes','accent']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and v ~ '^#[0-9a-fA-F]{6}$' then
+      clean := clean || jsonb_build_object(k, lower(v));
+    end if;
+  end loop;
+  foreach k in array array['figure','aura','groom','shine']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and v ~ '^-?(100|[0-9]{1,2})$' then
+      clean := clean || jsonb_build_object(k, v);
+    end if;
+  end loop;
+  v := new.appearance ->> 'height';
+  if v is not null and v ~ '^(1[4-9][0-9]|2[01][0-9]|220)$' then
+    clean := clean || jsonb_build_object('height', v);
+  end if;
+  if tg_op = 'UPDATE'
+     and old.place_id = new.place_id
+     and old.display_name = new.display_name
+     and old.appearance = clean
+     and old.updated_at > now() - interval '5 seconds' then
+    return old;
+  end if;
+  -- place_since — только сервер: клиент не подделает «давно здесь»
+  -- и не сбросит чужой анти-телепорт своим штампом.
+  if tg_op = 'INSERT' or old.place_id is distinct from new.place_id then
+    new.place_since := now();
+  else
+    new.place_since := old.place_since;
+  end if;
+  new.appearance := clean;
+  new.updated_at := now();
+  return new;
+end $$;
+revoke execute on function public.velvet_presence_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_presence_guard on public.velvet_presence;
+create trigger velvet_presence_guard
+  before insert or update on public.velvet_presence
+  for each row execute function public.velvet_presence_guard();
+comment on table public.velvet_presence is
+  'VELVET presence v1.63: server place_since anti-teleport, text slots letters-only enum labels, hex colors, gender enum, numeric -100..100, height 140-220; blocked players hidden; no contacts/bio/email';
+-- Своя строка + place_since для политики чтения (view владельца,
+-- рекурсии RLS нет, чужих строк view не отдаёт).
+create or replace view public.velvet_presence_own
+  with (security_invoker = false, security_barrier = true) as
+  select user_id, place_id, updated_at, place_since
+    from public.velvet_presence
+   where user_id = auth.uid();
+revoke all on public.velvet_presence_own from public, anon, authenticated;
+grant select on public.velvet_presence_own to authenticated;
+-- Читать можно только своё место, пробыв в нём 5 секунд (перебор
+-- мест не даёт мгновенную картину всех игроков), и заблокированные
+-- в любую сторону друг друга не видят.
+drop policy if exists velvet_presence_read_fresh on public.velvet_presence;
+create policy velvet_presence_read_fresh on public.velvet_presence
+  for select to authenticated
+  using (updated_at > now() - interval '3 minutes'
+         and exists (select 1 from public.velvet_presence_own own
+                      where own.place_id = velvet_presence.place_id
+                        and own.updated_at > now() - interval '3 minutes'
+                        and own.place_since < now() - interval '5 seconds')
+         and not exists (select 1 from public.velvet_blocks_involving b
+                          where (b.blocker_id = (select auth.uid())
+                                 and b.blocked_id = velvet_presence.user_id)
+                             or (b.blocked_id = (select auth.uid())
+                                 and b.blocker_id = velvet_presence.user_id)));
+
+-- --- 5. Escrow: подарок не проходит через блок ---
+-- Копия v1.61 send + проверка блока до списания из сумки;
+-- replay прежнего ключа по-прежнему возвращает только статус.
+create or replace function public.velvet_send_gift_escrow(
+  p_recipient_id uuid, p_item_id text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); existing public.velvet_gifts; sent_today int;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  gift_id uuid;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_recipient_id is null or p_recipient_id = uid then
+    raise exception 'recipient required'; end if;
+  if p_idempotency_key is null
+     or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required'; end if;
+  if not public.velvet_item_giftable(p_item_id) then
+    raise exception 'item is not giftable'; end if;
+  perform pg_advisory_xact_lock(hashtext(
+    'velvet-pair:' || least(uid, p_recipient_id)::text
+    || ':' || greatest(uid, p_recipient_id)::text));
+  perform pg_advisory_xact_lock(hashtext('velvet-gift:' || uid::text));
+  select * into existing from public.velvet_gifts
+    where sender_id = uid and idempotency_key = p_idempotency_key;
+  if found then
+    if existing.recipient_id is distinct from p_recipient_id
+       or existing.item_id is distinct from p_item_id then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true,
+      'gift_id', existing.id, 'status', existing.status);
+  end if;
+  if exists (select 1 from public.velvet_blocks
+              where (blocker_id = uid and blocked_id = p_recipient_id)
+                 or (blocker_id = p_recipient_id and blocked_id = uid)) then
+    raise exception 'blocked';
+  end if;
+  select count(*) into sent_today from public.velvet_gifts
+    where sender_id = uid
+      and (created_at at time zone 'Asia/Jerusalem')::date = today_il
+      and status in ('escrow', 'delivered');
+  if sent_today >= 3 then
+    raise exception 'daily player gift cap reached'; end if;
+  perform pg_advisory_xact_lock(
+    hashtext('velvet-bag:' || uid::text || ':' || p_item_id));
+  update public.velvet_bag set qty = qty - 1
+    where user_id = uid and item_id = p_item_id and qty > 0;
+  if not found then raise exception 'gift not in bag'; end if;
+  insert into public.velvet_gifts
+    (sender_id, recipient_id, item_id, idempotency_key, status)
+    values (uid, p_recipient_id, p_item_id, p_idempotency_key, 'escrow')
+    returning id into gift_id;
+  return jsonb_build_object('ok', true, 'replay', false,
+    'gift_id', gift_id, 'status', 'escrow');
+end $$;
+revoke execute on function public.velvet_send_gift_escrow(uuid, text, text)
+  from public, anon, authenticated;
+-- Deliver после блокировки не проходит: подарок остаётся в escrow
+-- и return-stale вернёт его отправителю, а не получателю.
+create or replace function public.velvet_deliver_gift(p_gift_id uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); g public.velvet_gifts;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  select * into g from public.velvet_gifts
+    where id = p_gift_id and recipient_id = uid for update;
+  if not found then raise exception 'gift not found'; end if;
+  if g.status = 'delivered' then
+    return jsonb_build_object('ok', true, 'replay', true, 'status', 'delivered');
+  end if;
+  if g.status <> 'escrow' then raise exception 'gift is not in escrow'; end if;
+  perform pg_advisory_xact_lock(hashtext(
+    'velvet-pair:' || least(uid, g.sender_id)::text
+    || ':' || greatest(uid, g.sender_id)::text));
+  if exists (select 1 from public.velvet_blocks
+              where (blocker_id = uid and blocked_id = g.sender_id)
+                 or (blocker_id = g.sender_id and blocked_id = uid)) then
+    raise exception 'blocked';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-bag:' || uid::text || ':' || g.item_id));
+  if coalesce((select qty from public.velvet_bag
+                where user_id = uid and item_id = g.item_id), 0) >= 999 then
+    raise exception 'bag full';
+  end if;
+  update public.velvet_gifts
+    set status = 'delivered', delivered_at = now() where id = g.id;
+  insert into public.velvet_bag(user_id, item_id, qty)
+    values (uid, g.item_id, 1)
+    on conflict (user_id, item_id)
+    do update set qty = least(999, public.velvet_bag.qty + 1);
+  return jsonb_build_object('ok', true, 'replay', false, 'status', 'delivered');
+end $$;
+revoke execute on function public.velvet_deliver_gift(uuid)
+  from public, anon, authenticated;
+
+-- --- 6. Push: точный allowlist в guard и в constraint ---
+-- Копия guard v1.61, только endpoint-regex точный, как constraint
+-- v1.62: широкий *.googleapis.com пропускал чужие поддомены.
+create or replace function public.velvet_push_subs_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  if new.p256dh !~ '^[A-Za-z0-9_-]{80,100}$'
+     or new.auth !~ '^[A-Za-z0-9_-]{20,32}$' then
+    raise exception 'push subscription keys out of bounds';
+  end if;
+  if new.endpoint !~ '^https://(fcm\.googleapis\.com|[a-z0-9-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/' then
+    raise exception 'push endpoint not allowed';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-push-endpoint:' || new.endpoint));
+  perform pg_advisory_xact_lock(hashtext('velvet-push-subs:' || new.user_id::text));
+  delete from public.velvet_push_subs
+   where endpoint = new.endpoint and user_id <> new.user_id;
+  delete from public.velvet_push_subs
+   where user_id = new.user_id
+     and endpoint <> new.endpoint
+     and endpoint in (select endpoint from public.velvet_push_subs
+                       where user_id = new.user_id
+                         and endpoint <> new.endpoint
+                       order by updated_at desc offset 9);
+  return new;
+end $$;
+revoke execute on function public.velvet_push_subs_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_push_subs_guard on public.velvet_push_subs;
+create trigger velvet_push_subs_guard
+  before insert or update on public.velvet_push_subs
+  for each row execute function public.velvet_push_subs_guard();
+-- Legacy-подписки вне точного allowlist сендеру бесполезны и
+-- блокировали validate: удаляем (как v1.57), затем валидируем и
+-- убираем старый широкий constraint, чтобы не было двух правд.
+delete from public.velvet_push_subs
+ where endpoint !~ '^https://(fcm\.googleapis\.com|[a-z0-9-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/';
+do $$ begin
+  if exists (select 1 from pg_constraint
+              where conname = 'velvet_push_subs_endpoint_allowlist'
+                and not convalidated) then
+    alter table public.velvet_push_subs
+      validate constraint velvet_push_subs_endpoint_allowlist;
+  end if;
+end $$;
+alter table public.velvet_push_subs
+  drop constraint if exists velvet_push_subs_endpoint_https;
+
+-- --- 7. Coin velocity: ключ — аккаунт, INSERT считается, профиль тоже ---
+-- device_id клиентский: ротация обходила кап v1.62. Ключ теперь
+-- 'user:<uuid>' при известном аккаунте (колонка device_id таблицы
+-- velocity хранит ключ; старые строки дня применения не переносятся,
+-- худший случай — один день двойного бюджета). INSERT app_state
+-- считается ростом от нуля: первая строка не рождается богатой
+-- в обход капа. profiles.coins — отдельный ключ 'profile:<uuid>'
+-- с тем же капом, чтобы зеркальный sync не считал монеты дважды
+-- в один бюджет. Калибровка капа 25000/день — на staging.
+comment on table public.velvet_coin_velocity is
+  'VELVET coin velocity v1.63: device_id column stores account key user:<uuid> / profile:<uuid> / legacy device; cap 25000 gained/day Asia/Jerusalem';
+create or replace function public.velvet_coin_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  old_coins numeric := case when tg_op = 'INSERT' then 0
+    else coalesce((old.state ->> 'coins')::numeric, 0) end;
+  new_coins numeric := coalesce((new.state ->> 'coins')::numeric, 0);
+  delta int := greatest(0, floor(new_coins - old_coins))::int;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  vkey text := coalesce('user:' || new.user_id::text, new.device_id);
+  total int;
+begin
+  if delta = 0 then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-velocity:' || vkey));
+  insert into public.velvet_coin_velocity (device_id, day, gained)
+  values (vkey, today_il, delta)
+  on conflict (device_id, day)
+  do update set gained = public.velvet_coin_velocity.gained + excluded.gained
+  returning gained into total;
+  if total > 25000 then
+    raise exception 'coin velocity cap';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_coin_velocity_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_coin_velocity_guard on public.app_state;
+create trigger velvet_coin_velocity_guard
+  before insert or update on public.app_state
+  for each row execute function public.velvet_coin_velocity_guard();
+create or replace function public.velvet_profile_coin_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  delta int := case when tg_op = 'INSERT' then greatest(0, new.coins)
+                    else greatest(0, new.coins - old.coins) end;
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  vkey text := coalesce('profile:' || new.user_id::text,
+                        'profile-device:' || new.device_id);
+  total int;
+begin
+  if delta = 0 then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-velocity:' || vkey));
+  insert into public.velvet_coin_velocity (device_id, day, gained)
+  values (vkey, today_il, delta)
+  on conflict (device_id, day)
+  do update set gained = public.velvet_coin_velocity.gained + excluded.gained
+  returning gained into total;
+  if total > 25000 then
+    raise exception 'coin velocity cap';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_profile_coin_velocity_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_profile_coin_velocity_guard on public.profiles;
+create trigger velvet_profile_coin_velocity_guard
+  before insert or update on public.profiles
+  for each row execute function public.velvet_profile_coin_velocity_guard();
+create or replace function public.velvet_coin_velocity_cleanup()
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  delete from public.velvet_coin_velocity
+   where (device_id, day) in
+     (select device_id, day from public.velvet_coin_velocity
+       where day < (now() at time zone 'Asia/Jerusalem')::date - 90
+       order by day limit 5000);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.velvet_coin_velocity_cleanup()
+  from public, anon, authenticated;
+grant execute on function public.velvet_coin_velocity_cleanup() to service_role;
+
+-- --- 8. Сделки дня: список догнал каталог 143 подарка v1.62 ---
+-- Только зеркало: цены/подарки/gain не тронуты (157/143 как v1.62).
+-- Порядок — сортировка id, как список v1.54; ротация по дню года.
+create or replace function public.velvet_deal_price(p_item_id text)
+returns int language plpgsql stable set search_path = public as $$
+declare
+  ids text[] := array['astroKit','backpackCity','bagVelvet','balloon','bathSet','beachVolley','beretVelvet','bikeHelmet','blanket','boardCafe','boardGame','bookHistory','bookPhoto','bookPoetry','bookRare','bowSilk','braceletCharms','braceletGold','cakeVelvet','candleVelvet','carDetail','ceramicsClass','champagneVelvet','chocolate','cinemaPair','cinemaRetro','classicalEvening','climbingPass','clutchChampagne','coffee','coffeeBeans','comicRare','concertPair','cookingClass','creamGold','crossbodyBag','datesBox','deadSeaDay','earbuds','earringsCuffs','earringsPearl','earringsStuds','electroNight','ethiopianCoffee','fedoraVelvet','festivalPass','fishingDawn','flowerHair','footballPair','gameNight','gardenKit','georgianFeast','glassesArt','glassesAviator','glassesCatEye','glassesGold','grillNight','guitarLesson','gymPass','hairpinPearl','halva','hanukkahSet','hatVelvet','headbandVelvet','hikeGalilee','hiphopLatino','homeCookKit','independencePicnic','israeliBreakfast','italianDinner','jaffaTour','jewelry','kayakPair','knafeh','lagBaomer','lampSunset','lipstickVelvet','macarons','mangaSet','mapGift','martialArts','miniBagVelvet','motoRide','necklaceChoker','necklacePearl','necklaceSea','orchid','padelPair','pendantHeart','peonies','perfume','pesachSeder','photoPrinter','picnicSet','pilatesPair','plantMonstera','playlistCard','podcastDuo','podcastMic','popIndieGig','powerbank','promenadeWalk','purimBasket','ringVelvet','rooftopDinner','roses','roshGift','runKit','shavuotCheese','shiftCareKit','smartWatch','spaDay','standupPair','streetPhotoWalk','sukkotDecor','sunRiviera','sunflowers','surfLesson','sushiSet','swimPass','teaCeremony','telescopeNight','tennisSet','toteVelvet','travelJournal','tuBishvat','tulips','vinylJazz','vinylRock','vinylSoul','volunteerDay','walletLeather','watchClassic','watchSport','watchVelvetGT','watchVintage','wineGalilee','wineTourGalilee','workHomeKit','yachtMorning','yachtSunset','yogaMat','yogaSea'];
+  n int := array_length(ids, 1);
+  doy int := extract(doy from (now() at time zone 'Asia/Jerusalem'))::int;
+  start int := (doy * 3) % n;
+  pos int; disc int; base int;
+begin
+  base := public.velvet_catalog_price(p_item_id);
+  if base is null or not public.velvet_item_giftable(p_item_id) then return null; end if;
+  pos := array_position(ids, p_item_id);
+  if pos is null then return null; end if;
+  disc := case when pos = start + 1 then 20 when pos = (start + 1) % n + 1 then 15 when pos = (start + 2) % n + 1 then 10 else 0 end;
+  if disc = 0 then return null; end if;
+  return ceil(base * (100 - disc) / 100.0)::int;
+end $$;
+revoke execute on function public.velvet_deal_price(text)
+  from public, anon, authenticated;
+
+-- --- 9. Финальный sweep v1.63 + ассерты только по нашим таблицам ---
+-- FORCE RLS сознательно нет: definer-RPC владельца postgres при
+-- force попали бы под политики authenticated и ослепли.
+do $$
+declare p record;
+begin
+  for p in
+    select policyname, tablename from pg_policies
+     where schemaname = 'public'
+       and tablename in ('profiles','relationships','messages','inventory',
+                         'transactions','app_state','velvet_wallets',
+                         'velvet_ledger','velvet_claims','velvet_bag',
+                         'velvet_trust_caps','velvet_presence','velvet_gifts',
+                         'velvet_push_subs','velvet_pair_messages',
+                         'velvet_blocks','velvet_reports',
+                         'velvet_coin_velocity')
+       and ('anon' = any(roles) or 'public' = any(roles))
+  loop
+    execute format('drop policy if exists %I on public.%I', p.policyname, p.tablename);
+  end loop;
+end $$;
+alter table public.profiles enable row level security;
+alter table public.relationships enable row level security;
+alter table public.messages enable row level security;
+alter table public.inventory enable row level security;
+alter table public.transactions enable row level security;
+alter table public.app_state enable row level security;
+alter table public.velvet_wallets enable row level security;
+alter table public.velvet_ledger enable row level security;
+alter table public.velvet_claims enable row level security;
+alter table public.velvet_bag enable row level security;
+alter table public.velvet_trust_caps enable row level security;
+alter table public.velvet_presence enable row level security;
+alter table public.velvet_gifts enable row level security;
+alter table public.velvet_push_subs enable row level security;
+alter table public.velvet_pair_messages enable row level security;
+alter table public.velvet_blocks enable row level security;
+alter table public.velvet_reports enable row level security;
+alter table public.velvet_coin_velocity enable row level security;
+revoke all on public.app_state, public.profiles,
+  public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps,
+  public.velvet_presence, public.velvet_gifts, public.velvet_push_subs,
+  public.velvet_pair_messages, public.velvet_blocks, public.velvet_reports,
+  public.velvet_coin_velocity
+  from public, anon, authenticated;
+grant select, insert, update on public.app_state to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select on public.relationships, public.messages, public.inventory,
+  public.transactions, public.velvet_wallets, public.velvet_ledger,
+  public.velvet_claims, public.velvet_bag, public.velvet_trust_caps,
+  public.velvet_gifts, public.velvet_pair_messages
+  to authenticated;
+grant select, insert, update, delete on public.velvet_presence
+  to authenticated;
+grant select, insert, update, delete on public.velvet_push_subs
+  to authenticated;
+grant select, insert, delete on public.velvet_blocks to authenticated;
+grant insert on public.velvet_reports to authenticated;
+revoke all on public.velvet_presence_own, public.velvet_blocks_involving
+  from public, anon, authenticated;
+grant select on public.velvet_presence_own, public.velvet_blocks_involving
+  to authenticated;
+revoke create on schema public from public, anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke all on tables from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke all on sequences from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke execute on functions from public, anon, authenticated;
+do $$
+declare f record;
+begin
+  for f in
+    select format('%I.%I(%s)', n.nspname, p.proname,
+                  pg_get_function_identity_arguments(p.oid)) as sig
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname like 'velvet\_%'
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+grant execute on function public.velvet_presence_cleanup() to service_role;
+grant execute on function public.velvet_return_stale_gifts() to service_role;
+grant execute on function public.velvet_pair_messages_cleanup() to service_role;
+grant execute on function public.velvet_push_subs_cleanup() to service_role;
+grant execute on function public.velvet_coin_velocity_cleanup() to service_role;
+-- Пост-ассерт: падение = откат всей транзакции применения.
+-- Проверяем только свои таблицы/функции: чужие объекты схемы
+-- применение не валят и не маскируют наши дыры.
+do $$ begin
+  if exists (select 1 from pg_policies where schemaname = 'public'
+             and tablename in ('profiles','relationships','messages',
+               'inventory','transactions','app_state','velvet_wallets',
+               'velvet_ledger','velvet_claims','velvet_bag',
+               'velvet_trust_caps','velvet_presence','velvet_gifts',
+               'velvet_push_subs','velvet_pair_messages','velvet_blocks',
+               'velvet_reports','velvet_coin_velocity')
+             and ('anon' = any(roles) or 'public' = any(roles))) then
+    raise exception 'anon/public policy survived sweep'; end if;
+  if exists (select 1 from pg_class c
+               join pg_namespace n on n.oid = c.relnamespace
+              where n.nspname = 'public' and c.relkind = 'r'
+                and c.relname in ('profiles','relationships','messages',
+                  'inventory','transactions','app_state','velvet_wallets',
+                  'velvet_ledger','velvet_claims','velvet_bag',
+                  'velvet_trust_caps','velvet_presence','velvet_gifts',
+                  'velvet_push_subs','velvet_pair_messages','velvet_blocks',
+                  'velvet_reports','velvet_coin_velocity')
+                and not c.relrowsecurity) then
+    raise exception 'velvet table without RLS'; end if;
+  if exists (select 1 from pg_class c
+               join pg_namespace n on n.oid = c.relnamespace
+               cross join lateral aclexplode(c.relacl) a
+              where n.nspname = 'public'
+                and c.relname in ('profiles','relationships','messages',
+                  'inventory','transactions','app_state','velvet_wallets',
+                  'velvet_ledger','velvet_claims','velvet_bag',
+                  'velvet_trust_caps','velvet_presence','velvet_gifts',
+                  'velvet_push_subs','velvet_pair_messages','velvet_blocks',
+                  'velvet_reports','velvet_coin_velocity',
+                  'velvet_presence_own','velvet_blocks_involving')
+                and (a.grantee = 0
+                     or a.grantee = (select oid from pg_roles
+                                      where rolname = 'anon'))) then
+    raise exception 'anon/public table grant survived sweep'; end if;
+  if exists (select 1 from pg_proc p
+               join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'public' and p.proname like 'velvet\_%'
+                and (p.proacl is null
+                     or exists (select 1 from aclexplode(p.proacl) a
+                                 where a.privilege_type = 'EXECUTE'
+                                   and (a.grantee = 0
+                                        or a.grantee in
+                                          (select oid from pg_roles
+                                            where rolname in
+                                              ('anon','authenticated')))))) then
+    raise exception 'velvet function executable by client role'; end if;
+  if public.velvet_catalog_price('coffee') is distinct from 25
+     or not public.velvet_item_giftable('boardCafe')
+     or public.velvet_gift_gain('yogaSea') is null then
+    raise exception 'catalog mirror 157/143 broken'; end if;
+end $$;
+
+commit;

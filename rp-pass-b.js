@@ -13,6 +13,7 @@
 /* ---------- чистые помощники ---------- */
 const CIPHER_TTL_MS = 72 * 60 * 60 * 1000; // подтверждение церемонии живёт 72 часа
 const DATE_CAPS = { total: 5, perPartner: 3 }; // свиданий с наградой в день
+const STAT_KEYS = ['chats', 'gifts', 'dates', 'chapters', 'jobs', 'events', 'buys']; // недельный base: один массив, не аллокация на каждый рендер/merge
 const clamp = (v, a, b, d) => { const n = Number(v); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
 /* Настоящая календарная дата, а не только формат: '9999-99-99' проходит
    regex и побеждала настоящий день в merge-сравнениях снимков. */
@@ -800,15 +801,26 @@ function contactLikeLite(t) {
   const digitWords = words.filter(w => DIGIT_WORDS_LITE.has(w)).length;
   if (digitWords >= 5 || digits + digitWords >= 7) return true;
   if (/(улиц|проспект|переул|шоссе|רחוב)[^0-9]{0,24}[0-9]/.test(s)) return true; // адрес с номером дома
+  if (/\b(street|avenue|road|st\.|ave\.|rd\.)\s*\d|\d+\s+[a-z]+\s+(street|avenue|road)\b/.test(s)) return true;
   // Домен с пробелами вокруг точки («example . com») — тот же контакт.
   if (/\b[a-z0-9-]+\s*\.\s*(com|net|org|io|me|co|il|ru)\b/.test(s)) return true;
+  // «example dot com» / «rex собака gmail точка com» — тот же обход словами.
+  if (/\b[a-z0-9-]+\s+(dot|точка)\s+(com|net|org|io|me|co|il|ru)\b/.test(s)) return true;
+  if (/\b[a-z0-9._-]+\s+(at|собака|собачка)\s+[a-z0-9-]+\s*(\.|dot|точка)\s*[a-z]{2,}\b/.test(s)) return true;
   if (/(мой ник|твой ник|ник:|юзернейм|username|user name|мой аккаунт|твой аккаунт)/.test(s)) return true;
-  return /(tme|wame|instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|snapchat|viber|skype|телеграм|телеге|инстаграм|инсте|ватсап|вотсап|дискорд|снапчат|вайбер|скайп|фейсбук|тикток|טלגרם|אינסטגרם|וואטסאפ|פייסבוק|טיקטוק|דיסקורד)/.test(squashed);
+  // Короткие имена платформ с контекстом ника: «insta: …», «мой tg» —
+  // голая «insta» в обычной фразе не банится, а ник после неё — контакт.
+  if (/(^|[^a-z])(insta|tg|snap)\s*[:@]/.test(s) || /(мой|твой|my|your)\s+(insta|tg|snap)([^a-z]|$)/.test(s)) return true;
+  return /(instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|snapchat|viber|skype|телеграм|телеге|инстаграм|инсте|ватсап|вотсап|дискорд|снапчат|вайбер|скайп|фейсбук|тикток|טלגרם|אינסטגרם|וואטסאפ|פייסבוק|טיקטוק|דיסקורד)/.test(squashed);
 }
 /* Ярлык памяти из снимка: одна строка без управляющих символов и кавычек-
    ёлочек — враждебный ярлык не подделывает реплику партнёра в чате. */
 function sanitizeMemoryLabel(label, max) {
-  const clean = String(label || '')
+  // Ярлык — только строка: враждебный снимок с объектом/массивом раньше
+  // превращался в «[object Object]» в реплике, а мегабайтная строка
+  // гонялась через все regex до среза по длине.
+  if (typeof label !== 'string') return '';
+  const clean = label.slice(0, 4000)
     // Bidi-override и невидимки из враждебного ярлыка не подделывают
     // визуально реплику партнёра; срез не рвёт суррогатную пару.
     .replace(/[\u0000-\u001F\u007F«»\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD]/g, ' ')
@@ -956,9 +968,15 @@ function appendOnce(box, key, html) {
   if (old && old.remove) old.remove();
   if (!html) return;
   const frag = '<span data-rpb="' + key + '" data-sig="' + sig + '" style="display:contents">' + html + '</span>';
-  if (box.insertAdjacentHTML) box.insertAdjacentHTML('beforeend', frag);
-  else box.innerHTML += frag;
-  const node = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
+  let node = null;
+  if (box.insertAdjacentHTML) {
+    box.insertAdjacentHTML('beforeend', frag);
+    node = box.lastElementChild; // вставленный span — последний элемент, второй querySelector не нужен
+    if (node && node.getAttribute('data-rpb') !== key) node = null;
+  } else {
+    box.innerHTML += frag;
+    node = box.querySelector ? box.querySelector('[data-rpb="' + key + '"]') : null;
+  }
   if (node) node._rpbHtml = html;
   } catch (e) { /* блок ядра уже отрисован */ }
 }
@@ -1001,7 +1019,11 @@ function curRel() {
  // живой зоне — тоже город, а не гостевой режим. Закрытие живой зоны
  // (closeLivePlace) НЕ гардим: выйти можно всегда, даже если сессия
  // истекла при открытой зоне.
- 'shopTab', 'shopShowMore', 'setMusicZone', 'profileTab', 'liveApproach'].forEach(name => {
+ 'shopTab', 'shopShowMore', 'setMusicZone', 'profileTab', 'liveApproach',
+ // Обратная сторона Founding Keycard — серийный номер и код plus-one:
+ // при истёкшей сессии/госте карта не переворачивается вторым рубежом
+ // (copySerial уже гардился, flip — нет).
+ 'flipKeycard'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
@@ -1224,7 +1246,10 @@ root.sendMsg = function () {
   if (typeof sendMsgGuarded !== 'function' || !ownProfile()) return;
   const input = el('msg');
   if (input && current) {
-    const t = String(input.value || '').trim();
+    // Ядро хранит реплику обрезанной до 500: без того же среза здесь
+    // повтор длинного сообщения (value мимо maxlength) не совпадал с
+    // хранимым и фарм доверия повторами не ловился.
+    const t = String(input.value || '').trim().slice(0, 500);
     const normT = normalizeChatLine(t);
     if (normT.length >= 4) {
       // Последние две свои реплики — обратным сканом без аллокаций массива
@@ -1281,7 +1306,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
     if (!n || typeof n.id !== 'string' || typeof n.name !== 'string') {
       try { return npcReplyOrig(n, t); } catch (e) { return 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.'; }
     }
-    const low = String(t || '').toLowerCase();
+    const low = String(t || '').slice(0, 2000).toLowerCase(); // как looksLikeContact ядра: мегабайтный ввод не гоняется через ~40 regex
     let r;
     try { r = rel(n.id) || {}; jealousyDecay(r, today()); }
     catch (e) { try { return npcReplyOrig(n, t); } catch (e2) { return 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.'; } }
@@ -1465,8 +1490,9 @@ if (typeof renderWeatherOrig === 'function' && !renderWeatherOrig._rpB) {
     const box = el('weatherBox'); if (!box) return out;
     const j = jerusalemParts();
     const sh = shabbatState(j.date, j.hour);
+    const wAt = (typeof clientWeatherAt !== 'undefined') ? clientWeatherAt : 0;
     const stale = (typeof clientWeather !== 'undefined' && clientWeather &&
-      Date.now() - ((typeof clientWeatherAt !== 'undefined') ? clientWeatherAt : 0) > 90 * 60 * 1000);
+      (Date.now() - wAt > 90 * 60 * 1000 || wAt > Date.now() + 5 * 60 * 1000)); // штамп из будущего weatherEntryFor отвергает — подпись обязана честно сказать об этом
     appendOnce(box, 'weather-extra', sh
       ? '<small>✦ Шабат шалом: город в тихом ритме, игровой день VELVET считается по Иерусалиму.</small>'
       : stale ? '<small>Погода давно не обновлялась — город временно живёт по игровой погоде. Нажмите «Моя погода» для синхронизации.</small>' : '');
@@ -1592,7 +1618,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         if (wA && wB && wA.week === wB.week) {
           const done = {}; [wA.done, wB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) done[k] = true; })); // true побеждает: false не воскрешает награду
           const base = {};
-          ['chats', 'gifts', 'dates', 'chapters', 'jobs', 'events', 'buys'].forEach(k => {
+          STAT_KEYS.forEach(k => {
             // max, не min: снимок с base=0 иначе засчитывал весь жизненный
             // стат в недельный прогресс и давал награды без работы недели.
             base[k] = Math.max(clamp((wA.base || {})[k], 0, 999999, 0),
@@ -1617,8 +1643,7 @@ function ensureWeekly() {
   // в weekly лишние ключи и не отравляет прогресс NaN-ом.
   const cleanBase = src => {
     const out = {};
-    ['chats', 'gifts', 'dates', 'chapters', 'jobs', 'events', 'buys']
-      .forEach(k => { out[k] = clamp(src && src[k], 0, 999999, 0); });
+    STAT_KEYS.forEach(k => { out[k] = clamp(src && src[k], 0, 999999, 0); });
     return out;
   };
   if (!state.rp.weekly || typeof state.rp.weekly !== 'object' || Array.isArray(state.rp.weekly)

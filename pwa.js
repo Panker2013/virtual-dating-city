@@ -99,6 +99,7 @@
     setTimeout(kbReveal, 280); // после анимации клавиатуры
   });
   document.addEventListener('focusout', function () {
+    if (!kbTouch) return; // kbOpen ставится только на тач: десктопный focusout не плодит таймеры
     setTimeout(function () {
       if (!kbEditable(document.activeElement)) document.body.classList.remove('kbOpen');
     }, 60);
@@ -255,11 +256,22 @@
     // Уведомление видно на экране блокировки, а личные данные закрыты
     // до истории+доверия+Mutual Cipher: контакт/ссылка/телефон в тексте
     // заменяем нейтральным, даже если вызывающий код ошибся.
+    // Тот же рубеж, что в sw.js push и contactLikeLite: юникод-цифры,
+    // иврит-платформы, домен с пробелами и телефон словами не проходят.
     var contactLike = function (v) {
-      return /[@]|https?:|www\.|t\.me|wa\.me/i.test(v) ||
-        v.replace(/[^0-9]/g, '').length >= 7 ||
-        /instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|телеграм|инстаграм|ватсап|вотсап/
-          .test(v.toLowerCase().replace(/[^a-zа-яё0-9]/g, ''));
+      var s = v.toLowerCase().replace(/ё/g, 'е')
+        .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })
+        .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); })
+        .replace(/[\uFF10-\uFF19]/g, function (d) { return String(d.charCodeAt(0) - 0xFF10); })
+        .replace(/[\u0591-\u05C7\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
+      if (/@|https?:|www\./.test(s) || s.replace(/[^0-9]/g, '').length >= 7) return true;
+      if (/\b[a-z0-9-]+\s*(\.|dot|точка)\s*(com|net|org|io|me|co|il|ru)\b/.test(s)) return true;
+      var digitWords = s.split(/[^a-zа-я\u0590-\u05ff]+/).filter(function (w) {
+        return /^(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|zero|oh|one|two|three|four|five|six|seven|eight|nine|אפס|אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה)$/.test(w);
+      }).length;
+      if (digitWords >= 5) return true;
+      return /instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|snapchat|viber|skype|телеграм|телеге|инстаграм|инсте|ватсап|вотсап|дискорд|снапчат|вайбер|скайп|фейсбук|тикток|טלגרם|אינסטגרם|וואטסאפ|פייסבוק|טיקטוק|דיסקורד/
+        .test(s.replace(/[^a-zа-я0-9\u0590-\u05ff]/g, ''));
     };
     if (contactLike(title)) title = 'VELVET';
     if (contactLike(body)) body = 'В городе VELVET что-то происходит. Загляните ✦';
@@ -267,6 +279,20 @@
     tag = (typeof tag === 'string' && /^[a-z0-9-]{1,32}$/.test(tag)) ? 'velvet-' + tag : 'velvet';
     var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: tag, renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
     if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
+    else if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+      // Регистрация ещё не разрешилась: new Notification на Android
+      // бросает и уведомление терялось — ждём готовый SW.
+      var shown = false;
+      navigator.serviceWorker.ready.then(function (reg) {
+        shown = true;
+        return reg.showNotification(title, opts);
+      }).catch(function () {});
+      // Регистрация упала: ready не разрешится никогда — десктопный
+      // fallback через конструктор через 2с, а не потерянное уведомление.
+      setTimeout(function () {
+        if (!shown && !registration) { try { new Notification(title, opts); } catch (e) {} }
+      }, 2000);
+    }
     else { try { new Notification(title, opts); } catch (e) {} }
   }
   window.velvetNotify = notify;
@@ -306,7 +332,10 @@
           !/^[A-Za-z0-9_-]{80,100}$/.test(keys.p256dh || '') ||
           !/^[A-Za-z0-9_-]{20,32}$/.test(keys.auth || '')) return;
       var sig = u.id + '|' + j.endpoint + '|' + keys.p256dh;
-      if (sig === pushSyncedSig) return; // уже ушла в этой сессии
+      // БЕЗ дедупа по sig: выход из аккаунта удаляет строку velvet_push_subs
+      // на сервере, а повторный вход в той же сессии с тем же endpoint
+      // раньше пропускался как «уже синхронизировано» — push умирал молча.
+      // Upsert редкий (старт/колокольчик/ротация), не горячий путь.
       var headers = (typeof authHeaders === 'function')
         ? authHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' })
         : null;
@@ -323,6 +352,7 @@
     if (!registration || !('PushManager' in window) || !window.VAPID_PUBLIC_KEY) return;
     if (typeof window.VAPID_PUBLIC_KEY !== 'string' || !/^[A-Za-z0-9_-]{80,120}$/.test(window.VAPID_PUBLIC_KEY)) return;
     var wantKey; try { wantKey = urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY); } catch (e) { return; } if (!wantKey.length) return;
+    pushSyncTries = 0; // явная подписка — свежее окно повторов синка, не исчерпанное на старте
     pushSubInFlight = true;
     registration.pushManager.getSubscription().then(function (sub) {
       if (sub) {
@@ -486,10 +516,14 @@
       }, 10 * 60 * 1000);
     }
     window.velvetSnoozeUpdateBanner = snoozeUpdateBanner;
+    var updateFallbackRetry = 0; // одна цепочка повторов: busy-клик + snooze + updatefound плодили параллельные таймеры
     function showUpdateFallback(worker) {
       sawWaitingWorker = true;
       if (window.velvetUpdateBusy && window.velvetUpdateBusy()) {
-        setTimeout(function () { if (registration && registration.waiting === worker) showUpdateFallback(worker); }, 30000);
+        if (!updateFallbackRetry) updateFallbackRetry = setTimeout(function () {
+          updateFallbackRetry = 0;
+          if (registration && registration.waiting === worker) showUpdateFallback(worker);
+        }, 30000);
         return;
       }
       var p = banner.querySelector('p');
@@ -507,7 +541,7 @@
         if (applying) return; // двойной тап не шлёт SKIP_WAITING/reload дважды
         // Баннер мог висеть, пока игрок зашёл в чат/встречу:
         // обновление не прерывает их (конфликт deferred update).
-        if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { hideBanner(false); setTimeout(function () { if (registration && registration.waiting === worker) showUpdateFallback(worker); }, 30000); return; }
+        if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { hideBanner(false); if (!updateFallbackRetry) updateFallbackRetry = setTimeout(function () { updateFallbackRetry = 0; if (registration && registration.waiting === worker) showUpdateFallback(worker); }, 30000); return; }
         applying = true;
         hideBanner(false);
         try { if (window.velvetSaveUpdateRestore) window.velvetSaveUpdateRestore(); } catch (e) {}
@@ -629,13 +663,16 @@
          caches.keys().then(function (names) {
            var runtimes = names.filter(function (n) { return /^velvet-v\d+.*-runtime$/.test(n); });
            if (!runtimes.length) { startWarm(); return; }
-           return Promise.all(runtimes.map(function (n) {
-             return caches.open(n).then(function (c) { return c.keys(); })
-               .then(function (ks) { return ks.length; }).catch(function () { return 0; });
-           })).then(function (counts) {
-             var total = counts.reduce(function (a, b) { return a + b; }, 0);
-             if (total < 16) startWarm();
-           });
+           // Только runtime самой новой сборки: старый ещё не снесён purge-ом
+           // на момент проверки, и его записи маскировали пустой новый
+           // runtime — после чистки первый офлайн встречал заглушки.
+           var newest = runtimes.reduce(function (best, n) {
+             var b = +(/^velvet-v(\d+)/.exec(n) || [])[1] || 0;
+             return b > best.b ? { n: n, b: b } : best;
+           }, { n: runtimes[0], b: -1 }).n;
+           return caches.open(newest).then(function (c) { return c.keys(); })
+             .then(function (ks) { if (ks.length < 16) startWarm(); })
+             .catch(function () { startWarm(); });
          }).catch(function () { startWarm(); });
         })();
         reg.addEventListener('updatefound', function () {
