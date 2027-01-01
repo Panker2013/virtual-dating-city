@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v40-max';
+const VERSION = 'velvet-v41-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -13,7 +13,9 @@ const RUNTIME_MAX = 80; // потолок runtime-кэша: старые зап�
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
 const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
 const purgeOldCaches = () => caches.keys()
-  .then((keys) => Promise.all(keys.filter((k) => k.startsWith('velvet-') && k !== SHELL && k !== RUNTIME).map((k) => caches.delete(k))));
+  .then((keys) => Promise.all(keys.filter((k) => k.startsWith('velvet-') && k !== SHELL && k !== RUNTIME)
+    .map((k) => caches.delete(k).catch(() => false))))
+  .catch(() => {}); // одна упавшая чистка не блокирует activate/claim/обновление
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -69,10 +71,16 @@ self.addEventListener('fetch', (event) => {
     const timer = setTimeout(() => ctl.abort(), 1200);
     event.respondWith(
       fetch(request, { signal: ctl.signal })
-        .then((res) => { clearTimeout(timer);
+        .then(async (res) => { clearTimeout(timer);
           if (res && res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
             const copy = res.clone();
             caches.open(SHELL).then((c) => c.put('/index.html', copy));
+          }
+          // Серверная ошибка оболочки (500/404 при деплое) — не тупик: отдаём
+          // кэшированный город, он сам проверит обновление и подтянет свежее.
+          if (res && !res.ok && (url.pathname==='/'||url.pathname==='/index.html')) {
+            const shell = await caches.match('/index.html');
+            if (shell) return shell;
           }
           return res;
         })
@@ -82,7 +90,10 @@ self.addEventListener('fetch', (event) => {
           // Кэша ещё нет (первый визит), а сеть просто медленная: таймаут
           // оборвал загрузку — повторяем без таймаута, а не показываем
           // офлайн-страницу при живой сети. Офлайн — только если и повтор упал.
-          try { return await fetch(request); } catch (e) { return caches.match('/offline.html'); } })
+          try { return await fetch(request); } catch (e) {
+            return (await caches.match('/offline.html')) ||
+              new Response('VELVET: нет сети', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+          } })
     );
     return;
   }
@@ -115,7 +126,10 @@ self.addEventListener('fetch', (event) => {
           }).catch(() => {});
         }
         return res;
-      }).catch(() => cached);
+      }).catch(() => cached || (request.destination === 'image'
+        ? new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#160a14"/><text x="200" y="158" font-family="Georgia,serif" font-size="34" letter-spacing="10" fill="#e8c87a" text-anchor="middle">VELVET</text></svg>',
+            { status: 200, headers: { 'Content-Type': 'image/svg+xml' } })
+        : new Response('', { status: 504 })));
       return cached || network;
     })
   );

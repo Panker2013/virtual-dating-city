@@ -38,8 +38,9 @@
     '#velvetIos h3{font-family:Georgia,serif;letter-spacing:.2em;color:#e8c87a;margin:0 0 14px}' +
     '#velvetIos ol{margin:0;padding-left:22px;line-height:1.9;color:#f2e9d4}' +
     '#velvetIos button{width:100%;margin-top:18px;min-height:52px;border:0;border-radius:999px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(180deg,#f6e2a8,#dfba68 55%,#b98c34);color:#14101c;cursor:pointer}' +
+    '@media(max-width:380px){#velvetInstall .btns{display:grid;grid-template-columns:1fr 1fr}#velvetInstall .primary{grid-column:1/-1}#velvetInstall button{width:100%}}' +
     '.velvetBell{margin-left:10px;border:1px solid rgba(232,200,122,.55);background:rgba(255,255,255,.05);color:#e8c87a;' +
-    'border-radius:999px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none}' +
+    'border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:19px;cursor:pointer;flex:none}' +
     '.velvetBell.on{background:linear-gradient(90deg,rgba(57,230,255,.35),rgba(232,200,122,.4))}' +
     '.velvetBell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}';
   document.head.appendChild(css);
@@ -50,6 +51,9 @@
     if (vvRaf) return;
     vvRaf = requestAnimationFrame(function () {
       vvRaf = 0;
+      // Pinch-zoom тоже шлёт visualViewport resize с меньшей высотой: это не
+      // клавиатура/URL-бар, тело под зум не ужимаем.
+      if (window.visualViewport && window.visualViewport.scale > 1.01) return;
       var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
       // visualViewport resize стреляет и при скролле (URL-бар): пишем CSS-var
       // только при реальном изменении, иначе лишняя перерисовка на каждый жест.
@@ -58,7 +62,7 @@
   }
   syncViewportHeight();
   window.addEventListener('resize', syncViewportHeight);
-  window.addEventListener('orientationchange', syncViewportHeight);
+  window.addEventListener('orientationchange', function () { syncViewportHeight(); setTimeout(syncViewportHeight, 300); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
 
   /* ---------- install banner ---------- */
@@ -76,6 +80,10 @@
 
   var iosSheet = document.createElement('div');
   iosSheet.id = 'velvetIos';
+  iosSheet.setAttribute('role', 'dialog');
+  iosSheet.setAttribute('aria-modal', 'true');
+  iosSheet.setAttribute('aria-label', 'Как установить VELVET на iPhone');
+  iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
   iosSheet.innerHTML =
     '<div class="sheet"><h3>VELVET НА IPHONE</h3><ol>' +
     '<li>Нажмите кнопку <b>«Поделиться»</b> внизу Safari (квадрат со стрелкой ↑).</li>' +
@@ -106,6 +114,16 @@
       else if (bannerTries++ < 60) setTimeout(showBanner, 5000);
     }, 2800);
   }
+  function showIosSheet() {
+    iosSheet.classList.add('show'); iosSheet.removeAttribute('aria-hidden'); iosSheet.inert = false;
+    var c = document.getElementById('velvetIosClose'); if (c) c.focus();
+  }
+  function hideIosSheet() {
+    iosSheet.classList.remove('show'); iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && iosSheet.classList.contains('show')) hideIosSheet();
+  });
   function hideBanner(remember) {
     banner.classList.remove('show');banner.setAttribute('aria-hidden','true');banner.inert=true;
     if (remember) { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {} }
@@ -122,22 +140,32 @@
     notify('VELVET установлен ✦', 'Город теперь на вашем домашнем экране. История ждёт.');
   });
   if (isIOS && isSafari) showBanner();
+  // Персонаж может появиться сильно позже загрузки (регистрация/анкета):
+  // ретраи showBanner конечны, поэтому появление hasProfile ловим наблюдателем.
+  if (!isStandalone && window.MutationObserver) {
+    var profileMo = new MutationObserver(function () {
+      if (document.body.classList.contains('hasProfile')) { profileMo.disconnect(); showBanner(); }
+    });
+    profileMo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
 
   document.getElementById('velvetLaterBtn').addEventListener('click', function () { hideBanner(true); });
   document.getElementById('velvetIosClose').addEventListener('click', function () {
-    iosSheet.classList.remove('show'); hideBanner(true);
+    hideIosSheet(); hideBanner(true);
   });
-  iosSheet.addEventListener('click', function (e) { if (e.target === iosSheet) iosSheet.classList.remove('show'); });
+  iosSheet.addEventListener('click', function (e) { if (e.target === iosSheet) hideIosSheet(); });
 
+  var updateMode = false; // баннер переиспользован под обновление: install-клик не должен срабатывать вторым
   document.getElementById('velvetInstallBtn').addEventListener('click', function () {
+    if (updateMode) return;
     if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function (choice) {
-        if (choice.outcome === 'accepted') hideBanner(true); else hideBanner(true);
-        deferredPrompt = null;
-      });
+      var p = deferredPrompt; deferredPrompt = null;
+      try {
+        p.prompt();
+        Promise.resolve(p.userChoice).then(function () { hideBanner(true); }).catch(function () { hideBanner(true); });
+      } catch (e) { hideBanner(true); }
     } else if (isIOS) {
-      iosSheet.classList.add('show');
+      showIosSheet();
     }
   });
 
@@ -177,7 +205,7 @@
         : 'Этот браузер не поддерживает уведомления.');
       return;
     }
-    Notification.requestPermission().then(function (perm) {
+    Promise.resolve(Notification.requestPermission()).then(function (perm) {
       updateBell();
       if (perm === 'granted') {
         subscribePush();
@@ -223,7 +251,10 @@
       if (updateReloadTimer) { clearInterval(updateReloadTimer); updateReloadTimer = 0; }
       try {
         var last = +sessionStorage.getItem('velvet-auto-update-reload-at') || 0;
-        if (Date.now() - last < 15000) return; // защита от лупа перезагрузок
+        if (Date.now() - last < 15000) { // защита от лупа: не теряем обновление, повторяем после окна
+          if (!updateReloadTimer) updateReloadTimer = setInterval(applyUpdateReload, 4000);
+          return;
+        }
         sessionStorage.setItem('velvet-auto-update-reload-at', String(Date.now()));
       } catch (e) {}
       autoReloaded = true;
@@ -246,7 +277,7 @@
       caches.keys().then(function (keys) {
         return Promise.all(keys.filter(function (k) {
           return k.indexOf('velvet-') === 0 && keep.indexOf(k) < 0;
-        }).map(function (k) { return caches.delete(k); }));
+        }).map(function (k) { return caches.delete(k).catch(function () {}); }));
       }).catch(function () {});
     });
     window.addEventListener('load', function () {
@@ -262,8 +293,8 @@
           reg.waiting.postMessage({ type: 'SKIP_WAITING' }); // авто-активация, reload по controllerchange
         }
         var lastUpdateCheck = Date.now();
-        function checkUpdate() {
-          if (document.hidden || Date.now() - lastUpdateCheck < 5 * 60 * 1000) return;
+        function checkUpdate(force) {
+          if (document.hidden || (!force && Date.now() - lastUpdateCheck < 5 * 60 * 1000)) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {});
         }
@@ -273,7 +304,7 @@
         window.addEventListener('online', checkUpdate);
         // Возврат из bfcache: страница заморожена со старой версией/высотой.
         window.addEventListener('pageshow', function (e) {
-          if (e.persisted) { syncViewportHeight(); checkUpdate(); }
+          if (e.persisted) { syncViewportHeight(); checkUpdate(true); }
         });
         if ('Notification' in window && Notification.permission === 'granted') subscribePush();
         reg.addEventListener('updatefound', function () {
@@ -291,7 +322,9 @@
                 // Без мгновенного reload: он гонялся с активацией и мог
                 // перезагрузить старую версию. Reload — по controllerchange,
                 // таймер только страховка, если событие потерялось.
+                updateMode = true;
                 btn.onclick = function () {
+                  hideBanner(false);
                   worker.postMessage({ type: 'SKIP_WAITING' });
                   setTimeout(function () {
                     if (!(window.velvetUpdateBusy && window.velvetUpdateBusy())) location.reload();

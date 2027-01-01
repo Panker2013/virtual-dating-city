@@ -237,7 +237,12 @@ function curRel() { return current ? boundaryOf(rel(current.id)) : null; }
 ['openPerson', 'choose', 'sendMsg', 'dateAct', 'doJob', 'doEvent', 'claimDaily',
  'claimQuest', 'locAct', 'exchange', 'confirmCipher', 'gift', 'aiReport',
  'miniPick', 'openSealed', 'awardTrophy', 'askBuy', 'askDonate', 'askGift',
- 'confirmShopAction'].forEach(name => {
+ 'confirmShopAction',
+ // v1.37: награды/состояние без guard-а при истёкшей сессии (XP, доверие,
+ // ритуал, visited-локации, код plus-one) — тот же второй рубеж.
+ 'openMorningNote', 'arriveMeeting', 'cancelMeeting', 'rebookCold',
+ 'acceptRendezvous', 'resetMini', 'copyPlusOne', 'askSkipMusic',
+ 'downloadMeetingICS', 'setLoc', 'toggleMusic'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {

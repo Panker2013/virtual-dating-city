@@ -1139,3 +1139,304 @@ begin
   return jsonb_build_object('ok', true, 'replay', false, 'chapter', r.chapter, 'trust', r.trust);
 end $$;
 revoke execute on function public.velvet_chapter_complete(text) from public, anon, authenticated;
+
+-- ============================================================
+-- VELVET v1.37 (пакет после 1.36): производительность/безопасность.
+-- Идемпотентно, применяется целиком поверх файла выше. НЕ применено
+-- автоматически: прогнать в Supabase SQL Editor (сначала staging).
+-- Live-клиент пишет только app_state + profiles в формах migrate(),
+-- капы ниже их зеркалят и легитимную запись не режут.
+-- ============================================================
+
+-- --- 1. Тестовых монет больше нет (клиент убрал их в v1.36): серверный
+-- grant больше не печатает donate_test_* — иначе при открытии RPC
+-- любой аккаунт получал бы +8000/день бесплатно. Только работа. ---
+create or replace function public.velvet_grant(p_reason text, p_idempotency_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); amount int; w public.velvet_wallets; prev public.velvet_ledger;
+  day_start timestamptz := (date_trunc('day', now() at time zone 'Asia/Jerusalem') at time zone 'Asia/Jerusalem');
+  used int;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_idempotency_key is null or char_length(p_idempotency_key) not between 8 and 120 then
+    raise exception 'idempotency key required';
+  end if;
+  amount := case p_reason
+    when 'job_shift' then 140 when 'job_freelance' then 110 when 'job_cafe' then 60
+    else null end;
+  if amount is null then raise exception 'unknown grant reason'; end if;
+  select * into prev from public.velvet_ledger
+    where user_id = uid and idempotency_key = p_idempotency_key;
+  if found then
+    if prev.kind <> 'grant' or prev.meta->>'reason' is distinct from p_reason then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true, 'balance', prev.balance_after, 'amount', prev.amount);
+  end if;
+  w := public.velvet_wallet_ensure(uid);  -- lock кошелька сериализует капы
+  select * into prev from public.velvet_ledger
+    where user_id = uid and idempotency_key = p_idempotency_key;
+  if found then
+    if prev.kind <> 'grant' or prev.meta->>'reason' is distinct from p_reason then
+      raise exception 'idempotency key reused for another operation';
+    end if;
+    return jsonb_build_object('ok', true, 'replay', true, 'balance', prev.balance_after, 'amount', prev.amount);
+  end if;
+  if p_reason like 'job_%' then
+    select count(*) into used from public.velvet_ledger
+      where user_id = uid and kind = 'grant' and meta->>'reason' like 'job_%'
+        and created_at >= day_start;
+    if used >= 3 then raise exception 'daily job limit'; end if;
+  end if;
+  -- У потолка 999999 в журнал идёт фактическая сумма, иначе сумма журнала
+  -- разойдётся с балансом. Полный кошелёк — отказ, дневной кап не сгорает.
+  amount := least(amount, 999999 - w.balance);
+  if amount <= 0 then raise exception 'wallet full'; end if;
+  update public.velvet_wallets
+    set balance = balance + amount, updated_at = now()
+    where user_id = uid returning * into w;
+  insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
+    values (uid, p_idempotency_key, 'grant', amount, w.balance, jsonb_build_object('reason', p_reason));
+  return jsonb_build_object('ok', true, 'replay', false, 'balance', w.balance, 'amount', amount);
+end $$;
+revoke execute on function public.velvet_grant(text, text) from public, anon, authenticated;
+
+-- --- 2. Claim: квесты q12/q13 есть в клиенте (QUESTS), в RPC их не было —
+-- награды 350/450 были недостижимы серверно. Суммы зеркалят клиент. ---
+create or replace function public.velvet_claim(p_claim_key text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); amount int; w public.velvet_wallets;
+  today_il text := to_char(now() at time zone 'Asia/Jerusalem', 'YYYY-MM-DD');
+  inserted int; parts text[];
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_claim_key is null or char_length(p_claim_key) not between 3 and 120 then
+    raise exception 'unknown or expired claim';
+  end if;
+  amount := case
+    when p_claim_key = 'daily:' || today_il || ':chat' then 60
+    when p_claim_key = 'daily:' || today_il || ':date' then 90
+    when p_claim_key = 'daily:' || today_il || ':job' then 80
+    when p_claim_key = 'daily:' || today_il || ':chapter' then 120
+    when p_claim_key = 'daily:' || today_il || ':event' then 80
+    when p_claim_key = 'quest:q0' then 80
+    when p_claim_key = 'quest:q1' then 150
+    when p_claim_key = 'quest:q2' then 220
+    when p_claim_key = 'quest:q3' then 180
+    when p_claim_key = 'quest:q4' then 160
+    when p_claim_key = 'quest:q5' then 200
+    when p_claim_key = 'quest:q6' then 400
+    when p_claim_key = 'quest:q7' then 250
+    when p_claim_key = 'quest:q8' then 600
+    when p_claim_key = 'quest:q9' then 300
+    when p_claim_key = 'quest:q10' then 350
+    when p_claim_key = 'quest:q11' then 800
+    when p_claim_key = 'quest:q12' then 350
+    when p_claim_key = 'quest:q13' then 450
+    when p_claim_key = 'ritual:' || today_il then 80
+    else null end;
+  if amount is null and p_claim_key like 'trophy:%' then
+    parts := string_to_array(substr(p_claim_key, 8), '|');
+    if array_length(parts, 1) = 3
+       and parts[1] in ('Набережная','Старый Яффо','Рынок','Кафе','Ресторан','Крыша-лаунж','Парк','Кино')
+       and parts[2] in ('Прогулка','Кафе','Комплимент')
+       and public.velvet_npc_exists(parts[3]) then
+      amount := 20;
+    end if;
+  end if;
+  if amount is null and p_claim_key like 'mini:%' then
+    parts := string_to_array(substr(p_claim_key, 6), ':');
+    if array_length(parts, 1) = 2 and parts[1] = today_il
+       and public.velvet_npc_exists(parts[2]) then
+      amount := 60;
+    end if;
+  end if;
+  if amount is null then raise exception 'unknown or expired claim'; end if;
+  w := public.velvet_wallet_ensure(uid);  -- lock до claim: полный кошелёк награду не сжигает
+  if w.balance >= 999999 then raise exception 'wallet full'; end if;
+  amount := least(amount, 999999 - w.balance);
+  insert into public.velvet_claims(user_id, claim_key, amount)
+    values (uid, p_claim_key, amount)
+    on conflict (user_id, claim_key) do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then
+    return jsonb_build_object('ok', true, 'replay', true, 'balance', w.balance, 'amount', 0);
+  end if;
+  update public.velvet_wallets
+    set balance = balance + amount, updated_at = now()
+    where user_id = uid returning * into w;
+  -- Ключ журнала claim-а не должен быть занят чужой операцией (иначе
+  -- кошелёк вырос бы без записи журнала и сумма разошлась бы).
+  if exists (select 1 from public.velvet_ledger
+              where user_id = uid
+                and idempotency_key = 'claim:' || p_claim_key
+                and kind <> 'claim') then
+    raise exception 'idempotency key reused for another operation';
+  end if;
+  insert into public.velvet_ledger(user_id, idempotency_key, kind, amount, balance_after, meta)
+    values (uid, 'claim:' || p_claim_key, 'claim', amount, w.balance,
+            jsonb_build_object('claim_key', p_claim_key))
+    on conflict (user_id, idempotency_key) do nothing;
+  return jsonb_build_object('ok', true, 'replay', false, 'balance', w.balance, 'amount', amount);
+end $$;
+revoke execute on function public.velvet_claim(text) from public, anon, authenticated;
+
+-- --- 3. Guard app_state v3: капы размеров + взрослый профиль в JSON
+-- (раньше age/name/about внутри state сервер не проверял вообще,
+-- чат/журнал/встречи ограничивал только общий размер 512КБ). ---
+create or replace function public.velvet_guard_app_state()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  rel jsonb; coins_new numeric; coins_old numeric; ledger_sum numeric;
+begin
+  if jsonb_typeof(new.state) <> 'object' then
+    raise exception 'state must be an object';
+  end if;
+  if new.state ? 'coins' and jsonb_typeof(new.state->'coins') <> 'number' then
+    raise exception 'coins must be a number';
+  end if;
+  if new.state ? 'profile'
+     and jsonb_typeof(new.state->'profile') not in ('object', 'null') then
+    raise exception 'profile must be an object';
+  end if;
+  if new.state ? 'rel' and jsonb_typeof(new.state->'rel') <> 'object' then
+    raise exception 'rel must be an object';
+  end if;
+  if new.state ? 'transactions'
+     and jsonb_typeof(new.state->'transactions') <> 'array' then
+    raise exception 'transactions must be an array';
+  end if;
+  -- Капы размеров зеркалят клиентский migrate(): свой JSON не должен
+  -- раздуваться (чат 200x2000 на партнёра, журнал 300, встречи 100) и
+  -- профиль в JSON обязан быть взрослым (18-99), как profiles.age.
+  if jsonb_typeof(new.state->'rel') = 'object'
+     and (select count(*) from jsonb_object_keys(new.state->'rel')) > 16 then
+    raise exception 'too many relationships';
+  end if;
+  if jsonb_typeof(new.state->'transactions') = 'array'
+     and jsonb_array_length(new.state->'transactions') > 300 then
+    raise exception 'ledger too large';
+  end if;
+  if new.state ? 'meetings' and jsonb_typeof(new.state->'meetings') = 'array'
+     and jsonb_array_length(new.state->'meetings') > 100 then
+    raise exception 'too many meetings';
+  end if;
+  if new.state ? 'inventory' and jsonb_typeof(new.state->'inventory') = 'array'
+     and jsonb_array_length(new.state->'inventory') > 64 then
+    raise exception 'inventory too large';
+  end if;
+  if jsonb_typeof(new.state->'profile') = 'object' then
+    if new.state->'profile' ? 'age'
+       and (jsonb_typeof(new.state->'profile'->'age') <> 'number'
+            or (new.state->'profile'->>'age')::numeric not between 18 and 99) then
+      raise exception 'profile age must be 18-99';
+    end if;
+    if new.state->'profile' ? 'name'
+       and (jsonb_typeof(new.state->'profile'->'name') <> 'string'
+            or char_length(new.state->'profile'->>'name') not between 1 and 40) then
+      raise exception 'profile name length';
+    end if;
+    if new.state->'profile' ? 'about'
+       and jsonb_typeof(new.state->'profile'->'about') = 'string'
+       and char_length(new.state->'profile'->>'about') > 300 then
+      raise exception 'profile about too long';
+    end if;
+  end if;
+  if new.user_id is not null and new.device_id <> 'user:' || new.user_id::text then
+    raise exception 'device_id must match account';
+  end if;
+  if new.state->'profile'->>'ownerId' is not null
+     and new.user_id is not null
+     and new.state->'profile'->>'ownerId' <> new.user_id::text then
+    raise exception 'profile owner mismatch';
+  end if;
+  for rel in select value from jsonb_each(coalesce(new.state->'rel', '{}'::jsonb)) loop
+    if jsonb_typeof(rel) <> 'object' then
+      raise exception 'relationship must be an object';
+    end if;
+    if rel ? 'chat' and (jsonb_typeof(rel->'chat') <> 'array'
+       or jsonb_array_length(rel->'chat') > 200
+       or exists (select 1 from jsonb_array_elements(rel->'chat') as line
+                  where jsonb_typeof(line) <> 'string'
+                     or char_length(line #>> '{}') > 2000)) then
+      raise exception 'chat too large';
+    end if;
+    if (rel ? 'exchanged' and jsonb_typeof(rel->'exchanged') <> 'boolean')
+       or (rel ? 'cipherYou' and jsonb_typeof(rel->'cipherYou') <> 'boolean')
+       or (rel ? 'cipherPartner' and jsonb_typeof(rel->'cipherPartner') <> 'boolean')
+       or (rel ? 'trust' and jsonb_typeof(rel->'trust') <> 'number')
+       or (rel ? 'chapter' and jsonb_typeof(rel->'chapter') <> 'number')
+       or (rel ? 'exchangedTrust' and jsonb_typeof(rel->'exchangedTrust') <> 'number') then
+      raise exception 'relationship field type mismatch';
+    end if;
+    if coalesce((rel->>'exchanged')::boolean, false)
+       and not (coalesce((rel->>'chapter')::numeric, 0) >= 3
+                and coalesce((rel->>'cipherYou')::boolean, false)
+                and coalesce((rel->>'cipherPartner')::boolean, false)
+                and (rel->>'exchangedTrust' is null
+                     or coalesce((rel->>'exchangedTrust')::numeric, 0) >= 60)) then
+      raise exception 'contacts exchanged without story, trust 60 and mutual cipher';
+    end if;
+    if coalesce((rel->>'trust')::numeric, 0) not between 0 and 100
+       or coalesce((rel->>'chapter')::numeric, 0) not between 0 and 3 then
+      raise exception 'relationship value out of range';
+    end if;
+  end loop;
+  if jsonb_typeof(new.state->'transactions') = 'array'
+     and jsonb_array_length(new.state->'transactions') > 0 then
+    select coalesce(sum(case when elem->>'amount' ~ '^-?[0-9]+$'
+                             then (elem->>'amount')::numeric else 0 end), 0)
+      into ledger_sum
+      from jsonb_array_elements(new.state->'transactions') as elem;
+    if least(999999, greatest(0, 600 + ledger_sum))
+       is distinct from coalesce((new.state->>'coins')::numeric, -1) then
+      raise exception 'coins do not match ledger';
+    end if;
+  end if;
+  if tg_op = 'UPDATE' then
+    coins_new := coalesce((new.state->>'coins')::numeric, 0);
+    coins_old := coalesce((old.state->>'coins')::numeric, 0);
+    if abs(coins_new - coins_old) > 10000 then
+      raise exception 'coin delta too large for one sync';
+    end if;
+    if old.user_id is distinct from new.user_id then
+      raise exception 'state owner is immutable';
+    end if;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state() from public, anon, authenticated;
+
+-- --- 4. Whitelist npc_id и длины device_id в служебных таблицах:
+-- relationships/messages/inventory пишет только RPC/service-role,
+-- но битая строка с выдуманным npc не должна рождаться даже там. ---
+do $$
+declare c record;
+begin
+  for c in select * from (values
+    ('relationships','relationships_npc_whitelist',
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'')'),
+    ('messages','messages_npc_whitelist',
+      'npc_id in (''masha'',''noa'',''david'',''sofia'',''yael'',''itay'',''lena'',''alex'',''omar'',''boris'')'),
+    ('relationships','relationships_device_len','char_length(device_id) between 8 and 120'),
+    ('messages','messages_device_len','char_length(device_id) between 8 and 120'),
+    ('inventory','inventory_device_len','char_length(device_id) between 8 and 120'),
+    ('transactions','transactions_device_len','char_length(device_id) between 8 and 120'),
+    ('profiles','profiles_device_len','char_length(device_id) between 8 and 120'),
+    ('profiles','profiles_extra_text_len',
+      'char_length(coalesce(education,'''')) <= 60 and char_length(coalesce(accessory,'''')) <= 60'
+      || ' and char_length(coalesce(children,'''')) <= 60 and char_length(coalesce(smoking,'''')) <= 60'
+      || ' and char_length(coalesce(alcohol,'''')) <= 60')
+  ) as v(tbl, con, expr) loop
+    if not exists (select 1 from pg_constraint where conname = c.con) then
+      execute format('alter table public.%I add constraint %I check (%s) not valid', c.tbl, c.con, c.expr);
+    end if;
+  end loop;
+end $$;
+
+-- --- 5. Индекс под чистку гостевых строк (user_id is null, по возрасту):
+-- без него админская уборка прототипных гостей — seq scan app_state. ---
+create index if not exists app_state_guest_updated
+  on public.app_state(updated_at) where user_id is null;
