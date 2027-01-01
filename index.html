@@ -656,14 +656,57 @@ header img{clip-path:inset(6% round 24%)}
 .spotCard,.noteCard,.passCard{border:1px solid rgba(232,200,122,.5);border-radius:19px;padding:16px;margin:12px 0 0;background:linear-gradient(150deg,rgba(92,23,71,.42),rgba(8,10,20,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .spotCard h4,.noteCard h4,.passCard h4{font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;margin:3px 0 5px;color:#f3d68b}
 .passCode{font-size:19px;font-weight:900;letter-spacing:.22em;color:#d9fbff;overflow-wrap:anywhere}
-.keyFlip{perspective:1200px;margin:0 0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.keyFlipInner{position:relative;transition:transform .75s cubic-bezier(.2,.75,.25,1);transform-style:preserve-3d}
-.keyFlip.flipped .keyFlipInner{transform:rotateY(180deg)}
-.keyFace{backface-visibility:hidden;-webkit-backface-visibility:hidden;margin:0}
-.keyBack{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}
+.keyFlip{perspective:1200px;-webkit-perspective:1200px;margin:0 0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline-offset:4px}
+.keyFlipInner{position:relative;display:grid;transition:transform .68s cubic-bezier(.2,.75,.25,1);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform:translateZ(0);-webkit-transform:translateZ(0)}
+.keyFlip.flipping .keyFlipInner{will-change:transform}
+.keyFlip.flipped .keyFlipInner{transform:rotateY(180deg) translateZ(0);-webkit-transform:rotateY(180deg) translateZ(0)}
+.keyFace{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;margin:0;transform:translateZ(0);-webkit-transform:translateZ(0)}
+.keyBack{transform:rotateY(180deg) translateZ(0);-webkit-transform:rotateY(180deg) translateZ(0)}
 .keyFlip .keycard{height:100%;box-sizing:border-box}
 .keyHint{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9fefff;margin-top:10px}
 @media (prefers-reduced-motion:reduce){.keyFlipInner{transition:none}}
+
+/* ===== VELVET MUSIC v1.21: плеер, очередь заказов, каталог ===== */
+.velvetNav{grid-template-columns:repeat(7,1fr)}
+.velvetNav button{font-size:10px;padding:7px 1px}
+@media(max-width:380px){.velvetNav button{font-size:9px}}
+.musicTabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.musicTabs button{flex:1 1 118px;justify-content:center;text-align:center}
+.musicNow{display:flex;gap:16px;align-items:center;border:1px solid rgba(232,200,122,.6);border-radius:24px;padding:18px;background:radial-gradient(420px 220px at 12% 0%,rgba(92,23,71,.55),transparent 70%),radial-gradient(420px 220px at 95% 100%,rgba(57,230,255,.14),transparent 65%),linear-gradient(180deg,#171522,#07080e);box-shadow:0 24px 58px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+.musicDisc{flex:none;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:34px;color:#f3d68b;background:radial-gradient(circle at 50% 50%,#2a1030 0 18%,#0a0a12 19% 62%,#1c1426 63% 100%);border:1px solid rgba(232,200,122,.65);box-shadow:0 16px 40px rgba(0,0,0,.65),inset 0 0 0 10px rgba(255,255,255,.03)}
+.musicDisc.spin{animation:musicSpin 7s linear infinite}
+@keyframes musicSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.musicDisc.spin{animation:none}}
+.musicNowMain{flex:1;min-width:0}
+.musicNowMain h3{margin:4px 0 4px;font-size:26px;color:#f6ead0;line-height:1.12}
+.musicProgress{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:12px 0 8px}
+.musicProgress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--champagne));transition:width .9s linear}
+.musicControls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.musicControls .cta{flex:1 1 200px}
+.musicVol{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:700}
+.musicVol input{width:110px;accent-color:#e8c87a}
+.musicNote{color:#bffcff}
+.musicQueue{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.musicOrder{display:flex;gap:12px;align-items:center;border:1px solid var(--line-soft);border-radius:18px;padding:12px 14px;background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(42,14,36,.22))}
+.musicOrder.now{border-color:rgba(232,200,122,.8);background:linear-gradient(150deg,rgba(232,200,122,.15),rgba(92,23,71,.4) 60%,rgba(10,14,24,.7))}
+.musicNum{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#1a1206;background:linear-gradient(180deg,#f3d68b,#c9a24d)}
+.musicOrderMain{flex:1;min-width:0}
+.musicWhen{flex:none;font-size:12px;font-weight:800;color:#bffcff;text-align:right}
+.musicOrder .act{flex:none}
+@media(max-width:560px){.musicOrder{flex-wrap:wrap}.musicWhen{order:3;width:100%;text-align:left}.musicNow{flex-direction:column;text-align:center}.musicControls{justify-content:center}}
+.musicGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px;margin-top:12px}
+.musicCard{border:1px solid var(--line);border-radius:24px;padding:18px;background:radial-gradient(340px 200px at 50% 0%,rgba(92,23,71,.38),transparent 70%),linear-gradient(180deg,#151422,#07080e);box-shadow:0 24px 54px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.1);display:flex;flex-direction:column;gap:9px;min-height:196px;content-visibility:auto;contain-intrinsic-size:auto 196px}
+.musicCardTop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.musicGenre{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#bffcff}
+.musicPrice{font-size:19px;font-weight:900;color:var(--champagne)}
+.musicCard h3{margin:0;font-size:24px;color:#f6ead0;line-height:1.12}
+.musicCard button{margin-top:auto;width:100%}
+#miniPlayer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navH) + 8px);z-index:41;width:min(744px,calc(100% - 16px));display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid rgba(232,200,122,.65);border-radius:20px;background:linear-gradient(180deg,rgba(24,20,36,.98),rgba(8,8,14,.98));box-shadow:0 22px 54px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.12)}
+#miniPlayer[hidden]{display:none}
+.miniDisc{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#f3d68b;background:radial-gradient(circle,#2a1030 0 30%,#0a0a12 31% 100%);border:1px solid rgba(232,200,122,.6);animation:musicSpin 7s linear infinite}
+@media(prefers-reduced-motion:reduce){.miniDisc{animation:none}}
+.miniMain{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.chatMode #miniPlayer{bottom:calc(14px + env(safe-area-inset-bottom))}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-city" viewBox="0 0 24 24"><path d="M4 21V8l5-3v16M9 21V11l6-2.5V21M15 21V13l5-2v10M2.5 21h19M6.5 9h.01M6.5 13h.01M12 13h.01M12 17h.01M17.5 15h.01"/></symbol>
@@ -701,11 +744,12 @@ header img{clip-path:inset(6% round 24%)}
 <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6" cy="9" r="1.8"/><circle cx="10" cy="5.8" r="1.9"/><circle cx="14.5" cy="5.8" r="1.9"/><circle cx="18.2" cy="9.4" r="1.8"/><path d="M12 11.5c3 0 5.5 2.4 5.5 5 0 1.9-1.6 3-3.4 2.6-1.3-.3-2.9-.3-4.2 0-1.8.4-3.4-.7-3.4-2.6 0-2.6 2.5-5 5.5-5z"/></symbol>
 <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.5 4 4 7.5 6 11l2-1v10h8V10l2 1 2-3.5L15.5 4a3.5 3.5 0 0 1-7 0z"/></symbol>
 <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5 13.8 10 20.5 12 13.8 14 12 20.5 10.2 14 3.5 12 10.2 10z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4.5"/><path d="m11.2 12.3 8.3-8.3M16.5 7.5l2.8 2.8M13.8 10.2l2.2 2.2"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.20</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.20</button><span id="clockPill" aria-label="Время в Иерусалиме"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.21</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.21</button><span id="clockPill" aria-label="Время в Иерусалиме"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="showSection(authUser()?'profile':'auth')">Войти</button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="quickEnter()"><svg class="ic icCta" aria-hidden="true"><use href="#i-bolt"></use></svg>Быстрый вход · первая встреча</button><p><small>Без длинной анкеты: сразу в город, к человеку с лучшей совместимостью. Анкету можно дополнить позже.</small></p>
 <div class="heroNav"><button onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Создать персонажа</button><button onclick="showSection('auth')">✦ Вход / регистрация</button></div></section>
@@ -744,7 +788,7 @@ header img{clip-path:inset(6% round 24%)}
 <div><label>Что ищете</label><select id="goal"><option>Серьёзные отношения</option><option>Новые знакомства</option><option>Дружба и общение</option><option>Пока не знаю</option></select></div></div>
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 <p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
-<section class="glass" id="rpBox" data-velvet-section="profile"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.20.0</small><ul class="changeList" id="changeList"></ul><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass" id="rpBox" data-velvet-section="profile"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')">✦ Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.20.1</small><ul class="changeList" id="changeList"></ul><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()">✦ Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -783,6 +827,7 @@ header img{clip-path:inset(6% round 24%)}
 <label>Мини-игра свидания · «Поймай настроение»</label><div id="miniGame"></div>
 <div id="sealedBox"></div><div id="cipherBox"></div>
 <p><small id="notice"></small></p></section>
+<section class="glass sectionOff" id="musicBoxWrap" data-velvet-section="music"><div class="sectionHead"><div><span class="kicker">♪ Музыка · מוזיקה</span><h2>Музыка VELVET</h2></div><span class="badge">Заказ трека · очередь</span></div><small>Бар, ресторан, салон и город играют каждый свою очередь. Закажите трек за монеты — он встанет в список заказов и заиграет только после того, как текущий доиграет до конца. Перекрытия нет никогда: чужой заказ нельзя пропустить, свой — только платно.</small><div id="musicBox"></div></section>
 <section class="glass" id="shopBox" data-velvet-section="profile"><div class="sectionHead"><div><span class="kicker">✦ Бутик · בוטיק</span><h2>Бутик VELVET</h2></div><span class="badge">Элитно · максимум</span></div>
 <div class="shopHero"><b>Подарки, машины, дома и членство</b><br><small>Покупайте за монеты ◆ с подтверждением каждой покупки. Подарки лежат в инвентаре и дарятся партнёру. Машина и дом отображаются в профиле и поднимают Prestige, а хозяева и жители замечают красивые покупки. Членство и пакеты — элитный статус и монеты, но не pay-to-win: доверие, главы, контакты и согласие не покупаются.</small>
 <div class="shopBalance" id="shopBalance"></div></div>
@@ -794,10 +839,12 @@ header img{clip-path:inset(6% round 24%)}
 <label>История транзакций</label><div id="txBox" class="txList"></div>
 </section></main>
 
+<div id="miniPlayer" hidden></div>
 <nav class="velvetNav" aria-label="Секции VELVET">
 <button data-nav="city" onclick="showSection('city')"><svg class="ic icNav" aria-hidden="true"><use href="#i-city"></use></svg><span>Город</span></button>
 <button data-nav="restaurants" onclick="showSection('restaurants')"><svg class="ic icNav" aria-hidden="true"><use href="#i-food"></use></svg><span>Рестораны</span></button>
 <button data-nav="bars" onclick="showSection('bars')"><svg class="ic icNav" aria-hidden="true"><use href="#i-bar"></use></svg><span>Бары</span></button>
+<button data-nav="music" onclick="showSection('music')"><svg class="ic icNav" aria-hidden="true"><use href="#i-music"></use></svg><span>Музыка</span></button>
 <button data-nav="meetings" onclick="showSection('meetings')"><span class="navBadge" id="meetBadge" hidden></span><svg class="ic icNav" aria-hidden="true"><use href="#i-heart"></use></svg><span>Встречи</span></button>
 <button data-nav="stories" onclick="showSection('stories')"><svg class="ic icNav" aria-hidden="true"><use href="#i-book"></use></svg><span>Истории</span></button>
 <button data-nav="profile" onclick="showSection('profile')"><svg class="ic icNav" aria-hidden="true"><use href="#i-user"></use></svg><span>Профиль</span></button>
@@ -1050,11 +1097,26 @@ function mergeStates(local,remote){
  out.salonRsvp=(salonA&&salonB)?(String(salonA.date||'')>=String(salonB.date||'')?salonA:salonB):(salonA||salonB||null);
  out.salonJoinedDate=[out.salonJoinedDate,loc.salonJoinedDate].filter(Boolean).sort().pop()||'';
  const pickSalon=(a,b)=>{if(!a)return b||null;if(!b)return a;if(String(a.date||'')!==String(b.date||''))return String(a.date||'')>String(b.date||'')?a:b;return Math.max(a.at||0,a.openedAt||0)>=Math.max(b.at||0,b.openedAt||0)?a:b};
- out.salonPlusOne=pickSalon(out.salonPlusOne,loc.salonPlusOne);
- if(out.salonPlusOne&&loc.salonPlusOne&&out.salonPlusOne.date===loc.salonPlusOne.date)out.salonPlusOne.trustAwarded=!!(out.salonPlusOne.trustAwarded||loc.salonPlusOne.trustAwarded);
- out.salonSpotlight=pickSalon(out.salonSpotlight,loc.salonSpotlight);
- out.morningNote=pickSalon(out.morningNote,loc.morningNote);
- if(out.morningNote&&loc.morningNote&&out.morningNote.date===loc.morningNote.date)out.morningNote.openedAt=Math.max(out.morningNote.openedAt||0,loc.morningNote.openedAt||0);
+ // Neon 7: plus-one и spotlight одноразовые — при merge побеждает самый ранний, а не последний.
+ const plusA=out.salonPlusOne,plusB=loc.salonPlusOne;
+ out.salonPlusOne=salonEarliest(plusA,plusB);
+ if(out.salonPlusOne&&plusA&&plusB&&plusA.date===plusB.date){out.salonPlusOne.trustAwarded=!!(plusA.trustAwarded||plusB.trustAwarded);out.salonPlusOne.usedAt=Math.max(plusA.usedAt||0,plusB.usedAt||0)}
+ out.salonSpotlight=salonEarliest(out.salonSpotlight,loc.salonSpotlight);
+ const noteA=out.morningNote,noteB=loc.morningNote;
+ out.morningNote=pickSalon(noteA,noteB);
+ if(out.morningNote&&noteA&&noteB&&noteA.date===noteB.date){const opened=[noteA,noteB].filter(n=>n.openedAt).sort((x,y)=>x.openedAt-y.openedAt)[0];if(opened){out.morningNote.openedAt=opened.openedAt;out.morningNote.personId=opened.personId||''}else{out.morningNote.openedAt=0;out.morningNote.personId=''}}
+ {const rank={queued:0,playing:1,skipped:2,done:3};const mz={};
+  ['bar','restaurant','salon','city'].forEach(z=>{const map=new Map();
+   [out.music&&out.music.zones&&out.music.zones[z],loc.music&&loc.music.zones&&loc.music.zones[z]].forEach(zz=>{if(!zz)return;
+    [zz.current,...(zz.queue||[]),...(zz.history||[])].forEach(e=>{if(!e||!e.id)return;const prev=map.get(e.id);
+     if(!prev||(rank[e.status]||0)>(rank[prev.status]||0))map.set(e.id,e)})});
+   const all=[...map.values()].sort((a,b)=>(a.at||0)-(b.at||0));
+   const live=all.filter(e=>e.status==='playing'||e.status==='queued');
+   const cur=live.find(e=>e.status==='playing')||null;
+   mz[z]={current:cur,queue:live.filter(e=>e!==cur).map(e=>({...e,status:'queued'})),history:all.filter(e=>e.status==='done'||e.status==='skipped').slice(-30)}});
+  out.music={zones:mz,volume:clampN((loc.music&&loc.music.volume)??(out.music&&out.music.volume),0,1,.8),
+   seededAt:Math.min((out.music&&out.music.seededAt)||9e15,(loc.music&&loc.music.seededAt)||9e15)===9e15?0:Math.min((out.music&&out.music.seededAt)||9e15,(loc.music&&loc.music.seededAt)||9e15),
+   updatedAt:Math.max((out.music&&out.music.updatedAt)||0,(loc.music&&loc.music.updatedAt)||0)}}
  out.purchaseNoticed={...(out.purchaseNoticed||{}),...(loc.purchaseNoticed||{})};
  out.rp={...a,...richer,level:Math.max(a.level||1,b.level||1),xp:richer.xp||0,daily,
   trophies:[...trophies.values()],visited:{...(a.visited||{}),...(b.visited||{})},
@@ -1455,6 +1517,8 @@ function confirmShopAction(){if(!pendingShop||shopBusy)return;shopBusy=true;
    else addTx('donate-test','Членство VELVET (тест): '+pack.name,0,'Оплата не подключена · списано 0 ₪ · цена после подключения '+pack.ils,donateId);
    if(pack.vipDays)grantVip(pack.vipDays);
    fx('reward');if(noteEl)noteEl.textContent='✅ Членство оформлено (тест): '+pack.name+'. Деньги не списывались, оплата пока не подключена. Баланс: ◆ '+state.coins+purchaseNotice('membership',pack)}
+  else if(action.kind==='music'){confirmMusicOrder(action)}
+  else if(action.kind==='musicSkip'){confirmMusicSkip(action)}
   else if(action.kind==='gift'){const item=shopItem(action.itemId),partner=NPCS.find(n=>n.id===action.partnerId);
    if(!item||!partner)throw new Error('Подарок или партнёр не найден.');
    if((state.bag[item.id]||0)<=0)throw new Error('В инвентаре больше нет: '+item.name+'.');
@@ -1498,7 +1562,8 @@ const WEATHERS=[
  {icon:'rain',name:'Лёгкий дождь',temp:19,text:'Тёплый дождь стучит по каменным улочкам. Уютные места сближают сильнее.',bonus:{'Кафе':5,'Ресторан':4,'Кино':4,'Набережная':-3}},
  {icon:'sparkle',name:'Ясная ночь',temp:22,text:'Звёзды над городом и тихая музыка из открытых окон.',bonus:{'Крыша-лаунж':5,'Старый Яффо':3,'Парк':2}},
  {icon:'cloud',name:'Туман с моря',temp:21,text:'Мягкий туман обнимает набережную, фонари светят как в кино.',bonus:{'Старый Яффо':4,'Набережная':2,'Ресторан':2}}];
-function jerusalemParts(d=new Date()){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(d);
+let jerusalemFmt=null;
+function jerusalemParts(d=new Date()){if(!jerusalemFmt)jerusalemFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});const parts=jerusalemFmt.formatToParts(d);
  const o={};parts.forEach(x=>o[x.type]=x.value);return{date:o.year+'-'+o.month+'-'+o.day,day:+o.day,hour:+o.hour%24,minute:+o.minute||0,second:+o.second||0}}
 function weatherNow(){const j=jerusalemParts();return WEATHERS[(j.day*3+Math.floor(j.hour/4))%WEATHERS.length]}
 function weatherRule(loc){const w=weatherNow();const indoor=['Кафе','Ресторан','Кино'].includes(loc);const outdoor=['Набережная','Парк','Крыша-лаунж'].includes(loc);
@@ -1650,6 +1715,12 @@ function morningNoteInfo(salonDate,dateStr,hour){const base=new Date(String(salo
  const available=String(dateStr)>unlockDate||(String(dateStr)===unlockDate&&(hour||0)>=10);
  return{unlockDate,unlockTime:'10:00',available}}
 function plusOneCode(dateStr,personId,serial){return 'VP-'+String(dateStr||'').replace(/-/g,'').slice(4)+'-'+salonHash(String(personId||'')+'|'+String(serial||'velvet')).toString(36).toUpperCase().padStart(5,'0').slice(-5)}
+/* Gemini Neon 7 hardening helpers (pure, testable): no new features. */
+function validSalonDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s&&d.getUTCDay()===4}
+function normPersonName(v){return String(v||'').normalize('NFKD').replace(/[\u0591-\u05C7]/g,'').toLowerCase().replace(/[^a-zа-яё\u0590-\u05ff0-9]+/gi,' ').trim().replace(/\s+/g,' ')}
+function isSelfPlusOne(npc,profile,userId){if(!npc)return true;const ids=[profile&&profile.characterId,profile&&profile.ownerId,userId].filter(Boolean).map(String);if(ids.includes(String(npc.id)))return true;const mine=normPersonName(profile&&profile.name);return !!mine&&mine===normPersonName(npc.name)}
+function morningNoteAuthorIndex(dateStr,serial,count,spotIdx){if(!count||count<2)return 0;let idx=salonHash('morning-note|'+String(dateStr||'')+'|'+String(serial||'velvet'))%count;if(idx===spotIdx)idx=(idx+1)%count;return idx}
+function salonEarliest(a,b){if(!a)return b||null;if(!b)return a;if(String(a.date||'')!==String(b.date||''))return String(a.date||'')>String(b.date||'')?a:b;const ta=Number(a.at)||0,tb=Number(b.at)||0;if(ta&&tb)return ta<=tb?a:b;return ta?a:b}
 function coldArchiveDue(m,todayStr){if(!m||m.status!=='cold')return false;
  if(m.rebookedTo)return true;
  const due=new Date(String(m.dueDate||todayStr)+'T12:00:00Z'),now=new Date(String(todayStr)+'T12:00:00Z');
@@ -1741,14 +1812,29 @@ function migrate(){
  if(state.founding){state.founding.serial=typeof state.founding.serial==='string'&&/^VK-\d{4}-[A-Z0-9]{6}-[A-Z0-9]$/.test(state.founding.serial)?state.founding.serial:foundingSerial((state.profile&&(state.profile.ownerId||state.profile.characterId||state.profile.name))||'velvet-founder',state.founding.issuedAt||now);
   state.founding.issuedAt=clampN(state.founding.issuedAt,0,9e15,now);state.founding.tier='Founding Member'}
  if(state.salonRsvp!==null&&state.salonRsvp!==undefined&&(typeof state.salonRsvp!=='object'||Array.isArray(state.salonRsvp)))state.salonRsvp=null;
- if(state.salonRsvp)state.salonRsvp={date:String(state.salonRsvp.date||'').slice(0,10),at:clampN(state.salonRsvp.at,0,9e15,0)};
- state.salonJoinedDate=typeof state.salonJoinedDate==='string'?state.salonJoinedDate.slice(0,10):'';
+ if(state.salonRsvp){const rd=String(state.salonRsvp.date||'').slice(0,10);state.salonRsvp=validSalonDate(rd)?{date:rd,at:clampN(state.salonRsvp.at,0,now,now)}:null}
+ state.salonJoinedDate=validSalonDate(state.salonJoinedDate)?state.salonJoinedDate:'';
  const cleanSalonObj=(o,keys)=>{if(!o||typeof o!=='object'||Array.isArray(o))return null;const out={};keys.forEach(k=>{out[k]=typeof o[k]==='string'?o[k].slice(0,40):clampN(o[k],0,9e15,0)});return out.date?out:null};
- state.salonPlusOne=cleanSalonObj(state.salonPlusOne,['date','personId','code','at','trustAwarded']);
- if(state.salonPlusOne)state.salonPlusOne.trustAwarded=!!state.salonPlusOne.trustAwarded;
+ state.salonPlusOne=cleanSalonObj(state.salonPlusOne,['date','personId','code','at','trustAwarded','usedAt']);
+ if(state.salonPlusOne){const npc=NPCS.find(n=>n.id===state.salonPlusOne.personId);
+  if(!validSalonDate(state.salonPlusOne.date)||!npc||isSelfPlusOne(npc,state.profile,typeof authUser==='function'&&authUser()?authUser().id:''))state.salonPlusOne=null;
+  else{state.salonPlusOne.trustAwarded=!!state.salonPlusOne.trustAwarded;
+   state.salonPlusOne.at=clampN(state.salonPlusOne.at,0,now,now);
+   state.salonPlusOne.usedAt=state.salonPlusOne.usedAt?clampN(state.salonPlusOne.usedAt,state.salonPlusOne.at,now,state.salonPlusOne.at):0;
+   // Код не доверяем снимку: пересчитываем из даты/гостя/серийника (подмена кода не живёт).
+   state.salonPlusOne.code=plusOneCode(state.salonPlusOne.date,npc.id,state.founding?state.founding.serial:'velvet')}}
  state.salonSpotlight=cleanSalonObj(state.salonSpotlight,['date','personId','choice','at']);
+ if(state.salonSpotlight){const spotAt=state.salonSpotlight.at||0;
+  const salonStartUtc=validSalonDate(state.salonSpotlight.date)?Date.parse(state.salonSpotlight.date+'T17:00:00Z'):NaN;
+  if(!validSalonDate(state.salonSpotlight.date)||!NPCS.some(n=>n.id===state.salonSpotlight.personId)||!['аплодисменты','тост взглядом','тонкий комплимент'].includes(state.salonSpotlight.choice)||!spotAt||spotAt>now+5*60*1000||spotAt<salonStartUtc)state.salonSpotlight=null;
+  else state.salonSpotlight.at=Math.min(spotAt,now)}
  state.morningNote=cleanSalonObj(state.morningNote,['date','personId','openedAt']);
- if(!state.morningNote&&state.salonJoinedDate)state.morningNote={date:state.salonJoinedDate,personId:'',openedAt:0};
+ if(state.morningNote){if(!validSalonDate(state.morningNote.date))state.morningNote=null;
+  else{const unlockUtc=Date.parse(morningNoteInfo(state.morningNote.date,state.morningNote.date,0).unlockDate+'T07:00:00Z');
+   // Открытие из будущего или до пятницы 10:00 — подмена/спойлер: снова запечатать.
+   if(!state.morningNote.openedAt||state.morningNote.openedAt>now+5*60*1000||state.morningNote.openedAt<unlockUtc){state.morningNote.openedAt=0;state.morningNote.personId=''}
+   else if(!NPCS.some(n=>n.id===state.morningNote.personId))state.morningNote.personId=''}}
+ if(!state.morningNote&&validSalonDate(state.salonJoinedDate))state.morningNote={date:state.salonJoinedDate,personId:'',openedAt:0};
  if(!state.purchaseNoticed||typeof state.purchaseNoticed!=='object'||Array.isArray(state.purchaseNoticed))state.purchaseNoticed={};
  Object.keys(state.purchaseNoticed).forEach(k=>{if(k.length>80||k==='__proto__'||k==='constructor'||k==='prototype')delete state.purchaseNoticed[k];else state.purchaseNoticed[k]=clampN(state.purchaseNoticed[k],0,9e15,now)});
  if(!state.venueFarm||typeof state.venueFarm!=='object'||state.venueFarm.date!==today())state.venueFarm={date:today(),counts:{},kind:{restaurant:0,bar:0},total:0};
@@ -1764,6 +1850,16 @@ function migrate(){
  if(!state.ritual||typeof state.ritual!=='object'||state.ritual.date!==today())state.ritual={date:today(),stage:0,personId:'',restaurant:'',bar:'',meetingId:'',completedAt:0};
  state.ritual.stage=clampInt(state.ritual.stage,0,3,0);state.ritual.completedAt=clampN(state.ritual.completedAt,0,9e15,0);
  ['personId','restaurant','bar','meetingId'].forEach(k=>state.ritual[k]=String(state.ritual[k]||'').slice(0,90));
+ if(!state.music||typeof state.music!=='object'||Array.isArray(state.music))state.music={zones:{},volume:.8,seededAt:0,updatedAt:0};
+ state.music.volume=clampN(state.music.volume,0,1,.8);state.music.seededAt=clampN(state.music.seededAt,0,9e15,0);state.music.updatedAt=clampN(state.music.updatedAt,0,9e15,0);
+ if(!state.music.zones||typeof state.music.zones!=='object'||Array.isArray(state.music.zones))state.music.zones={};
+ ['bar','restaurant','salon','city'].forEach(z=>{let zz=state.music.zones[z];
+  if(!zz||typeof zz!=='object'||Array.isArray(zz))zz=state.music.zones[z]={current:null,queue:[],history:[]};
+  const clean=e=>{if(!e||typeof e!=='object'||!e.id||!e.trackId)return null;
+   return{id:String(e.id).slice(0,90),trackId:String(e.trackId).slice(0,60),title:String(e.title||'Трек').slice(0,80),artist:String(e.artist||'').slice(0,60),genre:String(e.genre||'').slice(0,40),durSec:clampInt(e.durSec,20,900,60),by:String(e.by||'house').slice(0,40),byName:String(e.byName||'VELVET House').slice(0,40),price:clampInt(e.price,0,9999,0),at:clampN(e.at,0,9e15,now),status:['queued','playing','done','skipped'].includes(e.status)?e.status:'queued',startedAt:clampN(e.startedAt,0,9e15,0),endsAt:clampN(e.endsAt,0,9e15,0)}};
+  zz.current=clean(zz.current);if(zz.current&&zz.current.status!=='playing')zz.current=null;
+  zz.queue=(Array.isArray(zz.queue)?zz.queue:[]).map(clean).filter(e=>e&&e.status==='queued').slice(0,24);
+  zz.history=(Array.isArray(zz.history)?zz.history:[]).map(clean).filter(Boolean).slice(-30)});
  Object.keys(state.rel).forEach(k=>{if(!NPCS.some(n=>n.id===k))delete state.rel[k]});
  Object.values(state.rel).forEach(r=>{
   if(!r||typeof r!=='object')return;
@@ -1945,9 +2041,249 @@ function miniPick(choiceIdx){if(!current)return note('Сначала откро�
   if(firstToday){r.miniPlayedDate=today();
    if(ms.score>=5&&r.miniRewardDate!==today()){r.miniRewardDate=today();grantCoins(60,'Мини-игра: идеальное чувство партнёра','mini-'+current.id+'-'+today());pushPulse('City Pulse: пара идеально поймала настроение на свидании +60◆')}}}
  save();renderMini();renderStory()}
+
+// ===== VELVET MUSIC: плеер, каталог, платные заказы и очередь без перекрытия =====
+// Текущий трек всегда доигрывает до конца: следующий стартует только после конца.
+// Пропуск — только платно и только владельцем заказа; чужие заказы не пропускаются.
+// Suno: положите файл assets/music/<track-id>.mp3 — плеер подхватит его сам,
+// без файла играет генеративный WebAudio-трек того же жанра (кредиты не тратятся).
+const MUSIC_ZONES=[['bar','moon','Бар','ברים'],['restaurant','flame','Ресторан','מסעדה'],['salon','crown','Салон','סלון'],['city','city','Город','עיר']];
+const MUSIC_SKIP_FEE=20;
+const MUSIC_TRACKS=[
+// id, zone, title, artist, genre, bpm, rootMidi, scale, durSec, price, drums, seed
+['bar-deep-velvet','bar','Deep Velvet','VELVET House','deep house',118,45,'minor',72,35,1,11],
+['bar-neon-rooftop','bar','Neon Rooftop','Kiosk 1938','nu-disco',112,47,'dorian',68,35,1,12],
+['bar-yaffo-nights','bar','לילות יפו · Ночи Яффо','Omar & The Arches','oriental chill',92,50,'hijaz',76,40,0,13],
+['bar-midnight-jazz','bar','Midnight in the Bar','Rafi Quartet','lounge jazz',84,46,'dorian',80,35,0,14],
+['bar-synth-sunset','bar','Synth Sunset','Sunset Bar','synthwave',104,43,'minor',66,35,1,15],
+['bar-bossa-marina','bar','Bossa Marina','Nora Waves','bossa nova',96,48,'major',70,30,0,16],
+['rest-piano-tahina','restaurant','Piano at Beit HaTahina','Yoram Trio','piano jazz',78,48,'major',84,25,0,21],
+['rest-strings-jaffa','restaurant','Струны старого Яффо','Elias Strings','strings',72,50,'minor',88,30,0,22],
+['rest-bossa-balcon','restaurant','Bossa HaBalcon','Michal Trio','bossa nova',90,45,'major',74,25,0,23],
+['rest-cafe-paris','restaurant','Café de la Terrasse','Tal & The Fountain','french café',88,47,'major',72,25,0,24],
+['rest-oud-fusion','restaurant','Oud & Velvet','Sami Market Band','oud fusion',94,50,'hijaz',78,30,0,25],
+['rest-guitar-sea','restaurant','Гитара у моря','Fountain Brunch','classical guitar',76,52,'major',82,25,0,26],
+['salon-velvet-waltz','salon','Velvet Waltz','Prime Salon Orchestra','waltz',90,48,'major',86,50,0,31],
+['salon-champagne-swing','salon','Champagne Swing','Velvet Prime Band','swing',128,46,'major',70,50,1,32],
+['salon-noir-tango','salon','Noir Tango','Concierge Ensemble','tango',104,45,'minor',78,55,0,33],
+['salon-slow-soul','salon','Slow Soul for Two','Founding Voices','soul',76,47,'dorian',84,50,0,34],
+['salon-rnb-midnight','salon','Midnight R&B','Velvet Prime Band','r&b',82,44,'minor',80,50,1,35],
+['salon-ambient-luxe','salon','Ambient Luxe','Prime Salon Orchestra','ambient luxe',68,48,'major',92,45,0,36],
+['city-promenade','city','טיילת · Набережная','City Pulse','mediterranean pop',102,48,'major',68,15,1,41],
+['city-market-morning','city','Утро на рынке','Sami Market Band','market groove',108,50,'hijaz',64,15,1,42],
+['city-bauhaus-walk','city','Bauhaus Walk','Cinema Street','indie lounge',98,47,'dorian',70,15,0,43],
+['city-park-fountain','city','Фонтан в парке','Fountain Brunch','park acoustic',86,52,'major',76,15,0,44],
+['city-night-drive','city','Night Drive Ayalon','City Pulse','night drive',116,43,'minor',66,20,1,45],
+['city-sea-breeze','city','Морской бриз','Nora Waves','sea chill',80,48,'major',80,15,0,46]
+].map(a=>({id:a[0],zone:a[1],title:a[2],artist:a[3],genre:a[4],bpm:a[5],root:a[6],scale:a[7],dur:a[8],price:a[9],drums:!!a[10],seed:a[11]}));
+const MUSIC_SCALES={minor:[0,2,3,5,7,8,10],major:[0,2,4,5,7,9,11],dorian:[0,2,3,5,7,9,10],hijaz:[0,1,4,5,7,8,10]};
+function musicTrack(id){return MUSIC_TRACKS.find(t=>t.id===id)||null}
+function musicZoneLabel(z){const m=MUSIC_ZONES.find(x=>x[0]===z);return m?m[2]:z}
+function musicFmt(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function musicEntry(track,by,byName,price,at){return{id:'mo-'+at.toString(36)+'-'+Math.random().toString(36).slice(2,8),trackId:track.id,title:track.title,artist:track.artist,genre:track.genre,durSec:track.dur,by:by,byName:byName,price:price||0,at:at,status:'queued',startedAt:0,endsAt:0}}
+// Чистая логика очереди: трек доигрывает до конца, следующий стартует ровно в endsAt.
+function musicSettleZone(z,now){let changed=false;if(!z)return false;
+ if(!Array.isArray(z.queue))z.queue=[];if(!Array.isArray(z.history))z.history=[];
+ while(z.current&&now>=z.current.endsAt){const done=z.current;done.status='done';z.history.push(done);z.history=z.history.slice(-30);
+  const nxt=z.queue.shift()||null;
+  if(nxt){nxt.status='playing';nxt.startedAt=done.endsAt;nxt.endsAt=nxt.startedAt+(nxt.durSec||60)*1000}
+  z.current=nxt;changed=true}
+ return changed}
+function musicCanSkip(order,me){return !!order&&order.by===me&&order.status==='playing'}
+function musicStartNext(z,now){if(z.current||!z.queue.length)return false;const nxt=z.queue.shift();
+ nxt.status='playing';nxt.startedAt=now;nxt.endsAt=now+(nxt.durSec||60)*1000;z.current=nxt;return true}
+function ensureMusic(){migrate();
+ if(!state.music||typeof state.music!=='object'||Array.isArray(state.music))state.music={zones:{},volume:.8,seededAt:0,updatedAt:0};
+ const m=state.music;m.volume=clampN(m.volume,0,1,.8);
+ MUSIC_ZONES.forEach(([z])=>{if(!m.zones[z]||typeof m.zones[z]!=='object')m.zones[z]={current:null,queue:[],history:[]};
+  const zz=m.zones[z];if(!Array.isArray(zz.queue))zz.queue=[];if(!Array.isArray(zz.history))zz.history=[]});
+ if(!m.seededAt){m.seededAt=Date.now();const now=Date.now();
+  const seedOrders=[['bar','bar-deep-velvet','david'],['bar','bar-yaffo-nights','omar'],['restaurant','rest-piano-tahina','sofia'],
+   ['restaurant','rest-oud-fusion','itay'],['salon','salon-velvet-waltz','lena'],['city','city-promenade','masha'],['city','city-sea-breeze','noa']];
+  seedOrders.forEach(([z,tid,nid],i)=>{const n=NPCS.find(x=>x.id===nid);const e=musicEntry(musicTrack(tid),nid,n?n.name:nid,musicTrack(tid).price,now+i*1000);m.zones[z].queue.push(e)})}
+ let changed=false;const now=Date.now();
+ MUSIC_ZONES.forEach(([z])=>{const zz=m.zones[z];
+  if(musicSettleZone(zz,now))changed=true;
+  if(!zz.current&&zz.queue.length){musicStartNext(zz,now);changed=true}
+  if(!zz.current){ // дом никогда не молчит: house-трек бесплатно, платные заказы идут после него по списку
+   const pool=MUSIC_TRACKS.filter(t=>t.zone===z);const t=pool[Math.floor(now/60000)%pool.length];
+   const e=musicEntry(t,'house','VELVET House',0,now);e.status='playing';e.startedAt=now;e.endsAt=now+t.dur*1000;zz.current=e;changed=true}});
+ if(changed){m.updatedAt=now}
+ return m}
+let musicZone='bar';
+let musicNoteText='';
+function musicMe(){return 'you'}
+function musicMyName(){return (state.profile&&state.profile.name)||'Вы'}
+function setMusicZone(z){if(!MUSIC_ZONES.some(x=>x[0]===z))return;musicZone=z;renderMusic()}
+function orderTrack(trackId){if(!ensureProfile())return;migrate();const t=musicTrack(trackId);if(!t)return;
+ const m=ensureMusic();const z=m.zones[t.zone];
+ if(z.queue.length>=12){musicNoteText='Очередь в зоне «'+musicZoneLabel(t.zone)+'» полная (12 заказов). Дождитесь, пока треки доиграют.';renderMusic();return}
+ if(state.coins<t.price){musicNoteText='Не хватает монет: заказ «'+t.title+'» стоит '+t.price+'◆, баланс ◆ '+state.coins+'.';renderMusic();return}
+ pendingShop={kind:'music',trackId:t.id,token:txId('music')};
+ openShopModal('sound','Заказать трек: '+t.title,t.artist+' · '+t.genre+' · '+musicFmt(t.dur)+' · зона «'+musicZoneLabel(t.zone)+'». Трек встанет в очередь по списку и заиграет только после того, как текущий доиграет до конца — перекрытия нет.',
+  `Цена заказа: <b>${t.price} ◆</b><br>Баланс сейчас: ◆ ${state.coins}<br>Баланс после: ◆ ${state.coins-t.price}<br>Сейчас играет: <b>${esc(z.current?z.current.title:'—')}</b> · в очереди перед вами: ${z.queue.length}`,
+  'Заказать за '+t.price+' ◆')}
+function confirmMusicOrder(action){const t=musicTrack(action.trackId);if(!t)throw new Error('Трек не найден.');
+ if(state.transactions.some(x=>x.id===action.token))throw new Error('Этот заказ уже оплачен. Повторное списание отменено.');
+ if(!spendCoins(t.price,'Заказ трека: '+t.title,action.token,musicZoneLabel(t.zone)+' · '+t.genre))throw new Error('Не хватает монет.');
+ const m=ensureMusic();const e=musicEntry(t,musicMe(),musicMyName(),t.price,Date.now());
+ m.zones[t.zone].queue.push(e);m.updatedAt=Date.now();
+ musicZone=t.zone;musicNoteText='🎵 Заказ принят: «'+t.title+'» в очереди зоны «'+musicZoneLabel(t.zone)+'» под номером '+(m.zones[t.zone].queue.length)+'. Заиграет после текущего трека — без перекрытия.';
+ pushPulse('City Pulse: '+musicMyName()+' заказал(а) «'+t.title+'» в зоне «'+musicZoneLabel(t.zone)+'»');
+ fx('buy');save();renderMusic();renderRP()}
+function askSkipMusic(zone){migrate();const m=ensureMusic();const z=m.zones[zone];const cur=z&&z.current;
+ if(!cur){musicNoteText='Сейчас ничего не играет.';renderMusic();return}
+ if(!musicCanSkip(cur,musicMe())){musicNoteText='⏳ «'+cur.title+'» заказал(а) '+cur.byName+' — трек доиграет до конца ('+musicFmt((cur.endsAt-Date.now())/1000)+' осталось). Чужие заказы не пропускаются и не перекрываются.';renderMusic();return}
+ if(state.coins<MUSIC_SKIP_FEE){musicNoteText='Пропуск своего трека стоит '+MUSIC_SKIP_FEE+'◆, баланс ◆ '+state.coins+'.';renderMusic();return}
+ pendingShop={kind:'musicSkip',zone:zone,orderId:cur.id,token:txId('musicskip')};
+ openShopModal('sound','Пропустить свой трек?','«'+cur.title+'» — ваш заказ, поэтому пропуск разрешён за плату. Следующий трек из очереди начнётся сразу после подтверждения.',
+  `Пропуск: <b>${MUSIC_SKIP_FEE} ◆</b><br>Баланс сейчас: ◆ ${state.coins}<br>Баланс после: ◆ ${state.coins-MUSIC_SKIP_FEE}`,
+  'Пропустить за '+MUSIC_SKIP_FEE+' ◆')}
+function confirmMusicSkip(action){const m=ensureMusic();const z=m.zones[action.zone];const cur=z&&z.current;
+ if(!cur||cur.id!==action.orderId)throw new Error('Трек уже закончился — пропуск не нужен, деньги не списаны.');
+ if(!musicCanSkip(cur,musicMe()))throw new Error('Чужой заказ пропустить нельзя: трек доиграет до конца.');
+ if(state.transactions.some(x=>x.id===action.token))throw new Error('Пропуск уже оплачен. Повторное списание отменено.');
+ if(!spendCoins(MUSIC_SKIP_FEE,'Пропуск своего трека: '+cur.title,action.token,musicZoneLabel(action.zone)))throw new Error('Не хватает монет.');
+ cur.status='skipped';z.history.push(cur);z.history=z.history.slice(-30);z.current=null;
+ musicStartNext(z,Date.now());ensureMusic();m.updatedAt=Date.now();
+ musicNoteText='⏭ Ваш трек пропущен за '+MUSIC_SKIP_FEE+'◆. Следующий по очереди уже играет.';
+ if(musicRuntime.playing&&musicRuntime.zone===action.zone)musicRestartAudio();
+ save();renderMusic();renderRP()}
+// ===== Аудио-движок: Suno-файл, если есть, иначе генеративный WebAudio по жанру =====
+const musicRuntime={playing:false,zone:'bar',orderId:'',ctx:null,master:null,timer:null,step:0,nextStepAt:0,audioEl:null,fileCache:{}};
+function musicHash(n){let x=(n*2654435761)>>>0;x^=x>>15;x=(x*2246822519)>>>0;x^=x>>13;return (x>>>0)/4294967295}
+function musicNoteFreq(midi){return 440*Math.pow(2,(midi-69)/12)}
+function musicVoice(freq,at,dur,type,gain,filterFreq){const ctx=musicRuntime.ctx;if(!ctx)return;
+ const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+ o.type=type;o.frequency.value=freq;f.type='lowpass';f.frequency.value=filterFreq||2400;
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(gain,at+.03);
+ g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+ o.connect(f).connect(g).connect(musicRuntime.master);o.start(at);o.stop(at+dur+.05)}
+function musicHat(at,open){const ctx=musicRuntime.ctx;if(!ctx)return;
+ const len=open?.18:.05;const buf=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*len),ctx.sampleRate);
+ const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+ const src=ctx.createBufferSource();src.buffer=buf;const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=7000;
+ const g=ctx.createGain();g.gain.value=open?.05:.035;src.connect(f).connect(g).connect(musicRuntime.master);src.start(at)}
+function musicKick(at){const ctx=musicRuntime.ctx;if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();
+ o.type='sine';o.frequency.setValueAtTime(130,at);o.frequency.exponentialRampToValueAtTime(42,at+.16);
+ g.gain.setValueAtTime(.32,at);g.gain.exponentialRampToValueAtTime(.0001,at+.22);
+ o.connect(g).connect(musicRuntime.master);o.start(at);o.stop(at+.25)}
+function musicScheduleStep(track,step,at){const scale=MUSIC_SCALES[track.scale]||MUSIC_SCALES.minor;
+ const bar=Math.floor(step/8),beat=step%8;const prog=[0,5,3,4];const deg=prog[bar%4];
+ const chordRoot=track.root+scale[deg%scale.length]+(deg>=scale.length?12:0);
+ const stepDur=60/track.bpm/2;
+ if(beat===0){[0,2,4].forEach(i=>{const n=chordRoot+12+scale[(deg+i)%scale.length]+(deg+i>=scale.length?12:0);
+   musicVoice(musicNoteFreq(n),at,stepDur*8,'triangle',.045,1600)})}
+ if(beat%2===0)musicVoice(musicNoteFreq(chordRoot-12),at,stepDur*1.8,'sine',.16,700);
+ if(track.drums){if(beat%2===0)musicKick(at);musicHat(at,beat===7)}
+ const r=musicHash(track.seed*100000+step);
+ if(r<.62){const idx=Math.floor(musicHash(track.seed*777+step)*scale.length);
+  const oct=musicHash(track.seed*333+step)>.78?24:12;
+  musicVoice(musicNoteFreq(track.root+scale[idx]+oct),at,stepDur*1.6,track.genre.includes('jazz')||track.genre.includes('piano')?'triangle':'sine',.09,3200)}}
+async function musicFileUrl(track){if(track.id in musicRuntime.fileCache)return musicRuntime.fileCache[track.id];
+ let url=null;try{const r=await fetch('assets/music/'+track.id+'.mp3',{method:'HEAD'});if(r.ok)url='assets/music/'+track.id+'.mp3'}catch(e){}
+ musicRuntime.fileCache[track.id]=url;return url}
+function musicStopAudio(){if(musicRuntime.timer){clearInterval(musicRuntime.timer);musicRuntime.timer=null}
+ if(musicRuntime.audioEl){try{musicRuntime.audioEl.pause()}catch(e){}musicRuntime.audioEl=null}
+ if(musicRuntime.master&&musicRuntime.ctx){try{musicRuntime.master.gain.setTargetAtTime(0,musicRuntime.ctx.currentTime,.03)}catch(e){}}}
+async function musicStartAudio(){const m=ensureMusic();const z=m.zones[musicRuntime.zone];const cur=z&&z.current;
+ if(!cur)return;const track=musicTrack(cur.trackId);if(!track)return;
+ musicStopAudio();musicRuntime.orderId=cur.id;
+ const elapsed=Math.max(0,(Date.now()-cur.startedAt)/1000);
+ const file=await musicFileUrl(track);
+ if(!musicRuntime.playing||musicRuntime.orderId!==cur.id)return;
+ if(file){const el=new Audio(file);el.volume=m.volume;el.currentTime=Math.min(elapsed,Math.max(0,cur.durSec-1));
+  el.onended=()=>musicTrackEnded();musicRuntime.audioEl=el;
+  try{await el.play()}catch(e){musicRuntime.playing=false;renderMusic()}return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ musicRuntime.ctx=musicRuntime.ctx||new AC();
+ if(musicRuntime.ctx.state==='suspended')await musicRuntime.ctx.resume();
+ const ctx=musicRuntime.ctx;
+ musicRuntime.master=ctx.createGain();musicRuntime.master.gain.value=m.volume*.9;
+ const comp=ctx.createDynamicsCompressor();musicRuntime.master.connect(comp).connect(ctx.destination);
+ const stepDur=60/track.bpm/2;
+ musicRuntime.step=Math.floor(elapsed/stepDur);
+ musicRuntime.nextStepAt=ctx.currentTime+.06;
+ const tick=()=>{if(!musicRuntime.playing)return;
+  const zz=ensureMusic().zones[musicRuntime.zone];const c=zz&&zz.current;
+  if(!c||c.id!==musicRuntime.orderId){musicRestartAudio();return}
+  while(musicRuntime.nextStepAt<ctx.currentTime+.35){
+   const at=musicRuntime.nextStepAt;const pos=elapsed+(at-ctx.currentTime);
+   if(pos<cur.durSec)musicScheduleStep(track,musicRuntime.step,at);
+   musicRuntime.step++;musicRuntime.nextStepAt+=stepDur}};
+ tick();musicRuntime.timer=setInterval(tick,200)}
+function musicRestartAudio(){if(!musicRuntime.playing)return;musicStartAudio()}
+function musicTrackEnded(){const m=ensureMusic();const z=m.zones[musicRuntime.zone];
+ if(z&&z.current&&Date.now()<z.current.endsAt-1500){ // Suno-файл короче каталога: трек честно закончился
+  z.current.endsAt=Date.now()}
+ ensureMusic();save();renderMusic();if(musicRuntime.playing)musicStartAudio()}
+async function toggleMusic(zone){migrate();ensureMusic();
+ if(musicRuntime.playing&&musicRuntime.zone===zone){musicRuntime.playing=false;musicStopAudio();renderMusic();return}
+ musicRuntime.zone=zone;musicZone=zone;musicRuntime.playing=true;
+ await musicStartAudio();renderMusic()}
+function setMusicVolume(v){const m=ensureMusic();m.volume=clampN(v,0,1,.8);
+ if(musicRuntime.master&&musicRuntime.ctx)musicRuntime.master.gain.setTargetAtTime(m.volume*.9,musicRuntime.ctx.currentTime,.03);
+ if(musicRuntime.audioEl)musicRuntime.audioEl.volume=m.volume;save()}
+function musicOrderRow(e,i,zone){const mine=e.by===musicMe();
+ const when=e.status==='playing'?'играет · осталось '+musicFmt((e.endsAt-Date.now())/1000):'в очереди · №'+(i+1);
+ return `<div class="musicOrder ${e.status==='playing'?'now':''}"><span class="musicNum">${e.status==='playing'?'▶':i+1}</span>
+ <span class="musicOrderMain"><b>${esc(e.title)}</b><br><small>${esc(e.artist)} · ${esc(e.genre)} · ${musicFmt(e.durSec)} · заказал(а): <b>${esc(e.byName)}</b>${e.price?' · '+e.price+'◆':' · house'}</small></span>
+ <span class="musicWhen">${when}</span>
+ ${e.status==='playing'?`<button class="act" ${mine?'':'disabled title="Чужой заказ доиграет до конца"'} onclick="askSkipMusic('${zone}')">${mine?'Пропустить свой · '+MUSIC_SKIP_FEE+'◆':'🔒 До конца'}</button>`:''}
+ </div>`}
+function renderMusic(){const box=document.getElementById('musicBox');if(!box)return;migrate();
+ const m=ensureMusic();const z=m.zones[musicZone];const cur=z.current;
+ const playingHere=musicRuntime.playing&&musicRuntime.zone===musicZone;
+ const elapsed=cur?Math.min(cur.durSec,Math.max(0,(Date.now()-cur.startedAt)/1000)):0;
+ const pct=cur?Math.round(elapsed/cur.durSec*100):0;
+ const tracks=MUSIC_TRACKS.filter(t=>t.zone===musicZone);
+ box.innerHTML=`
+ <div class="musicTabs">${MUSIC_ZONES.map(([id,icon,label,he])=>`<button class="chip tab ${id===musicZone?'on':''}" onclick="setMusicZone('${id}')">${ICON(icon,'icSm')}${label} · <span dir="rtl">${he}</span></button>`).join('')}</div>
+ <div class="musicNow">
+  <div class="musicDisc ${playingHere?'spin':''}" aria-hidden="true"><span>♪</span></div>
+  <div class="musicNowMain"><span class="kicker">Сейчас играет · ${esc(musicZoneLabel(musicZone))}</span>
+   <h3>${cur?esc(cur.title):'Тишина'}</h3>
+   <small>${cur?esc(cur.artist)+' · '+esc(cur.genre)+' · заказал(а): <b>'+esc(cur.byName)+'</b>':'Закажите первый трек ниже.'}</small>
+   <div class="musicProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+   <small>${musicFmt(elapsed)} / ${cur?musicFmt(cur.durSec):'0:00'} · следующий трек начнётся только после конца этого — перекрытия нет.</small>
+   <div class="musicControls">
+    <button class="cta" onclick="toggleMusic('${musicZone}')">${playingHere?'⏸ Выключить звук':'▶ Слушать '+esc(musicZoneLabel(musicZone).toLowerCase())}</button>
+    <label class="musicVol">Громкость <input type="range" min="0" max="100" value="${Math.round(m.volume*100)}" oninput="setMusicVolume(this.value/100)" aria-label="Громкость музыки"></label>
+   </div>
+  </div>
+ </div>
+ ${musicNoteText?`<p><small class="musicNote">${esc(musicNoteText)}</small></p>`:''}
+ <label>Список заказов · очередь по порядку</label>
+ <div class="musicQueue">${cur?musicOrderRow(cur,0,musicZone):''}${z.queue.map((e,i)=>musicOrderRow(e,i,musicZone)).join('')||'<small>Очередь пуста: после текущего house-трек подберёт город, а ваш платный заказ встанет первым в список.</small>'}</div>
+ <label>Каталог · заказ за монеты в очередь</label>
+ <div class="musicGrid">${tracks.map(t=>`<article class="musicCard">
+   <div class="musicCardTop"><span class="musicGenre">${esc(t.genre)}</span><span class="musicPrice">${t.price}◆</span></div>
+   <h3>${esc(t.title)}</h3><small>${esc(t.artist)} · ${musicFmt(t.dur)} · ${t.bpm} BPM</small>
+   <button class="act" ${state.coins<t.price?'disabled':''} onclick="orderTrack('${t.id}')">${state.coins<t.price?'Не хватает монет':'🎵 Заказать · '+t.price+'◆'}</button>
+  </article>`).join('')}</div>
+ <p><small>Баланс: ◆ ${state.coins}. Заказ встаёт в конец списка зоны: бар, ресторан, салон и город играют каждый свою очередь. Трек доигрывает до конца всегда; пропуск — только платно (${MUSIC_SKIP_FEE}◆) и только владельцем заказа.</small></p>`;
+ renderMiniPlayer()}
+function renderMiniPlayer(){const el=document.getElementById('miniPlayer');if(!el)return;
+ const m=state.music;const z=m&&m.zones&&m.zones[musicRuntime.zone];const cur=z&&z.current;
+ if(!musicRuntime.playing||!cur){el.hidden=true;el.innerHTML='';return}
+ el.hidden=false;
+ el.innerHTML=`<span class="miniDisc" aria-hidden="true">♪</span><span class="miniMain"><b>${esc(cur.title)}</b><br><small>${esc(musicZoneLabel(musicRuntime.zone))} · заказал(а) ${esc(cur.byName)} · осталось ${musicFmt((cur.endsAt-Date.now())/1000)}</small></span>
+ <button class="act" onclick="showSection('music')">Очередь</button>
+ <button class="act" onclick="toggleMusic('${musicRuntime.zone}')" aria-label="Пауза">⏸</button>`}
+setInterval(()=>{try{if(!state.profile)return;const m=ensureMusic();let changed=false;
+ MUSIC_ZONES.forEach(([z])=>{if(musicSettleZone(m.zones[z],Date.now()))changed=true});
+ if(changed){ensureMusic();save();
+  if(musicRuntime.playing){const cur=m.zones[musicRuntime.zone].current;
+   if(!cur||cur.id!==musicRuntime.orderId)musicStartAudio()}}
+ if(changed&&(curSection==='music'||musicRuntime.playing))renderMusic();
+ else if(curSection==='music'){const bar=document.querySelector('.musicProgress i');const cur=m.zones[musicZone].current;
+  if(bar&&cur)bar.style.width=Math.min(100,Math.max(0,(Date.now()-cur.startedAt)/1000/cur.durSec*100))+'%'}
+ else if(musicRuntime.playing)renderMiniPlayer();
+ }catch(e){}},1000);
+
 // ===== VELVET SECTIONS: Город / Рестораны / Бары / Встречи / Истории / Профиль =====
 let curSection='auth';
-const SECTION_ORDER=['auth','character','city','restaurants','bars','meetings','stories','chat','profile'];
+const SECTION_ORDER=['auth','character','city','restaurants','bars','music','meetings','stories','chat','profile'];
 const sectionScroll={};
 function navBadgeUpdate(){
  const b=document.getElementById('meetBadge');if(!b)return;
@@ -2070,21 +2406,34 @@ function venueOrder(place,item,price){if(!ensureProfile())return;migrate();
  venuesSig='';save();renderRP();renderVenues();renderRitual()}
 
 
-let keycardFlipped=false;
-function flipKeycard(){keycardFlipped=!keycardFlipped;const e=document.getElementById('keyFlip');if(e){e.classList.toggle('flipped',keycardFlipped);e.setAttribute('aria-pressed',keycardFlipped?'true':'false')}}
+let keycardFlipped=false;let foundingSig='';let keycardFlipSeq=0;
+function flipKeycard(){keycardFlipped=!keycardFlipped;const e=document.getElementById('keyFlip');if(!e)return;
+ e.classList.add('flipping');e.classList.toggle('flipped',keycardFlipped);e.setAttribute('aria-pressed',keycardFlipped?'true':'false');
+ const faces=e.querySelectorAll('.keyFace');if(faces[0])faces[0].setAttribute('aria-hidden',keycardFlipped?'true':'false');if(faces[1])faces[1].setAttribute('aria-hidden',keycardFlipped?'false':'true');
+ const inner=e.querySelector('.keyFlipInner');const seq=++keycardFlipSeq;const done=()=>{if(seq===keycardFlipSeq)e.classList.remove('flipping')};
+ if(inner&&matchMedia('(prefers-reduced-motion: reduce)').matches)done();
+ else if(inner){inner.addEventListener('transitionend',done,{once:true});setTimeout(done,800)}}
 function renderFounding(){const e=document.getElementById('foundingBox');if(!e)return;migrate();
- if(!state.profile||!state.founding){e.innerHTML='<div class="keycard"><span class="kicker">✦ Founding Keycard</span><h3>Ключ основателя города</h3><small>Создайте персонажа — и VELVET выдаст серийную Founding Keycard. Это статус и память города, а не pay-to-win: доверие, главы и контакты не покупаются.</small></div>';return}
+ if(!state.profile||!state.founding){if(foundingSig!=='empty'){foundingSig='empty';e.innerHTML='<div class="keycard"><span class="kicker">✦ Founding Keycard</span><h3>Ключ основателя города</h3><small>Создайте персонажа — и VELVET выдаст серийную Founding Keycard. Это статус и память города, а не pay-to-win: доверие, главы и контакты не покупаются.</small></div>'}return}
  const f=state.founding;const issued=new Date(f.issuedAt).toLocaleDateString('ru-RU');
  const info=salonInfo();const plus=state.salonPlusOne&&state.salonPlusOne.date===info.date?NPCS.find(n=>n.id===state.salonPlusOne.personId):null;
- const front=`<div class="keycard keyFace"><span class="kicker">✦ Founding Keycard · серийный статус</span><h3>${esc(state.profile.name)}</h3><div class="keySerial">${esc(f.serial)}</div><small>Выдана ${esc(issued)}. Хозяева узнают ключ у входа, консьерж держит ваш столик в Velvet Prime Salon, а жители замечают статус. Никакого pay-to-win: +0 к доверию, совместимости, главам и контактам — только честь, память и красивый вход.</small><div class="keyMeta"><span>Founding Member</span><span>Salon: четверг 21:00</span><span>Без преимуществ в истории</span></div><div class="keyHint">Нажмите — карта перевернётся ✦</div></div>`;
- const back=`<div class="keycard keyFace keyBack"><span class="kicker">☾ Обратная сторона ключа</span><h3>VELVET · ${esc(f.serial)}</h3><small>Владелец: <b>${esc(state.profile.name)}</b><br>Выдана: ${esc(issued)} · Founding Member<br>Velvet Prime Salon: ${esc(info.date)} · четверг 21:00 по Иерусалиму<br>Plus-One: ${plus?esc(plus.name)+' · '+esc(state.salonPlusOne.code):'пока никого — пригласите из Встреч'}<br>Статус виден хозяевам и жителям, но не покупает доверие, главы, контакты или согласие.</small><div class="keyMeta"><span>${esc(state.salonRsvp&&state.salonRsvp.date===info.date?'✓ RSVP подтверждён':'RSVP ещё нет')}</span><span>Город · История · Встреча</span></div><div class="keyHint">Нажмите — обратно ✦</div></div>`;
+ const front=`<div class="keycard keyFace" aria-hidden="${keycardFlipped?'true':'false'}"><span class="kicker">✦ Founding Keycard · серийный статус</span><h3>${esc(state.profile.name)}</h3><div class="keySerial">${esc(f.serial)}</div><small>Выдана ${esc(issued)}. Хозяева узнают ключ у входа, консьерж держит ваш столик в Velvet Prime Salon, а жители замечают статус. Никакого pay-to-win: +0 к доверию, совместимости, главам и контактам — только честь, память и красивый вход.</small><div class="keyMeta"><span>Founding Member</span><span>Salon: четверг 21:00</span><span>Без преимуществ в истории</span></div><div class="keyHint">Нажмите — карта перевернётся ✦</div></div>`;
+ const back=`<div class="keycard keyFace keyBack" aria-hidden="${keycardFlipped?'false':'true'}"><span class="kicker">☾ Обратная сторона ключа</span><h3>VELVET · ${esc(f.serial)}</h3><small>Владелец: <b>${esc(state.profile.name)}</b><br>Выдана: ${esc(issued)} · Founding Member<br>Velvet Prime Salon: ${esc(info.date)} · четверг 21:00 по Иерусалиму<br>Plus-One: ${plus?esc(plus.name)+' · '+esc(state.salonPlusOne.code)+(state.salonPlusOne.usedAt?' · пропуск использован':' · одноразовый пропуск'):'пока никого — пригласите из Встреч'}<br>Статус виден хозяевам и жителям, но не покупает доверие, главы, контакты или согласие.</small><div class="keyMeta"><span>${esc(state.salonRsvp&&state.salonRsvp.date===info.date?'✓ RSVP подтверждён':'RSVP ещё нет')}</span><span>Город · История · Встреча</span></div><div class="keyHint">Нажмите — обратно ✦</div></div>`;
+ const sig=[state.profile.name,f.serial,f.issuedAt,info.date,plus?plus.id+state.salonPlusOne.code+(state.salonPlusOne.usedAt?'u':''):'',state.salonRsvp&&state.salonRsvp.date===info.date?'rsvp':''].join('|');
+ if(sig===foundingSig&&document.getElementById('keyFlip'))return; // не пересобирать карту на каждый save: flip и фокус не рвутся
+ foundingSig=sig;
  e.innerHTML=`<div class="keyFlip${keycardFlipped?' flipped':''}" id="keyFlip" role="button" tabindex="0" aria-pressed="${keycardFlipped}" aria-label="Founding Keycard, нажмите чтобы перевернуть" onclick="flipKeycard()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipKeycard()}"><div class="keyFlipInner">${front}${back}</div></div>`}
 function salonInfo(){const j=jerusalemParts();const next=salonNextDate(j.date,j.hour);
  return{date:next.date,live:next.live,hour:j.hour,minute:j.minute,second:j.second||0,today:j.date}}
-function salonSpotlightPerson(date){const open=NPCS.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);const pool=open.length?open:NPCS;return pool[spotlightIndex(date,pool.length)]}
+function salonSpotlightPerson(date){const open=NPCS.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);if(!open.length)return null;return open[spotlightIndex(date,open.length)]}
 function salonCountdownHtml(info){const c=salonCountdown(info.today,info.hour,info.minute,info.second);
  const cell=(v,l)=>`<div><b>${String(v).padStart(2,'0')}</b><small>${l}</small></div>`;
  return `<div class="salonCount" id="salonCountdown" aria-label="Обратный отсчёт салона">${cell(c.days,'дней')}${cell(c.hours,'часов')}${cell(c.minutes,'минут')}${cell(c.seconds,'секунд')}</div><small>${info.live?'☾ Двери открыты до 23:00 по Иерусалиму — салон уже идёт.':'До открытия дверей: четверг 21:00 по Иерусалиму.'}</small>`}
+let salonSig='';let salonCells=null;
+function updateSalonCountdown(info){const el=document.getElementById('salonCountdown');if(!el){salonCells=null;return}
+ if(!salonCells||!salonCells[0]||!el.contains(salonCells[0]))salonCells=[...el.querySelectorAll('b')];
+ const c=salonCountdown(info.today,info.hour,info.minute,info.second);const vals=[c.days,c.hours,c.minutes,c.seconds];
+ salonCells.forEach((b,i)=>{const v=String(vals[i]).padStart(2,'0');if(b.textContent!==v)b.textContent=v})}
 function renderSalon(){const e=document.getElementById('salonBox');if(!e)return;migrate();const info=salonInfo();
  const rsvp=state.salonRsvp&&state.salonRsvp.date===info.date;
  const joined=state.salonJoinedDate===info.date;
@@ -2095,58 +2444,91 @@ function renderSalon(){const e=document.getElementById('salonBox');if(!e)return;
  const guestChips=guests.map(g=>`<span>${esc(g)} · RSVP</span>`).join('')+(rsvp?`<span class="me">✦ ${esc(state.profile?state.profile.name:'Вы')} · вы в списке</span>`:'')+(plusNpc?`<span class="me">♥ Plus-One: ${esc(plusNpc.name)}</span>`:'');
  const spot=salonSpotlightPerson(info.date);
  const spotDone=state.salonSpotlight&&state.salonSpotlight.date===info.date?state.salonSpotlight:null;
- const spotHtml=`<div class="spotCard"><span class="kicker">✦ Spotlight Beats · свет салона</span><h4>${esc(spot.name)} в свете прожектора</h4><small>${info.live?'Живой момент вечера: выберите один жест — он запомнится.':'В четверг в 21:00 свет упадёт на '+esc(spot.name)+'. Один жест, одна искра — без фарма, только память вечера.'}${spotDone?' <b>Ваш жест уже сделан в этот четверг.</b>':''}</small><div class="venueBtns" style="margin-top:10px"><button class="act" ${info.live&&!spotDone?'':'disabled'} onclick="spotlightBeat(0)">👏 Аплодисменты</button><button class="act" ${info.live&&!spotDone?'':'disabled'} onclick="spotlightBeat(1)">🥂 Тост взглядом</button><button class="act" ${info.live&&!spotDone?'':'disabled'} onclick="spotlightBeat(2)">✦ Тонкий комплимент</button></div></div>`;
+ const spotReady=!!(spot&&info.live&&joined&&!spotDone);
+ const spotHtml=spot?`<div class="spotCard"><span class="kicker">✦ Spotlight Beats · свет салона</span><h4>${esc(spot.name)} в свете прожектора</h4><small>${info.live?(joined?'Живой момент вечера: выберите один жест — он запомнится.':'Свет уже горит: войдите в салон, чтобы сделать один жест вечера.'):'В четверг в 21:00 свет упадёт на '+esc(spot.name)+'. Один жест, одна искра — без фарма, только память вечера.'}${spotDone?' <b>Ваш жест уже сделан в этот четверг.</b>':''}</small><div class="venueBtns" style="margin-top:10px"><button class="act spotBtn" ${spotReady?'':'disabled'} onclick="spotlightBeat(0,this)">👏 Аплодисменты</button><button class="act spotBtn" ${spotReady?'':'disabled'} onclick="spotlightBeat(1,this)">🥂 Тост взглядом</button><button class="act spotBtn" ${spotReady?'':'disabled'} onclick="spotlightBeat(2,this)">✦ Тонкий комплимент</button></div></div>`
+ :`<div class="spotCard"><span class="kicker">✦ Spotlight Beats · свет салона</span><h4>Свет салона погашен</h4><small>Все жители закрыли отношения после предупреждений о границах — жеста в этот четверг не будет.</small></div>`;
  let noteHtml='';
  if(state.morningNote&&state.morningNote.date){const mn=morningNoteInfo(state.morningNote.date,info.today,info.hour);
-  const author=NPCS.find(n=>n.id===state.morningNote.personId)||spot;
-  if(state.morningNote.openedAt)noteHtml=`<div class="noteCard"><span class="kicker">✉ Morning-After Sealed Note · открыта</span><h4>Записка после салона</h4><small>${esc(author.name)}: «Вчера в салоне город говорил тише — и я услышал(а) тебя лучше. Спасибо за вечер. Продолжим историю?»</small></div>`;
-  else noteHtml=`<div class="noteCard"><span class="kicker">✉ Morning-After Sealed Note</span><h4>${mn.available?'Записка ждёт открытия':'Запечатана до пятницы 10:00'}</h4><small>${mn.available?'Утро после салона наступило. Откройте записку — она только для вас.':'После четвергового салона вас ждёт запечатанная записка. Откроется в пятницу '+esc(mn.unlockDate)+' в 10:00 по Иерусалиму — не раньше, в этом её магия.'}</small><div class="venueBtns" style="margin-top:10px"><button class="act" ${mn.available?'':'disabled'} onclick="openMorningNote()">${mn.available?'✦ Открыть записку':'🔒 Откроется в пятницу 10:00'}</button></div></div>`}
- const passHtml=`<div class="passCard"><span class="kicker">♥ Plus-One Velvet Pass</span><h4>${plusNpc?'Ваш гость: '+esc(plusNpc.name):'Пригласите одного гостя в салон'}</h4><small>${plusNpc?'Приглашение подтверждено внутри VELVET. Покажите код консьержу у входа — контакты и настоящая жизнь по-прежнему только после истории и согласия.':'Один гость, один вечер, одна красивая история. Выберите человека — VELVET выпишет именной пропуск в Velvet Prime Salon.'}</small>${plus?`<div class="passCode" style="margin-top:8px">${esc(plus.code)}</div>`:''}<div class="venueBtns" style="margin-top:10px"><select id="plusOneSel" aria-label="Кого пригласить plus-one">${NPCS.map(n=>`<option value="${n.id}" ${boundaryOf(rel(n.id)).intimateBlocked?'disabled':''} ${plus&&plus.personId===n.id?'selected':''}>${esc(n.name)} · ${compat(n)}%</option>`).join('')}</select><button class="act" onclick="invitePlusOne()">${plusNpc?'Сменить гостя':'♥ Пригласить plus-one'}</button>${plus?'<button class="act" onclick="copyPlusOne()">Скопировать приглашение</button>':''}</div></div>`;
+  if(state.morningNote.openedAt){const author=NPCS.find(n=>n.id===state.morningNote.personId);
+   const noteText='Вчера в салоне город говорил тише — и я услышал(а) тебя лучше. Спасибо за вечер. Продолжим историю?';
+   const safeText=(!looksLikeContact(noteText)&&intimateLevel(noteText)!=='explicit')?noteText:'Спасибо за вечер в салоне. Продолжим историю?';
+   noteHtml=`<div class="noteCard"><span class="kicker">✉ Morning-After Sealed Note · открыта</span><h4>Записка после салона</h4><small>${author?esc(author.name):'Консьерж VELVET'}: «${esc(safeText)}»</small></div>`}
+  else noteHtml=`<div class="noteCard"><span class="kicker">✉ Morning-After Sealed Note</span><h4>${mn.available?'Записка ждёт открытия':'Запечатана до пятницы 10:00'}</h4><small>${mn.available?'Утро после салона наступило. Откройте записку — она только для вас.':'После четвергового салона вас ждёт запечатанная записка. Откроется в пятницу '+esc(mn.unlockDate)+' в 10:00 по Иерусалиму — не раньше, в этом её магия.'}</small><div class="venueBtns" style="margin-top:10px"><button class="act" ${mn.available?'':'disabled'} onclick="openMorningNote(this)">${mn.available?'✦ Открыть записку':'🔒 Откроется в пятницу 10:00'}</button></div></div>`}
+ const passUsed=!!(plus&&plus.usedAt);
+ const passHtml=`<div class="passCard"><span class="kicker">♥ Plus-One Velvet Pass · одноразовый</span><h4>${plusNpc?'Ваш гость: '+esc(plusNpc.name):'Пригласите одного гостя в салон'}</h4><small>${plusNpc?(passUsed?'Пропуск уже использован у входа в салон — второй раз он не работает, гостя сменить нельзя.':'Приглашение подтверждено внутри VELVET и одноразово: гостя сменить нельзя, пропуск сгорит при входе в салон. Контакты и настоящая жизнь по-прежнему только после истории и согласия.'):'Один гость, один вечер, одна красивая история. Выберите человека — VELVET выпишет именной одноразовый пропуск в Velvet Prime Salon. Себя пригласить нельзя, гостя потом не сменить.'}</small>${plus?`<div class="passCode" style="margin-top:8px">${esc(plus.code)}${passUsed?' · использован':''}</div>`:''}<div class="venueBtns" style="margin-top:10px"><select id="plusOneSel" aria-label="Кого пригласить plus-one" ${plus?'disabled':''}>${NPCS.map(n=>{const self=isSelfPlusOne(n,state.profile,authUser()?authUser().id:'');return `<option value="${n.id}" ${boundaryOf(rel(n.id)).intimateBlocked||self?'disabled':''} ${plus&&plus.personId===n.id?'selected':''}>${esc(n.name)}${self?' · это вы':''} · ${compat(n)}%</option>`}).join('')}</select><button class="act" ${plus?'disabled':''} onclick="invitePlusOne(this)">${plusNpc?(passUsed?'✓ Пропуск использован':'✓ Гость приглашён'):'♥ Пригласить plus-one'}</button>${plus&&!passUsed?'<button class="act" onclick="copyPlusOne()">Скопировать приглашение</button>':''}</div></div>`;
+ const sig=[info.date,info.live?'live':'',info.today,info.hour,rsvp?'rsvp':'',joined?'joined':'',state.profile?state.profile.name:'',state.founding?state.founding.serial:'',plus?plus.personId+plus.code+(plus.usedAt?'u':''):'',spot?spot.id:'none',spotDone?spotDone.choice:'',state.morningNote?state.morningNote.date+':'+(state.morningNote.openedAt?state.morningNote.personId:'sealed'):'',NPCS.map(n=>compat(n)+':'+(boundaryOf(rel(n.id)).intimateBlocked?1:0)).join(',')].join('|');
+ if(sig===salonSig&&document.getElementById('salonCountdown')){updateSalonCountdown(info);return}
+ salonSig=sig;salonCells=null;
  e.innerHTML=`<div class="salonCard"><span class="kicker">☾ Velvet Prime Salon · четверг 21:00 · Иерусалим</span><h3>${info.live?'Салон открыт сейчас':'Следующий салон: '+esc(info.date)+' · 21:00'}</h3>${salonCountdownHtml(info)}<small style="display:block;margin-top:10px">Еженедельный элитный вечер города: хозяева, жители, живая музыка и разговоры без суеты. RSVP в 1 тап, календарь .ics и вход в салон, когда двери откроются.${esc(founder)}${rsvp?' <b>Вы в списке гостей.</b>':''}${joined?' <b>Вы уже были в салоне в этот четверг.</b>':''}</small><label style="margin-top:12px">Список гостей · RSVP</label><div class="rsvpList">${guestChips}</div><div class="venueBtns" style="margin-top:12px"><button class="act" onclick="rsvpSalon()">${rsvp?'✓ Вы в списке гостей · отменить':'♥ RSVP на четверг 21:00'}</button><button class="act" onclick="downloadSalonICS()">${ICON('calendar','icSm')}В календарь .ics</button><button class="act" ${info.live&&!joined?'':'disabled'} onclick="joinSalon()">${info.live?(joined?'✓ Вы уже в салоне':'✦ Войти в Velvet Prime Salon'):'Двери откроются в четверг 21:00'}</button></div>${spotHtml}${passHtml}${noteHtml}</div>`}
-function invitePlusOne(){if(!ensureProfile())return;migrate();const info=salonInfo();
- const sel=document.getElementById('plusOneSel');const npc=NPCS.find(n=>n.id===(sel&&sel.value))||salonSpotlightPerson(info.date);
- if(boundaryOf(rel(npc.id)).intimateBlocked){const e=document.getElementById('meetNote');if(e)e.textContent='⛔ '+npc.name+' заблокировал(а) отношения — plus-one пригласить нельзя.';return}
+let plusOneBusy=false;
+function invitePlusOne(btn){if(plusOneBusy)return;if(!ensureProfile())return;migrate();const info=salonInfo();const e=document.getElementById('meetNote');
  const prev=state.salonPlusOne&&state.salonPlusOne.date===info.date?state.salonPlusOne:null;
- if(prev&&prev.personId===npc.id){const e=document.getElementById('meetNote');if(e)e.textContent='♥ '+npc.name+' уже ваш plus-one на этот салон · '+prev.code;return}
- const code=plusOneCode(info.date,npc.id,state.founding?state.founding.serial:'velvet');
- state.salonPlusOne={date:info.date,personId:npc.id,code,at:Date.now(),trustAwarded:!!(prev&&prev.trustAwarded)};
- if(!state.salonRsvp||state.salonRsvp.date!==info.date)state.salonRsvp={date:info.date,at:Date.now()};
- if(!state.salonPlusOne.trustAwarded){addTrust(rel(npc.id),3,'plus-one');state.salonPlusOne.trustAwarded=true}
- rel(npc.id).chat.push('♥ Plus-One Velvet Pass · '+info.date+' 21:00. '+npc.name+': «Ты пригласил(а) меня в салон? Красиво. Я приду — пропуск '+code+' уже у меня».');
- remember(npc.id,{loc:'Velvet Prime Salon',kind:'plus-one приглашение'});
- pushPulse('City Pulse: Plus-One Velvet Pass выписан на четверг 21:00');
- save();renderSalon();renderFounding();navBadgeUpdate();fx('date');
- const e=document.getElementById('meetNote');if(e)e.textContent='♥ Plus-One Velvet Pass: '+npc.name+' приглашён(а) в салон '+info.date+' 21:00 · код '+code}
-function copyPlusOne(){migrate();const plus=state.salonPlusOne;if(!plus)return;const npc=NPCS.find(n=>n.id===plus.personId);
+ if(prev){const prevNpc=NPCS.find(n=>n.id===prev.personId);if(e)e.textContent=prev.usedAt?'♥ Plus-One пропуск уже использован у входа — второй раз он не работает.':'♥ '+(prevNpc?prevNpc.name:'Гость')+' уже ваш plus-one на этот салон · '+prev.code+'. Пропуск одноразовый, гостя сменить нельзя.';return}
+ const sel=document.getElementById('plusOneSel');const npc=sel?NPCS.find(n=>n.id===sel.value):null;
+ if(!npc){if(e)e.textContent='♥ Выберите гостя из списка жителей — пропуск выписывается только именному гостю.';return}
+ if(isSelfPlusOne(npc,state.profile,authUser()?authUser().id:'')){if(e)e.textContent='♥ Себя plus-one пригласить нельзя: пропуск — для одного гостя рядом с вами.';return}
+ if(boundaryOf(rel(npc.id)).intimateBlocked){if(e)e.textContent='⛔ '+npc.name+' заблокировал(а) отношения — plus-one пригласить нельзя.';return}
+ plusOneBusy=true;if(btn)btn.disabled=true;
+ try{const code=plusOneCode(info.date,npc.id,state.founding?state.founding.serial:'velvet');
+  const alreadyIn=state.salonJoinedDate===info.date;
+  state.salonPlusOne={date:info.date,personId:npc.id,code,at:Date.now(),trustAwarded:true,usedAt:alreadyIn?Date.now():0};
+  if(!state.salonRsvp||state.salonRsvp.date!==info.date)state.salonRsvp={date:info.date,at:Date.now()};
+  addTrust(rel(npc.id),3,'plus-one');
+  rel(npc.id).chat.push('♥ Plus-One Velvet Pass · '+info.date+' 21:00. '+npc.name+': «Ты пригласил(а) меня в салон? Красиво. Я приду — пропуск '+code+' уже у меня».');
+  remember(npc.id,{loc:'Velvet Prime Salon',kind:'plus-one приглашение'});
+  pushPulse('City Pulse: Plus-One Velvet Pass выписан на четверг 21:00');
+  save();renderSalon();renderFounding();navBadgeUpdate();fx('date');
+  if(e)e.textContent='♥ Plus-One Velvet Pass: '+npc.name+' приглашён(а) в салон '+info.date+' 21:00 · код '+code+(alreadyIn?' · пропуск использован при входе':' · одноразовый, гостя не сменить');
+ }finally{plusOneBusy=false}}
+function copyPlusOne(){migrate();const info=salonInfo();const plus=state.salonPlusOne;const e0=document.getElementById('meetNote');
+ if(!plus||plus.date!==info.date){if(e0)e0.textContent='♥ Активного plus-one пропуска на этот салон нет.';return}
+ if(plus.usedAt){if(e0)e0.textContent='♥ Пропуск уже использован у входа — копировать нечего, второй раз он не работает.';return}
+ const npc=NPCS.find(n=>n.id===plus.personId);
+ if(!npc||isSelfPlusOne(npc,state.profile,authUser()?authUser().id:'')||boundaryOf(rel(npc.id)).intimateBlocked){if(e0)e0.textContent='⛔ Это приглашение больше не действует.';return}
+ if(plus.code!==plusOneCode(plus.date,npc.id,state.founding?state.founding.serial:'velvet')){if(e0)e0.textContent='⛔ Код пропуска не совпал с ключом консьержа.';return}
  const text='VELVET · Plus-One Velvet Pass\n'+(npc?npc.name:'Гость')+', приглашаю в Velvet Prime Salon: '+plus.date+' · четверг 21:00 по Иерусалиму.\nКод пропуска: '+plus.code+'\nhttps://virtual-dating-city.vercel.app/';
  const done=()=>{const e=document.getElementById('meetNote');if(e)e.textContent='✦ Приглашение plus-one скопировано — отправьте его внутри VELVET или покажите у входа.'};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(done);else done()}
-function spotlightBeat(choice){if(!ensureProfile())return;migrate();const info=salonInfo();const e=document.getElementById('meetNote');
+let spotlightBusy=false;
+function spotlightBeat(choice,btn){if(spotlightBusy)return;if(!ensureProfile())return;migrate();const info=salonInfo();const e=document.getElementById('meetNote');
+ if(!Number.isInteger(choice)||choice<0||choice>2){if(e)e.textContent='✦ Выберите один жест: аплодисменты, тост взглядом или тонкий комплимент.';return}
  if(!info.live){if(e)e.textContent='✦ Spotlight Beats начнётся в четверг в 21:00, когда откроется салон.';return}
+ if(state.salonJoinedDate!==info.date){if(e)e.textContent='✦ Сначала войдите в Velvet Prime Salon — жест делается внутри вечера.';return}
  if(state.salonSpotlight&&state.salonSpotlight.date===info.date){if(e)e.textContent='✦ Ваш Spotlight Beat уже сделан в этот четверг — вечер помнит его.';return}
  const spot=salonSpotlightPerson(info.date);
- const beats=[['аплодисменты','👏 Аплодисменты'],['тост взглядом','🥂 Тост взглядом'],['тонкий комплимент','✦ Тонкий комплимент']];
- const beat=beats[clampInt(choice,0,2,0)];
- state.salonSpotlight={date:info.date,personId:spot.id,choice:beat[0],at:Date.now()};
- state.rp.mood=Math.min(100,state.rp.mood+6);state.rp.rep=Math.min(999,state.rp.rep+2);xp(15);
- if(!boundaryOf(rel(spot.id)).intimateBlocked){addTrust(rel(spot.id),2,'spotlight');
+ if(!spot||boundaryOf(rel(spot.id)).intimateBlocked){if(e)e.textContent='✦ Свет салона погашен: жеста в этот четверг не будет.';return}
+ spotlightBusy=true;document.querySelectorAll('.spotBtn').forEach(b=>b.disabled=true);
+ try{const beats=[['аплодисменты','👏 Аплодисменты'],['тост взглядом','🥂 Тост взглядом'],['тонкий комплимент','✦ Тонкий комплимент']];
+  const beat=beats[choice];
+  state.salonSpotlight={date:info.date,personId:spot.id,choice:beat[0],at:Date.now()};
+  state.rp.mood=Math.min(100,state.rp.mood+6);state.rp.rep=Math.min(999,state.rp.rep+2);xp(15);
+  addTrust(rel(spot.id),2,'spotlight');
   rel(spot.id).chat.push('✦ Spotlight Beats · Velvet Prime Salon. '+spot.name+': «Я видел(а) твой жест — '+beat[0]+'. В свете прожектора такое не теряется. Спасибо».');
-  remember(spot.id,{loc:'Velvet Prime Salon',kind:'Spotlight Beat: '+beat[0]})}
- pushPulse('City Pulse: Spotlight Beats — свет салона нашёл своего героя');
- save();renderSalon();renderRP();fx('trophy');
- if(e)e.textContent='✦ Spotlight Beat: '+beat[1]+' для '+spot.name+' · настроение +6, репутация +2, +15XP.'}
-function openMorningNote(){migrate();const e=document.getElementById('meetNote');if(!state.morningNote||!state.morningNote.date)return;
+  remember(spot.id,{loc:'Velvet Prime Salon',kind:'Spotlight Beat: '+beat[0]});
+  pushPulse('City Pulse: Spotlight Beats — свет салона нашёл своего героя');
+  save();renderSalon();renderRP();fx('trophy');
+  if(e)e.textContent='✦ Spotlight Beat: '+beat[1]+' для '+spot.name+' · настроение +6, репутация +2, +15XP.';
+ }finally{spotlightBusy=false}}
+let morningNoteBusy=false;
+function openMorningNote(btn){if(morningNoteBusy)return;migrate();const e=document.getElementById('meetNote');if(!state.morningNote||!state.morningNote.date)return;
  const info=salonInfo();const mn=morningNoteInfo(state.morningNote.date,info.today,info.hour);
  if(state.morningNote.openedAt){if(e)e.textContent='✉ Morning-After Sealed Note уже открыта — она хранится в салоне.';return}
  if(!mn.available){if(e)e.textContent='🔒 Записка запечатана до пятницы '+mn.unlockDate+' 10:00 по Иерусалиму.';return}
- state.morningNote.openedAt=Date.now();
- const author=NPCS.find(n=>n.id===state.morningNote.personId);
- state.rp.mood=Math.min(100,state.rp.mood+8);xp(20);
- if(author&&!boundaryOf(rel(author.id)).intimateBlocked){addTrust(rel(author.id),3,'morning-note');
-  rel(author.id).chat.push('✉ Morning-After Sealed Note · пятница 10:00. '+author.name+': «Ты открыл(а) записку. Значит, вчерашний вечер был настоящим. Продолжим историю?»')}
- pushPulse('City Pulse: Morning-After Sealed Note открыта в пятницу 10:00');
- save();renderSalon();renderRP();fx('date');
- if(e)e.textContent='✉ Записка открыта: настроение +8, +20XP. Утро после салона — самое честное.'}
+ morningNoteBusy=true;if(btn)btn.disabled=true;
+ try{// Автор не хранился в запечатанной записке и не совпадает с героем Spotlight: спойлера до открытия нет.
+  const spot=salonSpotlightPerson(state.morningNote.date);
+  const pool=NPCS.filter(n=>!spot||n.id!==spot.id);
+  const author=pool[morningNoteAuthorIndex(state.morningNote.date,state.founding?state.founding.serial:'velvet',pool.length,-1)]||null;
+  const noteText='Ты открыл(а) записку. Значит, вчерашний вечер был настоящим. Продолжим историю?';
+  const safeText=(!looksLikeContact(noteText)&&intimateLevel(noteText)!=='explicit')?noteText:'Спасибо за вечер в салоне. Продолжим историю?';
+  state.morningNote.openedAt=Date.now();state.morningNote.personId=author?author.id:'';
+  state.rp.mood=Math.min(100,state.rp.mood+8);xp(20);
+  if(author&&!boundaryOf(rel(author.id)).intimateBlocked){addTrust(rel(author.id),3,'morning-note');
+   rel(author.id).chat.push('✉ Morning-After Sealed Note · пятница 10:00. '+author.name+': «'+safeText+'»')}
+  pushPulse('City Pulse: Morning-After Sealed Note открыта в пятницу 10:00');
+  save();renderSalon();renderRP();fx('date');
+  if(e)e.textContent='✉ Записка открыта: настроение +8, +20XP. Утро после салона — самое честное.';
+ }finally{morningNoteBusy=false}}
 function rsvpSalon(){if(!ensureProfile())return;migrate();const info=salonInfo();
  if(state.salonRsvp&&state.salonRsvp.date===info.date&&state.salonJoinedDate!==info.date){state.salonRsvp=null;save();renderSalon();renderFounding();navBadgeUpdate();const e=document.getElementById('meetNote');if(e)e.textContent='☾ RSVP отменён. Консьерж уберёт вас из списка гостей этого четверга — вернуться можно в 1 тап.';return}
  state.salonRsvp={date:info.date,at:Date.now()};
@@ -2157,7 +2539,9 @@ function joinSalon(){if(!ensureProfile())return;migrate();const info=salonInfo()
  if(!info.live){if(e)e.textContent='☾ Velvet Prime Salon открывается в четверг в 21:00 по Иерусалиму. Сделайте RSVP и добавьте .ics.';return}
  if(state.salonJoinedDate===info.date){if(e)e.textContent='☾ Вы уже в Velvet Prime Salon в этот четверг. Наслаждайтесь вечером.';return}
  if(!needEnergy(10)){if(e)e.textContent='Не хватает энергии для салона (10⚡). Отдохните — салон открыт до 23:00.';return}
- state.salonJoinedDate=info.date;state.salonRsvp={date:info.date,at:Date.now()};state.morningNote={date:info.date,personId:salonSpotlightPerson(info.date).id,openedAt:0};
+ state.salonJoinedDate=info.date;state.salonRsvp={date:info.date,at:Date.now()};
+ if(state.salonPlusOne&&state.salonPlusOne.date===info.date&&!state.salonPlusOne.usedAt)state.salonPlusOne.usedAt=Date.now();
+ state.morningNote={date:info.date,personId:'',openedAt:0};
  state.rp.mood=Math.min(100,state.rp.mood+10);state.rp.rep=Math.min(999,state.rp.rep+3);state.rp.stats.events++;xp(30);
  const npc=NPCS.filter(n=>!boundaryOf(rel(n.id)).intimateBlocked).slice().sort((a,b)=>compat(b)-compat(a))[0];
  if(npc){rel(npc.id).chat.push('☾ Velvet Prime Salon · четверг 21:00. '+npc.name+': «Ты пришёл в салон. Здесь город говорит тише и честнее. Мой столик — рядом».');
@@ -2319,6 +2703,7 @@ function renderSections(name){
  if(!name||name==='restaurants'||name==='bars')renderVenues();
  if(!name||name==='meetings')renderMeetings();
  if(!name||name==='stories')renderStories();
+ if(!name||name==='music')renderMusic();
  if(current&&(!name||name==='chat'))renderBoundary();
 }
 
@@ -2444,9 +2829,11 @@ if(fix())return;const mo=new MutationObserver(()=>{if(fix())mo.disconnect()});
 mo.observe(hdr,{childList:true});setTimeout(()=>mo.disconnect(),8000)})();
 
 /* ===== v15: живые часы Иерусалима + погода по часу ===== */
+let clockFmt=null;let clockShown='';
 function renderClock(){
  const e=document.getElementById('clockPill');if(!e)return;
- try{const t=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'}).format(new Date());
+ try{if(!clockFmt)clockFmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
+  const t=clockFmt.format(new Date());if(t===clockShown)return;clockShown=t;
   e.innerHTML='Иерусалим <b>'+t+'</b>';}catch(err){e.textContent=''}
 }
 let lastWeatherHour=-1;
@@ -2458,15 +2845,25 @@ function liveTick(){
 }
 renderClock();setInterval(liveTick,30000);
 let salonWasLive=null;
-setInterval(()=>{if(document.hidden)return;const el=document.getElementById('salonCountdown');if(!el)return;
+setInterval(()=>{if(document.hidden||curSection!=='meetings')return;const el=document.getElementById('salonCountdown');if(!el)return;
  const info=salonInfo();if(salonWasLive!==null&&salonWasLive!==info.live){salonWasLive=info.live;try{renderSalon()}catch(e){}return}
- salonWasLive=info.live;const c=salonCountdown(info.today,info.hour,info.minute,info.second);const vals=[c.days,c.hours,c.minutes,c.seconds];el.querySelectorAll('b').forEach((b,i)=>{b.textContent=String(vals[i]).padStart(2,'0')})},1000);setInterval(()=>{if(document.hidden||curSection!=='chat'||!current)return;if(boundaryTimeoutLeft(rel(current.id))>0||document.getElementById('msg')?.disabled&&!boundaryOf(rel(current.id)).intimateBlocked)renderBoundary()},1000);
+ salonWasLive=info.live;updateSalonCountdown(info)},1000);setInterval(()=>{if(document.hidden||curSection!=='chat'||!current)return;if(boundaryTimeoutLeft(rel(current.id))>0||document.getElementById('msg')?.disabled&&!boundaryOf(rel(current.id)).intimateBlocked)renderBoundary()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.20.0';const APP_BUILD='velvet-v22-gemini-neon-6';
+const APP_VERSION='1.21.0';const APP_BUILD='velvet-v24-music';
 const CHANGELOG=[
+ '♪ Музыка VELVET: плеер секциями бар / ресторан / салон / город, 24 трека по жанрам и мини-плеер поверх города.',
+ '🎵 Заказ трека за монеты: трек встаёт в список заказов зоны — видно, кто заказал и какой он по счёту.',
+ '⏳ Без перекрытия: текущий трек всегда доигрывает до конца, следующий начинается только после него. Чужие заказы не пропускаются, свой пропуск — платно 20◆.',
+ '🎧 Suno-ready: файлы assets/music/<id>.mp3 подхватываются сами; без файла играет генеративный трек того же жанра.',
+ '✦ VELVET 1.20.1 · hardening без новых фич: Morning Note без спойлера до открытия, Plus-One одноразовый и не самому себе, Spotlight — строго один жест, Keycard flip плавный на iOS, город быстрее.',
+ '✉ Morning-After Sealed Note: автор и текст не видны и не хранятся в запечатанной записке до пятницы 10:00; текст проходит фильтр контактов и границ.',
+ '♥ Plus-One Velvet Pass: один гость на салон, сменить нельзя, себя пригласить нельзя, пропуск сгорает при входе и второй раз не копируется.',
+ '✦ Spotlight Beats: один жест за четверг даже при двойном тапе и merge устройств; жест только внутри салона.',
+ '🗝 Founding Keycard: переворот плавный на iPhone, обе стороны одной высоты, карта не пересобирается на каждое сохранение.',
+ '⚡ Производительность: салон и Keycard не перерисовываются без изменений, обратный отсчёт работает только на экране встреч.',
  '☾ Salon обратный отсчёт и список гостей: до четверга 21:00 по Иерусалиму — дни, часы, минуты и секунды, RSVP-список жителей и отмена в 1 тап.',
  '✦ Spotlight Beats: в живом салоне свет падает на одного жителя — аплодисменты, тост взглядом или тонкий комплимент, один жест за вечер.',
  '✉ Morning-After Sealed Note: после четвергового салона записка запечатана до пятницы 10:00 по Иерусалиму — потом открывается с теплом и памятью.',
@@ -2569,5 +2966,5 @@ setTimeout(()=>{try{const raw=sessionStorage.getItem('velvet-update-restore');if
  const wrap=document.querySelector('main.wrap');if(wrap&&Number.isFinite(r.scroll))wrap.scrollTop=r.scroll;
  }catch(e){}},700);
 
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.20</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.21</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="pwa.js" defer></script></body></html>
