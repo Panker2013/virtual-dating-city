@@ -21,8 +21,10 @@
     'border-radius:22px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
     'transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.25,1);max-width:560px;margin:auto}' +
     '#velvetInstall.show{transform:none}' +
-    '#velvetInstall .row{display:flex;gap:12px;align-items:center}' +
-    '#velvetInstall img{width:56px;height:56px;border-radius:14px}' +
+    '#velvetInstall .row{display:flex;gap:14px;align-items:center}' +
+    '#velvetInstall .row>*{flex:none}' +
+    '#velvetInstall .row>div{flex:1;min-width:0}' +
+    '#velvetInstall img{width:64px;height:64px;aspect-ratio:1/1;object-fit:contain;flex:none;border-radius:16px}' +
     '#velvetInstall b{font-family:Georgia,serif;letter-spacing:.28em;color:#e8c87a}' +
     '#velvetInstall p{margin:4px 0 0;color:#cfc4ae;font-size:14px;line-height:1.45}' +
     '#velvetInstall .btns{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}' +
