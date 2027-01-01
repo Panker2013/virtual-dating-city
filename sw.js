@@ -1,5 +1,5 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
-const VERSION = 'velvet-v47-max';
+const VERSION = 'velvet-v48-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + splash/эмблема первого экрана.
@@ -24,7 +24,7 @@ const matchOwn = async (request, opts) => {
   }
   return null;
 };
-// Номер сборки из имени кэша (velvet-v47-max-shell -> 47); null — legacy без номера.
+// Номер сборки из имени кэша (velvet-v48-max-shell -> 47); null — legacy без номера.
 const cacheBuild = (name) => { const m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
 const OWN_BUILD = cacheBuild(VERSION);
 // Авто-чистка НЕ трогает кэши сборки новее своей: precache устанавливающейся/
@@ -247,7 +247,10 @@ self.addEventListener('fetch', (event) => {
         if (res && res.status === 200 && typeOk) {
           const copy = res.clone();
           const target = PRECACHE.includes(url.pathname) ? SHELL : RUNTIME;
-          caches.open(target).then(async (c) => {
+          // Запись в кэш под waitUntil, но не в цепочке ответа: картинка
+          // показывается сразу, а SW не остановят до завершения put/trim
+          // (раньше put гонялся с остановкой SW и офлайн-копия терялась).
+          const putP = caches.open(target).then(async (c) => {
             await c.put(url.pathname, copy);
             if (target !== RUNTIME) return; // shell/precache не триммим никогда
             if (++runtimePuts % 10) return; // keys() на каждую картинку — лишняя работа при скролле
@@ -255,6 +258,7 @@ self.addEventListener('fetch', (event) => {
             // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
             if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-60).map((k)=>c.delete(k)));
           }).catch(() => {});
+          try { event.waitUntil(putP); } catch (e) { /* put уже запущен */ }
         }
         if (cached && (!res || !res.ok || !typeOk)) return cached;
         if (!cached && res && (!res.ok || !typeOk) &&

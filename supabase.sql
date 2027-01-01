@@ -2130,6 +2130,26 @@ begin
        and not coalesce((rel_new->>'exchanged')::boolean, false) then
       raise exception 'contacts exchanged is terminal';
     end if;
+    -- Предупреждения о границах и блок партнёра не откатываются снимком:
+    -- клиентский merge берёт max, уменьшение — только прямая правка.
+    if coalesce((rel_new->>'intimateWarnings')::numeric, 0)
+       < coalesce((rel_old->>'intimateWarnings')::numeric, 0) then
+      raise exception 'intimate warnings cannot decrease';
+    end if;
+    if coalesce((rel_old->>'intimateBlocked')::boolean, false)
+       and not coalesce((rel_new->>'intimateBlocked')::boolean, false) then
+      raise exception 'intimate block is terminal';
+    end if;
+  end loop;
+  -- Удаление партнёра из rel целиком не обходит терминальность:
+  -- exchanged/blocked в старом снимке обязаны остаться в новом.
+  for rel_key, rel_old in select key, value
+      from jsonb_each(coalesce(old.state->'rel', '{}'::jsonb)) loop
+    rel_new := new.state->'rel'->rel_key;
+    if rel_new is null and (coalesce((rel_old->>'exchanged')::boolean, false)
+       or coalesce((rel_old->>'intimateBlocked')::boolean, false)) then
+      raise exception 'terminal relationship cannot be deleted';
+    end if;
   end loop;
   return new;
 end $$;
@@ -2140,3 +2160,251 @@ create trigger app_state_delta_guard before insert or update on public.app_state
   for each row execute function public.velvet_guard_app_state_delta();
 -- Проверка перед применением вручную: строки с coins>10000 на первом
 -- sync и exchanged без chapter>=3 в старом снимке будут отклоняться.
+
+-- ============================================================
+-- VELVET v1.43 проход C (скорость/безопасность/серверная экономика):
+-- ЗАГОТОВКА, НЕ применено автоматически. Идемпотентно, поверх файла.
+-- RPC по-прежнему закрыты от authenticated: открывать execute только
+-- вместе с переключением клиента, иначе claim/grant без доказательства
+-- прохождения печатают монеты (daily/quest ключи сервер не верифицирует).
+-- ============================================================
+
+-- --- 1. Delta-guard v2: удаление rel и откат главы закрыты.
+-- v1 смотрел только ключи нового снимка: удаление exchanged-отношения
+-- целиком обходило 'contacts exchanged is terminal', а chapter 3->0
+-- позволял перефармить главы/награды. Клиент rel-ключи никогда не
+-- удаляет и главу не откатывает (merge берёт максимум), легитимный
+-- sync не режется. Касты типобезопасны: delta-триггер по алфавиту
+-- срабатывает раньше guard v4, hostile chapter:"x"/rel:[] давали
+-- ошибку каста (500) вместо чистого отказа. ---
+create or replace function public.velvet_guard_app_state_delta()
+returns trigger language plpgsql set search_path = public as $$
+declare
+  rel_key text; rel_new jsonb; rel_old jsonb;
+  new_rel jsonb; old_rel jsonb;
+begin
+  new_rel := case when jsonb_typeof(new.state->'rel') = 'object'
+                  then new.state->'rel' else '{}'::jsonb end;
+  old_rel := case when tg_op = 'UPDATE'
+                   and jsonb_typeof(old.state->'rel') = 'object'
+                  then old.state->'rel' else '{}'::jsonb end;
+  if auth.uid() is null then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    if new.user_id is not null and exists (
+      select 1 from public.app_state s where s.user_id = new.user_id) then
+      return new; -- upsert-конфликт: дальше BEFORE UPDATE
+    end if;
+    if case when jsonb_typeof(new.state->'coins') = 'number'
+            then (new.state->>'coins')::numeric else 0 end > 10000 then
+      raise exception 'initial state too rich';
+    end if;
+    for rel_key, rel_new in select key, value from jsonb_each(new_rel) loop
+      if jsonb_typeof(rel_new) = 'object' then
+        if coalesce(case when jsonb_typeof(rel_new->'exchanged') = 'boolean'
+                         then (rel_new->>'exchanged')::boolean end, false) then
+          raise exception 'contacts exchanged on initial state';
+        end if;
+        if coalesce(case when jsonb_typeof(rel_new->'chapter') = 'number'
+                         then (rel_new->>'chapter')::numeric end, 0) > 1
+           or coalesce(case when jsonb_typeof(rel_new->'trust') = 'number'
+                            then (rel_new->>'trust')::numeric end, 0) > 35 then
+          raise exception 'initial relationship too advanced';
+        end if;
+      end if;
+    end loop;
+    return new;
+  end if;
+  -- UPDATE: глава +1 максимум и никогда назад, доверие +35 максимум,
+  -- exchanged только после глав предыдущего снимка и при текущем
+  -- доверии церемонии 60/70 (guard v4 дополнительно требует оба
+  -- cipher-флага и штамп exchangedTrust).
+  for rel_key, rel_new in select key, value from jsonb_each(new_rel) loop
+    if jsonb_typeof(rel_new) <> 'object' then continue; end if; -- тип отклонит guard v4
+    rel_old := case when jsonb_typeof(old_rel->rel_key) = 'object'
+                    then old_rel->rel_key else '{}'::jsonb end;
+    if coalesce(case when jsonb_typeof(rel_new->'chapter') = 'number'
+                     then (rel_new->>'chapter')::numeric end, 0)
+       - coalesce(case when jsonb_typeof(rel_old->'chapter') = 'number'
+                       then (rel_old->>'chapter')::numeric end, 0) > 1 then
+      raise exception 'chapter jump too large';
+    end if;
+    if coalesce(case when jsonb_typeof(rel_new->'chapter') = 'number'
+                     then (rel_new->>'chapter')::numeric end, 0)
+       < coalesce(case when jsonb_typeof(rel_old->'chapter') = 'number'
+                       then (rel_old->>'chapter')::numeric end, 0) then
+      raise exception 'chapter cannot go backwards';
+    end if;
+    if coalesce(case when jsonb_typeof(rel_new->'trust') = 'number'
+                     then (rel_new->>'trust')::numeric end, 0)
+       - coalesce(case when jsonb_typeof(rel_old->'trust') = 'number'
+                       then (rel_old->>'trust')::numeric end, 0) > 35 then
+      raise exception 'trust jump too large';
+    end if;
+    if coalesce(case when jsonb_typeof(rel_new->'exchanged') = 'boolean'
+                     then (rel_new->>'exchanged')::boolean end, false)
+       and not coalesce(case when jsonb_typeof(rel_old->'exchanged') = 'boolean'
+                             then (rel_old->>'exchanged')::boolean end, false) then
+      if coalesce(case when jsonb_typeof(rel_old->'chapter') = 'number'
+                       then (rel_old->>'chapter')::numeric end, 0) < 3 then
+        raise exception 'contacts exchanged before story completed';
+      end if;
+      if coalesce(case when jsonb_typeof(rel_new->'trust') = 'number'
+                       then (rel_new->>'trust')::numeric end, 0)
+         < case when coalesce(case when jsonb_typeof(rel_new->'intimateWarnings') = 'number'
+                                   then (rel_new->>'intimateWarnings')::numeric end, 0) > 0
+                then 70 else 60 end then
+        raise exception 'contacts exchanged before trust 60/70';
+      end if;
+    end if;
+    if coalesce(case when jsonb_typeof(rel_old->'exchanged') = 'boolean'
+                     then (rel_old->>'exchanged')::boolean end, false)
+       and not coalesce(case when jsonb_typeof(rel_new->'exchanged') = 'boolean'
+                             then (rel_new->>'exchanged')::boolean end, false) then
+      raise exception 'contacts exchanged is terminal';
+    end if;
+  end loop;
+  -- Удаление отношения с прогрессом — тот же откат, что chapter назад.
+  for rel_key, rel_old in select key, value from jsonb_each(old_rel) loop
+    if jsonb_typeof(rel_old) = 'object' and not (new_rel ? rel_key)
+       and (coalesce(case when jsonb_typeof(rel_old->'chapter') = 'number'
+                          then (rel_old->>'chapter')::numeric end, 0) > 0
+            or coalesce(case when jsonb_typeof(rel_old->'exchanged') = 'boolean'
+                             then (rel_old->>'exchanged')::boolean end, false)) then
+      raise exception 'relationship with progress cannot be deleted';
+    end if;
+  end loop;
+  return new;
+end $$;
+revoke execute on function public.velvet_guard_app_state_delta()
+  from public, anon, authenticated;
+drop trigger if exists app_state_delta_guard on public.app_state;
+create trigger app_state_delta_guard before insert or update on public.app_state
+  for each row execute function public.velvet_guard_app_state_delta();
+
+-- --- 2. Церемония RPC = клиент: ревность <45 и свежесть согласий 72ч.
+-- Раньше velvet_cipher_confirm/exchange не знали ревность (клиент и
+-- ceremonyState требуют <45) и подтверждения жили вечно (клиентский
+-- TTL 72ч + отзыв). Колонки аддитивные; RPC закрыты, как были. ---
+alter table public.relationships
+  add column if not exists jealousy int not null default 0
+    check (jealousy between 0 and 100);
+alter table public.relationships
+  add column if not exists cipher_you_at timestamptz;
+alter table public.relationships
+  add column if not exists cipher_partner_at timestamptz;
+
+create or replace function public.velvet_cipher_confirm(p_npc_id text, p_who text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.relationships;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_who not in ('you', 'partner') then raise exception 'who must be you or partner'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if not found then raise exception 'relationship not found'; end if;
+  if r.contacts_exchanged then
+    return jsonb_build_object('ok', true, 'replay', true, 'exchanged', true);
+  end if;
+  if r.intimate_blocked or r.intimate_warnings >= 3 or r.chapter < 3
+     or r.jealousy >= 45
+     or r.trust < (case when r.intimate_warnings > 0 then 70 else 60 end) then
+    raise exception 'story, trust 60/70, jealousy below 45 and mutual cipher required';
+  end if;
+  -- Протухшее согласие другой стороны (>72ч) не доживает до обмена.
+  update public.relationships set
+    cipher_you = case when p_who = 'you' then true
+                      when cipher_you_at is not null
+                       and cipher_you_at > now() - interval '72 hours'
+                      then cipher_you else false end,
+    cipher_you_at = case when p_who = 'you' then now()
+                         when cipher_you_at > now() - interval '72 hours'
+                         then cipher_you_at else null end,
+    cipher_partner = case when p_who = 'partner' then true
+                          when cipher_partner_at is not null
+                           and cipher_partner_at > now() - interval '72 hours'
+                          then cipher_partner else false end,
+    cipher_partner_at = case when p_who = 'partner' then now()
+                             when cipher_partner_at > now() - interval '72 hours'
+                             then cipher_partner_at else null end
+    where id = r.id returning * into r;
+  if r.cipher_you and r.cipher_partner then
+    update public.relationships
+      set contacts_exchanged = true, exchanged_at = now(),
+          trust_at_exchange = r.trust
+      where id = r.id returning * into r;
+  end if;
+  return jsonb_build_object('ok', true, 'replay', false,
+    'cipher_you', r.cipher_you, 'cipher_partner', r.cipher_partner,
+    'exchanged', r.contacts_exchanged);
+end $$;
+revoke execute on function public.velvet_cipher_confirm(text, text)
+  from public, anon, authenticated;
+
+create or replace function public.velvet_exchange_contacts(p_npc_id text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.relationships;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if not found then raise exception 'relationship not found'; end if;
+  if r.contacts_exchanged then
+    return jsonb_build_object('ok', true, 'replay', true, 'exchanged', true);
+  end if;
+  if r.intimate_blocked or r.intimate_warnings >= 3 or r.chapter < 3
+     or r.jealousy >= 45
+     or r.trust < (case when r.intimate_warnings > 0 then 70 else 60 end)
+     or not r.cipher_you or not r.cipher_partner
+     or r.cipher_you_at is null or r.cipher_partner_at is null
+     or r.cipher_you_at <= now() - interval '72 hours'
+     or r.cipher_partner_at <= now() - interval '72 hours' then
+    raise exception 'story, trust 60/70, jealousy below 45 and fresh mutual cipher required';
+  end if;
+  update public.relationships
+    set contacts_exchanged = true, exchanged_at = now(),
+        trust_at_exchange = r.trust
+    where id = r.id;
+  return jsonb_build_object('ok', true, 'replay', false, 'exchanged', true);
+end $$;
+revoke execute on function public.velvet_exchange_contacts(text)
+  from public, anon, authenticated;
+
+-- Отзыв согласия до обмена (зеркало velvetWithdrawCipher в клиенте):
+-- exchanged терминально и отзывом не снимается.
+create or replace function public.velvet_withdraw_cipher(p_npc_id text, p_who text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); r public.relationships;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_who not in ('you', 'partner') then raise exception 'who must be you or partner'; end if;
+  if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
+  select * into r from public.relationships
+    where user_id = uid and npc_id = p_npc_id for update;
+  if not found then raise exception 'relationship not found'; end if;
+  if r.contacts_exchanged then
+    return jsonb_build_object('ok', true, 'replay', true, 'exchanged', true);
+  end if;
+  update public.relationships set
+    cipher_you = case when p_who = 'you' then false else cipher_you end,
+    cipher_you_at = case when p_who = 'you' then null else cipher_you_at end,
+    cipher_partner = case when p_who = 'partner' then false else cipher_partner end,
+    cipher_partner_at = case when p_who = 'partner' then null else cipher_partner_at end
+    where id = r.id returning * into r;
+  return jsonb_build_object('ok', true, 'replay', false,
+    'cipher_you', r.cipher_you, 'cipher_partner', r.cipher_partner,
+    'exchanged', false);
+end $$;
+revoke execute on function public.velvet_withdraw_cipher(text, text)
+  from public, anon, authenticated;
+
+-- --- 3. Индекс под дневной кап grant (user+kind+день): count по журналу
+-- без seq scan растущего ledger. ---
+create index if not exists velvet_ledger_user_kind_time
+  on public.velvet_ledger(user_id, kind, created_at desc);
+-- Проверка перед применением вручную: отношений с chapter>0, которых нет
+-- в последнем app_state.rel аккаунта, delta-guard v2 не пропустит при
+-- следующем sync, если клиентский снимок их потерял (merge их хранит).

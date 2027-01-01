@@ -289,6 +289,10 @@
       // Ждущая/устанавливающаяся новая версия: её precache для старого
       // контроллера — «чужой» velvet-* кэш. Чистка сейчас снесла бы
       // обновление до активации (installing ещё не waiting).
+      // Регистрация ещё не разрешилась: состояние waiting/installing
+      // неизвестно, чистку откладываем — её добьют PURGE_CACHES и
+      // GET_VERSION сразу после регистрации, precache обновления цел.
+      if (!registration) return;
       if (registration && registration.waiting) return;
       if (registration && registration.installing) return;
       var keep = [d.version + '-shell', d.version + '-runtime'];
