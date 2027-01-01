@@ -20,7 +20,7 @@
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(var(--navH,59px) + 13px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 132px);overflow-y:auto;z-index:55;' +
+    '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(var(--navH,59px) + 13px);max-height:max(190px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 132px));overflow-y:auto;z-index:55;' +
     'background:linear-gradient(165deg,rgba(255,244,214,.06),rgba(255,255,255,.01) 45%,rgba(92,23,71,.38)),#17101f;border:1px solid rgba(232,200,122,.55);' +
     'border-radius:24px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif;' +
     'transform:translateY(calc(100% + 120px));visibility:hidden;opacity:0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.25,1),opacity .3s,visibility 0s .45s;max-width:560px;margin:auto}' +
@@ -38,7 +38,7 @@
     '#velvetIos{position:fixed;inset:0;z-index:56;background:rgba(3,3,7,.82);display:none;align-items:flex-end;justify-content:center}' +
     '#velvetIos.show{display:flex}' +
     '#velvetIos .sheet{background:linear-gradient(165deg,rgba(255,244,214,.06),rgba(92,23,71,.36)),#17101f;border:1px solid rgba(232,200,122,.55);border-bottom:0;' +
-    'border-radius:26px 26px 0 0;padding:24px calc(22px + env(safe-area-inset-right,0px)) calc(26px + env(safe-area-inset-bottom,0px)) calc(22px + env(safe-area-inset-left,0px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);overflow-y:auto;max-width:560px;width:100%;color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif}' +
+    'border-radius:26px 26px 0 0;padding:24px calc(22px + env(safe-area-inset-right,0px)) calc(26px + env(safe-area-inset-bottom,0px)) calc(22px + env(safe-area-inset-left,0px));max-height:max(220px,calc(100dvh - env(safe-area-inset-top,0px) - 12px));overflow-y:auto;max-width:560px;width:100%;color:#fff8ea;font-family:Manrope,Inter,system-ui,sans-serif}' +
     '#velvetIos h3{font-family:Georgia,serif;letter-spacing:.2em;color:#e8c87a;margin:0 0 14px}' +
     '#velvetIos ol{margin:0;padding-left:22px;line-height:1.9;color:#f2e9d4}' +
     '#velvetIos button{width:100%;margin-top:18px;min-height:52px;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(180deg,#f6e2a8,#dfba68 55%,#b98c34);color:#14101c;cursor:pointer}' +
@@ -47,7 +47,10 @@
     'border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:19px;cursor:pointer;flex:none}' +
     '.velvetBell.on{background:linear-gradient(160deg,rgba(122,31,77,.7),rgba(42,14,36,.9));border-color:#e8c87a}' +
     '.velvetBell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}' +
-    '@media(prefers-reduced-motion:reduce){#velvetInstall{transition:none}}';
+    '#velvetInstall button:focus-visible,#velvetIos button:focus-visible,.velvetBell:focus-visible{outline:2px solid #39e6ff;outline-offset:2px}' +
+    '#velvetInstall .btns button{flex:1 1 auto}' +
+    '@media(orientation:landscape) and (max-height:500px){#velvetInstall{padding:12px}#velvetInstall img{width:48px;height:48px}#velvetInstall .btns{margin-top:10px}}' +
+    '@media(prefers-reduced-motion:reduce){#velvetInstall,#velvetIos .sheet,.velvetBell{transition:none}}';
   document.head.appendChild(css);
 
   /* Полный экран: реальная высота viewport (URL-бар/клавиатура/поворот) в --vvH. */
@@ -66,7 +69,7 @@
   syncViewportHeight();
   window.addEventListener('resize', syncViewportHeight);
   window.addEventListener('orientationchange', function () { syncViewportHeight(); setTimeout(syncViewportHeight, 300); });
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', syncViewportHeight); window.visualViewport.addEventListener('scroll', syncViewportHeight, { passive: true }); }
 
   /* Клавиатура на тач-устройствах: body.kbOpen прячет нижнюю навигацию и
      прижимает плеер/тост над клавиатурой (CSS в index.html), иначе на Android
@@ -237,7 +240,7 @@
   function notify(title, body) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
-    var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: 'velvet', renotify: true, vibrate: [80, 40, 80] };
+    var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: 'velvet', renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
     if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
     else { try { new Notification(title, opts); } catch (e) {} }
   }
@@ -254,7 +257,7 @@
     try { localStorage.removeItem('velvet-push-sub'); } catch (e) {}
     if (!registration || !('PushManager' in window) || !window.VAPID_PUBLIC_KEY) return;
     if (typeof window.VAPID_PUBLIC_KEY !== 'string' || !/^[A-Za-z0-9_-]{80,120}$/.test(window.VAPID_PUBLIC_KEY)) return;
-    var wantKey = urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY);
+    var wantKey; try { wantKey = urlBase64ToUint8Array(window.VAPID_PUBLIC_KEY); } catch (e) { return; } if (!wantKey.length) return;
     registration.pushManager.getSubscription().then(function (sub) {
       if (sub) {
         var cur = sub.options && sub.options.applicationServerKey;
@@ -511,7 +514,7 @@
             if (!batch.length) return;
             Promise.all(batch.map(function (u) {
               return fetch(u, { priority: 'low' }).then(function (r) {
-                if (r && r.body && r.body.cancel) r.body.cancel();
+                if (r && r.body && r.body.cancel) { var _c = r.body.cancel(); if (_c && _c.catch) _c.catch(function () {}); }
               }).catch(function () {});
             })).then(function () {
               if (!warmQueue.length) return;

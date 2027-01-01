@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.53: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.53.0 / velvet-v57-max). Бамп чистит старые кэши (v56 и раньше) при активации;
+// (1.54.0 / velvet-v58-max). Бамп чистит старые кэши (v57 и раньше) при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v57-max';
+const VERSION = 'velvet-v58-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -269,7 +269,7 @@ self.addEventListener('fetch', (event) => {
   // Остальной same-origin GET (fetch/данные/чужие скрипты) SW не трогает:
   // браузер идёт в сеть напрямую — без respondWith-оверхеда, без риска
   // закэшировать персонализированный/устаревший ответ в runtime.
-  if (!cacheFirst) return;
+  if (!cacheFirst || /\.(?:js|mjs|html|json|webmanifest)$/.test(url.pathname)) return;
   event.respondWith(
     matchOwn(request, { ignoreSearch: true }).then((cached) => {
       // Иконки тоже SWR (как assets): заменённая иконка доходит без бампа
@@ -307,7 +307,7 @@ self.addEventListener('fetch', (event) => {
             if (++runtimePuts % 10 !== 1) return; // keys() раз в 10 записей, но и на первой после рестарта SW (счётчик сбрасывается, кэш мог перерасти в прошлой жизни)
             const keys = await c.keys();
             // FIFO-trim: кэш не растёт бесконечно от локаций/моделей/картинок.
-            if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-60).map((k)=>c.delete(k)));
+            if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-RUNTIME_MAX).map((k)=>c.delete(k)));
           }).catch(() => {});
           try { event.waitUntil(putP); } catch (e) { /* put уже запущен */ }
         }
@@ -333,7 +333,7 @@ self.addEventListener('fetch', (event) => {
 /* Web Push: works once a server sends pushes with VAPID keys (see README).
    Payload JSON: {title, body, url, tag} — all optional. */
 const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') &&
-  !u.startsWith('//') && !u.includes('\\') && !/[\u0000-\u0020\u007f]/.test(u) && !/(?:^|\/)(?:\.|%2e){1,2}(?:\/|\?|#|$)/i.test(u) &&
+  !u.startsWith('//') && !u.includes('\\') && !/^\/[^?#]*%/.test(u) && !/[\u0000-\u0020\u007f]/.test(u) && !/(?:^|\/)(?:\.|%2e){1,2}(?:\/|\?|#|$)/i.test(u) &&
   // Push не ведёт на служебные файлы: config.js/sw.js — не экраны города.
   !/^\/(?:config|sw)\.js(?:[?#]|$)/.test(u)) ? u : '/?source=push';
 self.addEventListener('push', (event) => {
@@ -342,7 +342,7 @@ self.addEventListener('push', (event) => {
   if (!data || typeof data !== 'object' || Array.isArray(data)) data = {}; // json null/строка/массив не роняют push
   // Payload серверный, но капим длины: гигантский title/body/tag не должен
   // раздувать уведомление и ломать рендер шторки.
-  const cap = (v, n, dflt) => (typeof v === 'string' && v ? v.slice(0, n) : dflt);
+  const cap = (v, n, dflt) => (typeof v === 'string' && v ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n) : dflt);
   const title = cap(data.title, 80, 'VELVET');
   event.waitUntil(self.registration.showNotification(title, {
     body: cap(data.body, 240, 'В городе VELVET что-то происходит. Загляните ✦'),
