@@ -155,19 +155,24 @@
   var syncInstallH = function(){ if(document.body.classList.contains('hasInstall') && banner.classList.contains('show')) document.documentElement.style.setProperty('--installH', banner.offsetHeight + 'px'); };
   window.addEventListener('resize', syncInstallH); window.addEventListener('orientationchange', function(){ setTimeout(syncInstallH, 60); }); // v1.77 тост не перекрывает баннер после поворота
   function showIosSheet() {
-    iosReturnFocus = document.activeElement;
-    iosSheet.classList.add('show'); iosSheet.removeAttribute('aria-hidden'); iosSheet.inert = false;
-    document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ if(!iosSheet.contains(el)) el.inert = true; }); // v1.77 SR не уходит под шит
+    iosReturnFocus = document.activeElement; iosSheet.inert = false;
+    if (window.velvetOpenModal) { window.velvetOpenModal('velvetIos', hideIosSheet); return; } // v2.5 шит в общем стеке: z по глубине, Escape/Back/inert
+    iosSheet.classList.add('show'); iosSheet.removeAttribute('aria-hidden');
+    document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ if(!iosSheet.contains(el)) el.inert = true; });
     var c = document.getElementById('velvetIosClose'); if (c) c.focus();
   }
   function hideIosSheet() {
-    iosSheet.classList.remove('show'); iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
-    if(!(window.velvetModalStack&&window.velvetModalStack.length))document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ el.inert = false; }); // v2.1 фон под открытой модалкой не оживает
+    if (!iosSheet.classList.contains('show')) return;
+    if (window.velvetCloseModal && window.velvetModalStack && window.velvetModalStack.some(function(m){return m.id==='velvetIos'})) window.velvetCloseModal('velvetIos');
+    else { iosSheet.classList.remove('show'); iosSheet.setAttribute('aria-hidden', 'true');
+      if(!(window.velvetModalStack&&window.velvetModalStack.length))document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ el.inert = false; }); }
+    iosSheet.inert = true;
     if (iosReturnFocus && iosReturnFocus.focus) iosReturnFocus.focus();
     iosReturnFocus = null;
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      if (document.body.classList.contains('velvetModalOpen')) return; // v2.5 верх стека закроет главный обработчик, не два слоя одним Escape
       if (iosSheet.classList.contains('show')) hideIosSheet();
       else if (!updateMode && banner.classList.contains('show')) hideBanner(false);
       else if (updateMode && banner.classList.contains('show') && window.velvetSnoozeUpdateBanner) window.velvetSnoozeUpdateBanner();
@@ -494,7 +499,7 @@
     var updateFallbackRetry = 0; // одна цепочка повторов: busy-клик + snooze + updatefound плодили параллельные таймеры
     function showUpdateFallback(worker) {
       sawWaitingWorker = true;
-      if (window.velvetUpdateBusy && window.velvetUpdateBusy()) {
+      if ((window.velvetUpdateBusy && window.velvetUpdateBusy()) || document.body.classList.contains('velvetModalOpen')) { // v2.5 update-баннер не показывается под модалкой
         if (!updateFallbackRetry) updateFallbackRetry = setTimeout(function () {
           updateFallbackRetry = 0;
           if (registration && registration.waiting === worker) showUpdateFallback(worker);
