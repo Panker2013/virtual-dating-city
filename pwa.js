@@ -637,12 +637,7 @@
              '/assets/velvet-splash-bg.webp', '/assets/velvet-texture.webp',
              '/assets/velvet-boutique.webp', '/assets/velvet-gifts.webp',
              '/assets/velvet-accessories.webp', '/assets/velvet-gt-night.webp']
-            .concat('cafe cinema jaffa market park promenade restaurant rooftop'.split(' ')
-              .map(function (n) { return '/assets/locations/' + n + '.webp'; }))
-            .concat(['/assets/models/man-short.webp', '/assets/models/man-long.webp', '/assets/models/man-bob.webp',
-             '/assets/models/man-curly.webp', '/assets/models/man-mohawk.webp', '/assets/models/man-bald.webp',
-             '/assets/models/woman-short.webp', '/assets/models/woman-long.webp', '/assets/models/woman-bob.webp',
-             '/assets/models/woman-curly.webp', '/assets/models/woman-mohawk.webp', '/assets/models/woman-bald.webp']);
+; // v1.66 догрев только ядра первого экрана: локации/модели кэшируются по первому показу, не ~1МБ всем на idle
           // 3G: только ядро первого экрана.
           if ((conn.effectiveType || '') === '3g') warmQueue = warmQueue.slice(0, 8);
           var warm = function () {

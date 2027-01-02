@@ -7752,3 +7752,34 @@ do $$ begin
     raise exception 'catalog mirror 157/143 broken v1.65'; end if;
 end $$;
 commit;
+
+-- =====================================================================
+-- VELVET v1.66.0 (заготовка, НЕ применено live)
+-- Применять ТОЛЬКО целиком одной транзакцией через
+--   psql --single-transaction -v ON_ERROR_STOP=1
+-- staging -> проверки -> бэкап -> prod. SQL Editor для prod ЗАПРЕЩЁН:
+-- там каждый стейтмент коммитится сам, падение посередине оставит
+-- ранние anon_all политики живыми. RPC клиентам не выдавать до
+-- отдельного релиза переключения клиента на RPC.
+-- =====================================================================
+begin;
+-- Финальный ассерт: частичное применение не проходит молча.
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and tablename like 'velvet\_%';
+  if bad is not null then
+    raise exception 'anon/public policy remains on velvet tables v1.66: %', bad; end if;
+  select string_agg(c.relname, ', ') into bad
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relname like 'velvet\_%'
+     and c.relkind = 'r' and not c.relrowsecurity;
+  if bad is not null then
+    raise exception 'RLS off on velvet tables v1.66: %', bad; end if;
+  if public.velvet_catalog_price('coffee') is distinct from 25
+     or not public.velvet_item_giftable('boardCafe') then
+    raise exception 'catalog mirror 157/143 broken v1.66'; end if;
+end $$;
+commit;

@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.65.0 / velvet-v69-max). Бамп чистит старые shell-кэши (v68 и раньше); картинки в стабильном assets-кэше при активации;
+// (1.66.0 / velvet-v70-max). Бамп чистит старые shell-кэши (v69 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v69-max';
+const VERSION = 'velvet-v70-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -12,7 +12,7 @@ const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версио�
 // (warmRuntime, без saveData/2G) и дальше отдаются cache-first ниже.
 const PRECACHE = [
   '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js', '/rp-pass-b.js',
-  '/assets/velvet-emblem-v2.webp',
+  '/assets/velvet-emblem-v2.webp', '/assets/velvet-splash-bg.webp', // v1.66 первый экран офлайн целостный (+9КБ)
   '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png' // favicon: офлайн-страница и push-badge без сети
 ];
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми

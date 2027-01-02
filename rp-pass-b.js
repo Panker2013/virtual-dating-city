@@ -1362,6 +1362,8 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/спокойной ночи|доброй ночи|пора спать|ложусь спать|good night|לילה טוב/.test(low)) line = topics.night;
       else if (/я тебе нрав|что ты чувству|твои чувства|ты влюбл|есть чувства|нравлюсь ли/.test(low) && typeof TOPIC_V165 !== 'undefined' && TOPIC_V165[n.id]) line = TOPIC_V165[n.id].feelings;
       else if (/границ|что нельзя|твои правила|безопасн.*встреч|личные данные/.test(low) && typeof TOPIC_V165 !== 'undefined' && TOPIC_V165[n.id]) line = TOPIC_V165[n.id].boundaries;
+      else if (/откуда ты|твои корни|корни|алия|приехал|приехала|где вырос|где выросла|родной город/.test(low) && typeof TOPIC_V166 !== 'undefined' && TOPIC_V166[n.id]) line = TOPIC_V166[n.id].roots; // v1.66
+      else if (/наше будущее|будущее пары|видишь нас|что дальше у нас|планы на нас/.test(low) && typeof TOPIC_V166 !== 'undefined' && TOPIC_V166[n.id]) line = TOPIC_V166[n.id].future;
       else if (/ты красив|ты прекрас|ты очароват|ты замечательн|ты умниц|ты умный|ты умная|ты добрый|ты добрая|нравится твоя улыбка|у тебя красивые глаза|ты очень мил/.test(low)) line = topics.compliment;
       else if (/спасибо|благодар|мерси|תודה|thank you/.test(low)) line = topics.thanks;
       else if (/расскажи о себе|кто ты по жизни|чем занимаешься|твоя профессия|кем работаешь|расскажи про себя/.test(low)) line = topics.about;
@@ -1687,7 +1689,7 @@ root.velvetClaimWeekly = function (id) {
   const q = weeklyQuests(w.week).find(x => x[0] === id);
   const seen = cid => typeof claimSeen === 'function' && claimSeen(cid);
   if (!q || (w.done[id] && seen('quest-weekly-' + w.week + '-' + id))) return;
-  const prog = clamp(state.rp.stats[q[3]], 0, 999999, 0) - clamp(w.base[q[3]], 0, 999999, 0);
+  const prog = weeklyProg(q, w);
   if (!(prog >= q[4])) return rpNote('Недельное задание ещё не выполнено: ' + Math.max(0, prog) + '/' + q[4] + '.');
   const cid = 'quest-weekly-' + w.week + '-' + id;
   const got = grantCoins(q[5], 'Недельное задание: ' + q[1], cid);
@@ -1698,8 +1700,13 @@ root.velvetClaimWeekly = function (id) {
   rpNote(got ? 'Недельное задание выполнено: +' + q[5] + '◆' : 'Награда недельного задания уже получена ранее.');
   save(); renderRP();
 };
+function weeklyProg(q, w) { // v1.66 эндгейм: все истории пройдены — недельные главы засчитаны, как daily
+  if (q[3] === 'chapters' && typeof NPCS !== 'undefined' && NPCS.length &&
+      NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && clamp(r.chapter, 0, 3, 0) >= 3; })) return q[4];
+  return clamp(state.rp.stats[q[3]], 0, 999999, 0) - clamp(w.base[q[3]], 0, 999999, 0);
+}
 function renderWeeklyAndAchievements() {
-  if (!state.profile) return;
+  if (!state.profile || !ownProfile()) return; // v1.66 чужой/истёкший профиль не мутирует неделю гостем
   // Скрытый профиль не пересобираем на каждый save() в чате/городе:
   // при входе в профиль renderRP ядра + эта обёртка дадут свежий блок.
   const w = ensureWeekly(); // v1.65 base недели ставится до скрытого профиля, прогресс не сгорает
@@ -1711,8 +1718,7 @@ function renderWeeklyAndAchievements() {
     appendOnce(qBox, 'weekly', '<p><small>✦ <b>Неделя ' + esc(w.week) + '</b> · задания обновляются каждый понедельник по игровому дню Иерусалима' +
       (w.week === wkNow ? ' · до конца недели: ' + weekDaysLeft(td) + ' дн.' : ' · эта неделя ещё не началась') + '.</small></p>' +
       weeklyQuests(w.week).map(q => {
-        const prog = Math.min(q[4], Math.max(0,
-          clamp(state.rp.stats[q[3]], 0, 999999, 0) - clamp(w.base[q[3]], 0, 999999, 0)));
+        const prog = Math.min(q[4], Math.max(0, weeklyProg(q, w)));
         const done = w.done[q[0]] && typeof claimSeen === 'function'
           && claimSeen('quest-weekly-' + w.week + '-' + q[0]); // done без надгробия (полный кошелёк): кнопка живая
         return '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · ' +
@@ -1786,13 +1792,15 @@ function renderWeeklyAndAchievements() {
       ['Городской романтик · 50 свиданий', clamp(st.dates, 0, 999999, 0) >= 50],
       ['Голос города · 1000 сообщений', clamp(st.chats, 0, 999999, 0) >= 1000],
       // v1.61: все ниши бутика, вкус подарков и долгая жизнь города.
-      ['В самое сердце · 5 подарков', lovedGifts >= 5],
-      ['Вкус всех ниш · подарки 8 категорий', giftCats.size >= 8],
+      ['В самое сердце · 5 подарков', Math.max(lovedGifts, (state.rp.giftMeta || {}).loved || 0) >= 5], // v1.66 монотонный счётчик
+      ['Вкус всех ниш · подарки 8 категорий', Math.max(giftCats.size, ((state.rp.giftMeta || {}).cats || []).length) >= 8],
       ['Душа города · 25 событий', clamp(st.events, 0, 999999, 0) >= 25],
       ['Бутик всех ниш · 25 покупок', clamp(st.buys, 0, 999999, 0) >= 25],
       ['Неделя за неделей · 27 заданий', w.totalDone >= 27],
       ['Все церемонии города · 14', ceremonies >= 14]];
-    appendOnce(aBox, 'achieve-extra', extra.filter(a => a[1]).map(a =>
+    if (typeof latchAchievements === 'function') latchAchievements(extra.filter(a => a[1]).map(a => a[0])); // v1.66 extra защёлкиваются
+    const _latchedExtra = new Set((state.rp && state.rp.ach) || []);
+    appendOnce(aBox, 'achieve-extra', extra.filter(a => a[1] || _latchedExtra.has(a[0])).map(a =>
       '<span class="chip on" style="display:inline-block;margin:4px">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join(''));
   }
   const evBox = el('events');
