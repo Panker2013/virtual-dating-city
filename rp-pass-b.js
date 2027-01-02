@@ -1503,9 +1503,12 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
           if (_pvA && _pvB && _pvA.week === _pvB.week) {
             const pd = {}; [_pvA.done, _pvB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) pd[k] = true; }));
             const pp = {}; [...Object.keys(_pvA.prog || {}), ...Object.keys(_pvB.prog || {})].forEach(k => { pp[k] = Math.max(clamp((_pvA.prog || {})[k], 0, 999999, 0), clamp((_pvB.prog || {})[k], 0, 999999, 0)); });
-            prevWeek = { week: _pvA.week, prog: pp, done: pd };
+            const _gSide = (Number(_pvA.baseDaysLeft) || 7) >= (Number(_pvB.baseDaysLeft) || 7) ? _pvA : _pvB; // v2.4 grace: большая цель побеждает, prog-max + маленькая цель не фармится
+            prevWeek = { week: _pvA.week, prog: pp, done: pd, goals: _gSide.goals, rewards: _gSide.rewards, baseDaysLeft: _gSide.baseDaysLeft };
           } else if (_pvA && _pvB) prevWeek = _pvB.week > _pvA.week ? _pvB : _pvA;
-          out.rp.weekly = Object.assign({}, wA, { done, base, baseAt: Math.min(Number(wA.baseAt) || Infinity, Number(wB.baseAt) || Infinity) === Infinity ? undefined : Math.min(Number(wA.baseAt) || Infinity, Number(wB.baseAt) || Infinity), prevWeek,
+          const _earlySide = (_baAt && _bbAt) ? (_baAt <= _bbAt ? wA : wB)
+            : ((Number(wA.baseDaysLeft) || 7) >= (Number(wB.baseDaysLeft) || 7) ? wA : wB); // v2.4 goals/rewards едут в паре с выигравшим base: ранний base + воскресная цель не фармится
+          out.rp.weekly = Object.assign({}, wA, { done, base, goals: _earlySide.goals, rewards: _earlySide.rewards, baseDaysLeft: _earlySide.baseDaysLeft, baseAt: Math.min(Number(wA.baseAt) || Infinity, Number(wB.baseAt) || Infinity) === Infinity ? undefined : Math.min(Number(wA.baseAt) || Infinity, Number(wB.baseAt) || Infinity), prevWeek,
             totalDone: numMax(wA.totalDone, wB.totalDone, 99999) }); // v1.79 grace не теряется merge
         } else { const _newer = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
           const _older = _newer === wB ? wA : wB;
@@ -1530,8 +1533,8 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
             if (_ex) { // v1.81 grace сливается с существующим prevWeek, не сгорает
               const _mp = {}; [...Object.keys(_ex.prog || {}), ...Object.keys(_pp)].forEach(k => { _mp[k] = Math.max((_ex.prog || {})[k] || 0, _pp[k] || 0); });
               const _md = {}; [_ex.done, _older.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) _md[k] = true; }));
-              out.rp.weekly.prevWeek = { week: _older.week, prog: _mp, done: _md };
-            } else if (!_newer.prevWeek) out.rp.weekly.prevWeek = { week: _older.week, prog: _pp, done: (_older.done && typeof _older.done === 'object') ? _older.done : {} };
+              out.rp.weekly.prevWeek = { week: _older.week, prog: _mp, done: _md, goals: (_ex.goals || _older.goals), rewards: (_ex.rewards || _older.rewards), baseDaysLeft: (_ex.baseDaysLeft || _older.baseDaysLeft) };
+            } else if (!_newer.prevWeek) out.rp.weekly.prevWeek = { week: _older.week, prog: _pp, done: (_older.done && typeof _older.done === 'object') ? _older.done : {}, goals: _older.goals, rewards: _older.rewards, baseDaysLeft: _older.baseDaysLeft };
           } } // v1.80 merge разных недель не теряет grace
       }
     } catch (e) {  }
@@ -1541,6 +1544,22 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
 }
 
 
+function weeklyGoal(q, w) { // v2.4 пропорциональная цель позднего старта, снимок в паре с base
+  const g = w && w.goals && typeof w.goals === 'object' ? Number(w.goals[q[0]]) : NaN;
+  return Number.isFinite(g) ? Math.max(1, Math.min(q[4], Math.round(g))) : q[4];
+}
+function weeklyReward(q, w) {
+  const r = w && w.rewards && typeof w.rewards === 'object' ? Number(w.rewards[q[0]]) : NaN;
+  return Number.isFinite(r) ? Math.max(30, Math.min(q[5], Math.round(r))) : q[5];
+}
+function weeklySnapshot(wk, daysLeft) {
+  const goals = {}, rewards = {};
+  weeklyQuests(wk).forEach(q => {
+    goals[q[0]] = Math.max(1, Math.ceil(q[4] * daysLeft / 7));
+    rewards[q[0]] = daysLeft >= 7 ? q[5] : Math.max(30, Math.round(q[5] * daysLeft / 7 / 10) * 10);
+  });
+  return { goals, rewards };
+}
 function ensureWeekly() {
   migrate();
   const wk = weekKey(today());
@@ -1563,11 +1582,13 @@ function ensureWeekly() {
       let prevWeek = (_old && _old.prevWeek && typeof _old.prevWeek === 'object') ? _old.prevWeek : null;
       if (_old && validWeekStr(_old.week) && _old.week < wk) {
         const prog = {};
-        try { weeklyQuests(_old.week).forEach(q => { prog[q[0]] = Math.max(0, weeklyProg(q, { base: cleanBase(_old.base || {}) })); }); } catch (e) {  }
+        try { weeklyQuests(_old.week).forEach(q => { prog[q[0]] = Math.max(0, weeklyProg(q, Object.assign({}, _old, { base: cleanBase(_old.base || {}) }))); }); } catch (e) {  }
         const _prevWk = weekKey(new Date(Date.parse(today() + 'T12:00:00Z') - 7 * 86400000).toISOString().slice(0, 10));
-        prevWeek = _old.week === _prevWk ? { week: _old.week, prog, done: (_old.done && typeof _old.done === 'object') ? _old.done : {} } : null; // v1.80 grace только одна неделя
+        prevWeek = _old.week === _prevWk ? { week: _old.week, prog, done: (_old.done && typeof _old.done === 'object') ? _old.done : {}, goals: _old.goals, rewards: _old.rewards, baseDaysLeft: _old.baseDaysLeft } : null; // v1.80 grace только одна неделя; v2.4 снимок цели едет в grace
       }
-      state.rp.weekly = { week: wk, base: cleanBase(stats), baseAt: Date.now(), done: {}, totalDone: prevTotal, prevWeek };
+      const _daysLeft = Math.max(1, Math.min(7, weekDaysLeft(today()) || 7));
+      const _snap = weeklySnapshot(wk, _daysLeft); // v2.4 поздний старт: цель и награда пропорциональны оставшимся дням, понедельник без изменений
+      state.rp.weekly = { week: wk, base: cleanBase(stats), baseAt: Date.now(), baseDaysLeft: _daysLeft, goals: _snap.goals, rewards: _snap.rewards, done: {}, totalDone: prevTotal, prevWeek };
     }
   }
   const w = state.rp.weekly;
@@ -1586,14 +1607,15 @@ root.velvetClaimWeekly = function (id) {
   const seen = cid => typeof claimSeen === 'function' && claimSeen(cid);
   if (!q || (w.done[id] && seen('quest-weekly-' + w.week + '-' + id))) return;
   const prog = weeklyProg(q, w);
-  if (!(prog >= q[4])) return rpNote('Недельное задание ещё не выполнено: ' + Math.max(0, prog) + '/' + q[4] + '.');
+  const goal = weeklyGoal(q, w), reward = weeklyReward(q, w);
+  if (!(prog >= goal)) return rpNote('Недельное задание ещё не выполнено: ' + Math.max(0, prog) + '/' + goal + '.');
   const cid = 'quest-weekly-' + w.week + '-' + id;
-  const got = grantCoins(q[5], 'Недельное задание: ' + q[1], cid);
+  const got = grantCoins(reward, 'Недельное задание: ' + q[1], cid);
   if (!got && !seen(cid)) return rpNote('Кошелёк полон (999999◆): награда не сгорела, заберёте после траты.');
   if (!w.done[id]) w.totalDone = clamp(w.totalDone, 0, 99999, 0) + 1;
   w.done[id] = true;
   if (got) { try { xp(30); } catch (e) {  } }
-  rpNote(got ? 'Недельное задание выполнено: +' + q[5] + '◆' : 'Награда недельного задания уже получена ранее.');
+  rpNote(got ? 'Недельное задание выполнено: +' + reward + '◆' : 'Награда недельного задания уже получена ранее.');
   save(); renderRP();
 };
 root.velvetClaimWeeklyPrev = function (id) {
@@ -1605,18 +1627,19 @@ root.velvetClaimWeeklyPrev = function (id) {
   const seen = cid => typeof claimSeen === 'function' && claimSeen(cid);
   if (!q || (prev.done && prev.done[id] && seen('quest-weekly-' + prev.week + '-' + id))) return;
   const prog = clamp(prev.prog && prev.prog[id], 0, 999999, 0);
-  if (!(prog >= q[4])) return rpNote('Задание прошлой недели не было выполнено: ' + prog + '/' + q[4] + '.');
+  const goal = weeklyGoal(q, prev), reward = weeklyReward(q, prev);
+  if (!(prog >= goal)) return rpNote('Задание прошлой недели не было выполнено: ' + prog + '/' + goal + '.');
   const cid = 'quest-weekly-' + prev.week + '-' + id;
-  const got = grantCoins(q[5], 'Недельное задание (grace): ' + q[1], cid);
+  const got = grantCoins(reward, 'Недельное задание (grace): ' + q[1], cid);
   if (!got && !seen(cid)) return rpNote('Кошелёк полон (999999◆): награда не сгорела, заберёте после траты.');
   prev.done = prev.done || {};
   if (!prev.done[id]) w.totalDone = clamp(w.totalDone, 0, 99999, 0) + 1;
   prev.done[id] = true;
   if (got) { try { xp(30); } catch (e) {  } }
-  rpNote(got ? 'Награда прошлой недели забрана: +' + q[5] + '◆' : 'Награда уже получена ранее.');
+  rpNote(got ? 'Награда прошлой недели забрана: +' + reward + '◆' : 'Награда уже получена ранее.');
   save(); renderRP();
 };
-function weeklyProg(q, w) { // v2.3 пред-эндгейм: цель структурно недостижима — засчитана, как полный эндгейм
+function weeklyProg(q, w) { // v2.3 пред-эндгейм: цель структурно недостижима — засчитана, как полный эндгейм; v2.4 цель — снимок недели
   const actual = clamp(state.rp.stats[q[3]], 0, 999999, 0) - clamp(w.base[q[3]], 0, 999999, 0);
   if (typeof NPCS !== 'undefined' && NPCS.length) {
     if (q[3] === 'chapters') {
@@ -1624,9 +1647,9 @@ function weeklyProg(q, w) { // v2.3 пред-эндгейм: цель струк
       for (const n of NPCS) { const r = (state.rel || {})[n.id];
         if (!r) remaining += 3;
         else if (!r.intimateBlocked) remaining += Math.max(0, 3 - clamp(r.chapter, 0, 3, 0)); }
-      if (actual + remaining < q[4]) return q[4];
+      if (actual + remaining < weeklyGoal(q, w)) return weeklyGoal(q, w);
     } else if (['chats', 'dates', 'gifts'].includes(q[3]) &&
-        NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && r.intimateBlocked; })) return q[4]; // все заблокированы: чат/свидания/подарки мертвы симметрично главам
+        NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && r.intimateBlocked; })) return weeklyGoal(q, w); // все заблокированы: чат/свидания/подарки мертвы симметрично главам
   }
   return actual;
 }
@@ -1641,21 +1664,23 @@ function renderWeeklyAndAchievements() {
     appendOnce(qBox, 'weekly', '<p><small>✦ <b>Неделя ' + esc(w.week) + '</b> · задания обновляются каждый понедельник по игровому дню Иерусалима' +
       (w.week === wkNow ? ' · до конца недели: ' + weekDaysLeft(td) + ' дн.' : ' · эта неделя ещё не началась') + '.</small></p>' +
       weeklyQuests(w.week).map(q => {
-        const prog = Math.min(q[4], Math.max(0, weeklyProg(q, w)));
+        const goal = weeklyGoal(q, w), reward = weeklyReward(q, w);
+        const prog = Math.min(goal, Math.max(0, weeklyProg(q, w)));
         const done = w.done[q[0]] && typeof claimSeen === 'function'
           && claimSeen('quest-weekly-' + w.week + '-' + q[0]); // done без надгробия (полный кошелёк): кнопка живая
         return '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · ' +
-          prog + '/' + q[4] + ' · награда ' + q[5] + '◆</small></span>' +
-          '<button class="act" ' + (done || prog < q[4] ? 'disabled' : '') +
+          prog + '/' + goal + ' · награда ' + reward + '◆' +
+          (goal < q[4] ? ' · неделя начата поздно: цель ' + goal + ' вместо ' + q[4] : '') + '</small></span>' +
+          '<button class="act" ' + (done || prog < goal ? 'disabled' : '') +
           ' onclick="velvetClaimWeekly(\'' + q[0] + '\')">' + (done ? 'Получено' : 'Забрать') + '</button></div>';
       }).join(''));
   }
   const _prev = w.prevWeek;
   if (qBox && _prev && validWeekStr(_prev.week)) {
-    const _pq = weeklyQuests(_prev.week).filter(q => clamp(_prev.prog && _prev.prog[q[0]], 0, 999999, 0) >= q[4]
+    const _pq = weeklyQuests(_prev.week).filter(q => clamp(_prev.prog && _prev.prog[q[0]], 0, 999999, 0) >= weeklyGoal(q, _prev)
       && !(_prev.done && _prev.done[q[0]] && typeof claimSeen === 'function' && claimSeen('quest-weekly-' + _prev.week + '-' + q[0])));
     if (_pq.length) appendOnce(qBox, 'weeklyPrev', '<p><small>✦ <b>Прошлая неделя ' + esc(_prev.week) + '</b> · выполненные награды не сгорели, заберите в grace-окне.</small></p>' +
-      _pq.map(q => '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · награда ' + q[5] + '◆</small></span>' +
+      _pq.map(q => '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · награда ' + weeklyReward(q, _prev) + '◆</small></span>' +
         '<button class="act" onclick="velvetClaimWeeklyPrev(\'' + q[0] + '\')">Забрать</button></div>').join(''));
   }
   const aBox = el('achieve');

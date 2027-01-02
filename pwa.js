@@ -145,6 +145,7 @@
       if (updateMode || dismissedRecently() || isStandalone) return;
       if (document.body.classList.contains('hasProfile') &&
           !document.body.classList.contains('velvetModalOpen') &&
+          !document.body.classList.contains('chatMode') &&
           !document.body.classList.contains('kbOpen') &&
           !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false,document.body.classList.add('hasInstall'),document.documentElement.style.setProperty('--installH',banner.offsetHeight+'px'));
       else bannerTimer = setTimeout(function () { bannerTimer = 0; showBanner(); }, 5000); // v1.85 busy (чат/модалка) не съедает ретраи баннера
