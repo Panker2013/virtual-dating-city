@@ -395,7 +395,8 @@
       if (req && req.then) req.then(done).catch(function () { updateBell(); });
     } catch (e) { updateBell(); }
   }
-  document.getElementById('velvetNotifyBtn').addEventListener('click', requestNotifications);
+  window.velvetRequestNotifications=requestNotifications; // v2.2 вход уведомлений из профиля, колокольчик на телефонах скрыт
+  var _notifyBtn=document.getElementById('velvetNotifyBtn');if(_notifyBtn)_notifyBtn.addEventListener('click', requestNotifications);
 
   
   var bell = document.createElement('button');
