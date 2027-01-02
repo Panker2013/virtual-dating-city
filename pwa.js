@@ -549,6 +549,7 @@
         var lastUpdateCheck = Date.now(); var updateBackoffUntil = 0; // v1.71 backoff после failed install
         var lastVersionCheck = 0;
         function versionCheck() {
+          if (/access_token|token_hash|[?&]code=/.test(location.hash + location.search)) return; // v5.6 auth-callback из письма не прерываем reload-ом
           if (document.hidden || Date.now() - lastVersionCheck < 60000) return;
           lastVersionCheck = Date.now();
           fetch('/version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
