@@ -1679,9 +1679,9 @@ function renderWeeklyAndAchievements() {
   if (qBox && _prev && validWeekStr(_prev.week)) {
     const _pq = weeklyQuests(_prev.week).filter(q => clamp(_prev.prog && _prev.prog[q[0]], 0, 999999, 0) >= weeklyGoal(q, _prev)
       && !(_prev.done && _prev.done[q[0]] && typeof claimSeen === 'function' && claimSeen('quest-weekly-' + _prev.week + '-' + q[0])));
-    if (_pq.length) appendOnce(qBox, 'weeklyPrev', '<p><small>✦ <b>Прошлая неделя ' + esc(_prev.week) + '</b> · выполненные награды не сгорели, заберите в grace-окне.</small></p>' +
+    appendOnce(qBox, 'weeklyPrev', _pq.length ? ( '<p><small>✦ <b>Прошлая неделя ' + esc(_prev.week) + '</b> · выполненные награды не сгорели, заберите в grace-окне.</small></p>' +
       _pq.map(q => '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · награда ' + weeklyReward(q, _prev) + '◆</small></span>' +
-        '<button class="act" onclick="velvetClaimWeeklyPrev(\'' + q[0] + '\')">Забрать</button></div>').join(''));
+        '<button class="act" onclick="velvetClaimWeeklyPrev(\'' + q[0] + '\')">Забрать</button></div>').join('')) : ''); /* v2.9 мёртвая кнопка прошлой недели не остаётся */
   }
   const aBox = el('achieve');
   if (aBox) {
