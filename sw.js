@@ -1,14 +1,15 @@
-// v5.0.1 / velvet-v131-max VERSION синхронна с APP_VERSION/APP_BUILD; network-first навигация исключают зависание на старом кэше
+// v5.1.0 / velvet-v132-max VERSION синхронна с APP_VERSION/APP_BUILD; network-first навигация исключают зависание на старом кэше
 
-const VERSION = 'velvet-v131-max';
+const VERSION = 'velvet-v132-max';
 const SHELL = VERSION + '-shell';
-const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
+const RUNTIME = 'velvet-assets-v1';
+const MUSIC_CACHE = 'velvet-music-v1'; // v5.1 стабильный кэш настоящих Suno MP3, не чистится с shell // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
-  '/index.html', '/styles.css?v=5.0.1', '/offline.html', '/manifest.webmanifest', '/pwa.js', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
+  '/index.html', '/styles.css?v=5.1.0', '/offline.html', '/manifest.webmanifest', '/pwa.js', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
   '/assets/velvet-emblem-v2.webp', '/assets/velvet-splash-bg.webp', // v1.66 первый экран офлайн целостный (+9КБ)
   '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png' // favicon: офлайн-страница и push-badge без сети
 ];
-const CORE_PRECACHE = ['/index.html','/styles.css?v=5.0.1','/offline.html','/manifest.webmanifest','/pwa.js']; // v3.5 styles.css core: оболочка без стилей не активируется // v1.70 core обязателен: неполная оболочка не активируется
+const CORE_PRECACHE = ['/index.html','/styles.css?v=5.1.0','/offline.html','/manifest.webmanifest','/pwa.js']; // v3.5 styles.css core: оболочка без стилей не активируется // v1.70 core обязателен: неполная оболочка не активируется
 const RUNTIME_KEEP = new Set(["/assets/velvet-accessories.webp", "/assets/velvet-boutique.webp", "/assets/velvet-city.webp", "/assets/velvet-emblem.webp", "/assets/velvet-emblem-v2.webp", "/assets/velvet-gifts.webp", "/assets/velvet-gt-night.webp", "/assets/velvet-heart.webp", "/assets/velvet-hero.webp", "/assets/velvet-logo.webp", "/assets/velvet-salon.webp", "/assets/velvet-splash-bg.webp", "/assets/velvet-texture.webp", "/assets/locations/cafe.webp", "/assets/locations/cinema.webp", "/assets/locations/jaffa.webp", "/assets/locations/market.webp", "/assets/locations/park.webp", "/assets/locations/promenade.webp", "/assets/locations/restaurant.webp", "/assets/locations/rooftop.webp", "/assets/models/man-bald.webp", "/assets/models/man-bob.webp", "/assets/models/man-curly.webp", "/assets/models/man-long.webp", "/assets/models/man-mohawk.webp", "/assets/models/man-short.webp", "/assets/models/woman-bald.webp", "/assets/models/woman-bob.webp", "/assets/models/woman-curly.webp", "/assets/models/woman-long.webp", "/assets/models/woman-mohawk.webp", "/assets/models/woman-short.webp", "/assets/wardrobe/man-evening.webp", "/assets/wardrobe/woman-evening.webp", "/assets/wardrobe/man-suit.webp", "/assets/wardrobe/woman-velvet.webp", "/assets/wardrobe/man-promenade.webp", "/assets/wardrobe/woman-emerald.webp", "/assets/boutique/bags.webp", "/assets/boutique/beauty.webp", "/assets/boutique/beauty2.webp", "/assets/boutique/books.webp", "/assets/boutique/cars.webp", "/assets/boutique/dates.webp", "/assets/boutique/flowers.webp", "/assets/boutique/gadgets.webp", "/assets/boutique/gifts.webp", "/assets/boutique/glasses.webp", "/assets/boutique/home.webp", "/assets/boutique/jewelry.webp", "/assets/boutique/music.webp", "/assets/boutique/sport.webp", "/assets/boutique/sweets.webp", "/assets/boutique/travel.webp", "/assets/boutique/watches.webp", "/assets/boutique/wine.webp", "/icons/apple-touch-icon.png", "/icons/favicon-16.png", "/icons/favicon-32.png", "/icons/icon-120.png", "/icons/icon-144.png", "/icons/icon-152.png", "/icons/icon-167.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-192.png", "/icons/icon-maskable-512.png", "/icons/screenshot-mobile.jpg", "/icons/screenshot-wide.jpg"]); // v4.2.0 манифест текущих ассетов
 const RUNTIME_MAX = 128; // v1.77 KEEP-набор влезает целиком // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
@@ -28,7 +29,7 @@ const cacheBuild = (name) => { const m = /^velvet-v(\d+)(?:-|$)/.exec(name); ret
 const OWN_BUILD = cacheBuild(VERSION);
 const purgeOldCaches = () => caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => {
-      if (!k.startsWith('velvet-') || k === SHELL || k === RUNTIME) return false;
+      if (!k.startsWith('velvet-') || k === SHELL || k === RUNTIME || k === MUSIC_CACHE) return false;
       const b = cacheBuild(k);
       return b === null || OWN_BUILD === null || b !== OWN_BUILD; // v1.85 откат чистит новые shell тоже
     }).map((k) => caches.delete(k).catch(() => false))))
@@ -107,8 +108,21 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname === '/config.js' || url.pathname === '/sw.js') return;
+  if (url.pathname.endsWith('.mp3') && !request.headers.has('range')) { // v5.1 MP3 cache-first, Range честно мимо кэша
+    event.respondWith((async () => {
+      const cache = await caches.open(MUSIC_CACHE).catch(() => null);
+      const hit = cache && await cache.match(request, {ignoreVary:true}).catch(() => null);
+      if (hit) return hit;
+      const res = await fetch(request);
+      if (cache && res && res.status === 200 && ctOf(res).includes('audio')) {
+        const copy = res.clone(); event.waitUntil(cache.put(request, copy).catch(() => {}));
+      }
+      return res;
+    })());
+    return;
+  }
   if (request.destination === 'audio' || request.destination === 'video' ||
-      url.pathname.endsWith('.mp3') || /\.(?:mp4|webm|mov|m4a|ogg|wav)$/.test(url.pathname)) return;
+      /\.(?:mp4|webm|mov|m4a|ogg|wav)$/.test(url.pathname)) return;
   if (request.headers.has('range')) return;
 
   if (request.mode === 'navigate') {

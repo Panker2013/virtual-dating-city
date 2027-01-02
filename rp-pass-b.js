@@ -759,7 +759,7 @@ function contactLikeLite(t) {
 function sanitizeMemoryLabel(label, max) {
   if (typeof label !== 'string') return '';
   const clean = label.slice(0, 4000)
-    .replace(/[\u0000-\u001F\u007F«»\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD]/g, ' ')
+    .replace(/[\u0000-\u001F\u007F«»\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD\u0590-\u05FF]/g, ' ') /* v5.1 память без иврита в RU */
     .replace(/\s+/g, ' ').trim().slice(0, max || 140)
     .replace(/[\uD800-\uDBFF]$/, '').trim();
   return (!clean || contactLikeLite(clean)) ? '' : clean;
@@ -1217,10 +1217,10 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/у тебя есть дети|есть ли дети/.test(low)) line = 'Детей у меня пока нет. О семье думаю тепло и без спешки.';
       else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = (n.languages||[]).includes('Русский') ? 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : 'Давай по-русски — в этой версии города так точнее.';
       else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
-        line = /בוקר טוב/.test(t) ? 'Доброе утро! Как твоё утро?' : /לילה טוב/.test(t) ? 'Спокойной ночи, поговорим завтра.' : /תודה/.test(t) ? 'Пожалуйста, мне приятно говорить с тобой.' : /מה שלומך|מה נשמע/.test(t) ? 'У меня всё хорошо, спасибо. А у тебя?' : 'Понял тебя. Давай продолжим по-русски — так теплее и точнее.'; /* v3.4 RU без ивритских реплик */
-      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = (n.languages||[]).includes('Русский') ? 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : (n.languages||[]).includes('Иврит') ? 'Давай по-русски — в этой версии города так точнее.' : 'English is weak for me, honestly.';
+        line = /בוקר טוב/.test(t) ? 'Доброе утро! Как твоё утро?' : /לילה טוב/.test(t) ? 'Спокойной ночи, поговорим завтра.' : /תודה/.test(t) ? 'Пожалуйста, мне приятно говорить с тобой.' : /מה שלומך|מה נשמע/.test(t) ? 'У меня всё хорошо, спасибо. А у тебя?' : (n.gender==='Женщина'?'Поняла':'Понял')+' тебя. Давай продолжим по-русски — так теплее и точнее.'; /* v3.4 RU без ивритских реплик */
+      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = (n.languages||[]).includes('Русский') ? 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : (n.languages||[]).includes('Иврит') ? 'Давай по-русски — в этой версии города так точнее.' : 'Давай по-русски — так точнее.';
       else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
-        line = /good morning/i.test(t) ? 'Good morning! How is yours?' : /good night/i.test(t) ? 'Good night, talk tomorrow.' : /thank/i.test(t) ? 'You are welcome, truly.' : /how are you/i.test(t) ? 'I am good, thank you. How is your evening?' : /where are you from/i.test(t) ? 'I live in ' + n.city + '. Where is home for you?' : /how old/i.test(t) ? 'I am ' + n.age + '.' : TOPIC_HE_EN[n.id].en;
+        line = 'Давай по-русски — в этой версии города так теплее и точнее. Как твой вечер?'; /* v5.1 NPC только по-русски */
       else if (/деньг|бюджет|финанс|зарплат|богат|щедр/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].money;
       else if (/дом мечты|какой дом|где хочешь жить|твой дом|дом для тебя/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].home;
       else if (/(хочешь|планируешь|мечтаешь|думаешь).{0,18}(дет|реб[её]н|семь)|дети в планах|стать (мамой|папой|родител)/.test(low) && typeof TOPIC_V170 !== 'undefined' && TOPIC_V170[n.id]) line = TOPIC_V170[n.id].children; // v1.70 выше family
@@ -1307,7 +1307,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
     if (lastPartner && lastPartner.slice(n.name.length + 2) === line) {
       const lines = (typeof PERSONA !== 'undefined' && PERSONA[n.id] && PERSONA[n.id].lines) || [];
       const alt = /[\u0590-\u05FF]/.test(t) ? 'Расскажи ещё, я здесь и слушаю.'
-        : /^(hi|hello|hey|what|where|how|thank|good)/i.test(t.trim()) ? 'Tell me more, I am here and listening.'
+        : /^(hi|hello|hey|what|where|how|thank|good)/i.test(t.trim()) ? 'Расскажи ещё, я здесь и слушаю.'
         : lines.find(x => x !== line);
       if (alt) line = alt; // v1.72 анти-повтор не ломает язык
     }

@@ -470,13 +470,13 @@ const QUESTS=[
 ['q28','Пять финалов','Завершите истории с пятью людьми',()=>Object.values(state.rel).filter(x=>x.chapter>=3).length,5,900],
 ['q29','Доверие 100','Доведите доверие одного человека до 100: история, а не покупки',()=>Object.values(state.rel).filter(x=>(x.trust||0)>=100).length,1,600]];
 const MUSIC_TRACKS=[
-['ru-romantic-pop','Романтический поп','Бархат и море','романтический поп',192,35],
-['ru-jazz-lounge','Джаз-лаунж','Вечерний квартет','джаз-лаунж',223,35],
-['ru-deep-house','Дип-хаус','Ночной город','дип-хаус',208,40],
-['ru-rock-ballad','Рок-баллада','Гитара и сердце','рок-баллада',255,35],
-['ru-city-romance','Городской романс','Старый двор','городской романс и шансон',177,30],
-['ru-rnb-hiphop','Ритм и блюз','Бархатный ритм','R&B и хип-хоп',136,40]
-].map(a=>({id:a[0],zones:['bar','restaurant'],zone:'bar',title:a[1],artist:a[2],genre:a[3],dur:a[4],price:a[5],file:'assets/music/'+a[0]+'.mp3'})); /* v3.4 шесть настоящих русских типов только за столиком бара или ресторана */
+['ru-romantic-pop','Бархатный город','Velvet · Suno','романтический поп',192,35,'assets/locations/promenade.webp'],
+['ru-jazz-lounge','Столик у окна','Velvet · Suno','джаз-лаунж',223,35,'assets/boutique/wine.webp'],
+['ru-deep-house','Неон и бархат','Velvet · Suno','дип-хаус',208,40,'assets/boutique/music.webp'],
+['ru-rock-ballad','Сердце города','Velvet · Suno','рок-баллада',255,35,'assets/locations/jaffa.webp'],
+['ru-city-romance','Вечер в старом городе','Velvet · Suno','городской романс и шансон',177,30,'assets/locations/cafe.webp'],
+['ru-rnb-hiphop','Твой столик','Velvet · Suno','R&B и хип-хоп',136,40,'assets/boutique/gifts.webp']
+].map(a=>({id:a[0],zones:['bar','restaurant'],zone:'bar',title:a[1],artist:a[2],genre:a[3],dur:a[4],price:a[5],cover:a[6],file:'assets/music/'+a[0]+'.mp3'})); /* v5.1 настоящие названия Suno + обложки */ /* v3.4 шесть настоящих русских типов только за столиком бара или ресторана */
 const VENUES=[
 {id:'beit-hatahina',closedDays:[6],shabbatReopen:true,kind:'restaurant',loc:'Ресторан',img:'assets/locations/restaurant.webp',he:'בית הטחינה',name:'Beit HaTahina',place:'Каменные арки · вечер',meta:['Израильская кухня','₪₪₪','★ 4.9','18:00–00:00','Шабат: закрыто'],desc:'Бархатные диваны, хумус как произведение искусства, рыба на гриле и вино. Самый элитный ужин города. В пятницу вечером и в субботу здесь шабатняя тишина: дом закрыт, открываемся в субботу в 20:00.',menu:[['Хумус и салаты',58],['Рыба на гриле',118],['Стейк',165],['Бутылка вина',140]],people:['sofia','david','yael']},
 {id:'cafe-habalcon',closedDays:[6],shabbatReopen:true,kind:'restaurant',loc:'Кафе',img:'assets/locations/cafe.webp',he:'קפה המרפסת',name:'Cafe HaBalcon',place:'Терраса · оливковые деревья',meta:['Кафе-ресторан','₪₪','★ 4.8','08:00–23:00','Шабат: закрыто'],desc:'Мраморные столики, шакшука, кнафе и неспешные разговоры, как в любимом районном кафе Тель-Авива. В шабат дом отдыхает: закрыто с пятницы 17:00, открываемся в субботу в 20:00.',menu:[['Эспрессо',12],['Капучино',16],['Шакшука',52],['Кнафе',38]],people:['itay','lena','alex','tali']},
