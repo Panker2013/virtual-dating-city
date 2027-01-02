@@ -1406,6 +1406,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       // «семь» (число) и «брать» — не семья: раньше оба уводили в family.
       else if (/друз|подруг|свои люди|твоя компания/.test(low) && typeof TOPIC_V173 !== 'undefined' && TOPIC_V173[n.id]) line = TOPIC_V173[n.id].friends; // v1.73
       else if (/тво[её] утро|как начинается твой день|утренн(?:ий|яя) (?:ритуал|привычк)|что делаешь утром/.test(low) && typeof TOPIC_V174 !== 'undefined' && TOPIC_V174[n.id]) line = TOPIC_V174[n.id].morning; // v1.74
+      else if (/твой вечер|как проходит твой вечер|вечерн(?:ий|яя) (?:ритуал|привычк)|что делаешь вечером/.test(low) && typeof TOPIC_V175 !== 'undefined' && TOPIC_V175[n.id]) line = TOPIC_V175[n.id].evening; // v1.75
       else if (/семь(?:я|и|ю|е|ёй)|семейн|родител|мам[аеуы]|пап[аеуы]|брат(?:а|у|ом|е|ья|ьев|ьям)?(?![а-яё])|сестр/.test(low)) line = topics.family;
       else if (/мечта|мечты|цель в жизни|планы на будущее|кем хочешь стать/.test(low)) line = topics.dream;
       else if (/шутк|анекдот|рассмеши|пошути|смешн/.test(low)) line = topics.humor;

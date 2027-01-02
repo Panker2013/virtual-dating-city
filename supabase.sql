@@ -69,7 +69,7 @@ declare t text;
 begin
   foreach t in array array['profiles','relationships','messages','inventory','transactions','app_state'] loop
     execute format('drop policy if exists anon_all on public.%I', t);
-    execute format('create policy anon_all on public.%I for all to anon using (true) with check (true)', t);
+    -- v1.75: anon_all больше не создаётся (гостевого режима нет с v1.31): файл безопасен при любом применении
   end loop;
 end $$;
 
@@ -109,10 +109,7 @@ end $$;
 
 -- Guest demo state only: anonymous rows must have no owner.
 drop policy if exists guest_state on public.app_state;
-create policy guest_state on public.app_state
-  for all to anon
-  using (user_id is null)
-  with check (user_id is null);
+-- v1.75: guest_state не создаётся — без аккаунта всё закрыто
 
 -- Keep updated_at fresh on the account character.
 create or replace function public.velvet_touch_updated_at()
@@ -339,9 +336,7 @@ create policy owner_update on public.profiles for update to authenticated using 
 -- (Заголовок самоподписанный — это защита от перечисления чужих строк
 -- через PostgREST, а не аутентификация; настоящая защита — аккаунт.)
 drop policy if exists guest_state on public.app_state;
-create policy guest_state on public.app_state for all to anon
-  using (user_id is null and device_id = current_setting('request.headers', true)::jsonb->>'x-velvet-device')
-  with check (user_id is null and device_id = current_setting('request.headers', true)::jsonb->>'x-velvet-device');
+-- v1.75: guest_state не создаётся — без аккаунта всё закрыто
 
 -- Guard профиля: vip клиент себе не ставит, монеты не прыгают, владелец неизменен.
 create or replace function public.velvet_guard_profile()
@@ -766,7 +761,7 @@ begin
   if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
   gain := case p_item_id
     when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7
-    when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10
+    when 'knafeh' then 8 when 'perfume' then 8 when 'jewelry' then 10
     else null end;
   if gain is null then raise exception 'item is not giftable'; end if;
   perform public.velvet_rel_ensure(p_npc_id);
@@ -1084,7 +1079,7 @@ begin
   if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
   gain := case p_item_id
     when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7
-    when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10
+    when 'knafeh' then 8 when 'perfume' then 8 when 'jewelry' then 10
     else null end;
   if gain is null then raise exception 'item is not giftable'; end if;
   perform public.velvet_rel_ensure(p_npc_id);
@@ -1740,7 +1735,7 @@ begin
   if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
   gain := case p_item_id
     when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7
-    when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10
+    when 'knafeh' then 8 when 'perfume' then 8 when 'jewelry' then 10
     else null end;
   if gain is null then raise exception 'item is not giftable'; end if;
   perform public.velvet_rel_ensure(p_npc_id);
@@ -4487,7 +4482,7 @@ begin
     raise exception 'idempotency key required';
   end if;
   if not public.velvet_npc_exists(p_npc_id) then raise exception 'unknown npc'; end if;
-  gain := case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 else null end;
+  gain := case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 8 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 else null end;
   if gain is null then raise exception 'item is not giftable'; end if;
   perform public.velvet_rel_ensure(p_npc_id);
   select * into r from public.relationships
@@ -5405,7 +5400,7 @@ $$;
 revoke execute on function public.velvet_item_giftable(text) from public, anon, authenticated;
 create or replace function public.velvet_gift_gain(p_item_id text)
 returns int language sql immutable set search_path = public as $$
-  select case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 when 'earringsStuds' then 7 when 'earringsCuffs' then 8 when 'necklaceChoker' then 8 when 'necklacePearl' then 9 when 'pendantHeart' then 9 when 'glassesAviator' then 7 when 'glassesCatEye' then 8 when 'beretVelvet' then 6 when 'fedoraVelvet' then 7 when 'hairpinPearl' then 5 when 'headbandVelvet' then 5 when 'watchVintage' then 9 when 'braceletCharms' then 7 when 'toteVelvet' then 7 when 'crossbodyBag' then 7 when 'miniBagVelvet' then 8 when 'boardGame' then 7 when 'gameNight' then 7 when 'mangaSet' then 6 when 'comicRare' then 7 when 'fishingDawn' then 8 when 'telescopeNight' then 9 when 'volunteerDay' then 6 when 'yachtSunset' then 10 when 'climbingPass' then 7 when 'podcastMic' then 8 when 'festivalPass' then 8 when 'ceramicsClass' then 7 when 'standupPair' then 7 when 'motoRide' then 9 when 'streetPhotoWalk' then 6 when 'wineTourGalilee' then 9 when 'beachVolley' then 6 when 'kayakPair' then 8 when 'gymPass' then 7 when 'runKit' then 6 when 'swimPass' then 6 when 'footballPair' then 7 when 'martialArts' then 7 when 'pilatesPair' then 7 when 'padelPair' then 8 when 'promenadeWalk' then 4 when 'sushiSet' then 8 when 'grillNight' then 8 when 'italianDinner' then 8 when 'georgianFeast' then 8 when 'ethiopianCoffee' then 6 when 'israeliBreakfast' then 6 when 'homeCookKit' then 7 when 'vinylRock' then 7 when 'vinylSoul' then 7 when 'electroNight' then 7 when 'popIndieGig' then 8 when 'hiphopLatino' then 7 when 'classicalEvening' then 8 when 'workHomeKit' then 7 when 'shiftCareKit' then 6 when 'travelJournal' then 5 else null end
+  select case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 8 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 when 'earringsStuds' then 7 when 'earringsCuffs' then 8 when 'necklaceChoker' then 8 when 'necklacePearl' then 9 when 'pendantHeart' then 9 when 'glassesAviator' then 7 when 'glassesCatEye' then 8 when 'beretVelvet' then 6 when 'fedoraVelvet' then 7 when 'hairpinPearl' then 5 when 'headbandVelvet' then 5 when 'watchVintage' then 9 when 'braceletCharms' then 7 when 'toteVelvet' then 7 when 'crossbodyBag' then 7 when 'miniBagVelvet' then 8 when 'boardGame' then 7 when 'gameNight' then 7 when 'mangaSet' then 6 when 'comicRare' then 7 when 'fishingDawn' then 8 when 'telescopeNight' then 9 when 'volunteerDay' then 6 when 'yachtSunset' then 10 when 'climbingPass' then 7 when 'podcastMic' then 8 when 'festivalPass' then 8 when 'ceramicsClass' then 7 when 'standupPair' then 7 when 'motoRide' then 9 when 'streetPhotoWalk' then 6 when 'wineTourGalilee' then 9 when 'beachVolley' then 6 when 'kayakPair' then 8 when 'gymPass' then 7 when 'runKit' then 6 when 'swimPass' then 6 when 'footballPair' then 7 when 'martialArts' then 7 when 'pilatesPair' then 7 when 'padelPair' then 8 when 'promenadeWalk' then 4 when 'sushiSet' then 8 when 'grillNight' then 8 when 'italianDinner' then 8 when 'georgianFeast' then 8 when 'ethiopianCoffee' then 6 when 'israeliBreakfast' then 6 when 'homeCookKit' then 7 when 'vinylRock' then 7 when 'vinylSoul' then 7 when 'electroNight' then 7 when 'popIndieGig' then 8 when 'hiphopLatino' then 7 when 'classicalEvening' then 8 when 'workHomeKit' then 7 when 'shiftCareKit' then 6 when 'travelJournal' then 5 else null end
 $$;
 revoke execute on function public.velvet_gift_gain(text) from public, anon, authenticated;
 create or replace function public.velvet_deal_price(p_item_id text)
@@ -6787,7 +6782,7 @@ $$;
 revoke execute on function public.velvet_item_giftable(text) from public, anon, authenticated;
 create or replace function public.velvet_gift_gain(p_item_id text)
 returns int language sql immutable set search_path = public as $$
-  select case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 10 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 when 'earringsStuds' then 7 when 'earringsCuffs' then 8 when 'necklaceChoker' then 8 when 'necklacePearl' then 9 when 'pendantHeart' then 9 when 'glassesAviator' then 7 when 'glassesCatEye' then 8 when 'beretVelvet' then 6 when 'fedoraVelvet' then 7 when 'hairpinPearl' then 5 when 'headbandVelvet' then 5 when 'watchVintage' then 9 when 'braceletCharms' then 7 when 'toteVelvet' then 7 when 'crossbodyBag' then 7 when 'miniBagVelvet' then 8 when 'boardGame' then 7 when 'gameNight' then 7 when 'mangaSet' then 6 when 'comicRare' then 7 when 'fishingDawn' then 8 when 'telescopeNight' then 9 when 'volunteerDay' then 6 when 'yachtSunset' then 10 when 'climbingPass' then 7 when 'podcastMic' then 8 when 'festivalPass' then 8 when 'ceramicsClass' then 7 when 'standupPair' then 7 when 'motoRide' then 9 when 'streetPhotoWalk' then 6 when 'wineTourGalilee' then 9 when 'beachVolley' then 6 when 'kayakPair' then 8 when 'gymPass' then 7 when 'runKit' then 6 when 'swimPass' then 6 when 'footballPair' then 7 when 'martialArts' then 7 when 'pilatesPair' then 7 when 'padelPair' then 8 when 'promenadeWalk' then 4 when 'sushiSet' then 8 when 'grillNight' then 8 when 'italianDinner' then 8 when 'georgianFeast' then 8 when 'ethiopianCoffee' then 6 when 'israeliBreakfast' then 6 when 'homeCookKit' then 7 when 'vinylRock' then 7 when 'vinylSoul' then 7 when 'electroNight' then 7 when 'popIndieGig' then 8 when 'hiphopLatino' then 7 when 'classicalEvening' then 8 when 'workHomeKit' then 7 when 'shiftCareKit' then 6 when 'travelJournal' then 5 when 'pesachSeder' then 7 when 'tuBishvat' then 5 when 'lagBaomer' then 6 when 'hikeGalilee' then 8 when 'astroKit' then 8 when 'gardenKit' then 5 when 'yachtMorning' then 9 when 'podcastDuo' then 7 when 'cinemaRetro' then 6 when 'carDetail' then 7 when 'yogaSea' then 6 when 'boardCafe' then 6 else null end
+  select case p_item_id when 'coffee' then 4 when 'roses' then 6 when 'chocolate' then 7 when 'knafeh' then 8 when 'perfume' then 8 when 'jewelry' then 10 when 'earringsPearl' then 8 when 'braceletGold' then 9 when 'ringVelvet' then 10 when 'necklaceSea' then 8 when 'watchClassic' then 8 when 'watchSport' then 7 when 'watchVelvetGT' then 10 when 'glassesGold' then 7 when 'sunRiviera' then 7 when 'glassesArt' then 8 when 'bagVelvet' then 9 when 'backpackCity' then 6 when 'clutchChampagne' then 9 when 'walletLeather' then 6 when 'hatVelvet' then 6 when 'tulips' then 5 when 'peonies' then 6 when 'orchid' then 7 when 'sunflowers' then 4 when 'macarons' then 5 when 'datesBox' then 4 when 'cakeVelvet' then 7 when 'halva' then 3 when 'wineGalilee' then 7 when 'coffeeBeans' then 5 when 'teaCeremony' then 6 when 'champagneVelvet' then 9 when 'bookPoetry' then 5 when 'bookPhoto' then 6 when 'bookHistory' then 6 when 'bookRare' then 8 when 'vinylJazz' then 7 when 'concertPair' then 8 when 'playlistCard' then 4 when 'guitarLesson' then 7 when 'yogaMat' then 5 when 'tennisSet' then 7 when 'surfLesson' then 8 when 'bikeHelmet' then 6 when 'jaffaTour' then 6 when 'deadSeaDay' then 8 when 'balloon' then 10 when 'mapGift' then 4 when 'candleVelvet' then 5 when 'blanket' then 6 when 'plantMonstera' then 5 when 'lampSunset' then 7 when 'creamGold' then 7 when 'bathSet' then 6 when 'lipstickVelvet' then 6 when 'spaDay' then 8 when 'flowerHair' then 4 when 'bowSilk' then 5 when 'earbuds' then 7 when 'powerbank' then 5 when 'photoPrinter' then 8 when 'smartWatch' then 9 when 'rooftopDinner' then 9 when 'picnicSet' then 7 when 'cinemaPair' then 5 when 'cookingClass' then 8 when 'hanukkahSet' then 6 when 'sukkotDecor' then 5 when 'purimBasket' then 6 when 'independencePicnic' then 7 when 'shavuotCheese' then 6 when 'roshGift' then 7 when 'earringsStuds' then 7 when 'earringsCuffs' then 8 when 'necklaceChoker' then 8 when 'necklacePearl' then 9 when 'pendantHeart' then 9 when 'glassesAviator' then 7 when 'glassesCatEye' then 8 when 'beretVelvet' then 6 when 'fedoraVelvet' then 7 when 'hairpinPearl' then 5 when 'headbandVelvet' then 5 when 'watchVintage' then 9 when 'braceletCharms' then 7 when 'toteVelvet' then 7 when 'crossbodyBag' then 7 when 'miniBagVelvet' then 8 when 'boardGame' then 7 when 'gameNight' then 7 when 'mangaSet' then 6 when 'comicRare' then 7 when 'fishingDawn' then 8 when 'telescopeNight' then 9 when 'volunteerDay' then 6 when 'yachtSunset' then 10 when 'climbingPass' then 7 when 'podcastMic' then 8 when 'festivalPass' then 8 when 'ceramicsClass' then 7 when 'standupPair' then 7 when 'motoRide' then 9 when 'streetPhotoWalk' then 6 when 'wineTourGalilee' then 9 when 'beachVolley' then 6 when 'kayakPair' then 8 when 'gymPass' then 7 when 'runKit' then 6 when 'swimPass' then 6 when 'footballPair' then 7 when 'martialArts' then 7 when 'pilatesPair' then 7 when 'padelPair' then 8 when 'promenadeWalk' then 4 when 'sushiSet' then 8 when 'grillNight' then 8 when 'italianDinner' then 8 when 'georgianFeast' then 8 when 'ethiopianCoffee' then 6 when 'israeliBreakfast' then 6 when 'homeCookKit' then 7 when 'vinylRock' then 7 when 'vinylSoul' then 7 when 'electroNight' then 7 when 'popIndieGig' then 8 when 'hiphopLatino' then 7 when 'classicalEvening' then 8 when 'workHomeKit' then 7 when 'shiftCareKit' then 6 when 'travelJournal' then 5 when 'pesachSeder' then 7 when 'tuBishvat' then 5 when 'lagBaomer' then 6 when 'hikeGalilee' then 8 when 'astroKit' then 8 when 'gardenKit' then 5 when 'yachtMorning' then 9 when 'podcastDuo' then 7 when 'cinemaRetro' then 6 when 'carDetail' then 7 when 'yogaSea' then 6 when 'boardCafe' then 6 else null end
 $$;
 revoke execute on function public.velvet_gift_gain(text) from public, anon, authenticated;
 
@@ -8529,6 +8524,89 @@ do $$ declare bad text; begin
   if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
        not like '%velvet_contact_like_v173wrap%' then
     raise exception 'contact filter v1.74 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 — проверка зеркала в тестах клиента.
+
+-- ============================================================
+-- VELVET v1.75.0 (заготовка, НЕ применено live)
+-- contact_like v1.75 (HE в личку/וואטס, уход «не здесь», метка на
+-- карте, сигнальчик, сайт словами), лояльные benign-фразы RU/EN,
+-- anon_all/guest_state больше не создаются ранними разделами,
+-- финальный ассерт расширен: RLS core-таблиц, гранты anon,
+-- execute-ACL anon на velvet-функциях.
+-- ВНИМАНИЕ: схему velvet_private НЕ добавлять в exposed schemas
+-- Supabase API settings — иначе blocked_pair станет RPC-оракулом.
+-- Применять только целиком одной транзакцией:
+-- staging -> проверки -> бэкап -> prod. RPC клиентам не выдавать.
+-- ============================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v174wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v174wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select case
+    when btrim(coalesce(p_text,'')) ~* '^(у меня есть|есть) (телеграм|инстаграм|ватсап|вотсап|тикток|фейсбук|дискорд),? но (давай )?((общаться|предпочитаю|удобнее) здесь|я редко захожу)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^i have (telegram|instagram|whatsapp|tiktok|facebook|discord),? but (i )?(prefer (talking )?here|rarely use it)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^я не сижу в (инстаграме|телеграме|ватсапе|тиктоке|фейсбуке)[.!]?$'
+    then false
+    else public.velvet_contact_like_v174wrap(p_text)
+      or coalesce(p_text,'') ~ '(שלחי|שלח|תכתבי|תכתוב|בואי|בוא)\s+(לי\s+)?(הודעה\s+)?בפרטי|בואי\s+לפרטי|בוא\s+לפרטי'
+      or coalesce(p_text,'') ~ '(תכתבי|תכתוב|שלחי|שלח)\s+לי\s+בוואטס(?![\u0590-\u05FF])|הוואטס\s+שלי'
+      or lower(coalesce(p_text,'')) ~ '(перейдём|перейдем|давай|поговорим|общаться|продолжим|пиши|напиши)[^.!?]{0,24}(не здесь|не тут|в другое место общаться|другое место)'
+      or lower(coalesce(p_text,'')) ~ 'скину\s+метку\s+на\s+карте|метку\s+на\s+карте\s+(скину|пришлю)'
+      or lower(coalesce(p_text,'')) ~ 'мой\s+сигнальчик\s+[a-z]|ник\s+как\s+имя\s+плюс\s+фамилия'
+      or lower(coalesce(p_text,'')) ~ 'мой\s+сайт\s*[—\-:]\s*[\wа-яё]+\s+точка\s+'
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v174wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy survived sweep v1.75: %', bad;
+  end if;
+  select string_agg(c.relname, ', ') into bad
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind = 'r'
+     and (c.relname like 'velvet\_%'
+          or c.relname in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'))
+     and not c.relrowsecurity;
+  if bad is not null then
+    raise exception 'RLS disabled on velvet tables v1.75: %', bad;
+  end if;
+  select string_agg(distinct table_name, ', ') into bad
+    from information_schema.role_table_grants
+   where table_schema = 'public' and grantee = 'anon'
+     and (table_name like 'velvet\_%'
+          or table_name in ('profiles','app_state','relationships',
+                            'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon table grants survived v1.75: %', bad;
+  end if;
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('anon', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'anon execute on velvet functions v1.75: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v174wrap%' then
+    raise exception 'contact filter v1.75 not wired';
   end if;
 end $$;
 -- catalog mirror 157/143 — проверка зеркала в тестах клиента.
