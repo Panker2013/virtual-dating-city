@@ -1351,7 +1351,6 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
           : contactAsk ? topics.contact : topics.home;
-      else if (/мечта|мечты|планы на год|твои планы|цель на год/.test(low) && typeof TOPIC_V172 !== 'undefined' && TOPIC_V172[n.id]) line = /план/.test(low) ? TOPIC_V172[n.id].plan : TOPIC_V172[n.id].dream;
       else if (/сколько тебе лет|твой возраст/.test(low)) line = 'Мне ' + n.age + '. А тебе? Возраст в анкете честный.';
       else if (/как тебя зовут|твоё имя|твое имя/.test(low)) line = 'Я ' + n.name + ' из города ' + n.city + '. Приятно познакомиться по-настоящему.';
       else if (/куришь|сигарет/.test(low)) line = 'Не курю и дым рядом не люблю.';
@@ -1381,6 +1380,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/границ|что нельзя|твои правила|безопасн.*встреч|личные данные/.test(low) && typeof TOPIC_V165 !== 'undefined' && TOPIC_V165[n.id]) line = TOPIC_V165[n.id].boundaries;
       else if (/откуда ты|твои корни|корни|алия|приехал|приехала|где вырос|где выросла|родной город/.test(low) && typeof TOPIC_V166 !== 'undefined' && TOPIC_V166[n.id]) line = TOPIC_V166[n.id].roots; // v1.66
       else if (/наше будущее|будущее пары|видишь нас|что дальше у нас|планы на нас/.test(low) && typeof TOPIC_V166 !== 'undefined' && TOPIC_V166[n.id]) line = TOPIC_V166[n.id].future;
+      else if (/мечта|мечты|планы на год|твои планы|цель на год/.test(low) && typeof TOPIC_V172 !== 'undefined' && TOPIC_V172[n.id]) line = /план/.test(low) ? TOPIC_V172[n.id].plan : TOPIC_V172[n.id].dream;
       else if (/музык|песн|плейлист|что слушаешь|любимая песня/.test(low) && typeof TOPIC_V168 !== 'undefined' && TOPIC_V168[n.id]) line = TOPIC_V168[n.id].music;
       else if (/ты красив|ты прекрас|ты очароват|ты замечательн|ты умниц|ты умный|ты умная|ты добрый|ты добрая|нравится твоя улыбка|у тебя красивые глаза|ты очень мил/.test(low)) line = topics.compliment;
       else if (/спасибо|благодар|мерси|תודה|thank you/.test(low)) line = topics.thanks;
@@ -1403,6 +1403,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/работ|бизнес|деньги|устал|смен|дедлайн/.test(low)) line = topics.work;
       else if (/кот(?:а|у|ом|е|ы|ов)?(?![а-яё])|кошк|собак|животн|питом|пёс|пес(?![а-яё])/.test(low)) line = topics.pets;
       // «семь» (число) и «брать» — не семья: раньше оба уводили в family.
+      else if (/друз|подруг|свои люди|твоя компания/.test(low) && typeof TOPIC_V173 !== 'undefined' && TOPIC_V173[n.id]) line = TOPIC_V173[n.id].friends; // v1.73
       else if (/семь(?:я|и|ю|е|ёй)|семейн|родител|мам[аеуы]|пап[аеуы]|брат(?:а|у|ом|е|ья|ьев|ьям)?(?![а-яё])|сестр/.test(low)) line = topics.family;
       else if (/мечта|мечты|цель в жизни|планы на будущее|кем хочешь стать/.test(low)) line = topics.dream;
       else if (/шутк|анекдот|рассмеши|пошути|смешн/.test(low)) line = topics.humor;
@@ -1573,7 +1574,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         }
         r.lastChapterDate = dateMax(a.lastChapterDate, b.lastChapterDate)
           || (validDateStr(r.lastChapterDate) ? r.lastChapterDate : '');
-        { const jdA=a.jealousyDecayDate||'', jdB=b.jealousyDecayDate||''; const jSide=jdB>jdA?b:a; r.jealousy=clamp(jSide.jealousy,0,100,0); } // v1.72 остывшая ревность не воскресает
+        { const jdA=a.jealousyDecayDate||'', jdB=b.jealousyDecayDate||''; r.jealousy=jdA===jdB?Math.max(clamp(a.jealousy,0,100,0),clamp(b.jealousy,0,100,0)):clamp((jdB>jdA?b:a).jealousy,0,100,0); } // v1.73 равная дата — max в обоих порядках, остывшая ревность не воскресает, равная дата max
         r.jealousyDecayDate = dateMax(a.jealousyDecayDate, b.jealousyDecayDate,
           r.jealousyDecayDate) || '';
         r.cipherYouAt = numMax(a.cipherYouAt, b.cipherYouAt, 9e15);

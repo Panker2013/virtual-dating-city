@@ -8271,3 +8271,63 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- catalog mirror 157/143 broken v1.72 — проверка зеркала в тестах клиента.
+
+-- ============================================================
+-- VELVET v1.73.0 (заготовка, НЕ применено live)
+-- contact_like v1.72 реально подключён rename-паттерном (раньше
+-- функция существовала, но guard-ы звали старую версию), плюс
+-- паттерны v1.73: реальная встреча, короткие ссылки, координаты
+-- с запятой, строчные улицы. Применять только целиком одной
+-- транзакцией: staging -> проверки -> бэкап -> prod.
+-- ============================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v171wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v171wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like_v172(t text)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.velvet_contact_like_v171wrap(t)
+    or coalesce(t,'') ~* '(тележка|тележк[аеу])\s+@?[a-z][a-z0-9_.]{2,}'
+    or coalesce(t,'') ~ '[А-ЯЁ][а-яё-]+\s+\d{1,3}\s*/\s*\d{1,3}\s*,?\s*(Холон|Тель-Авив|Иерусалим|Хайфа|Бат-Ям|Рамат-Ган|Герцлия|Нетания|Ашдод|Яффо|Акко|Эйлат)'
+    or coalesce(t,'') ~* '\m(herzl|rothschild|dizengoff|weizmann|allenby)\s+\d{1,3}\M'
+    or coalesce(t,'') ~* '\m[a-z][a-z0-9_.]{2,}\s+(gmail|yandex|outlook|hotmail|icloud|proton)\M'
+    or coalesce(t,'') ~ 'בואי?\s+ניפגש\s+בחוץ'
+    or coalesce(t,'') ~* '\moutside\s+the\s+(app|game|velvet)\M'
+$$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.velvet_contact_like_v172(p_text)
+      or lower(coalesce(p_text,'')) ~ '(встретимся|встречаемся|увидимся)[^.!?]{0,24}(в реале|в реальной жизни|офлайн|по-настоящему)'
+      or lower(coalesce(p_text,'')) ~ 'meet in real life|let''s meet offline|come over (tomorrow|tonight)'
+      or lower(coalesce(p_text,'')) ~ '(приходи|приезжай|заходи)[^.!?]{0,24}(ко мне|домой|у меня дома)'
+      or lower(coalesce(p_text,'')) ~ '(is\.gd|bl\.ink|v\.gd|qr\.ae|cutt\.ly)/[a-z0-9_-]{2,}'
+      or coalesce(p_text,'') ~ '\m3[0-9]\.[0-9]{2,}\s*,\s*3[0-9]\.[0-9]{2,}\M'
+      or lower(coalesce(p_text,'')) ~ '(арлозоров|вейцман|вайцман|бен йегуда|герцль|ротшильд)\s*,?\s*(дом\s+)?[0-9]{1,4}'
+      or lower(coalesce(p_text,'')) ~ '(меня зовут|фамилия|гугли)\s+[а-яёa-z]{2,}\s+[а-яёa-z]{2,}'
+$$;
+revoke execute on function public.velvet_contact_like_v171wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like_v172(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy survived sweep v1.73: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v172%' then
+    raise exception 'contact filter v1.73 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 broken v1.73 — проверка зеркала в тестах клиента.
