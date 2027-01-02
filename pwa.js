@@ -429,7 +429,7 @@
   function updateBell() {
     var on = 'Notification' in window && Notification.permission === 'granted';
     bell.classList.toggle('on', on);
-    bell.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bell.removeAttribute('aria-pressed'); bell.setAttribute('aria-label', on ? 'Уведомления VELVET включены' : 'Уведомления VELVET'); // v1.67 колокольчик не тоггл
     var denied = 'Notification' in window && Notification.permission === 'denied';
     bell.title = on ? 'Уведомления включены' : denied ? 'Уведомления запрещены — нажмите, подскажем, как включить' : 'Включить уведомления';
   }
@@ -545,7 +545,7 @@
       // Без мгновенного reload: он гонялся с активацией и мог
       // перезагрузить старую версию. Reload — по controllerchange,
       // таймер только страховка, если событие потерялось.
-      updateMode = true;
+      updateMode = true; banner.setAttribute('aria-label', 'Обновление VELVET'); banner.setAttribute('aria-live', 'polite'); // v1.67 SR не врёт про установку
       var applying = false;
       btn.onclick = function () {
         if (applying) return; // двойной тап не шлёт SKIP_WAITING/reload дважды
@@ -634,12 +634,12 @@
           // на idle конкурировали с первым взаимодействием и друг с
           // другом; между порциями снова ждём idle и проверяем сеть/фон.
           var warmQueue = ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp',
-             '/assets/velvet-splash-bg.webp', '/assets/velvet-texture.webp',
+             '/assets/velvet-texture.webp',
              '/assets/velvet-boutique.webp', '/assets/velvet-gifts.webp',
              '/assets/velvet-accessories.webp', '/assets/velvet-gt-night.webp']
 ; // v1.66 догрев только ядра первого экрана: локации/модели кэшируются по первому показу, не ~1МБ всем на idle
           // 3G: только ядро первого экрана.
-          if ((conn.effectiveType || '') === '3g') warmQueue = warmQueue.slice(0, 8);
+          if ((conn.effectiveType || '') === '3g') warmQueue = warmQueue.slice(0, 4); // v1.67 3G только ядро
           var warm = function () {
             // Waiting-обновление: догрев снесёт purge.
             if (registration && registration.waiting) { warmQueue.length = 0; return; }
@@ -676,7 +676,7 @@
              return b > best.b ? { n: n, b: b } : best;
            }, { n: runtimes[0], b: -1 }).n;
            return caches.open(newest).then(function (c) { return c.keys(); })
-             .then(function (ks) { if (ks.length < 16) startWarm(); })
+             .then(function (ks) { var have = {}; ks.forEach(function (r) { try { have[new URL(r.url).pathname] = 1; } catch (e) {} }); var need = ['/assets/velvet-hero.webp','/assets/velvet-salon.webp','/assets/velvet-texture.webp','/assets/velvet-boutique.webp']; if (need.some(function (u) { return !have[u]; })) startWarm(); }) // v1.67 догрев только если ядра реально нет
              .catch(function () { startWarm(); });
          }).catch(function () { startWarm(); });
         })();

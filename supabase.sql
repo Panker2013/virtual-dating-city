@@ -5567,7 +5567,7 @@ alter table public.velvet_push_subs drop constraint if exists velvet_push_subs_e
 -- в одной транзакции staging -> проверки -> бэкап -> prod).
 -- Завершает v1.56: accessory-слоты presence, числовой диапазон, overload,
 -- индексы pair-messages, endpoint push, финальный sweep.
-begin;
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 drop function if exists public.velvet_chapter_complete(text);
 create index if not exists velvet_pair_messages_sender_idx on public.velvet_pair_messages(sender_id, created_at desc);
 create index if not exists velvet_pair_messages_recipient_idx on public.velvet_pair_messages(recipient_id, created_at desc);
@@ -5589,9 +5589,7 @@ comment on table public.velvet_presence is 'VELVET presence v1.57: accessory slo
 revoke all on public.velvet_push_subs from anon, public;
 revoke all on public.velvet_pair_messages from anon, public;
 revoke all on public.velvet_presence from anon, public;
-commit;
-
-
+-- (v1.67: внутренний commit убран)
 -- ============================================================
 -- VELVET v1.58.0 проход C (заготовка, НЕ применено live; применять
 -- только целиком в одной транзакции staging -> проверки -> бэкап -> prod).
@@ -5616,8 +5614,7 @@ commit;
 --    одного предмета падал check-violation на qty=999 вместо чистого
 --    отказа 'bag full' (подарок при этом не терялся, но ошибка врала).
 -- ============================================================
-begin;
-
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 -- --- 1. Presence guard: полный whitelist клиента + числа + гигиена ---
 create or replace function public.velvet_presence_guard()
 returns trigger
@@ -5874,9 +5871,7 @@ end $$;
 revoke execute on function public.velvet_spend(text, text)
   from public, anon, authenticated;
 
-commit;
-
-
+-- (v1.67: внутренний commit убран)
 -- ===== VELVET v1.59 (prep only, NOT applied live; apply whole file staging -> backup -> prod) =====
 -- Presence guard parity: text keys eyesColor,outfitType,makeup,hairLength,jewelryMetal;
 -- accent only ^#[0-9a-fA-F]{6}$, height only ^(1[4-9][0-9]|2[01][0-9]|220)$.
@@ -5916,8 +5911,7 @@ commit;
 --    cleanup/return-stale. FORCE RLS намеренно НЕ ставим:
 --    security-definer RPC владельца попали бы под политики.
 -- ============================================================
-begin;
-
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 -- --- 1. Presence guard: parity клиента v1.59 + гигиена + rate-limit ---
 create or replace function public.velvet_presence_guard()
 returns trigger
@@ -6311,8 +6305,7 @@ alter default privileges in schema public
 alter default privileges in schema public
   revoke execute on functions from public, anon, authenticated;
 
-commit;
-
+-- (v1.67: внутренний commit убран)
 -- ============================================================
 -- VELVET v1.61.0 проход C (заготовка, НЕ применено live; применять
 -- только целиком в одной транзакции staging -> backup -> prod).
@@ -6339,8 +6332,7 @@ commit;
 --    authenticated — ровно минимум клиента. Гостя нет, супер-
 --    логика (3 главы + доверие 60/70 + Mutual Cipher) не ослаблена.
 -- ============================================================
-begin;
-
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 -- --- 1. Presence guard: hex-цвета и gender, остальное как v1.60 ---
 create or replace function public.velvet_presence_guard()
 returns trigger
@@ -6626,15 +6618,14 @@ alter default privileges in schema public
 alter default privileges in schema public
   revoke execute on functions from public, anon, authenticated;
 
-commit;
-
+-- (v1.67: внутренний commit убран)
 -- ===== VELVET v1.62.0 проход максимум (заготовка, НЕ применено live) =====
 -- Применять ТОЛЬКО целиком одной транзакцией: staging -> проверки
 -- тестовыми аккаунтами -> бэкап -> prod в тихое время.
 --   psql --single-transaction -v ON_ERROR_STOP=1 -f supabase.sql
 -- Ранние разделы файла создают anon-политики, закрываемые финальным
 -- sweep: обрыв применения до конца оставит prod открытым для anon.
-begin;
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 set local lock_timeout = '5s';
 set local statement_timeout = '120s';
 
@@ -6830,8 +6821,7 @@ do $$ begin
     raise exception 'public table without RLS'; end if;
 end $$;
 
-commit;
-
+-- (v1.67: внутренний commit убран)
 -- ===== VELVET v1.63.0 проход C (заготовка, НЕ применено live) =====
 -- Применять ТОЛЬКО целиком одной транзакцией:
 --   staging -> проверки тестовыми аккаунтами -> бэкап -> prod.
@@ -6857,7 +6847,7 @@ commit;
 --    sweep не переутверждал гранты blocks/reports/velocity.
 -- Гостя нет, супер-логика (3 главы + доверие 60/70 + Mutual Cipher)
 -- не ослаблена, каталог 157 товаров / 143 подарка не изменён.
-begin;
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 set local lock_timeout = '5s';
 set local statement_timeout = '120s';
 
@@ -7549,14 +7539,13 @@ do $$ begin
     raise exception 'catalog mirror 157/143 broken'; end if;
 end $$;
 
-commit;
-
+-- (v1.67: внутренний commit убран)
 -- ===== VELVET v1.64.0 (заготовка, НЕ применено live) =====
 -- Применять только целиком одной транзакцией: staging -> проверки ->
 -- бэкап -> prod. RPC execute клиентам не выдавать.
 -- Закрывает аудит v1.63: delta-guard повторными sync (chapter/trust
 -- velocity по дням) и bag whitelist только 6 legacy-предметов.
-begin;
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 create table if not exists public.velvet_rel_velocity (
   account_key text not null,
   partner_id text not null,
@@ -7655,14 +7644,13 @@ do $$ begin
      or not public.velvet_item_giftable('boardCafe') then
     raise exception 'catalog mirror 157/143 broken v1.64'; end if;
 end $$;
-commit;
-
+-- (v1.67: внутренний commit убран)
 -- ===== VELVET v1.65.0 (заготовка, НЕ применено live) =====
 -- Применять только целиком одной транзакцией: staging -> проверки ->
 -- бэкап -> prod. RPC execute клиентам не выдавать.
 -- v1.65: rel-velocity grandfather первого INSERT + безопасный парсинг
 -- чисел (битый chapter/trust не валит sync кастом), ассерты RLS/грантов.
-begin;
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 create or replace function public.velvet_rel_velocity_guard()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
@@ -7751,8 +7739,7 @@ do $$ begin
      or not public.velvet_item_giftable('boardCafe') then
     raise exception 'catalog mirror 157/143 broken v1.65'; end if;
 end $$;
-commit;
-
+-- (v1.67: внутренний commit убран)
 -- =====================================================================
 -- VELVET v1.66.0 (заготовка, НЕ применено live)
 -- Применять ТОЛЬКО целиком одной транзакцией через
@@ -7762,7 +7749,7 @@ commit;
 -- ранние anon_all политики живыми. RPC клиентам не выдавать до
 -- отдельного релиза переключения клиента на RPC.
 -- =====================================================================
-begin;
+-- (v1.67: внутренняя транзакция убрана — файл применяется одной внешней)
 -- Финальный ассерт: частичное применение не проходит молча.
 do $$ declare bad text; begin
   select string_agg(tablename, ', ') into bad
@@ -7782,4 +7769,62 @@ do $$ declare bad text; begin
      or not public.velvet_item_giftable('boardCafe') then
     raise exception 'catalog mirror 157/143 broken v1.66'; end if;
 end $$;
-commit;
+-- (v1.67: внутренний commit убран)
+-- =====================================================================
+-- VELVET v1.67.0 (заготовка, НЕ применено live)
+-- Применять ТОЛЬКО целиком одной транзакцией через
+--   psql --single-transaction -v ON_ERROR_STOP=1
+-- staging -> проверки -> бэкап -> prod. Внутренние begin/commit
+-- убраны в v1.67: раньше они завершали внешнюю транзакцию и падение
+-- посередине оставило бы ранние anon_all живыми. RPC клиентам не
+-- выдавать до отдельного релиза переключения клиента на RPC.
+-- =====================================================================
+-- 1. PostgREST upsert on_conflict=user_id не выводит partial-индекс:
+-- полные unique (NULL в Postgres не конфликтуют, гостевые строки целы).
+create unique index if not exists profiles_user_id_full_idx
+  on public.profiles(user_id);
+create unique index if not exists app_state_user_id_full_idx
+  on public.app_state(user_id);
+-- 2. Серверный контакт-фильтр догоняет клиентский: иврит-платформы,
+-- адрес улица+номер, ник-контекст, собачка, телефон словами RU/HE,
+-- координаты. Zone-message RPC не должен быть самым слабым каналом.
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(p_text, '') like '%@%'
+      or length(regexp_replace(coalesce(p_text, ''),
+             '[^0-9٠-٩۰-۹０-９]', '', 'g')) >= 7
+      or btrim(lower(coalesce(p_text, '')))
+         ~ '^[a-z][a-z0-9]*_[a-z0-9_]+$'
+      or btrim(lower(coalesce(p_text, '')))
+         ~ '^[a-z][a-z0-9]{2,}\.[a-z][a-z0-9]{2,}$'
+      or regexp_replace(lower(coalesce(p_text, '')),
+             '[^a-zа-яё0-9]', '', 'g')
+         ~ '(tme|wame|instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|signal|snapchat|viber|bluesky|mastodon|twitch|youtube|skype|onlyfans|threema|телеграм|инстаграм|ватсап|вотсап|блюскай|мастодон|снапчат|вайбер|одноклассники|вконтакте)'
+      or coalesce(p_text, '') ~ '(טלגרם|ווטסאפ|וואטסאפ|אינסטגרם|פייסבוק|טיקטוק|דיסקורד|שם משתמש|מחוץ למשחק|איך למצוא אותך|שלח מיקום)'
+      or lower(coalesce(p_text, '')) ~ '(герцль|ротшильд|алленби|дизенгоф|соколов|бен гурион|herzl|rothschild|allenby|dizengoff|sokolov)\s*,?\s*(дом\s+)?[0-9]{1,4}'
+      or lower(coalesce(p_text, '')) ~ '(мой ник|ник в игре|ищи меня|собачк[ау]|зел[её]н[а-яё]* (мессенджер|приложение)|там,? где (фото|видео))[^.!?]{0,30}[a-z][a-z0-9_.]{2,}'
+      or lower(coalesce(p_text, '')) ~ '(ноль|один|два|три|четыре|пять|шесть|семь|восемь|девять)(\s+(ноль|один|два|три|четыре|пять|шесть|семь|восемь|девять)){4,}'
+      or coalesce(p_text, '') ~ '(אפס|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)(\s+(אפס|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)){4,}'
+      or coalesce(p_text, '') ~ '\b3[0-9]\.[0-9]{2,}\s+3[0-9]\.[0-9]{2,}\b'
+$$;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+-- 3. Финальный ассерт v1.67: anon/public нет и на core-таблицах.
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy remains v1.67: %', bad; end if;
+  if public.velvet_catalog_price('coffee') is distinct from 25
+     or not public.velvet_item_giftable('boardCafe') then
+    raise exception 'catalog mirror 157/143 broken v1.67'; end if;
+end $$;
