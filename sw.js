@@ -1,14 +1,14 @@
-// v3.4.0 / velvet-v118-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
+// v3.5.0 / velvet-v119-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
 
-const VERSION = 'velvet-v118-max';
+const VERSION = 'velvet-v119-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
-  '/index.html', '/offline.html', '/manifest.webmanifest', '/pwa.js', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
+  '/index.html', '/styles.css?v=3.5.0', '/offline.html', '/manifest.webmanifest', '/pwa.js', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
   '/assets/velvet-emblem-v2.webp', '/assets/velvet-splash-bg.webp', // v1.66 первый экран офлайн целостный (+9КБ)
   '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png' // favicon: офлайн-страница и push-badge без сети
 ];
-const CORE_PRECACHE = ['/index.html','/offline.html','/manifest.webmanifest','/pwa.js']; // v1.70 core обязателен: неполная оболочка не активируется
+const CORE_PRECACHE = ['/index.html','/styles.css?v=3.5.0','/offline.html','/manifest.webmanifest','/pwa.js']; // v3.5 styles.css core: оболочка без стилей не активируется // v1.70 core обязателен: неполная оболочка не активируется
 const RUNTIME_KEEP = new Set(["/assets/velvet-accessories.webp", "/assets/velvet-boutique.webp", "/assets/velvet-emblem-v2.webp", "/assets/velvet-gifts.webp", "/assets/velvet-gt-night.webp", "/assets/velvet-hero.webp", "/assets/velvet-salon.webp", "/assets/velvet-splash-bg.webp", "/assets/velvet-texture.webp", "/assets/locations/cafe.webp", "/assets/locations/cinema.webp", "/assets/locations/jaffa.webp", "/assets/locations/market.webp", "/assets/locations/park.webp", "/assets/locations/promenade.webp", "/assets/locations/restaurant.webp", "/assets/locations/rooftop.webp", "/assets/models/man-bald.webp", "/assets/models/man-bob.webp", "/assets/models/man-curly.webp", "/assets/models/man-long.webp", "/assets/models/man-mohawk.webp", "/assets/models/man-short.webp", "/assets/models/woman-bald.webp", "/assets/models/woman-bob.webp", "/assets/models/woman-curly.webp", "/assets/models/woman-long.webp", "/assets/models/woman-mohawk.webp", "/assets/models/woman-short.webp", "/icons/apple-touch-icon.png", "/icons/favicon-16.png", "/icons/favicon-32.png", "/icons/icon-120.png", "/icons/icon-144.png", "/icons/icon-152.png", "/icons/icon-167.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-192.png", "/icons/icon-maskable-512.png"]); // v1.76 манифест текущих ассетов
 const RUNTIME_MAX = 96; // v1.77 KEEP-набор влезает целиком // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
@@ -34,7 +34,7 @@ const purgeOldCaches = () => caches.keys()
     }).map((k) => caches.delete(k).catch(() => false))))
   .catch(() => {}); // одна упавшая чистка не блокирует activate/claim/обновление
 const ctOf = (res) => ((res && res.headers && res.headers.get && res.headers.get('content-type')) || '').toLowerCase();
-const typeOkFor = (pathname, res) => {
+const typeOkFor = (pathname, res) => { pathname=String(pathname).split('?')[0]; // v3.5 query версии не обходит проверку типа
   const ct = ctOf(res);
   if (!ct) return true;
   if (pathname.endsWith('.js')) return ct.includes('javascript') || ct.includes('ecmascript');
@@ -195,7 +195,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (['/pwa.js','/rp-pass-b.js','/city-data.js','/manifest.webmanifest','/offline.html'].includes(url.pathname) /* v1.95 чанк города cache-first после первого логина */) {
+  if (['/styles.css','/pwa.js','/rp-pass-b.js','/city-data.js','/manifest.webmanifest','/offline.html'].includes(url.pathname) /* v1.95 чанк города cache-first после первого логина */) {
     event.respondWith((async () => {
       const cached = await matchOwn(url.pathname + url.search); // v2.1 ключ с версией: старый чанк не подмешивается
       if (cached) return cached;
