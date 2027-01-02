@@ -551,8 +551,11 @@
               try { var _gt = +sessionStorage.getItem(guard) || 0;
                 if (Date.now() - _gt < 10 * 60 * 1000) return; // v1.85 guard с TTL, смешанный деплой не застревает на сессию
                 sessionStorage.setItem(guard, String(Date.now())); } catch (e) { return; }
+              if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { lastVersionCheck = 0; setTimeout(versionCheck, 60000); return; }
               reg.update().catch(function () {}).then(function () {
-                if (reg.waiting || reg.installing) return; // обычный update-путь сам предложит
+                if (reg.waiting || reg.installing) return;
+                if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { lastVersionCheck = 0; setTimeout(versionCheck, 60000); return; }
+                try { if (window.velvetSaveUpdateRestore) window.velvetSaveUpdateRestore(); } catch (e) {}
                 return reg.unregister().catch(function () {}).then(function () { location.reload(); });
               });
             }

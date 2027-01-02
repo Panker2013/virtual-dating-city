@@ -266,7 +266,7 @@ begin
   if tg_op = 'UPDATE' then
     coins_new := coalesce((new.state->>'coins')::numeric, 0);
     coins_old := coalesce((old.state->>'coins')::numeric, 0);
-    if abs(coins_new - coins_old) > 10000 then
+    if abs(coins_new - coins_old) > 30000 then
       raise exception 'coin delta too large for one sync';
     end if;
     if old.user_id is distinct from new.user_id then
@@ -350,7 +350,7 @@ begin
       if new.vip is distinct from old.vip then
         raise exception 'vip is granted by server only';
       end if;
-      if abs(new.coins - old.coins) > 10000 then
+      if abs(new.coins - old.coins) > 30000 then
         raise exception 'coin delta too large for one sync';
       end if;
       if old.user_id is distinct from new.user_id then
@@ -962,7 +962,7 @@ begin
   if tg_op = 'UPDATE' then
     coins_new := coalesce((new.state->>'coins')::numeric, 0);
     coins_old := coalesce((old.state->>'coins')::numeric, 0);
-    if abs(coins_new - coins_old) > 10000 then
+    if abs(coins_new - coins_old) > 30000 then
       raise exception 'coin delta too large for one sync';
     end if;
     if old.user_id is distinct from new.user_id then
@@ -1023,7 +1023,7 @@ begin
       if new.vip is distinct from old.vip then
         raise exception 'vip is granted by server only';
       end if;
-      if abs(new.coins - old.coins) > 10000 then
+      if abs(new.coins - old.coins) > 30000 then
         raise exception 'coin delta too large for one sync';
       end if;
       if old.user_id is distinct from new.user_id then
@@ -1409,7 +1409,7 @@ begin
   if tg_op = 'UPDATE' then
     coins_new := coalesce((new.state->>'coins')::numeric, 0);
     coins_old := coalesce((old.state->>'coins')::numeric, 0);
-    if abs(coins_new - coins_old) > 10000 then
+    if abs(coins_new - coins_old) > 30000 then
       raise exception 'coin delta too large for one sync';
     end if;
     if old.user_id is distinct from new.user_id then
@@ -1556,7 +1556,7 @@ begin
   -- баланс прямым PostgREST не записывается; клиент clampInt всегда).
   if new.state ? 'coins'
      and ((new.state->>'coins')::numeric <> trunc((new.state->>'coins')::numeric)
-          or (new.state->>'coins')::numeric not between 0 and 999999) then
+          or (new.state->>'coins')::numeric not between -999999 and 999999) then
     raise exception 'coins out of bounds';
   end if;
   -- Claim-надгробия: клиент держит permanent + последние 200 датированных;
@@ -1682,7 +1682,7 @@ begin
   if tg_op = 'UPDATE' then
     coins_new := coalesce((new.state->>'coins')::numeric, 0);
     coins_old := coalesce((old.state->>'coins')::numeric, 0);
-    if abs(coins_new - coins_old) > 10000 then
+    if abs(coins_new - coins_old) > 30000 then
       raise exception 'coin delta too large for one sync';
     end if;
     if old.user_id is distinct from new.user_id then
@@ -2040,7 +2040,7 @@ begin
       if new.vip is distinct from old.vip then
         raise exception 'vip is granted by server only';
       end if;
-      if abs(new.coins - old.coins) > 10000 then
+      if abs(new.coins - old.coins) > 30000 then
         raise exception 'coin delta too large for one sync';
       end if;
       if old.user_id is distinct from new.user_id then
@@ -2741,7 +2741,7 @@ begin
       if new.vip is distinct from old.vip then
         raise exception 'vip is granted by server only';
       end if;
-      if abs(new.coins - old.coins) > 10000 then
+      if abs(new.coins - old.coins) > 30000 then
         raise exception 'coin delta too large for one sync';
       end if;
       if old.user_id is distinct from new.user_id then
@@ -3067,7 +3067,7 @@ begin
       if new.vip is distinct from old.vip then
         raise exception 'vip is granted by server only';
       end if;
-      if abs(new.coins - old.coins) > 10000 then
+      if abs(new.coins - old.coins) > 30000 then
         raise exception 'coin delta too large for one sync';
       end if;
       if old.user_id is distinct from new.user_id then
@@ -4223,7 +4223,7 @@ begin
       if new.vip is distinct from old.vip then
         raise exception 'vip is granted by server only';
       end if;
-      if abs(new.coins - old.coins) > 10000 then
+      if abs(new.coins - old.coins) > 30000 then
         raise exception 'coin delta too large for one sync';
       end if;
       if old.user_id is distinct from new.user_id then
@@ -6065,7 +6065,7 @@ begin
       if new.vip is distinct from old.vip then
         raise exception 'vip is granted by server only';
       end if;
-      if abs(new.coins - old.coins) > 10000 then
+      if abs(new.coins - old.coins) > 30000 then
         raise exception 'coin delta too large for one sync';
       end if;
       if old.user_id is distinct from new.user_id then
@@ -9051,6 +9051,66 @@ do $$ declare bad text; begin
   if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
        not like '%velvet_contact_like_v185%' then
     raise exception 'contact filter v1.85 not wired';
+  end if;
+end $$;
+-- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
+
+-- VELVET v1.86.0 (заготовка, НЕ применено live): максимум фиксы багов.
+-- Финальный guard выше по файлу реально исправлен: coins -999999..999999
+-- (долг синкается), delta одного sync 30000 (вилла+лимузин офлайн не
+-- убивают sync навсегда). Обёртка contact_like v1.86 зеркалит клиент:
+-- тележка/тэлэграм/whats ap/я там как ник/plus-code/адрес номер-первым/
+-- andrey на гмейл точка ком закрыты; сестра любит инстаграм, мой инстаграм
+-- закрытый, add me to the guest list, позвони мне в игре, order number,
+-- telegram is blocked, רחוב סוקולוב יפה מאוד, בית עם 3 חדרים свободны.
+do $$ begin
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v186%'
+       and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                        where n.nspname = 'public' and p.proname = 'velvet_contact_like_v185wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v185wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable as $$
+  -- velvet_contact_like_v186
+  select case
+    when btrim(coalesce(p_text,'')) ~* '^(моя\s+|твоя\s+)?(сестра|мама|папа|брат|бабушка|подруга|друг)\s+(любит|обожает|читает|смотрит)\s+(инстаграм|телеграм|ватсап|вотсап|тикток|фейсбук|ютуб)[.!]?$' then false
+    when btrim(coalesce(p_text,'')) ~* '^мой\s+(инстаграм|телеграм|ватсап|вотсап|тикток)\s+(закрытый|закрыт|пустой|старый)([^а-яё]|$)[^@a-z0-9_]{0,40}$' then false
+    when btrim(coalesce(p_text,'')) ~* '^add\s+me\s+to\s+(the\s+)?(guest\s+list|chat\s+here|list|group\s+here|game|team)[.!]?$' then false
+    when btrim(coalesce(p_text,'')) ~* '^(позвони|напиши|пиши)\s+мне\s+в\s+игре([^а-яё]|$)[^@a-z0-9_]{0,30}$' then false
+    when btrim(coalesce(p_text,'')) ~* '^(order\s+number|номер\s+заказа|מספר\s+הזמנה)\s+[0-9]{4,7}[.!]?$'
+         and coalesce(p_text,'') !~ '05[0-9]' then false
+    when btrim(coalesce(p_text,'')) ~* '^(telegram|instagram|whatsapp|facebook|tiktok)\s+is\s+(blocked|down|banned|slow)(\s+at\s+(work|school|home))?[.!]?$' then false
+    when btrim(coalesce(p_text,'')) ~ '^רחוב\s+\S+\s+(מאוד\s+)?(יפה|שקט|ראשי|נקי)(\s+מאוד)?[.!]?$' then false
+    when btrim(coalesce(p_text,'')) ~ '^(הרחוב\s+שלי\s+(שקט|יפה|נקי)|בית\s+עם\s+[0-9]+\s+חדרים)[.!]?$' then false
+    else public.velvet_contact_like_v185wrap(p_text)
+      or (coalesce(p_text,'') ~* '(тележку|тележке|тележка|телеги|телеге)'
+          and coalesce(p_text,'') ~* '(пиши|напиши|я\s+в|как\s+[a-z]|добавь|ищи|скинь)')
+      or coalesce(p_text,'') ~* '(тэлэграм|тэлеграм|телехрам)\s*[:\-]?\s*@?[a-z][a-z0-9_.]{2,}'
+      or coalesce(p_text,'') ~* 'whats\s+ap\s*[:\-]?\s*@?[a-z][a-z0-9_.]{2,}'
+      or coalesce(p_text,'') ~* 'я\s+там\s+как\s+@?[a-z][a-z0-9_.]{2,}'
+      or coalesce(p_text,'') ~ '\b[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b'
+      or btrim(coalesce(p_text,'')) ~ '^[0-9]{1,4}\s*,\s*[А-ЯЁ][а-яё-]+\s*,\s*[А-ЯЁ][а-яё-]+'
+      or coalesce(p_text,'') ~* '[a-z0-9_.-]+\s+на\s+(гмейл|гмейле|gmail|мейл|почте)\s+точка\s+ком([^а-яёa-z]|$)'
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v185wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.86: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v186%' then
+    raise exception 'contact filter v1.86 not wired';
   end if;
 end $$;
 -- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.

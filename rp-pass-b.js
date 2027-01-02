@@ -1490,9 +1490,12 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         if (wA && wB && wA.week === wB.week) {
           const done = {}; [wA.done, wB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) done[k] = true; })); // true побеждает: false не воскрешает награду
           const base = {};
-          STAT_KEYS.forEach(k => {
+          const _baAt = Number(wA.baseAt) || 0, _bbAt = Number(wB.baseAt) || 0;
+          if (_baAt && _bbAt) { const _early = _baAt <= _bbAt ? wA : wB;
+            STAT_KEYS.forEach(k => { base[k] = clamp((_early.base || {})[k], 0, 999999, 0); });
+          } else STAT_KEYS.forEach(k => {
             base[k] = Math.min(clamp((wA.base || {})[k], 0, 999999, 0),
-              clamp((wB.base || {})[k], 0, 999999, 0)); // v1.85 ранний base недели: прогресс не сжигается устройством, открывшим неделю позже
+              clamp((wB.base || {})[k], 0, 999999, 0));
           });
           const _pvA = (wA.prevWeek && validWeekStr(wA.prevWeek.week)) ? wA.prevWeek : null;
           const _pvB = (wB.prevWeek && validWeekStr(wB.prevWeek.week)) ? wB.prevWeek : null;
@@ -1502,7 +1505,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
             const pp = {}; [...Object.keys(_pvA.prog || {}), ...Object.keys(_pvB.prog || {})].forEach(k => { pp[k] = Math.max(clamp((_pvA.prog || {})[k], 0, 999999, 0), clamp((_pvB.prog || {})[k], 0, 999999, 0)); });
             prevWeek = { week: _pvA.week, prog: pp, done: pd };
           } else if (_pvA && _pvB) prevWeek = _pvB.week > _pvA.week ? _pvB : _pvA;
-          out.rp.weekly = Object.assign({}, wA, { done, base, prevWeek,
+          out.rp.weekly = Object.assign({}, wA, { done, base, baseAt: Math.min(Number(wA.baseAt) || Infinity, Number(wB.baseAt) || Infinity) === Infinity ? undefined : Math.min(Number(wA.baseAt) || Infinity, Number(wB.baseAt) || Infinity), prevWeek,
             totalDone: numMax(wA.totalDone, wB.totalDone, 99999) }); // v1.79 grace не теряется merge
         } else { const _newer = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
           const _older = _newer === wB ? wA : wB;
@@ -1553,7 +1556,7 @@ function ensureWeekly() {
         const _prevWk = weekKey(new Date(Date.parse(today() + 'T12:00:00Z') - 7 * 86400000).toISOString().slice(0, 10));
         prevWeek = _old.week === _prevWk ? { week: _old.week, prog, done: (_old.done && typeof _old.done === 'object') ? _old.done : {} } : null; // v1.80 grace только одна неделя
       }
-      state.rp.weekly = { week: wk, base: cleanBase(stats), done: {}, totalDone: prevTotal, prevWeek };
+      state.rp.weekly = { week: wk, base: cleanBase(stats), baseAt: Date.now(), done: {}, totalDone: prevTotal, prevWeek };
     }
   }
   const w = state.rp.weekly;
