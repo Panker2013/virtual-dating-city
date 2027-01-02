@@ -1,6 +1,6 @@
-// v2.2.0 / velvet-v106-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
+// v2.3.0 / velvet-v107-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
 
-const VERSION = 'velvet-v106-max';
+const VERSION = 'velvet-v107-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [

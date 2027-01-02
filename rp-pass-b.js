@@ -1510,11 +1510,22 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         } else { const _newer = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
           const _older = _newer === wB ? wA : wB;
           out.rp.weekly = Object.assign({}, _newer);
+          out.rp.weekly.totalDone = numMax(_newer.totalDone, _older && _older.totalDone, 99999); // v2.3 счётчик не откатывается merge разных недель
+          { const _olderSide = _newer === wB ? sides[0] : sides[1];
+            const _oStats = ((_olderSide.rp || {}).stats) || {};
+            const _mStats = (out.rp.stats) || {};
+            const _base = Object.assign({}, _newer.base || {});
+            STAT_KEYS.forEach(k => { _base[k] = Math.max(clamp(_base[k], 0, 999999, 0),
+              Math.min(clamp(_mStats[k], 0, 999999, 0), clamp(_oStats[k], 0, 999999, 0))); });
+            out.rp.weekly.base = _base; } // v2.3 действия прошлой недели не засчитываются дважды: в grace и в новую
           const _prevWk = (() => { try { const m = /^(\d{4})-W(\d{2})$/.exec(_newer.week); if (!m) return '';
             const jan4 = Date.UTC(+m[1], 0, 4); const d = new Date(jan4 + (+m[2] - 1) * 7 * 86400000 - 7 * 86400000);
             return weekKey(d.toISOString().slice(0, 10)); } catch (e) { return ''; } })();
           if (_older && validWeekStr(_older.week) && _older.week === _prevWk) {
-            const _pp = {}; try { weeklyQuests(_older.week).forEach(q => { _pp[q[0]] = clamp((_older.prog || {})[q[0]], 0, 999999, 0); }); } catch (e) {}
+            const _pp = {}; try { const _oSide2 = _newer === wB ? sides[0] : sides[1];
+              const _oSt = ((_oSide2.rp || {}).stats) || {};
+              weeklyQuests(_older.week).forEach(q => { _pp[q[0]] = Math.max(clamp((_older.prog || {})[q[0]], 0, 999999, 0),
+                clamp(_oSt[q[3]], 0, 999999, 0) - clamp((_older.base || {})[q[3]], 0, 999999, 0)); }); } catch (e) {} // v2.3 grace пересчитывается по stats владельца, хранимый prog мог устареть
             const _ex = (_newer.prevWeek && _newer.prevWeek.week === _older.week) ? _newer.prevWeek : null;
             if (_ex) { // v1.81 grace сливается с существующим prevWeek, не сгорает
               const _mp = {}; [...Object.keys(_ex.prog || {}), ...Object.keys(_pp)].forEach(k => { _mp[k] = Math.max((_ex.prog || {})[k] || 0, _pp[k] || 0); });
@@ -1605,10 +1616,19 @@ root.velvetClaimWeeklyPrev = function (id) {
   rpNote(got ? 'Награда прошлой недели забрана: +' + q[5] + '◆' : 'Награда уже получена ранее.');
   save(); renderRP();
 };
-function weeklyProg(q, w) { // v1.66 эндгейм: все истории пройдены — недельные главы засчитаны, как daily
-  if (q[3] === 'chapters' && typeof NPCS !== 'undefined' && NPCS.length &&
-      NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && (clamp(r.chapter, 0, 3, 0) >= 3 || r.intimateBlocked); })) return q[4]; /* v1.96 weekly endgame как daily */
-  return clamp(state.rp.stats[q[3]], 0, 999999, 0) - clamp(w.base[q[3]], 0, 999999, 0);
+function weeklyProg(q, w) { // v2.3 пред-эндгейм: цель структурно недостижима — засчитана, как полный эндгейм
+  const actual = clamp(state.rp.stats[q[3]], 0, 999999, 0) - clamp(w.base[q[3]], 0, 999999, 0);
+  if (typeof NPCS !== 'undefined' && NPCS.length) {
+    if (q[3] === 'chapters') {
+      let remaining = 0;
+      for (const n of NPCS) { const r = (state.rel || {})[n.id];
+        if (!r) remaining += 3;
+        else if (!r.intimateBlocked) remaining += Math.max(0, 3 - clamp(r.chapter, 0, 3, 0)); }
+      if (actual + remaining < q[4]) return q[4];
+    } else if (['chats', 'dates', 'gifts'].includes(q[3]) &&
+        NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && r.intimateBlocked; })) return q[4]; // все заблокированы: чат/свидания/подарки мертвы симметрично главам
+  }
+  return actual;
 }
 function renderWeeklyAndAchievements() {
   if (!state.profile || !ownProfile()) return; // v1.66 чужой/истёкший профиль не мутирует неделю гостем
