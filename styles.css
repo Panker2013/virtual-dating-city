@@ -1384,3 +1384,708 @@ body header > b {
   pointer-events: none !important;
   visibility: hidden !important;
 }
+
+
+/* ==========================================================================
+   VELVET v5.0.0 — STUDIO LOOKBOOK, GRAND ARRIVAL, LIVE MAP & STORY POLISH
+   Fixes 7 layout/interaction bugs + adds flagship visual UX across all views
+   ========================================================================== */
+
+/* BUG 2 FIX: Sleek top glass header bar + taller floor plane so avatars & bubbles NEVER touch .liveZoneTitle */
+.liveZone {
+  height: 450px !important;
+  border-radius: 24px !important;
+  border: 1px solid rgba(232, 200, 122, .42) !important;
+  overflow: hidden !important;
+}
+.liveZoneTitle {
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: auto !important;
+  padding: 9px 14px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(160deg, rgba(16, 7, 22, .86), rgba(10, 4, 16, .7)) !important;
+  border: 1px solid rgba(232, 200, 122, .3) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 2px 12px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .65) !important;
+}
+.liveZoneTitle .hebrew {
+  width: 100% !important;
+  margin: 0 !important;
+  font-size: 10.5px !important;
+  letter-spacing: .16em !important;
+  line-height: 1.2 !important;
+}
+.liveZoneTitle h3 {
+  font-size: clamp(16px, 2.4vw, 20px) !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+}
+.liveZoneTitle small {
+  display: none !important;
+}
+.liveZoneTitle .liveZoneCount {
+  font-size: 11.5px !important;
+  color: rgba(246, 234, 208, .88) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+.liveChar {
+  width: 78px !important;
+}
+.liveCharImg {
+  width: 78px !important;
+  height: 112px !important;
+  transition: box-shadow .28s ease, border-color .28s ease, transform .25s ease !important;
+}
+.liveCompatTag {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  color: #f6e3b4;
+  background: rgba(92, 23, 71, .82);
+  border: 1px solid rgba(232, 200, 122, .45);
+  border-radius: 999px;
+  padding: 1px 5px;
+  margin-left: 4px;
+}
+.liveCharName {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  white-space: nowrap !important;
+  max-width: 144px !important;
+}
+.liveChar.near .liveCharImg {
+  border-color: #f6e3b4 !important;
+  box-shadow: 0 0 0 3px rgba(232, 200, 122, .38), 0 0 28px rgba(232, 200, 122, .52), 0 16px 36px rgba(0, 0, 0, .55) !important;
+}
+.liveChar.near::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 74px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(232, 200, 122, .8);
+  box-shadow: 0 0 16px rgba(232, 200, 122, .65);
+  pointer-events: none;
+  animation: velvetNearPulse 1.8s ease-in-out infinite;
+}
+.liveChar.me.arriving::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(232, 200, 122, .52), transparent 72%);
+  border: 2px solid rgba(246, 227, 180, .92);
+  box-shadow: 0 0 28px rgba(232, 200, 122, .85);
+  pointer-events: none;
+  animation: velvetArrivalRing 1.6s ease-out infinite;
+}
+.liveBubble.playerBubble {
+  background: linear-gradient(160deg, rgba(232, 200, 122, .96), rgba(202, 160, 84, .96)) !important;
+  color: #200d15 !important;
+  border-color: rgba(255, 248, 220, .85) !important;
+  font-weight: 800 !important;
+}
+.liveWalkTarget {
+  position: absolute;
+  width: 44px;
+  height: 16px;
+  transform: translate(-50%, -50%) scale(.4);
+  border-radius: 50%;
+  border: 2px solid rgba(246, 227, 180, .95);
+  box-shadow: 0 0 18px rgba(232, 200, 122, .75);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+}
+.liveWalkTarget.ping {
+  animation: velvetWalkPing .85s ease-out forwards;
+}
+@keyframes velvetWalkPing {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.45); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.15); }
+}
+@keyframes velvetNearPulse {
+  0%, 100% { opacity: .65; transform: translateX(-50%) scale(.96); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+}
+@keyframes velvetArrivalRing {
+  0% { opacity: .95; transform: translateX(-50%) scale(.82); }
+  70% { opacity: .35; transform: translateX(-50%) scale(1.42); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.55); }
+}
+@media (max-width: 640px) {
+  .liveZone { height: 410px !important; }
+  .liveZoneTitle { padding: 8px 11px !important; }
+  .liveZoneTitle .liveZoneCount { font-size: 10.5px !important; }
+  .liveChar, .liveCharImg { width: 66px !important; }
+  .liveCharImg { height: 96px !important; }
+}
+
+/* Grand Map Arrival Banner */
+.cityArrivalBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(92, 23, 71, .88), rgba(24, 10, 32, .94));
+  border: 1px solid rgba(232, 200, 122, .62);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .46), 0 0 28px rgba(232, 200, 122, .18);
+  animation: velvetBannerIn .45s cubic-bezier(.22, 1, .36, 1);
+}
+.cityArrivalBanner .arrKicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #f6e3b4;
+  margin-bottom: 4px;
+}
+.cityArrivalBanner p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #fdf6e7;
+}
+.cityArrivalBanner .arrBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.cityArrivalBanner .arrBtns .cta,
+.cityArrivalBanner .arrBtns .act {
+  margin: 0 !important;
+  min-height: 40px !important;
+  height: auto !important;
+  padding: 8px 14px !important;
+  width: auto !important;
+  font-size: 13px !important;
+}
+@keyframes velvetBannerIn {
+  from { opacity: 0; transform: translateY(-8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Quick Map Emote Dock */
+.liveQuickDock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 10px 0 8px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(36, 14, 38, .9), rgba(16, 7, 22, .92));
+  border: 1px solid rgba(232, 200, 122, .34);
+}
+.dockWho {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #fdf6e7;
+}
+.dockCompat {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f6e3b4;
+  background: rgba(232, 200, 122, .16);
+  border: 1px solid rgba(232, 200, 122, .38);
+  border-radius: 999px;
+  padding: 2px 7px;
+}
+.dockNearPill {
+  border: 1px solid rgba(232, 200, 122, .6);
+  background: rgba(92, 23, 71, .75);
+  color: #f6e3b4;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dockBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dockBtn {
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 200, 122, .34);
+  background: rgba(255, 255, 255, .05);
+  color: #fdf6e7;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.dockBtn:hover:not(:disabled) {
+  border-color: rgba(246, 227, 180, .7);
+  background: rgba(232, 200, 122, .16);
+}
+.dockBtn:active:not(:disabled) { transform: scale(.96); }
+.dockBtn:disabled { opacity: .45; cursor: not-allowed; }
+.dockBtn.dockPrimary {
+  background: linear-gradient(160deg, #e8c87a, #b98a3e);
+  color: #241016;
+  border-color: #f6e3b4;
+}
+
+/* BUG 3 FIX: Story Choice Buttons as crisp vertical cards (beats #story .storyChoice specificity) */
+#personBox #story button.act.storyChoice,
+#story .storyChoice,
+.storyChoice {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 64px !important;
+  padding: 14px 18px !important;
+  margin-top: 10px !important;
+  text-align: left !important;
+  white-space: normal !important;
+  line-height: 1.38 !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  border-radius: 16px !important;
+}
+#personBox #story button.act.storyChoice .choiceMeta,
+#story .storyChoice .choiceMeta,
+.storyChoice .choiceMeta {
+  display: block !important;
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: rgba(232, 200, 122, .88) !important;
+  line-height: 1.38 !important;
+}
+
+/* Keep all 5 Character Studio tabs visible on desktop without clipping tab 5 */
+@media (min-width: 720px) {
+  #createBox .charStudioTabs {
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 6px !important;
+  }
+  #createBox .charStudioTabs button {
+    padding: 8px 11px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* BUG 4 FIX: Hide empty floating #notice, #miniPlayer & status bars across all sections (beats body.noNav.chatMode #miniPlayer) */
+html body #miniPlayer:empty,
+html body #miniPlayer[hidden],
+html body.noNav.chatMode #miniPlayer:empty,
+html body.noNav.chatMode #miniPlayer[hidden],
+#notice:empty,
+p:has(> #notice:empty),
+#rpNote:empty,
+p:has(> #rpNote:empty),
+#locNote:empty,
+p:has(> #locNote:empty),
+#meetNote:empty,
+p:has(> #meetNote:empty),
+#shopNote:empty,
+p:has(> #shopNote:empty),
+.venueNote:empty,
+p:has(> .venueNote:empty) {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#personBox p:has(> #notice:not(:empty)) {
+  margin: 10px 0 !important;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  background: rgba(28, 11, 32, .88) !important;
+  border: 1px solid rgba(232, 200, 122, .34) !important;
+}
+
+/* BUG 5 FIX: Location menu buttons as responsive multi-column grid */
+.menu.locMenu {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+}
+.menu.locMenu > .act {
+  width: 100% !important;
+  min-height: 58px !important;
+  height: auto !important;
+  padding: 10px 14px !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  text-align: center !important;
+}
+
+/* BUG 6 FIX: Trophy modal SVG scaled cleanly inside 88px medallion */
+#trophyModal .trophyIcon {
+  width: 88px !important;
+  height: 88px !important;
+  margin: 0 auto 14px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  background: radial-gradient(circle, rgba(232, 200, 122, .28), rgba(46, 16, 44, .88)) !important;
+  border: 1px solid rgba(232, 200, 122, .56) !important;
+  box-shadow: 0 0 32px rgba(232, 200, 122, .28) !important;
+  font-size: 40px !important;
+}
+#trophyModal .trophyIcon svg {
+  width: 44px !important;
+  height: 44px !important;
+  stroke: #f6e3b4 !important;
+}
+
+/* BUG 7 FIX: Balance odd trailing action buttons in .liveActs grid */
+.liveActs > button.act:nth-child(3):has(+ .liveMore),
+.liveActs > button.act:last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+
+/* Visual Hairstyle & Wardrobe Lookbook Grids in Character Studio */
+.visualLookGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.visualLookGrid.wardrobeGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.visualLookCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(232, 200, 122, .26);
+  background: rgba(16, 8, 24, .8);
+  cursor: pointer;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.visualLookCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(232, 200, 122, .6);
+}
+.visualLookCard.on {
+  border-color: #f6e3b4;
+  box-shadow: 0 0 0 2px rgba(232, 200, 122, .45), 0 10px 24px rgba(0, 0, 0, .45);
+}
+.visualLookCard img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+.visualLookGrid.wardrobeGrid .visualLookCard img {
+  aspect-ratio: 3 / 4;
+}
+.visualLookCard span {
+  padding: 7px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fdf6e7;
+  text-align: center;
+  background: rgba(16, 8, 24, .92);
+}
+.visualLookCard.on span {
+  color: #f6e3b4;
+  background: linear-gradient(160deg, rgba(92, 23, 71, .92), rgba(34, 10, 32, .95));
+}
+
+/* Live Persona Archetype & 6-Stat Radar Card */
+.charArchetypeCard {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(36, 14, 38, .86), rgba(16, 7, 22, .92));
+  border: 1px solid rgba(232, 200, 122, .3);
+}
+.archHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.archKicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #e8c87a;
+}
+.archHead b {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 19px;
+  color: #fdf6e7;
+}
+.archHead small {
+  font-size: 12px;
+  color: rgba(246, 234, 208, .78);
+}
+.archBars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+}
+.archStat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 6px;
+  align-items: center;
+  font-size: 11px;
+  color: rgba(246, 234, 208, .85);
+}
+.archStat b {
+  font-size: 11px;
+  color: #f6e3b4;
+}
+.archTrack {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  overflow: hidden;
+}
+.archTrack i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b98a3e, #f6e3b4);
+  transition: width .35s ease;
+}
+
+/* Interactive Visual City Radar */
+.cityRadarGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.radarRow {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(16, 8, 24, .65);
+  border: 1px solid rgba(232, 200, 122, .18);
+}
+.radarRow.here {
+  border-color: rgba(232, 200, 122, .52);
+  background: rgba(54, 18, 48, .55);
+}
+.radarLocBtn {
+  border: 0;
+  background: transparent;
+  color: #f6e3b4;
+  font-weight: 800;
+  font-size: 13.5px;
+  padding: 0;
+  margin-bottom: 7px;
+  cursor: pointer;
+}
+.radarLocBtn i {
+  font-style: normal;
+  color: #6df0b5;
+  font-size: 10px;
+}
+.radarPeople {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.radarNpc {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 200, 122, .28);
+  background: rgba(255, 255, 255, .04);
+  color: #fdf6e7;
+  cursor: pointer;
+  max-width: 100%;
+  transition: border-color .16s ease, background .16s ease;
+}
+.radarNpc:hover {
+  border-color: rgba(246, 227, 180, .68);
+  background: rgba(232, 200, 122, .14);
+}
+.radarNpc img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+.radarNpcMeta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.15;
+}
+.radarNpcMeta b { font-size: 12px; }
+.radarNpcMeta small { font-size: 10px; opacity: .74; max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radarNpc em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f6e3b4;
+}
+.radarQuiet { opacity: .6; }
+.radarNext { display: block; margin-top: 8px; opacity: .75; }
+
+/* 5-Stage Relationship Journey Tracker */
+.relJourneyCard {
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(32, 12, 34, .88), rgba(14, 7, 20, .92));
+  border: 1px solid rgba(232, 200, 122, .32);
+}
+.relJourneySteps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.rjStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  padding: 6px 2px;
+  border-radius: 12px;
+  opacity: .58;
+}
+.rjStep span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1px solid rgba(232, 200, 122, .35);
+  background: rgba(255, 255, 255, .05);
+  color: #fdf6e7;
+}
+.rjStep small {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: #fdf6e7;
+}
+.rjStep.done {
+  opacity: 1;
+}
+.rjStep.done span {
+  background: linear-gradient(160deg, #e8c87a, #b98a3e);
+  color: #200d15;
+  border-color: #f6e3b4;
+}
+.rjStep.cur {
+  opacity: 1;
+  background: rgba(232, 200, 122, .12);
+}
+.rjStep.cur span {
+  border-color: #f6e3b4;
+  box-shadow: 0 0 12px rgba(232, 200, 122, .45);
+}
+.relJourneyHint {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(232, 200, 122, .18);
+  font-size: 12.5px;
+  color: #f6e3b4;
+  line-height: 1.38;
+}
+
+/* Context-Aware Smart Quick Replies */
+.chatSmartReplies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+.chatSmartReplies:empty { display: none !important; }
+.chatSmartReplies .srLabel {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #e8c87a;
+  margin-right: 2px;
+}
+.smartChip {
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 200, 122, .32);
+  background: rgba(38, 16, 40, .82);
+  color: #fdf6e7;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.smartChip:hover {
+  border-color: #f6e3b4;
+  background: rgba(92, 23, 71, .75);
+}
+.smartChip:active { transform: scale(.97); }
+.smartChip.smartShuffle {
+  font-weight: 800;
+  color: #f6e3b4;
+  padding: 7px 10px;
+}
+
+@media (max-width: 480px) {
+  .visualLookGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .relJourneySteps { gap: 3px; }
+  .rjStep small { font-size: 9.5px; }
+  .smartChip { font-size: 11.5px; padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cityArrivalBanner, .liveChar.near::after, .liveChar.me.arriving::after, .liveWalkTarget.ping { animation: none !important; }
+}

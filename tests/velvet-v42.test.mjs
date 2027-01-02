@@ -150,3 +150,132 @@ test('city-data.js defines rich NPCs, venues, locations, and boutique catalog', 
   assert.ok(ctx.__data.BOUTIQUE.length >= 40, 'rich boutique catalog');
   assert.ok(ctx.__data.CHAPTERS.length >= 3, '3 story chapters');
 });
+
+test('v5.0.0 zero leaked JS comments inside template literals', () => {
+  const leaks = [];
+  for (const f of ['index.html', 'city-data.js', 'rp-pass-b.js', 'pwa.js']) {
+    const src = read(f);
+    // Scan template literals roughly while checking specifically for // v1..v9 comments rendered in HTML output
+    const re = />\s*\/\/\s*v\d+\.\d+/g;
+    let m;
+    while ((m = re.exec(src))) {
+      leaks.push(`${f}:${src.slice(0, m.index).split('\n').length} -> ${m[0].trim()}`);
+    }
+    if (src.includes('// v1.76 выбранный человек один раз')) {
+      leaks.push(`${f} still contains leaked livePlaceHtml comment`);
+    }
+  }
+  assert.deepEqual(leaks, []);
+});
+
+test('v5.0.0 features present in HTML and CSS', () => {
+  for (const needle of [
+    'hairVisualGrid',
+    'wardrobeVisualGrid',
+    'charArchetypeCard',
+    'relJourneyBox',
+    'chatSmartReplies',
+    'velvetTriggerArrival',
+    'velvetLiveBubble',
+    'velvetMapEmote',
+    'liveQuickDockHtml',
+    'renderRelJourney',
+    'velvetSmartRepliesFor',
+    'velvetTravelAndMeet',
+    'data-walk-target',
+    'data-player-bubble'
+  ]) {
+    assert.ok(html.includes(needle), `index.html missing ${needle}`);
+  }
+  for (const needle of [
+    'VELVET v5.0.0',
+    '.visualLookGrid',
+    '.charArchetypeCard',
+    '.cityArrivalBanner',
+    '.liveQuickDock',
+    '.relJourneyCard',
+    '.chatSmartReplies',
+    '.storyChoice .choiceMeta',
+    '#trophyModal .trophyIcon svg'
+  ]) {
+    assert.ok(css.includes(needle), `styles.css missing ${needle}`);
+  }
+});
+
+test('v5.0.0 liveCharBase stays strictly below .liveZoneTitle (y >= 68)', () => {
+  function extractFn(src, name) {
+    const start = src.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, `missing ${name}`);
+    let i = src.indexOf('{', start), depth = 0;
+    for (let j = i; j < src.length; j++) {
+      if (src[j] === '{') depth++;
+      else if (src[j] === '}' && --depth === 0) return src.slice(start, j + 1);
+    }
+    throw new Error(`unbalanced ${name}`);
+  }
+  const ctx = {
+    liveSlotKey: () => '2027-01-02-16',
+    liveHash: (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(extractFn(html, 'liveCharBase'), ctx);
+  for (let i = 0; i < 8; i++) {
+    for (let k = 0; k < 20; k++) {
+      const p = ctx.liveCharBase('npc-' + k, { key: 'loc:Набережная' }, i);
+      assert.ok(p.y >= 68 && p.y <= 91, `npc-${k} slot ${i} y=${p.y} out of floor bounds`);
+      assert.ok(p.x >= 15 && p.x <= 85, `npc-${k} slot ${i} x=${p.x} out of bounds`);
+    }
+  }
+});
+
+test('v5.0.0 smart quick replies pass Charter of the Veil for all NPCs', () => {
+  function extractFn(src, name) {
+    const start = src.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, `missing ${name}`);
+    let i = src.indexOf('{', start), depth = 0;
+    for (let j = i; j < src.length; j++) {
+      if (src[j] === '{') depth++;
+      else if (src[j] === '}' && --depth === 0) return src.slice(start, j + 1);
+    }
+    throw new Error(`unbalanced ${name}`);
+  }
+  const cityCtx = { window: {}, console };
+  vm.createContext(cityCtx);
+  vm.runInContext(city + '\n;globalThis.__NPCS=NPCS;', cityCtx);
+
+  const contactReLine = html.match(/const CONTACT_RE=\([\s\S]*?\);/);
+  const dwLine = html.match(/const DIGIT_WORDS=.*?;/);
+  const dweLine = html.match(/const DIGIT_WORDS_EN=.*?;/);
+  const intStart = html.indexOf('const SUBTLE_HINT_RE=');
+  const intEnd = html.indexOf('function intimateLevel(');
+  assert.ok(contactReLine && dwLine && dweLine && intStart >= 0 && intEnd > intStart, 'Veil constants found');
+  const ctx = {
+    curLoc: 'Набережная',
+    __velvetSmartSeed: 0
+  };
+  vm.createContext(ctx);
+  vm.runInContext(
+    contactReLine[0] + '\n' +
+    dwLine[0] + '\n' +
+    dweLine[0] + '\n' +
+    html.slice(intStart, intEnd) + '\n' +
+    extractFn(html, 'stripBenign') + '\n' +
+    extractFn(html, 'looksLikeContact') + '\n' +
+    extractFn(html, 'intimateLevel') + '\n' +
+    extractFn(html, 'velvetSmartRepliesFor'),
+    ctx
+  );
+  for (const npc of cityCtx.__NPCS) {
+    for (const r of [{ chapter: 0, trust: 0 }, { chapter: 2, trust: 40 }, { chapter: 3, trust: 75, exchanged: true }]) {
+      for (const seed of [0, 3, 6, 9]) {
+        ctx.__velvetSmartSeed = seed;
+        const chips = ctx.velvetSmartRepliesFor(npc, r);
+        assert.equal(chips.length, 4, `${npc.id} should get 4 smart replies`);
+        for (const ch of chips) {
+          assert.equal(ctx.looksLikeContact(ch), false, `Veil violation in smart reply for ${npc.id}: ${ch}`);
+          assert.notEqual(ctx.intimateLevel(ch), 'explicit', `Explicit violation in smart reply for ${npc.id}: ${ch}`);
+        }
+      }
+    }
+  }
+});
