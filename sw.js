@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.75.0 / velvet-v79-max). Бамп чистит старые shell-кэши (v74 и раньше); картинки в стабильном assets-кэше при активации;
+// (1.76.0 / velvet-v80-max). Бамп чистит старые shell-кэши (v74 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v79-max';
+const VERSION = 'velvet-v80-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -16,6 +16,7 @@ const PRECACHE = [
   '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png' // favicon: офлайн-страница и push-badge без сети
 ];
 const CORE_PRECACHE = ['/index.html','/offline.html','/manifest.webmanifest','/pwa.js','/rp-pass-b.js']; // v1.70 core обязателен: неполная оболочка не активируется
+const RUNTIME_KEEP = new Set(["/assets/velvet-accessories.webp", "/assets/velvet-boutique.webp", "/assets/velvet-emblem-v2.webp", "/assets/velvet-emblem.webp", "/assets/velvet-gifts.webp", "/assets/velvet-gt-night.webp", "/assets/velvet-hero.webp", "/assets/velvet-salon.webp", "/assets/velvet-splash-bg.webp", "/assets/velvet-texture.webp", "/assets/locations/cafe.webp", "/assets/locations/cinema.webp", "/assets/locations/jaffa.webp", "/assets/locations/market.webp", "/assets/locations/park.webp", "/assets/locations/promenade.webp", "/assets/locations/restaurant.webp", "/assets/locations/rooftop.webp", "/assets/models/man-bald.webp", "/assets/models/man-bob.webp", "/assets/models/man-curly.webp", "/assets/models/man-long.webp", "/assets/models/man-mohawk.webp", "/assets/models/man-short.webp", "/assets/models/woman-bald.webp", "/assets/models/woman-bob.webp", "/assets/models/woman-curly.webp", "/assets/models/woman-long.webp", "/assets/models/woman-mohawk.webp", "/assets/models/woman-short.webp", "/icons/apple-splash-1125x2436.png", "/icons/apple-splash-1170x2532.png", "/icons/apple-splash-1179x2556.png", "/icons/apple-splash-1206x2622.png", "/icons/apple-splash-1242x2208.png", "/icons/apple-splash-1242x2688.png", "/icons/apple-splash-1260x2736.png", "/icons/apple-splash-1284x2778.png", "/icons/apple-splash-1290x2796.png", "/icons/apple-splash-1320x2868.png", "/icons/apple-splash-1334x750.png", "/icons/apple-splash-1488x2266.png", "/icons/apple-splash-1536x2048.png", "/icons/apple-splash-1640x2360.png", "/icons/apple-splash-1668x2388.png", "/icons/apple-splash-1668x2420.png", "/icons/apple-splash-1792x828.png", "/icons/apple-splash-2048x1536.png", "/icons/apple-splash-2048x2732.png", "/icons/apple-splash-2064x2752.png", "/icons/apple-splash-2208x1242.png", "/icons/apple-splash-2266x1488.png", "/icons/apple-splash-2360x1640.png", "/icons/apple-splash-2388x1668.png", "/icons/apple-splash-2420x1668.png", "/icons/apple-splash-2436x1125.png", "/icons/apple-splash-2532x1170.png", "/icons/apple-splash-2556x1179.png", "/icons/apple-splash-2622x1206.png", "/icons/apple-splash-2688x1242.png", "/icons/apple-splash-2732x2048.png", "/icons/apple-splash-2736x1260.png", "/icons/apple-splash-2752x2064.png", "/icons/apple-splash-2778x1284.png", "/icons/apple-splash-2796x1290.png", "/icons/apple-splash-2868x1320.png", "/icons/apple-splash-750x1334.png", "/icons/apple-splash-828x1792.png", "/icons/apple-touch-icon.png", "/icons/favicon-16.png", "/icons/favicon-32.png", "/icons/icon-120.png", "/icons/icon-144.png", "/icons/icon-152.png", "/icons/icon-167.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-192.png", "/icons/icon-maskable-512.png", "/icons/screenshot-mobile.jpg", "/icons/screenshot-wide.jpg"]); // v1.76 манифест текущих ассетов
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
 const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
@@ -121,10 +122,15 @@ self.addEventListener('install', (event) => {
   );
 });
 
+const purgeRuntimeStale = () => caches.open(RUNTIME)
+  .then((c) => c.keys().then((reqs) => Promise.all(reqs
+    .filter((r) => !RUNTIME_KEEP.has(new URL(r.url).pathname))
+    .map((r) => c.delete(r))))) // v1.76 переименованные/удалённые картинки не живут вечно
+  .catch(() => {});
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     // Авто-чистка: удаляем ВСЕ старые кэши, остаются только текущие shell+runtime.
-    purgeOldCaches()
+    purgeOldCaches().then(() => purgeRuntimeStale())
       // Navigation preload: браузер тянет оболочку параллельно со стартом
       // SW, а не после него — холодный запуск города не ждёт пробуждения SW.
       .then(() => (self.registration && self.registration.navigationPreload

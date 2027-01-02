@@ -1028,7 +1028,8 @@ function curRel() {
  // Обратная сторона Founding Keycard — серийный номер и код plus-one:
  // при истёкшей сессии/госте карта не переворачивается вторым рубежом
  // (copySerial уже гардился, flip — нет).
- 'flipKeycard', 'shopBundleBuy', 'shopBundleWish', 'shopShowBundle', 'shopSearch'].forEach(name => {
+ 'flipKeycard', 'shopBundleBuy', 'shopBundleWish', 'shopShowBundle', 'shopSearch',
+  'returnEscrowNow', 'shopSetSort', 'shopToggleAfford'].forEach(name => { // v1.76 эскроу/сортировка вторым рубежом
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
@@ -1407,6 +1408,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/друз|подруг|свои люди|твоя компания/.test(low) && typeof TOPIC_V173 !== 'undefined' && TOPIC_V173[n.id]) line = TOPIC_V173[n.id].friends; // v1.73
       else if (/тво[её] утро|как начинается твой день|утренн(?:ий|яя) (?:ритуал|привычк)|что делаешь утром/.test(low) && typeof TOPIC_V174 !== 'undefined' && TOPIC_V174[n.id]) line = TOPIC_V174[n.id].morning; // v1.74
       else if (/твой вечер|как проходит твой вечер|вечерн(?:ий|яя) (?:ритуал|привычк)|что делаешь вечером/.test(low) && typeof TOPIC_V175 !== 'undefined' && TOPIC_V175[n.id]) line = TOPIC_V175[n.id].evening; // v1.75
+      else if (/первое впечатление|что ты подумал|что ты подумала|каким ты меня увидел|какой ты меня увидел/.test(low) && typeof TOPIC_V176 !== 'undefined' && TOPIC_V176[n.id]) line = TOPIC_V176[n.id].first; // v1.76
       else if (/семь(?:я|и|ю|е|ёй)|семейн|родител|мам[аеуы]|пап[аеуы]|брат(?:а|у|ом|е|ья|ьев|ьям)?(?![а-яё])|сестр/.test(low)) line = topics.family;
       else if (/мечта|мечты|цель в жизни|планы на будущее|кем хочешь стать/.test(low)) line = topics.dream;
       else if (/шутк|анекдот|рассмеши|пошути|смешн/.test(low)) line = topics.humor;

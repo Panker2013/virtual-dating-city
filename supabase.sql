@@ -8610,3 +8610,59 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- catalog mirror 157/143 — проверка зеркала в тестах клиента.
+
+-- ============================================================
+-- VELVET v1.76.0 (заготовка, НЕ применено live)
+-- contact_like v1.76: адрес «город + двухсловная улица + дом»,
+-- голое ФИО на иврите, телефон транслитом ивритских цифр;
+-- benign-паритет с клиентом: билет/заказ номер цифрами свободны.
+-- Публичный velvet_blocked_pair отозван у authenticated (политика
+-- presence ходит в velvet_private), финальный ассерт whitelist
+-- authenticated-execute по public velvet_*.
+-- Применять только целиком одной транзакцией:
+-- staging -> проверки -> бэкап -> prod.
+-- ============================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v175wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v175wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select case
+    when btrim(coalesce(p_text,'')) ~* '^(билет|заказ|номер заказа|order|ticket)( номер)?[: ]*[0-9]{5,12}[.!]?$'
+      or btrim(coalesce(p_text,'')) in ('בוקר טוב','ערב טוב','לילה טוב','מה שלומך','מה נשמע','תודה רבה','שבת שלום','חג שמח','יום טוב','הכל טוב','מזל טוב')
+    then false
+    else public.velvet_contact_like_v175wrap(p_text)
+      or coalesce(p_text,'') ~ '(Холон|Тель[- ]Авив|Иерусалим|Хайфа|Нетания|Ашдод|Герцлия|Реховот|Хадера)\s*,?\s+[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]+\s*,?\s*[0-9]{1,4}(?![0-9])'
+      or btrim(coalesce(p_text,'')) ~ '^[\u0590-\u05FF]{2,12}\s+[\u0590-\u05FF]{2,14}$'
+      or (select count(*) >= 7 from regexp_matches(lower(coalesce(p_text,'')), '\m(эфэс|эфас|ахат|штайм|шалош|арба|хамеш|шеш|шева|шмонэ|шмоне|тейша|теша|efes|ahat|shtayim|shalosh|hamesh|shesh|sheva|shmone|tesha)\M', 'g'))
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v175wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'public' and p.proname = 'velvet_blocked_pair') then
+    revoke execute on function public.velvet_blocked_pair(uuid, uuid)
+      from public, anon, authenticated;
+  end if;
+end $$;
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.76: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v175wrap%' then
+    raise exception 'contact filter v1.76 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 — проверка зеркала в тестах клиента.
