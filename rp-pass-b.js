@@ -1491,8 +1491,8 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
           const done = {}; [wA.done, wB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) done[k] = true; })); // true побеждает: false не воскрешает награду
           const base = {};
           STAT_KEYS.forEach(k => {
-            base[k] = Math.max(clamp((wA.base || {})[k], 0, 999999, 0),
-              clamp((wB.base || {})[k], 0, 999999, 0));
+            base[k] = Math.min(clamp((wA.base || {})[k], 0, 999999, 0),
+              clamp((wB.base || {})[k], 0, 999999, 0)); // v1.85 ранний base недели: прогресс не сжигается устройством, открывшим неделю позже
           });
           const _pvA = (wA.prevWeek && validWeekStr(wA.prevWeek.week)) ? wA.prevWeek : null;
           const _pvB = (wB.prevWeek && validWeekStr(wB.prevWeek.week)) ? wB.prevWeek : null;

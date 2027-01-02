@@ -1,6 +1,6 @@
-// v1.84.0 / velvet-v88-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
+// v1.85.0 / velvet-v89-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
 
-const VERSION = 'velvet-v88-max';
+const VERSION = 'velvet-v89-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
@@ -30,7 +30,7 @@ const purgeOldCaches = () => caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => {
       if (!k.startsWith('velvet-') || k === SHELL || k === RUNTIME) return false;
       const b = cacheBuild(k);
-      return b === null || OWN_BUILD === null || b < OWN_BUILD;
+      return b === null || OWN_BUILD === null || b !== OWN_BUILD; // v1.85 откат чистит новые shell тоже
     }).map((k) => caches.delete(k).catch(() => false))))
   .catch(() => {}); // одна упавшая чистка не блокирует activate/claim/обновление
 const ctOf = (res) => ((res && res.headers && res.headers.get && res.headers.get('content-type')) || '').toLowerCase();
@@ -316,7 +316,10 @@ self.addEventListener('notificationclick', (event) => {
   const target = safePushUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-      const client = clients.find((c) => c.focused || c.visibilityState === 'visible') || clients[0];
+      let _tp = target; try { _tp = new URL(target, self.location.origin).pathname; } catch (e) {}
+      const _same = clients.filter((c) => { try { return new URL(c.url).pathname === _tp; } catch (e) { return false; } });
+      const client = _same.find((c) => c.focused || c.visibilityState === 'visible') || _same[0]
+        || clients.find((c) => c.focused || c.visibilityState === 'visible') || null; // v1.85 чужую вкладку в чате не navigate-им
       if (client && 'focus' in client) {
         let here = '';
         try { const u = new URL(client.url); here = u.pathname; } catch (e) {} // v1.65 ?source=push не перезагружает чат

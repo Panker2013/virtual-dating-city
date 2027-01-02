@@ -204,7 +204,7 @@ begin
     ('app_state','app_state_device_len','char_length(device_id) between 8 and 120'),
     ('app_state','app_state_size','pg_column_size(state) < 524288'),
     ('app_state','app_state_coins_range',
-      'coalesce((state->>''coins'')::numeric, -1) between 0 and 999999')
+      'coalesce((state->>''coins'')::numeric, -1) between -999999 and 999999' /* v1.85 долг городу синкается */)
   ) as v(tbl, con, expr) loop
     if not exists (select 1 from pg_constraint where conname = c.con) then
       execute format('alter table public.%I add constraint %I check (%s) not valid', c.tbl, c.con, c.expr);
@@ -254,7 +254,7 @@ begin
                              then (elem->>'amount')::numeric else 0 end), 0)
       into ledger_sum
       from jsonb_array_elements(new.state->'transactions') as elem;
-    if least(999999, greatest(0, 600 + ledger_sum))
+    if least(999999, greatest(-999999, 600 + ledger_sum)) /* v1.85 долг */
        is distinct from coalesce((new.state->>'coins')::numeric, -1) then
       raise exception 'coins do not match ledger';
     end if;
@@ -954,7 +954,7 @@ begin
                              then (elem->>'amount')::numeric else 0 end), 0)
       into ledger_sum
       from jsonb_array_elements(new.state->'transactions') as elem;
-    if least(999999, greatest(0, 600 + ledger_sum))
+    if least(999999, greatest(-999999, 600 + ledger_sum)) /* v1.85 долг */
        is distinct from coalesce((new.state->>'coins')::numeric, -1) then
       raise exception 'coins do not match ledger';
     end if;
@@ -1401,7 +1401,7 @@ begin
                              then (elem->>'amount')::numeric else 0 end), 0)
       into ledger_sum
       from jsonb_array_elements(new.state->'transactions') as elem;
-    if least(999999, greatest(0, 600 + ledger_sum))
+    if least(999999, greatest(-999999, 600 + ledger_sum)) /* v1.85 долг */
        is distinct from coalesce((new.state->>'coins')::numeric, -1) then
       raise exception 'coins do not match ledger';
     end if;
@@ -1674,7 +1674,7 @@ begin
                              then (elem->>'amount')::numeric else 0 end), 0)
       into ledger_sum
       from jsonb_array_elements(new.state->'transactions') as elem;
-    if least(999999, greatest(0, 600 + ledger_sum))
+    if least(999999, greatest(-999999, 600 + ledger_sum)) /* v1.85 долг */
        is distinct from coalesce((new.state->>'coins')::numeric, -1) then
       raise exception 'coins do not match ledger';
     end if;
@@ -8404,6 +8404,9 @@ declare clean jsonb := '{}'::jsonb; k text; v text;
 begin
   if tg_op = 'UPDATE' and old.display_name = new.display_name
      and old.appearance = new.appearance and old.place_id = new.place_id then
+    if public.velvet_contact_like(new.display_name) then
+      raise exception 'presence display_name out of bounds'; -- v1.85 heartbeat не обходит новый фильтр
+    end if;
     new.updated_at := now(); new.place_since := old.place_since; return new; -- v1.84 heartbeat обновляет свежесть, иначе presence умирает через 3 минуты
   end if;
   new.display_name := split_part(btrim(regexp_replace(new.display_name,
@@ -8876,7 +8879,9 @@ end $$;
 -- номера, фамилия/инициал, EN-телефон словами, call me on my cell закрыты.
 do $$ begin
   if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
-       not like '%velvet_contact_like_v183%' then
+       not like '%velvet_contact_like_v183%'
+       and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                        where n.nspname = 'public' and p.proname = 'velvet_contact_like_v179wrap') then
     alter function public.velvet_contact_like(text)
       rename to velvet_contact_like_v179wrap;
   end if;
@@ -8939,7 +8944,9 @@ end $$;
 -- возраст/дети/район HE, счёт до пяти, улица красивая.
 do $$ begin
   if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
-       not like '%velvet_contact_like_v184%' then
+       not like '%velvet_contact_like_v184%'
+       and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                        where n.nspname = 'public' and p.proname = 'velvet_contact_like_v183wrap') then
     alter function public.velvet_contact_like(text)
       rename to velvet_contact_like_v183wrap;
   end if;
@@ -8984,6 +8991,66 @@ do $$ declare bad text; begin
   if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
        not like '%velvet_contact_like_v184%' then
     raise exception 'contact filter v1.84 not wired';
+  end if;
+end $$;
+-- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
+
+-- VELVET v1.85.0 (заготовка, НЕ применено live): максимум фиксы багов.
+-- Долг монет: coins -999999..999999 и guard-формула без greatest(0,...)
+-- (выше по файлу), sync игрока с долгом не умирает. Presence heartbeat
+-- прогоняет display_name через contact_like. Rename-обёртки идемпотентны
+-- при повторном прогоне файла целиком (guard по существованию wrap-имени).
+-- Обёртка contact_like v1.85: платформа без ника свободна, цены HE,
+-- напиши здесь+хвост, I am Anna from Haifa, аренда/годы свободны;
+-- точка ком, whats-app, moy nik, bracket-email, בוא אלי הביתה закрыты.
+do $$ begin
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v185%'
+       and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                        where n.nspname = 'public' and p.proname = 'velvet_contact_like_v184wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v184wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  -- velvet_contact_like_v185
+  select case
+    when coalesce(p_text,'') ~ 'שקל' and coalesce(p_text,'') ~ '[0-9]'
+         and coalesce(p_text,'') !~ '05[0-9]' then false
+    when btrim(coalesce(p_text,'')) ~ '^אני\s+(בן|בת)\s+[0-9]{1,3}\s+מ[א-ת ]{2,20}[.!]?$' then false
+    when btrim(coalesce(p_text,'')) ~* '^(напиши|пиши)\s+(мне\s+)?(здесь|сюда|тут)([^а-яё]|$)[^@0-9]{0,80}$'
+         and coalesce(p_text,'') !~* '[a-z]{3,}' then false
+    when btrim(coalesce(p_text,'')) ~* '^i\s*(am|''m)\s+[a-z]{2,20}\s+from\s+[a-z][a-z -]{2,30}[.!]?$' then false
+    when btrim(coalesce(p_text,'')) ~* '^(аренда|цены|цена|стоимость|годы)([^а-яё]|$)[^@]{0,60}$' then false
+    when coalesce(p_text,'') ~* '(инстаграм|телеграм|ватсап|тикток|фейсбук|дискорд|instagram|telegram|whatsapp|tiktok|facebook|discord)'
+         and coalesce(p_text,'') !~ '[@_]' and coalesce(p_text,'') !~ '[0-9]{3,}'
+         and coalesce(p_text,'') !~* '(мой|твой|пиши|напиши|добавь|ищи|найди|скинь|пришли|подпишись|add me|find me|message me|dm me|my\s+(instagram|telegram|whatsapp|tiktok|facebook|discord))'
+         and coalesce(p_text,'') !~* '(instagram|telegram|whatsapp|tiktok|facebook|discord)\s+[a-z][a-z0-9.]{2,}\s*[.!]?$' then false
+    else public.velvet_contact_like_v184wrap(p_text)
+      or coalesce(p_text,'') ~* '[a-z0-9][\w.-]*\s+точка\s+ком([^а-яёa-z]|$)'
+      or coalesce(p_text,'') ~* 'whats[-\s]app\s*[:\-]?\s*@?[a-z][a-z0-9_.]{2,}'
+      or coalesce(p_text,'') ~* '(moy|moj)\s+nik\s+[a-z][a-z0-9_.]{2,}'
+      or coalesce(p_text,'') ~* 'тележеньк[а-яё]*\s*[:\-]?\s*[a-z][a-z0-9_.]{2,}'
+      or coalesce(p_text,'') ~* '[\w.-]+\s*\[\.\]\s*[\w.-]+\s*\[@\]\s*[\w.-]+\s*\[\.\]\s*[a-z]{2,}'
+      or coalesce(p_text,'') ~ 'בוא(י)?\s+אלי\s+הביתה'
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v184wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.85: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v185%' then
+    raise exception 'contact filter v1.85 not wired';
   end if;
 end $$;
 -- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.

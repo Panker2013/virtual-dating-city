@@ -147,7 +147,7 @@
           !document.body.classList.contains('velvetModalOpen') &&
           !document.body.classList.contains('kbOpen') &&
           !(window.velvetUpdateBusy && window.velvetUpdateBusy())) (banner.classList.add('show'),banner.removeAttribute('aria-hidden'),banner.inert=false,document.body.classList.add('hasInstall'),document.documentElement.style.setProperty('--installH',banner.offsetHeight+'px'));
-      else if (bannerTries++ < 60) bannerTimer = setTimeout(function () { bannerTimer = 0; showBanner(); }, 5000);
+      else bannerTimer = setTimeout(function () { bannerTimer = 0; showBanner(); }, 5000); // v1.85 busy (чат/модалка) не съедает ретраи баннера
     }, 2800);
   }
   var iosReturnFocus = null;
@@ -304,6 +304,7 @@
   var pushSubInFlight = false;
   var pushSyncedSig = '';
   var pushSyncTries = 0;
+  var pushResub85 = false; // v1.85 endpoint чужого аккаунта: переподписка один раз
   function syncPushSub(sub) {
     try {
       if (!sub || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return;
@@ -328,7 +329,11 @@
       fetch(window.SUPABASE_URL + '/rest/v1/velvet_push_subs?on_conflict=user_id,endpoint', {
         method: 'POST', headers: headers,
         body: JSON.stringify({ user_id: u.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth })
-      }).then(function (r) { if (r && r.ok) { pushSyncedSig = sig; pushSyncTries = 0; } else if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); }).catch(function () { if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); });
+      }).then(function (r) { if (r && r.ok) { pushSyncedSig = sig; pushSyncTries = 0; pushResub85 = false; }
+        else if (r && r.status >= 400 && r.status < 500 && !pushResub85 && registration && sub.unsubscribe) {
+          pushResub85 = true; pushSyncedSig = '';
+          sub.unsubscribe().catch(function () {}).then(function () { subscribePush(); }); // новый endpoint новому аккаунту
+        } else if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); }).catch(function () { if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); });
     } catch (e) {}
   }
   function subscribePush() {
@@ -470,7 +475,7 @@
         return Promise.all(keys.filter(function (k) {
           if (k.indexOf('velvet-') !== 0 || keep.indexOf(k) >= 0) return false;
           var b = buildOf(k);
-          return b !== null && ownBuild !== null && b < ownBuild; // неизвестные velvet-* не трогаем
+          return b !== null && ownBuild !== null && b !== ownBuild; // v1.85 откат тоже чистит чужие shell, неизвестные не трогаем
         }).map(function (k) { return caches.delete(k).catch(function () {}); }));
       }).catch(function () {});
     });
@@ -543,14 +548,19 @@
             var cur = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '';
             if (v && v.version && cur && v.version !== cur && !reg.waiting && !reg.installing) {
               var guard = 'velvet-ver-reload-' + v.version;
-              try { if (sessionStorage.getItem(guard)) return; sessionStorage.setItem(guard, '1'); } catch (e) { return; }
-              reg.unregister().catch(function () {}).then(function () { location.reload(); });
+              try { var _gt = +sessionStorage.getItem(guard) || 0;
+                if (Date.now() - _gt < 10 * 60 * 1000) return; // v1.85 guard с TTL, смешанный деплой не застревает на сессию
+                sessionStorage.setItem(guard, String(Date.now())); } catch (e) { return; }
+              reg.update().catch(function () {}).then(function () {
+                if (reg.waiting || reg.installing) return; // обычный update-путь сам предложит
+                return reg.unregister().catch(function () {}).then(function () { location.reload(); });
+              });
             }
           }).catch(function () {});
         }
         function checkUpdate(force) {
           versionCheck();
-          if (document.hidden || Date.now() < updateBackoffUntil || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
+          if (document.hidden || Date.now() < updateBackoffUntil || Date.now() - lastUpdateCheck < (force ? 30000 : 270000) /* v1.85 тик интервала не пропускается */) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {}).then(function () {
             versionCheck();
