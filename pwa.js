@@ -1,13 +1,10 @@
-/* VELVET PWA: install prompt (Android/Chrome + iOS guide), notifications, updates.
-   Push subscription activates automatically if window.VAPID_PUBLIC_KEY is set
-   (e.g. in config.js); without it, local notifications still work fully. */
+
 (function () {
   'use strict';
   var DISMISS_KEY = 'velvet-install-dismissed-at';
   var deferredPrompt = null;
   var registration = null;
 
-  // minimal-ui/WCO — тоже установленное приложение.
   var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches ||
     window.matchMedia('(display-mode: minimal-ui)').matches ||
     window.matchMedia('(display-mode: window-controls-overlay)').matches ||
@@ -17,7 +14,7 @@
   var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   var isIOSInstallable = isIOS && (isSafari || /CriOS|FxiOS|EdgiOS/.test(ua));
 
-  /* ---------- styles ---------- */
+  
   var css = document.createElement('style');
   css.textContent =
     '#velvetInstall{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(var(--navH,59px) + 13px);max-height:max(190px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 132px));overflow-y:auto;z-index:55;' +
@@ -53,13 +50,12 @@
     '@media(prefers-reduced-motion:reduce){#velvetInstall,#velvetIos .sheet,.velvetBell{transition:none}}';
   document.head.appendChild(css);
 
-  /* Полный экран: реальная высота viewport (URL-бар/клавиатура/поворот) в --vvH. */
+  
   var vvRaf = 0, vvLastH = 0;
   function syncViewportHeight() {
     if (vvRaf) return;
     vvRaf = requestAnimationFrame(function () {
       vvRaf = 0;
-      // клавиатура/URL-бар, тело под зум не ужимаем.
       if (window.visualViewport && window.visualViewport.scale > 1.01) return;
       var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
       if (h && h !== vvLastH) { vvLastH = h; document.documentElement.style.setProperty('--vvH', h + 'px');
@@ -71,11 +67,7 @@
   window.addEventListener('orientationchange', function () { syncViewportHeight(); setTimeout(syncViewportHeight, 300); });
   if (window.visualViewport) { window.visualViewport.addEventListener('resize', syncViewportHeight); window.visualViewport.addEventListener('scroll', syncViewportHeight, { passive: true }); }
 
-  /* Клавиатура на тач-устройствах: body.kbOpen прячет нижнюю навигацию и
-     прижимает плеер/тост над клавиатурой (CSS в index.html), иначе на Android
-     (interactive-widget=resizes-content) nav сидит прямо над клавиатурой и
-     съедает форму, а на iOS поле ввода может остаться под клавиатурой.
-     На десктопе с мышью класс не ставится: навигация на месте. */
+  
   var kbTouch = (navigator.maxTouchPoints || 0) > 0 &&
     window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
   function kbEditable(el) {
@@ -105,7 +97,7 @@
     }, 60);
   });
 
-  /* ---------- install banner ---------- */
+  
   var banner = document.createElement('div');
   banner.id = 'velvetInstall';
   banner.setAttribute('role', 'dialog');
@@ -151,7 +143,6 @@
     }
     bannerTimer = setTimeout(function () { bannerTimer = 0;
       if (updateMode || dismissedRecently() || isStandalone) return;
-      // Не поверх модалки/клавиатуры (Tab-порядок).
       if (document.body.classList.contains('hasProfile') &&
           !document.body.classList.contains('velvetModalOpen') &&
           !document.body.classList.contains('kbOpen') &&
@@ -180,7 +171,6 @@
       else if (!updateMode && banner.classList.contains('show')) hideBanner(false);
       else if (updateMode && banner.classList.contains('show') && window.velvetSnoozeUpdateBanner) window.velvetSnoozeUpdateBanner();
     }
-    // aria-modal: Tab не уводит фокус под шит.
     if (e.key === 'Tab' && iosSheet.classList.contains('show')) {
       var c = document.getElementById('velvetIosClose');
       if (c) { e.preventDefault(); c.focus(); } // v1.65 Shift+Tab с кнопки не уходит под шит
@@ -212,8 +202,6 @@
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
     isStandalone = true;
-    // Только что установленное приложение: persistent storage сразу,
-    // а не со следующего запуска из standalone (кэш оболочки не снесут).
     if (navigator.storage && navigator.storage.persist) {
       try { var _ip = navigator.storage.persist(); if (_ip && _ip.catch) _ip.catch(function () {}); } catch (e) {}
     }
@@ -242,8 +230,6 @@
   });
 
   document.getElementById('velvetLaterBtn').addEventListener('click', function () {
-    // В update-режиме «Позже» — не отказ от установки: 7-дневный dismiss-ключ
-    // прятал install-баннер и терял само обновление до следующего запуска.
     if (updateMode && window.velvetSnoozeUpdateBanner) window.velvetSnoozeUpdateBanner(); else if (!updateMode) hideBanner(true);
   });
   document.getElementById('velvetIosClose').addEventListener('click', function () {
@@ -265,15 +251,10 @@
     }
   });
 
-  /* ---------- notifications ---------- */
+  
   function notify(title, body, tag) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     title = String(title || 'VELVET').slice(0, 80); body = String(body || '').slice(0, 240);
-    // Уведомление видно на экране блокировки, а личные данные закрыты
-    // до истории+доверия+Mutual Cipher: контакт/ссылка/телефон в тексте
-    // заменяем нейтральным, даже если вызывающий код ошибся.
-    // Тот же рубеж, что в sw.js push и contactLikeLite: юникод-цифры,
-    // иврит-платформы, домен с пробелами и телефон словами не проходят.
     var contactLike = function (v) {
       var s = v.toLowerCase().replace(/ё/g, 'е')
         .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })
@@ -291,20 +272,15 @@
     };
     if (contactLike(title)) title = 'VELVET';
     if (contactLike(body)) body = 'В городе VELVET что-то происходит. Загляните ✦';
-    // Отдельный tag на тип события: обновление не затирало уведомление о сообщении и наоборот.
     tag = (typeof tag === 'string' && /^[a-z0-9-]{1,32}$/.test(tag)) ? 'velvet-' + tag : 'velvet';
     var opts = { body: body, icon: '/icons/icon-192.png', badge: '/icons/favicon-32.png', tag: tag, renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
     if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
     else if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
-      // Регистрация ещё не разрешилась: new Notification на Android
-      // бросает и уведомление терялось — ждём готовый SW.
       var shown = false;
       navigator.serviceWorker.ready.then(function (reg) {
         shown = true;
         return reg.showNotification(title, opts);
       }).catch(function () {});
-      // Регистрация упала: ready не разрешится никогда — десктопный
-      // fallback через конструктор через 2с, а не потерянное уведомление.
       setTimeout(function () {
         if (!shown && !registration) { try { new Notification(title, opts); } catch (e) {} }
       }, 2000);
@@ -323,21 +299,12 @@
   var pushSubInFlight = false;
   var pushSyncedSig = '';
   var pushSyncTries = 0;
-  // Подписка без серверной строки бесполезна: сендеру нужен endpoint+ключи
-  // в velvet_push_subs (RLS: только своя строка, anon закрыт). Таблица —
-  // заготовка supabase.sql: пока SQL не применён, upsert молча падает и
-  // повторится при следующем запуске/ротации, игра не ломается.
-  // Ключи в localStorage не кладём (capability URL + ключи шифрования).
   function syncPushSub(sub) {
     try {
       if (!sub || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) return;
-      // Authorization уходит только на настоящий Supabase-хост: битый/
-      // подменённый SUPABASE_URL в config не должен увести токен сессии
-      // и endpoint подписки на чужой origin.
       if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(window.SUPABASE_URL)) return;
       var u = (typeof authUser === 'function') ? authUser() : null;
       if (!u || typeof u.id !== 'string') {
-        // Сессия ещё восстанавливается на старте: пара повторов, не вечный таймер.
         if (pushSyncTries++ < 3) setTimeout(function () { syncPushSub(sub); }, 15000);
         return;
       }
@@ -348,10 +315,6 @@
           !/^[A-Za-z0-9_-]{80,100}$/.test(keys.p256dh || '') ||
           !/^[A-Za-z0-9_-]{20,32}$/.test(keys.auth || '')) return;
       var sig = u.id + '|' + j.endpoint + '|' + keys.p256dh;
-      // БЕЗ дедупа по sig: выход из аккаунта удаляет строку velvet_push_subs
-      // на сервере, а повторный вход в той же сессии с тем же endpoint
-      // раньше пропускался как «уже синхронизировано» — push умирал молча.
-      // Upsert редкий (старт/колокольчик/ротация), не горячий путь.
       var headers = (typeof authHeaders === 'function')
         ? authHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' })
         : null;
@@ -401,7 +364,6 @@
       notify('Уведомления VELVET включены ✦', 'Сообщим о новых главах истории, сообщениях и событиях города.');
       return;
     }
-    // читается как поломка. Честно ведём в настройки.
     if (Notification.permission === 'denied') {
       (window.velvetToast||alert)(isIOS
         ? 'Уведомления VELVET запрещены. Включите их: Настройки iPhone → Уведомления → VELVET → «Допуск уведомлений».'
@@ -424,7 +386,7 @@
   }
   document.getElementById('velvetNotifyBtn').addEventListener('click', requestNotifications);
 
-  /* Bell in header */
+  
   var bell = document.createElement('button');
   bell.className = 'velvetBell';
   bell.type = 'button';
@@ -442,7 +404,6 @@
   var header = document.querySelector('header');
   if (header) header.appendChild(bell);
   updateBell();
-  // Разрешение поменяли в настройках: bell не врёт.
   if (navigator.permissions && navigator.permissions.query) {
     try {
       navigator.permissions.query({ name: 'notifications' }).then(function (st) {
@@ -451,10 +412,10 @@
           if (st.state === 'granted') subscribePush();
         };
       }).catch(function () {});
-    } catch (e) { /* Safari: query notifications может бросить синхронно */ }
+    } catch (e) {  }
   }
 
-  /* ---------- service worker + update prompt ---------- */
+  
   if ('serviceWorker' in navigator) {
     var hadController = !!navigator.serviceWorker.controller;
     var sawWaitingWorker = false; // waiting видели: controllerchange = применённое обновление, не первая установка
@@ -480,9 +441,6 @@
       location.reload();
     }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      // Страница без контроллера (hard-reload bypass) + waiting: применение
-      // обновления давало controllerchange, который глотался как первая
-      // установка, и игрок оставался на старой версии.
       if (!hadController && sawWaitingWorker) { hadController = true; applyUpdateReload(); return; }
       if (!hadController) { hadController = true; return; }
       if (autoReloaded) return;
@@ -493,20 +451,12 @@
     });
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
-      // Push-подписка ротировалась на стороне push-сервиса: новый
-      // endpoint должен уехать на сервер, иначе уведомления умрут молча.
       if (d.type === 'VELVET_PUSH_CHANGED') { pushSyncedSig = ''; subscribePush(); return; }
       if ((d.type !== 'VELVET_SW_ACTIVATED' && d.type !== 'VELVET_SW_VERSION') || !d.version || !('caches' in window)) return;
-      // обновление до активации (installing ещё не waiting).
-      // Регистрация ещё не разрешилась: состояние waiting/installing
-      // неизвестно, чистку откладываем — её добьют PURGE_CACHES и
-      // GET_VERSION сразу после регистрации, precache обновления цел.
       if (!registration) return;
       if (registration && registration.waiting) return;
       if (registration && registration.installing) return;
       var keep = [d.version + '-shell', d.version + '-runtime', 'velvet-assets-v1']; // v1.65 стабильные картинки не сносим
-      // Ответ GET_VERSION мог прийти от старого контроллера уже после
-      // установки новой версии: кэши сборки новее названной не трогаем.
       var buildOf = function (name) { var m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
       var ownBuild = buildOf(d.version);
       caches.keys().then(function (keys) {
@@ -517,11 +467,6 @@
         }).map(function (k) { return caches.delete(k).catch(function () {}); }));
       }).catch(function () {});
     });
-    // pwa.js подключён с defer (DOM уже распарсен): регистрируем SW сразу,
-    // а не по window load — load ждёт все картинки и откладывал проверку
-    // обновления/precache на медленной сети. Регистрация рендер не блокирует.
-    // Fallback, если модалки обновления из index.html нет: баннер с кнопкой.
-    // В busy-момент не теряем обновление, а повторяем показ позже.
     var updateSnoozeTimer = 0;
     function snoozeUpdateBanner() {
       hideBanner(false); resetBannerMode(); // v1.65 install-баннер не наследует update-текст
@@ -548,15 +493,10 @@
       btn.textContent = 'Обновить VELVET';
       var notifyBtn = document.getElementById('velvetNotifyBtn');
       if (notifyBtn) notifyBtn.style.display = 'none'; // в update-баннере уведомления — лишний шум/тап
-      // Без мгновенного reload: он гонялся с активацией и мог
-      // перезагрузить старую версию. Reload — по controllerchange,
-      // таймер только страховка, если событие потерялось.
       updateMode = true; banner.setAttribute('aria-label', 'Обновление VELVET'); banner.setAttribute('aria-live', 'polite'); // v1.67 SR не врёт про установку
       var applying = false;
       btn.onclick = function () {
         if (applying) return; // двойной тап не шлёт SKIP_WAITING/reload дважды
-        // Баннер мог висеть, пока игрок зашёл в чат/встречу:
-        // обновление не прерывает их (конфликт deferred update).
         if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { hideBanner(false); if (!updateFallbackRetry) updateFallbackRetry = setTimeout(function () { updateFallbackRetry = 0; if (registration && registration.waiting === worker) showUpdateFallback(worker); }, 30000); return; }
         applying = true;
         hideBanner(false);
@@ -573,10 +513,6 @@
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then(function (reg) {
         registration = reg;
         window.velvetSWRegistration = reg;
-        // Проверка версии при каждом запуске. Дальше — только когда update
-        // осел: чистка старых кэшей при ждущей версии снесла бы её precache,
-        // а авто-SKIP_WAITING активировал бы её и чистил кэши посреди
-        // чата/встречи, ломая deferred update.
         reg.update().catch(function () {}).then(function () {
           if (reg.waiting) {
             sawWaitingWorker = true;
@@ -587,23 +523,15 @@
               else showUpdateFallback(reg.waiting);
             }
           } else if (navigator.serviceWorker.controller) {
-            // Добить старые кэши при каждом запуске (см. PURGE_CACHES в sw.js).
             try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
-            // Ответ VELVET_SW_VERSION запускает клиентскую чистку старых
-            // velvet-* кэшей при каждом запуске, не только после активации.
             try { navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' }); } catch (e) {}
           }
         });
         var lastUpdateCheck = Date.now(); var updateBackoffUntil = 0; // v1.71 backoff после failed install
         function checkUpdate(force) {
-          // force (online/bfcache) обходит 5-мин троттл, но не чаще раза
-          // в 30с: флапающая сеть не дёргает reg.update() по кругу.
           if (document.hidden || Date.now() < updateBackoffUntil || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {}).then(function () {
-            // Долгая standalone-сессия: авто-чистка старых кэшей не только
-            // на запуске. При ждущей/устанавливающейся версии не чистим —
-            // её precache для старого SW выглядит чужим (см. sw.js).
             if (!reg.waiting && !reg.installing && navigator.serviceWorker.controller) {
               try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
             }
@@ -612,47 +540,29 @@
         setInterval(checkUpdate, 5 * 60 * 1000);
         document.addEventListener('visibilitychange', function () { checkUpdate(false); });
         window.addEventListener('focus', function () { checkUpdate(false); });
-        // online — форсим: троттл 5 мин пропускал именно момент возврата
-        // сети, и обновление ждало следующего интервала/фокуса.
         window.addEventListener('online', function () { checkUpdate(true); });
-        // Возврат из bfcache: страница заморожена со старой версией/высотой.
         window.addEventListener('pageshow', function (e) {
           if (e.persisted) { syncViewportHeight(); updateBell(); checkUpdate(true); }
         });
         if ('Notification' in window && Notification.permission === 'granted') subscribePush();
-        // Установленное приложение: просим persistent storage, чтобы браузер
-        // под давлением места не снёс shell-кэш и данные города (офлайн и
-        // быстрый старт живут именно в нём). Отказ/нет API — молча дальше.
         if (isStandalone && navigator.storage && navigator.storage.persist) {
           try { var _pp = navigator.storage.persist(); if (_pp && _pp.catch) _pp.catch(function () {}); } catch (e) {}
         }
-        // Hero/salon/splash/texture/модели намеренно вне precache (лёгкая
-        // установка и обновление), но после авто-чистки runtime первый
-        // офлайн-экран встречал SVG-заглушку, а предпросмотр персонажа
-        // мерцал без сети. Догреваем в runtime на idle: не блокирует старт,
-        // не жрёт трафик на saveData/2G, SW сам положит в кэш и не дёрнет
-        // сеть повторно внутри окна ревалидации.
         (function warmRuntime() {
          var warmTries = 0;
          var startWarm = function () {
           if (!document.body.classList.contains('hasProfile')) { if (++warmTries > 40) return; setTimeout(startWarm, document.hidden ? 60000 : 15000); return; } // v1.77 гостю на экране входа догрев не нужен, ночью таймер не вечный
           var conn = navigator.connection || {};
           if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
-          // Порциями по 3 с низким приоритетом: 20 параллельных fetch
-          // на idle конкурировали с первым взаимодействием и друг с
-          // другом; между порциями снова ждём idle и проверяем сеть/фон.
           var warmQueue = ['/assets/velvet-hero.webp', '/assets/velvet-salon.webp',
              '/assets/velvet-texture.webp',
              '/assets/velvet-boutique.webp', '/assets/velvet-gifts.webp',
              '/assets/velvet-accessories.webp', '/assets/velvet-gt-night.webp']
 ; // v1.66 догрев только ядра первого экрана: локации/модели кэшируются по первому показу, не ~1МБ всем на idle
-          // 3G: только ядро первого экрана.
           if ((conn.effectiveType || '') === '3g') warmQueue = warmQueue.slice(0, 4); // v1.67 3G только ядро
           var warm = function () {
-            // Waiting-обновление: догрев снесёт purge.
             if (registration && registration.waiting) { warmQueue.length = 0; return; }
             if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
-            // Фон на момент idle: ждём возвращения, догрев не теряется.
             if (document.hidden) { setTimeout(warm, 5000); return; }
             var batch = warmQueue.splice(0, 3);
             if (!batch.length) return;
@@ -669,22 +579,16 @@
           if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 8000 });
           else setTimeout(warm, 4000);
          };
-         // Runtime уже догрет: повторный догрев на каждом запуске дёргал
-         // сеть (память ревалидации SW сбрасывается при его рестарте).
-         // После обновления purge сносит runtime — догрев снова нужен.
          if (!('caches' in window)) { startWarm(); return; }
          caches.keys().then(function (names) {
            var runtimes = names.filter(function (n) { return n === 'velvet-assets-v1' || /^velvet-v\d+.*-runtime$/.test(n); });
            if (!runtimes.length) { startWarm(); return; }
-           // Только runtime самой новой сборки: старый ещё не снесён purge-ом
-           // на момент проверки, и его записи маскировали пустой новый
-           // runtime — после чистки первый офлайн встречал заглушки.
            var newest = runtimes.indexOf('velvet-assets-v1') >= 0 ? 'velvet-assets-v1' : runtimes.reduce(function (best, n) {
              var b = +(/^velvet-v(\d+)/.exec(n) || [])[1] || 0;
              return b > best.b ? { n: n, b: b } : best;
            }, { n: runtimes[0], b: -1 }).n;
            return caches.open(newest).then(function (c) { return c.keys(); })
-             .then(function (ks) { var have = {}; ks.forEach(function (r) { try { have[new URL(r.url).pathname] = 1; } catch (e) {} }); var need = ['/assets/velvet-hero.webp','/assets/velvet-salon.webp','/assets/velvet-texture.webp','/assets/velvet-boutique.webp','/assets/velvet-gifts.webp','/assets/velvet-accessories.webp','/assets/velvet-gt-night.webp']; /* v1.71 вся очередь догрева */ if (need.some(function (u) { return !have[u]; })) startWarm(); }) // v1.67 догрев только если ядра реально нет
+             .then(function (ks) { var have = {}; ks.forEach(function (r) { try { have[new URL(r.url).pathname] = 1; } catch (e) {} }); var need = ['/assets/velvet-hero.webp','/assets/velvet-salon.webp','/assets/velvet-texture.webp','/assets/velvet-boutique.webp','/assets/velvet-gifts.webp','/assets/velvet-accessories.webp','/assets/velvet-gt-night.webp'];  if (need.some(function (u) { return !have[u]; })) startWarm(); }) // v1.67 догрев только если ядра реально нет
              .catch(function () { startWarm(); });
          }).catch(function () { startWarm(); });
         })();
