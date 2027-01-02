@@ -315,6 +315,7 @@
           !/^[A-Za-z0-9_-]{80,100}$/.test(keys.p256dh || '') ||
           !/^[A-Za-z0-9_-]{20,32}$/.test(keys.auth || '')) return;
       var sig = u.id + '|' + j.endpoint + '|' + keys.p256dh;
+      if (sig === pushSyncedSig) return; // v1.81 уже синхронизировано, повторный POST не нужен
       var headers = (typeof authHeaders === 'function')
         ? authHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' })
         : null;
@@ -423,7 +424,7 @@
     var updateReloadTimer = 0;
     function applyUpdateReload() {
       if (autoReloaded) return;
-      if (!document.hidden && window.velvetUpdateBusy && window.velvetUpdateBusy()) {
+      if (window.velvetUpdateBusy && window.velvetUpdateBusy()) { // v1.81 busy и в фоне: чат/покупка не прерываются
         if (!updateReloadTimer) updateReloadTimer = setInterval(applyUpdateReload, 4000);
         return;
       }

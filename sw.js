@@ -1,6 +1,6 @@
-// v1.80.0 / velvet-v84-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
+// v1.81.0 / velvet-v85-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
 
-const VERSION = 'velvet-v84-max';
+const VERSION = 'velvet-v85-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
@@ -219,13 +219,13 @@ self.addEventListener('fetch', (event) => {
         const last = lastReval.get(url.pathname) || 0;
         if (Date.now() - last < REVAL_MS) return cached;
         if (lastReval.size > 200) lastReval.clear(); // карта не растёт от чужих путей
-        lastReval.set(url.pathname, Date.now());
+        /* v1.81 время ревалидации — только при успехе ниже */
       }
       const network = fetch(request,{cache:'no-cache'}).then((res) => {
         res = unredirect(res);
         const typeOk = typeOkFor(url.pathname, res) &&
           (request.destination !== 'image' || !ctOf(res) || ctOf(res).startsWith('image/'));
-        if (res && res.status === 200 && typeOk) {
+        if (res && res.status === 200 && typeOk) { lastReval.set(url.pathname, Date.now()); // v1.81
           const copy = res.clone();
           const target = PRECACHE.includes(url.pathname) ? SHELL : RUNTIME;
           const putP = caches.open(target).then(async (c) => {

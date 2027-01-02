@@ -740,6 +740,8 @@ function contactLikeLite(t) {
   if (/^[a-z][a-z0-9_.-]{5,30}\s*[.!]?$/.test(s.trim()) && !/^(velvet|telegram|instagram|whatsapp|facebook|tiktok|discord|youtube|coffee|sunset)$/.test(s.trim().replace(/[.!]/g,''))) return true;
   if (/(пиши|напиши|ищи|найди|добавь|стучи|add|message|dm)\s+(мне\s*)?[:\-]?\s*@?[a-z][a-z0-9_.-]{3,30}/.test(s)) return true;
   if (/@/.test(s) || digits >= 7) return true;
+  if (/(телега|тележка|the gram)\s*[:\-]?\s*[a-z][a-z0-9_.]{3,}/.test(s)) return true; // v1.81 lite=ядро
+  if (/[а-яa-z]{3,}\s+[а-яa-z]{3,}\s+\d{1,4}\b/.test(s) && /(холон|соколов|герцль|бялик|holon|sokolov|herzl|bialik)/.test(s)) return true; // v1.81 адрес Город Улица N
   const words = s.split(/[^a-zа-я\u0590-\u05ff]+/).filter(Boolean);
   const digitWords = words.filter(w => DIGIT_WORDS_LITE.has(w)).length;
   if (digitWords >= 5 || digits + digitWords >= 7) return true;
@@ -1504,9 +1506,14 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         } else { const _newer = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
           const _older = _newer === wB ? wA : wB;
           out.rp.weekly = Object.assign({}, _newer);
-          if (_older && validWeekStr(_older.week) && _older.week < _newer.week && !_newer.prevWeek) {
+          if (_older && validWeekStr(_older.week) && _older.week < _newer.week) {
             const _pp = {}; try { weeklyQuests(_older.week).forEach(q => { _pp[q[0]] = Math.max(0, weeklyProg(q, { base: _older.base || {} }, out.rp.stats || {})); }); } catch (e) {}
-            out.rp.weekly.prevWeek = { week: _older.week, prog: _pp, done: (_older.done && typeof _older.done === 'object') ? _older.done : {} };
+            const _ex = (_newer.prevWeek && _newer.prevWeek.week === _older.week) ? _newer.prevWeek : null;
+            if (_ex) { // v1.81 grace сливается с существующим prevWeek, не сгорает
+              const _mp = {}; [...Object.keys(_ex.prog || {}), ...Object.keys(_pp)].forEach(k => { _mp[k] = Math.max((_ex.prog || {})[k] || 0, _pp[k] || 0); });
+              const _md = {}; [_ex.done, _older.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) _md[k] = true; }));
+              out.rp.weekly.prevWeek = { week: _older.week, prog: _mp, done: _md };
+            } else if (!_newer.prevWeek) out.rp.weekly.prevWeek = { week: _older.week, prog: _pp, done: (_older.done && typeof _older.done === 'object') ? _older.done : {} };
           } } // v1.80 merge разных недель не теряет grace
       }
     } catch (e) {  }
