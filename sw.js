@@ -1,6 +1,6 @@
-// v2.0.0 / velvet-v104-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
+// v2.1.0 / velvet-v105-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
 
-const VERSION = 'velvet-v104-max';
+const VERSION = 'velvet-v105-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
@@ -197,13 +197,13 @@ self.addEventListener('fetch', (event) => {
 
   if (['/pwa.js','/rp-pass-b.js','/city-data.js','/manifest.webmanifest','/offline.html'].includes(url.pathname) /* v1.95 чанк города cache-first после первого логина */) {
     event.respondWith((async () => {
-      const cached = await matchOwn(url.pathname);
+      const cached = await matchOwn(url.pathname + url.search); // v2.1 ключ с версией: старый чанк не подмешивается
       if (cached) return cached;
       try {
         const res = unredirect(await fetch(request, { cache: 'no-cache' }));
         if (res && res.status === 200 && typeOkFor(url.pathname, res)) {
           const copy = res.clone();
-          event.waitUntil(caches.open(SHELL).then((c) => c.put(url.pathname, copy)).catch(() => {}));
+          event.waitUntil(caches.open(SHELL).then((c) => c.put(url.pathname + url.search, copy)).catch(() => {}));
         }
         return res;
       } catch (e) { return new Response('', { status: 504 }); }
@@ -234,7 +234,7 @@ self.addEventListener('fetch', (event) => {
           const copy = res.clone();
           const target = PRECACHE.includes(url.pathname) ? SHELL : RUNTIME;
           const putP = caches.open(target).then(async (c) => {
-            await c.put(url.pathname, copy);
+            await c.put(url.pathname + url.search, copy);
             if (target !== RUNTIME) return; // shell/precache не триммим никогда
             if (++runtimePuts % 10 !== 1) return; // keys() раз в 10 записей, но и на первой после рестарта SW (счётчик сбрасывается, кэш мог перерасти в прошлой жизни)
             const keys = await c.keys();

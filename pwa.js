@@ -161,7 +161,7 @@
   }
   function hideIosSheet() {
     iosSheet.classList.remove('show'); iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
-    document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ el.inert = false; });
+    if(!(window.velvetModalStack&&window.velvetModalStack.length))document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ el.inert = false; }); // v2.1 фон под открытой модалкой не оживает
     if (iosReturnFocus && iosReturnFocus.focus) iosReturnFocus.focus();
     iosReturnFocus = null;
   }
