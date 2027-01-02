@@ -266,11 +266,7 @@ h1{font-size:clamp(40px,13vw,64px)}
 }
 @media(max-width:360px){.row,#personBox .row{grid-template-columns:1fr}.velvetNav button{font-size:9.5px}}
 .chatRow{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:10px;margin-top:10px;align-items:stretch}.chatRow button{min-height:52px}#people .act{margin:0 0 14px;min-height:54px}#people .card{margin-bottom:10px}.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr))}.tabs .tab{min-height:52px}
-/* ===== VELVET PASS 2: визуал + производительность (поверх прохода 1, логика не тронута) =====
-Бренд: глубокий тёплый графит, бархатный фиолетово-бордовый, шампань-золото.
-Циан — ТОЛЬКО акцент: live-точка, совместимость (.ring, «Сейчас:»), фокус, typing.
-Радиусы: 24 (панели/герой) / 16 (карточки/контролы) / 999 (пилюли).
-Поверхности: 3 типа — panel / raised / inset. */
+
 :root{--graphite:#0b0910;--panel:#16111c;--panel2:#1d1624;--velvet:#2a0e24;--velvet2:#5c1747;
 --surface-panel:linear-gradient(165deg,rgba(255,244,214,.045),rgba(255,255,255,.008) 42%,rgba(92,23,71,.20)),linear-gradient(180deg,var(--panel2),var(--panel));
 --surface-raised:linear-gradient(165deg,rgba(255,244,214,.06),rgba(255,255,255,.012) 55%,rgba(92,23,71,.24));
@@ -367,8 +363,7 @@ header b{font-size:15px;letter-spacing:.16em}
 header span{font-size:12px;padding:6px 8px}
 header .acct{max-width:68px;font-size:12px;padding:0 8px}
 }
-/* nav: 6 подписей на 360 без переноса слова (nowrap); 12px «Рестораны» физически не влезает
-в ячейку 56px (нужно ~64px), поэтому подпись nav — единственное исключение 10.5–11px */
+
 .velvetNav{padding:8px calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));gap:2px;border-radius:24px 24px 0 0}
 .velvetNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 1px;border-radius:16px;font-size:11px;letter-spacing:0;white-space:nowrap;overflow:hidden}
 .velvetNav button span{display:block;font-size:11px;line-height:1.15;white-space:nowrap;color:inherit}
@@ -401,8 +396,7 @@ header .acct{max-width:68px;font-size:12px;padding:0 8px}
 .locInfo{margin-top:0;width:100%;padding:20px}
 .locMenu{margin-top:12px}
 @media(max-width:480px){.locHero{min-height:240px}.locInfo{padding:16px}}
-/* --- 6. Анимации: kenburns только stage/видимая карточка, scaleX на обёртке,
-.glass видимый по умолчанию, один вход 0.25s, тени легче, hover только с hover --- */
+
 .glass{opacity:1;transform:none;transition:none}
 [data-velvet-section]:not(.sectionOff){animation:screenIn .25s ease-out both}
 @keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -590,9 +584,7 @@ header span{padding:6px 8px}
 storyBar анимируется transform:scaleX по id-правилу ниже */
 .progress i{transition:transform .5s ease}
 @media(prefers-reduced-motion:reduce){.cta::after,.liveDot{animation:none!important}}
-/* ===== VELVET ELITE PASS: бархат-текстура + эмблема v2 + единый SVG-стиль иконок =====
-Текстура 19КБ одним слоем: body (opacity .13), панели (под полупрозрачным графитом),
-splash/hero overlay. Текст поверх тёмных градиентов — читаемость сохранена. */
+
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:url('assets/velvet-texture.webp') center/cover no-repeat;opacity:.13;pointer-events:none}
 .glass{background:linear-gradient(165deg,rgba(255,244,214,.05),rgba(255,255,255,.01) 42%,rgba(92,23,71,.20)),linear-gradient(180deg,rgba(29,22,36,.90),rgba(22,17,28,.94)),url('assets/velvet-texture.webp') center/cover no-repeat}
 #splash::before{content:"";position:absolute;inset:0;background:url('assets/velvet-texture.webp') center/cover no-repeat;opacity:.34;pointer-events:none}
@@ -700,9 +692,7 @@ header img{clip-path:inset(6% round 24%)}
 @media(prefers-reduced-motion:reduce){.miniDisc{animation:none}}
 .miniMain{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.chatMode #miniPlayer{bottom:calc(14px + env(safe-area-inset-bottom))}
-/* ===== VELVET ELITE PASS 2: новые панели (keycard/salon/music) в бренд, 360px, перф =====
-Графит + бархат-текстура + шампань; циан только live/совместимость/фокус/typing/update.
-Радиусы 24 панели / 16 карточки; анимации только transform/opacity. */
+
 .keycard,.salonCard,.musicNow,.rendezvousCard,.coldCard,.ritualCard{border-radius:24px}
 .spotCard,.noteCard,.passCard,.archiveBox,.musicOrder,.txRow,.mechanic{border-radius:16px}
 .keycard{background-image:radial-gradient(520px 240px at 90% 0%,rgba(196,77,143,.20),transparent 60%),linear-gradient(145deg,rgba(36,17,38,.90),rgba(11,12,20,.92) 58%,rgba(42,14,36,.90)),url('assets/velvet-texture.webp');background-size:auto,auto,cover;background-position:center}
@@ -959,12 +949,9 @@ body{--installBottom:calc(var(--navH) + 12px)}body.hasMini{--installBottom:calc(
 @media(max-width:360px){.authTabs .chip{font-size:12.5px!important;padding:12px 2px!important}}
 @media(max-width:340px){.velvetNav button span{font-size:9px!important;letter-spacing:-.03em}.navBadge{right:2px!important}}
 @media(orientation:landscape) and (max-height:500px){#velvetInstall{bottom:calc(var(--navH) + 8px)!important}#velvetInstall img{width:44px!important;height:44px!important}.trophyIcon{font-size:72px!important}}
-/* ===== PASS A (элит панели/иконки/лейауты/PWA): финальный слой, одна точка правки =====
-Шапка: непрозрачная, строго ниже Dynamic Island (sat+6), без blur — как v1.31.
-Низ: навигация впритык к низу, без пустой полосы по бокам на планшете/landscape.
-Циан только акцент: live-точка, совместимость, typing, фокус, обновление. */
+
 /* navH +1px: border-top навигации не съедает кнопку 48px (было 47px контент-бокса) */
-:root{--navH:calc(59px + var(--sab))}
+/*PASS A (элит*/:root{--navH:calc(59px + var(--sab))}
 /* мини-плеер не перекрывает конец контента: v1.31 !important сбил отступы hasMini */
 body.hasMini main.wrap{padding-bottom:calc(var(--navH) + 96px)!important}
 body.hasMini.chatMode main.wrap{padding-bottom:calc(100px + var(--sab))!important}
@@ -986,11 +973,7 @@ header .fxBtn,header .velvetBell{width:44px!important;height:44px!important}
 :root{--navH:calc(55px + var(--sab))}
 #coins,header .acct{height:38px;min-height:38px}
 }
-/* ===== PASS C (PWA/производительность): финальный слой, одна точка правки =====
-Программный скролл мгновенный: смена экрана и восстановление позиции после
-обновления не анимируются smooth-ом (выглядело как лаг); палец скроллит как раньше.
-scroll-padding: scrollIntoView не прячет цель под шапку/нижнюю навигацию.
-Тяжёлые карточки вне экрана не рендерятся до подхода (content-visibility). */
+
 main.wrap{scroll-behavior:auto;scroll-padding-top:14px;scroll-padding-bottom:calc(var(--navH) + 16px)}
 .spotCard,.rendezvousCard,.noteCard,.coldCard,.salonCard,.ritualCard,.passCard{content-visibility:auto;contain-intrinsic-size:auto 220px}
 /* ===== PASS B (элит-визуал/лейауты): финальный слой, одна точка правки =====
@@ -998,8 +981,7 @@ main.wrap{scroll-behavior:auto;scroll-padding-top:14px;scroll-padding-bottom:cal
 циан только акцент (live, совместимость, typing, фокус, обновление).
 Шапка строго ниже Dynamic Island и впритык по высоте, низ без пустой полосы,
 320-430 без overlap, tap>=44, равные высоты. Версия и config.js не тронуты. */
-/* фон: v1.31 html,body{background:#06070c} сбил бархатный градиент body в плоский чёрный;
-html остаётся графитом (overscroll/остров), body снова бархат+графит, daypart поверх */
+
 html{background:#06070c}
 body{background:radial-gradient(1000px 560px at 85% -8%,rgba(92,23,71,.36),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(122,31,77,.16),transparent 58%),linear-gradient(180deg,#100c16,#0b0910 40%,#090710)}
 html[data-daypart="day"] body{background:radial-gradient(1000px 560px at 85% -8%,rgba(232,200,122,.20),transparent 62%),radial-gradient(760px 520px at -12% 26%,rgba(196,77,143,.12),transparent 58%),linear-gradient(180deg,#14101c,#0d0a14 40%,#090710)}
@@ -1011,8 +993,7 @@ header{background:linear-gradient(180deg,#1a1220,#0e0a14)!important}
 landscape: sat+6 + 38 + 6 + 1 = 51+sat */
 :root{--headH:calc(57px + var(--sat))}
 @media(orientation:landscape) and (max-height:500px){:root{--headH:calc(51px + var(--sat))}header .acct{position:relative}header .acct::after{content:"";position:absolute;inset:-3px}}
-/* шапка 401-430: логотип+версия+монеты+длинный аккаунт+звук+колокольчик не влезали
-(~433px при 430) и сжимали монеты в 1fr-колонку с overflow на аккаунт */
+
 header{grid-auto-flow:column}
 #coins{overflow:hidden;text-overflow:ellipsis}
 @media(min-width:401px) and (max-width:430px){
@@ -1037,8 +1018,7 @@ header .acct{max-width:74px;padding:0 9px;font-size:13px}
 /* пустые заметки не дают пустую полосу внизу секции; заполненная — бархатная плашка */
 p:has(>small:empty){display:none}
 .venueNote:not(:empty){display:block;border:1px solid var(--line-soft);border-radius:16px;padding:12px 14px;background:linear-gradient(160deg,rgba(232,200,122,.08),rgba(92,23,71,.28));color:#f0e4c8;line-height:1.55}
-/* равные высоты: вкладки/чипсы в ряд, метры прижаты вниз, контролы форм по низу,
-обратный отсчёт салона одной строкой из 4 равных ячеек, достижения ровными рядами */
+
 .tabs .chip,.shopTabs .chip,.musicTabs .chip,.authTabs .chip{height:100%}
 .stat .meter,.dossier .meter{margin-top:auto}
 .row>div{display:flex;flex-direction:column;min-width:0}
@@ -1078,20 +1058,14 @@ cyan-only-accent leftovers, install offsets, tablet alignment =====
 Шапка строго ниже Dynamic Island (sat+6 + ряд 44 + 6 + border = 57+sat),
 навигация впритык к низу (5 + кнопка 48 + 5 + sab + border = 59+sab),
 фон навигации на всю ширину без пустых полос по бокам. */
-/* РЕГРЕССИЯ v1.36: .velvetNav{transform:none!important} перекрыл navOff/chatMode —
-навигация висела поверх входа/анкеты/чата. Скрытие возвращаем тем же !important. */
+
 .velvetNav{max-width:none!important}
 .velvetNav.navOff,body.chatMode .velvetNav{transform:translateY(calc(120% + var(--sab)))!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
-/* планшет/десктоп: кнопки nav и шапка выровнены по колонке контента (840/980),
-фон шапки/nav при этом на всю ширину — пустых полос по бокам нет */
+
 @media(min-width:768px){header{padding-left:max(calc(12px + var(--sal)),calc((100% - 840px)/2));padding-right:max(calc(12px + var(--sar)),calc((100% - 840px)/2))}}
 @media(min-width:1100px){header{padding-left:max(calc(12px + var(--sal)),calc((100% - 980px)/2));padding-right:max(calc(12px + var(--sar)),calc((100% - 980px)/2))}
 .velvetNav{padding-inline:max(calc(6px + var(--sal)),calc((100% - 980px)/2)) max(calc(6px + var(--sar)),calc((100% - 980px)/2))!important}}
-/* клиентское время на телефонах 361-430: раньше clockPill прятался <=600 и время
-было видно только в погодной плашке города. Показываем компактно только HH:MM
-(место/температура — в weatherBar), версия уступает место времени на 401-430
-(она и так скрыта <=400; обновление всё равно приходит модалкой). <=360 шапка
-физически не вмещает ещё один элемент без crush аккаунта — время в weatherBar. */
+
 @media(min-width:361px) and (max-width:430px){
 #clockPill{display:inline-flex!important;font-size:0!important;padding:0 8px!important;justify-self:end}
 #clockPill b{font-size:12.5px;letter-spacing:.04em}
@@ -1106,15 +1080,13 @@ header{grid-template-columns:auto minmax(0,1fr) auto auto auto auto}
 /* погода: длинное место/описание не выпирает, кнопка по центру высоты плашки */
 .weatherBar{align-items:center}.weatherBar b{overflow-wrap:anywhere}
 .weatherSyncBtn{align-self:center;flex:none}
-/* циан только акцент: оставшиеся циановые поверхности -> шампань/бархат
-(live-точка, совместимость .ring, typing, фокус, обновление — циан сохранён) */
+
 .farmPill{border-color:rgba(232,200,122,.45);background:rgba(92,23,71,.28);color:#f0e4c8}
 .mechanic{border-color:rgba(232,200,122,.32);background:linear-gradient(150deg,rgba(232,200,122,.07),rgba(92,23,71,.26))}
 .donateNote{border-color:rgba(232,200,122,.45);background:linear-gradient(160deg,rgba(232,200,122,.08),rgba(92,23,71,.30))}
 .shopCard .shopMeta{color:#e8dcc0}
 .shopCard.owned{border-color:rgba(232,200,122,.75);box-shadow:inset 3px 0 0 rgba(232,200,122,.55),var(--shadow-panel)}
-/* сетки без сирот: flex-wrap с ростом последней строки вместо grid, где сирота
-оставляла пустую ячейку справа; высоты в ряду равны (align-items:stretch) */
+
 .grid,.menu{display:flex;flex-wrap:wrap}
 .grid>*,.menu>*{flex:1 1 140px;height:auto!important;min-width:0}
 .tabs{display:flex;flex-wrap:wrap}.tabs>*{flex:1 1 92px;height:auto!important;min-width:0}
@@ -1139,17 +1111,12 @@ header button:focus-visible,.velvetNav button:focus-visible{outline-offset:-2px}
 /* ===== PASS B2 (элит-визуал/PWA, v1.37 без бампа): финальный слой =====
 Шапка строго ниже Dynamic Island (sat+6), низ без пустой полосы,
 бренд бархат/шампань, циан только акцент. config.js не тронут. */
-/* мини-плеер в чате: nav скрыта, а v1.31 !important держал плеер на высоте
-navH+8 — пустая полоса снизу и перекрытие последних 31px контента.
-Впритык к низу (12+sab): верх плеера 82+sab, отступ контента 100+sab. */
+
 body.chatMode #miniPlayer{bottom:calc(12px + var(--sab))!important}
 /* landscape с чёлкой сбоку: плеер центрируем внутри safe-area, а не экрана —
 иначе левый край уходил под чёлку при sal!=sar */
 #miniPlayer{left:calc(50% + (var(--sal) - var(--sar)) / 2)}
-/* шапка <=400: логотип-картинка возвращалась поздними слоями (30px) и вместе
-с часами 361-400 сжимала 1fr-колонку бренда — VELVET клипался. Картинку
-прячем (эмблема есть на сплеше/в профиле), ряд = бренд+время+монеты+
-аккаунт+звук+колокольчик ровно в 6 колонок шаблона 361-400. */
+
 @media(max-width:400px){header img{display:none}}
 @media(min-width:361px) and (max-width:400px){
 header b{font-size:14px;letter-spacing:.06em}
@@ -1159,30 +1126,10 @@ header .acct{max-width:68px;padding:0 8px}
 header .fxBtn,header .velvetBell{width:40px!important;height:40px!important;position:relative}
 header .fxBtn::after,header .velvetBell::after{content:"";position:absolute;inset:-2px}
 }
-/* часы 601-720: место не влезало в 1fr и резалось многоточием — показываем
-время+температуру, место целиком в погодной плашке города */
+
 @media(min-width:601px) and (max-width:720px){#clockPill .clockPlace{display:none}}
 #clockPill{font-variant-numeric:tabular-nums}
-/* ===== HEADER SHARP (скриншот Андрея: VELVET/время/Войти размазаны, сверху
-чёрная полоса не полная): финальный слой, одна точка правки.
-Причины: status-bar-style=black держал вебвью НИЖЕ статус-бара — сверху
-оставалась чужая чёрная полоса не в цвет шапки и safe-area был 0; теперь
-black-translucent: непрозрачный фон шапки до самого верха включая
-safe-area/status bar, а контент ниже Dynamic Island за счёт прежнего
-padding-top:calc(var(--sat) + 6px) и --headH:57px+sat (не тронуты).
-Размытие давали слои поверх/внутри шапки: header span (часы+монеты) на
---surface-raised — полупрозрачный градиент БЕЗ непрозрачной базы, сквозь
-него просвечивала текстура body::before; .acct transparent, .fxBtn и
-.velvetBell (в т.ч. инжект pwa.js) rgba-фон, #versionPill rgba-градиент
-+ transform:scale(.96) при нажатии, #clockPill color:var(--muted)
-(приглушённый = «заблюренный» вид), header img mix-blend-mode:screen +
-clip-path, тайл текстуры background-size:512px на header, inset-блики
-box-shadow. Всё это ниже перекрыто: шапка и ВСЕ её дети непрозрачные,
-без blur/backdrop-filter/filter/texture/opacity/transform/animation,
-текст резкий шампань/крем. Проверены все перекрывающие слои: body::before
-(z-index:-1, за шапкой), #splash (z50, после fade visibility:hidden и
-удаляется JS), модалки/install/miniPlayer/nav шапку не перекрывают.
-Версия и config.js не тронуты. */
+
 html{background:#1a1220}
 header{background-color:#1a1220!important;background-image:linear-gradient(180deg,#1a1220,#0e0a14)!important;background-size:auto!important;background-repeat:no-repeat!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;opacity:1!important;transform:none!important;mix-blend-mode:normal!important;box-shadow:0 1px 0 rgba(232,200,122,.28)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 header,header *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;opacity:1!important;transform:none!important;mix-blend-mode:normal!important;text-shadow:none!important;animation:none!important;transition:none!important;will-change:auto!important}
@@ -1241,8 +1188,7 @@ header [hidden]{display:none!important}
 .musicProgress i{background:linear-gradient(90deg,#7a2a5e,var(--champagne))}
 .glass::before{background:linear-gradient(90deg,transparent,rgba(232,200,122,.85),rgba(196,77,143,.5),transparent)}
 .bar i{background:linear-gradient(90deg,transparent,#e8c87a,#c46a9a)}
-/* шапка: версия вровень с рядом 44, монеты/аккаунт сжимаются многоточием,
-а не выталкивают колокольчик и время за край на 320-430 */
+
 #versionPill{height:44px;min-height:44px}
 #coins{max-width:112px}
 @media(max-width:600px){header{grid-template-columns:auto minmax(0,1fr) minmax(0,auto) minmax(0,auto) auto auto!important}#coins{max-width:88px}header .acct{max-width:72px}}
@@ -1261,9 +1207,7 @@ header .fxBtn::after,header .velvetBell::after{content:"";position:absolute;inse
 .rsvpList span{min-height:38px}
 /* range: большой палец и в Firefox, зона нажатия 44 уже задана */
 input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#e8c87a;border:1px solid rgba(255,236,180,.7)}
-/* toast: обратная связь видна на любом экране, а не только в чате (#notice).
-Впритык над навигацией/мини-плеером, в чате и без nav — у самого низа,
-пустой полосы под ним нет; тап закрывает, сам гаснет по таймеру JS. */
+
 #velvetToast{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(var(--navH) + 12px);z-index:96;max-width:560px;margin:auto;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;padding:13px 16px;border-radius:16px;border:1px solid var(--velvet-border);background:linear-gradient(165deg,#2a1838,#140d1e);color:#fff3d6;font-size:14.5px;font-weight:700;line-height:1.45;box-shadow:0 22px 54px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,244,214,.14);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s;cursor:pointer;overflow-wrap:anywhere}
 #velvetToast.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .25s ease,transform .25s ease}
 body.chatMode #velvetToast,body.noNav #velvetToast{bottom:calc(12px + var(--sab))}
@@ -1278,24 +1222,19 @@ body.hasMini.noNav #velvetToast{bottom:calc(12px + var(--sab))}
 /* html был #1a1220, шапка/theme/manifest/offline #160f1e: сверху у острова
 и при overscroll виднелась полоса другого оттенка. Один цвет везде. */
 html{background:#160f1e}
-/* --surface-raised и чипсы/карточки были полупрозрачными градиентами без базы:
-сквозь них просвечивала текстура фона и текст терял резкость. Непрозрачная
-бархатная база под тем же градиентом, шампань/циан-акценты без изменений. */
+
 :root{--surface-raised:linear-gradient(165deg,rgba(255,244,214,.06),rgba(255,255,255,.012) 55%,rgba(92,23,71,.24)),#1c1326}
 .chip,.quest,.meetCard,.stat div,.dossier div{background-color:#1c1326}
 /* stat: dossier был flex, stat нет — метры в ряду не выравнивались по низу */
 .stat div{display:flex;flex-direction:column;gap:2px}
 .profileLinks button{height:100%}
-/* низ: последняя секция давала margin 18 поверх отступа под навигацию —
-пустая полоса в конце скролла. Впритык: только отступ nav/чата. */
+
 main.wrap>.glass:last-child{margin-bottom:0}
 /* landscape: версия 38 + ::after -7 клипался overflow шапки; -3 даёт tap 44
 ровно внутри высоты шапки, как у аккаунта/звука/колокольчика */
 @media(orientation:landscape) and (max-height:500px){#versionPill::after{inset:-3px 0}}
 /* ===== v1.45.0 MAX (Gemini P0/P1 + аудиты логики/визуала/скорости) ===== */
-/* P0 визуал: header>*{position:static!important} ломал ::after кнопок шапки —
-расширенная tap-зона versionPill/fx/bell позиционировалась от header и
-перехватывала тап колокольчика. Кнопкам шапки — relative. */
+
 header>button{position:relative!important}
 header>button::after{pointer-events:auto}
 /* низ: лишние 14px под навигацией убраны (navH уже включает sab) */
@@ -1326,7 +1265,7 @@ header .musicBtn.on{border-color:#e8c87a!important;background:#5c1747!important;
 /* modal helper: фокус виден, фон не скроллится под модалкой */
 body.velvetModalOpen{overflow:hidden}
 #trophyModal:focus,#shopModal:focus,#updateModal:focus{outline:none}
-/* ===== v1.43 PASS B ELITE VISUAL/PWA (версия и config.js не тронуты) =====
+/* ===== v1.46.0 MAX */ /*v1.43 PASS B ELITE VISUAL/PWA (версия и config.js не тронуты) =====
 Шапка: с кнопкой музыки ряд 320-430 сжимал аккаунт уже 44px, а пилюли
 монет/аккаунта были 37-38px высотой. Пилюли ровные 40px, tap аккаунта и
 версии добирается ::after до 44px, иконки на телефонах 40px + ::after.
@@ -1356,9 +1295,7 @@ header .acct{padding:0 7px;max-width:72px}
 header .musicBtn,header .fxBtn,header .velvetBell{width:38px!important;height:38px!important}
 #versionPill::after,header .acct::after,header .musicBtn::after,header .fxBtn::after,header .velvetBell::after{inset:-3px}
 }
-/* панели: циан только акцент (live-точка, фокус, выбранное, обновление).
-Вторичные кнопки, плашки и бейджи — бархат и шампань, без циановых
-поверхностей на каждом экране. */
+
 button.act{background:linear-gradient(165deg,rgba(232,200,122,.10),rgba(255,244,214,.02) 55%,rgba(92,23,71,.30)),#1c1326;border-color:rgba(232,200,122,.48)}
 button.act:hover{border-color:rgba(232,200,122,.85)}
 .pill{border-color:rgba(232,200,122,.55);background:rgba(22,15,30,.82);color:#f6ead0}
@@ -1366,12 +1303,9 @@ button.act:hover{border-color:rgba(232,200,122,.85)}
 .ring{color:var(--champagne)}
 .weatherBar{background:linear-gradient(160deg,rgba(232,200,122,.08),rgba(92,23,71,.30)),#17101f}
 .authStatus.ok{border-color:rgba(232,200,122,.6);background:rgba(92,23,71,.22);color:#f6ead0}
-/* низ впритык: видимая секция давала margin 14px поверх отступа под
-навигацию/чат — пустая полоса в конце скролла. Секция на экране одна
-(hero входа со своим отступом), поэтому margin секции не нужен. */
+
 main.wrap>.glass{margin-bottom:0}
-/* планшет: контент, шапка и кнопки навигации одной колонкой 840/980 —
-раньше main был уже на свои боковые отступы и края не совпадали. */
+
 @media(min-width:768px){main.wrap{max-width:868px}}
 @media(min-width:1100px){main.wrap{max-width:1008px}}
 /* ===== v1.45 PASS B ELITE VISUAL/PWA (версия НЕ бампнута, config.js не тронут) =====
@@ -1382,9 +1316,7 @@ margin 24px и была выше громкости; кнопки мини-пл�
 длинный трек резался без многоточия; глифы в табах профиля вместо SVG.
 Бренд: чёрный графит, бархат фиолет-бордо, шампань, циан только акцент.
 Шапка строго ниже острова, фон сплошной до верха, низ впритык. */
-/* клавиатура (класс ставит pwa.js только на тач-устройствах при фокусе поля):
-навигация уходит вниз, контент и плавающие панели впритык над клавиатурой,
-пустой полосы под формой нет; мини-плеер и тост не висят на высоте nav. */
+
 body.kbOpen .velvetNav{transform:translateY(calc(120% + var(--sab)))!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
 body.kbOpen main.wrap{padding-bottom:calc(16px + var(--sab))!important;scroll-padding-bottom:18px}
 body.kbOpen.hasMini main.wrap{padding-bottom:calc(92px + var(--sab))!important}
@@ -1394,19 +1326,16 @@ body.kbOpen #velvetToast{bottom:calc(12px + var(--sab))}
 body.kbOpen.hasMini #velvetToast{bottom:calc(92px + var(--sab))}
 body.kbOpen.hasMini.noNav #velvetToast{bottom:calc(12px + var(--sab))}
 body.kbOpen #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-/* шапка планшет/десктоп: пилюли вровень с иконками 44px (было 40 против 44),
-эмблема 40px в том же ряду; landscape-телефон остаётся компактным 38px. */
+
 @media(min-width:431px){#versionPill,#clockPill,#coins,header .acct{height:44px;min-height:44px}}
 @media(min-width:601px){header>img{width:40px;height:40px}}
 @media(orientation:landscape) and (max-height:500px){#versionPill,#clockPill,#coins,header .acct{height:38px;min-height:38px}}
-/* музыка: CTA без чужого верхнего отступа, громкость той же высоты 56px;
-на узком экране громкость отдельной ровной строкой, а не обрубком справа. */
+
 .musicControls{align-items:stretch}
 .musicControls .cta{margin:0;min-height:56px}
 .musicVol{min-height:56px}
 @media(max-width:560px){.musicVol{flex:1 1 200px;justify-content:space-between}}
-/* мини-плеер: обе кнопки ровно 48px, название и подпись с многоточием в одну
-строку каждая (раньше резались краем), на 320px плеер компактнее. */
+
 #miniPlayer .act{height:48px;padding:0 14px}
 .miniMain b,.miniMain small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .miniMain br{display:none}
@@ -1471,10 +1400,7 @@ body.kbOpen #velvetInstall{visibility:hidden!important;opacity:0!important;point
 разной высоте из-за переноса подписей; длинное описание закрывало
 половину портрета на 320px; горизонтальный скролл пресетов тянул за
 собой жест «назад» браузера. Бренд бархат/шампань/графит, циан акцент. */
-/* предпросмотр: пропорция портрета заперта 17/20 на любом экране — кроп
-cover одинаков везде, глаза/очки/аксессуары всегда на лице. Высота
-не выше 54dvh (45.9dvh ширины), на планшете портрет по центру 430px,
-а не растянутый баннер на всю колонку. */
+
 #createBox .modelStage{width:min(100%,430px,45.9dvh);aspect-ratio:17/20;height:auto;min-height:0;margin-left:auto;margin-right:auto;border-color:rgba(232,200,122,.45);background:radial-gradient(620px 420px at 50% 12%,rgba(122,31,77,.5),transparent 65%),linear-gradient(180deg,#1a1220,#0b0910);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,244,214,.12)}
 @media(orientation:landscape) and (max-height:500px){#createBox .modelStage{width:min(100%,430px,54.4dvh)}}
 /* клавиатура: портрет отклеивается и уезжает со скроллом, поле ввода
@@ -1483,8 +1409,7 @@ body.kbOpen #createBox .modelStage{position:relative}
 /* имя одной строкой, описание максимум две — портрет не закрыт плашкой */
 #modelName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #modelDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* контролы редактора одной высоты 54px, подписи в ряду выровнены по низу:
-селекты/инпуты стоят на одной линии на телефоне и планшете. */
+
 #createBox input:not([type="range"]),#createBox select{height:54px;min-height:54px}
 #createBox textarea{min-height:104px}
 #createBox .row{align-items:stretch}
@@ -1516,9 +1441,7 @@ body.chatMode #velvetInstall,body.noNav #velvetInstall{bottom:calc(12px + var(--
 /* сплеш: 100dvh при меньшем --vvH (URL-бар/клавиатура) давал полосу фона
 под сплешем; видимая высота — та же, что у оболочки */
 #splash{height:var(--vvH,100dvh)}
-/* тост z96 висел поверх модалок обновления/магазина/трофея (z90/70/60) и
-перекрывал их кнопки; баннер установки виднелся по краям модалки на
-планшете. Под открытой модалкой оба прячутся, после — возвращаются. */
+
 body.velvetModalOpen #velvetToast{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 /* ===== v1.51.0 VISUAL/PWA pass B (config.js не тронут) =====
@@ -1531,10 +1454,7 @@ reduced-motion гасит анимации баннера/nav/плеера. */
 body.velvetModalOpen #velvetIos{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 .velvetNav button:active{transform:none}
 @media(prefers-reduced-motion:reduce){#velvetInstall,.velvetNav,#miniPlayer{transition:none!important}}
-/* ===== v1.50 LIVE PLACES: живые места, кто сейчас здесь =====
-Графит+бархат+шампань, циан только live-точка. Полоса присутствия на
-карточках заведений/локаций, элит-карточки людей с портретом по образу,
-действия сеткой 2x2, tap>=44, 320-430 без выпирания. Шапка/nav не тронуты. */
+
 .liveStrip{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border:1px solid rgba(232,200,122,.38);border-radius:16px;background:linear-gradient(160deg,rgba(232,200,122,.10),rgba(92,23,71,.30));color:#f6ead0;font-family:inherit;text-align:left;cursor:pointer}
 .liveStrip:active{transform:scale(.99)}
 .liveFaces{display:flex;flex:none}
@@ -1603,14 +1523,12 @@ body.velvetModalOpen #velvetIos{visibility:hidden!important;opacity:0!important;
 @media(max-width:430px){.liveZone{height:318px}.liveChar{width:66px}.liveCharImg{width:56px;height:92px}}
 @media(max-width:340px){.liveZone{height:292px}.liveChar{width:58px}.liveCharImg{width:48px;height:80px}.liveCharName{font-size:11px;padding:2px 6px}}
 @media(prefers-reduced-motion:reduce){.liveMoveRow button:active{transform:none}}
-/* v1.54 live zones A: бейдж переполнения сцены + имя не распирает фигуру.
-Графит/бархат/шампань, циан только live-точка внутри бейджа. */
+
 .liveZoneMore{position:absolute;z-index:31;right:12px;bottom:36px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid rgba(232,200,122,.55);background:linear-gradient(160deg,rgba(23,18,31,.92),rgba(92,23,71,.72));color:#f6ead0;font-size:12px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,214,.18);pointer-events:none}
 .liveCharName{max-width:88px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 @media(max-width:340px){.liveCharName{max-width:72px}.liveZoneMore{bottom:32px;font-size:11px;padding:5px 9px}}
-/* v1.50 graphics max: elite generated assets (boutique/gifts/accessories/GT night),
-лёгкие webp вне precache, тёмные оверлеи под текст, бренд: графит/бархат/шампань/циан-акцент */
-.shopHero{background-image:radial-gradient(520px 240px at 85% 0%,rgba(196,77,143,.12),transparent 62%),linear-gradient(100deg,rgba(10,8,16,.93) 0%,rgba(16,11,22,.82) 52%,rgba(13,10,20,.68) 100%),url('assets/velvet-boutique.webp');background-size:auto,auto,cover;background-position:center,center,center 58%;box-shadow:var(--shadow-panel),inset 0 0 0 1px rgba(232,200,122,.28),inset 0 1px 0 rgba(255,244,214,.16)}
+
+/*v1.50 graphics max*/.shopHero{background-image:radial-gradient(520px 240px at 85% 0%,rgba(196,77,143,.12),transparent 62%),linear-gradient(100deg,rgba(10,8,16,.93) 0%,rgba(16,11,22,.82) 52%,rgba(13,10,20,.68) 100%),url('assets/velvet-boutique.webp');background-size:auto,auto,cover;background-position:center,center,center 58%;box-shadow:var(--shadow-panel),inset 0 0 0 1px rgba(232,200,122,.28),inset 0 1px 0 rgba(255,244,214,.16)}
 .shopHero b,.shopHero small{text-shadow:0 2px 14px rgba(0,0,0,.92)}
 .shopModalCard{background-image:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.38),transparent 70%),linear-gradient(180deg,rgba(17,12,24,.86),rgba(10,8,16,.94)),url('assets/velvet-gifts.webp');background-size:auto,auto,cover;background-position:center,center,center 62%;box-shadow:0 40px 90px rgba(0,0,0,.85),inset 0 0 0 1px rgba(232,200,122,.30),inset 0 1px 0 rgba(255,244,214,.16)}
 .trophyCard{background-image:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.34),transparent 70%),linear-gradient(180deg,rgba(17,12,24,.84),rgba(9,8,15,.94)),url('assets/velvet-gt-night.webp');background-size:auto,auto,cover;background-position:center,center,center 66%;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(232,200,122,.30),inset 0 1px 0 rgba(255,244,214,.14)}
@@ -1714,9 +1632,7 @@ button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visibl
 .liveActs button:disabled{cursor:not-allowed}
 .liveRemoteGift{border-color:rgba(232,200,122,.55)!important}
 @media(prefers-reduced-motion:reduce){.shopTabs{scroll-behavior:auto}}
-/* ===== v1.51 Part A: надписи/размеры/кнопки/иконки/цвета по темам + живые зоны =====
-Бренд: графит/бархат/шампань, роза-вино — бары и романтика, циан — только live.
-Ровные высоты бейджей/кнопок, tabular-цифры, иконки одной оптической толщины. */
+
 :root{--lz:#e8c87a}
 h1,h2,h3,.sectionHead h2{text-wrap:balance}
 button.act,.cta,.chip,.liveActs button{text-wrap:balance;line-height:1.28}
@@ -1760,13 +1676,7 @@ button.act:hover:not(:disabled),.chip:hover:not(:disabled){border-color:rgba(232
 @media(min-width:768px){.liveCard .personModel{width:104px;height:158px}.venueCard .vimg{height:220px}.liveZoneTitle h3{font-size:32px}}
 @media(orientation:landscape) and (max-height:500px){.liveMoveRow button{width:44px;height:44px}.liveZoneTitle h3{font-size:22px}}
 @media(prefers-reduced-motion:reduce){button.act,.chip,.liveStrip{transition:none!important}}
-/* ===== v1.54 PART C ELITE LABELS/BUTTONS/ICONS/THEMES (версия НЕ бампнута,
-config.js не тронут) =====
-Баги надписей/размеров: ring-подпись 10px, auth-табы 11.5px, бейджи разной
-высоты, иконки в кнопках без оптического центра, длинные подписи в сетках
-разной высоты, горизонтальный перелив от длинных слов. Бренд: графит/
-бархат/шампань, роза — встречи/романтика, вино — истории, циан — live/фокус.
-Шапка/nav/низ не тронуты: чёткая ниже острова, без blur, низ впритык. */
+
 :root{--velvet-focus:#39e6ff;--velvet-btn-h:52px;--velvet-chip-h:48px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:clip}
@@ -1839,10 +1749,7 @@ body.hasInstall #velvetToast{bottom:calc(var(--installBottom,calc(var(--navH) + 
 .liveActs>*:last-child:nth-child(odd){grid-column:1/-1}
 .liveZoneHint{padding:0 6px;text-wrap:balance}
 @media(max-width:340px){.shopSearchRow{gap:7px}.shopSearchRow .shopFound{font-size:12px}}
-/* v1.60 pass (версию бампает координатор): элитные состояния, темы, перф.
-#myModel kenburns не выключался reduced-motion; wish-сердце было только
-контуром; иконки кнопок магазина не брали цвет категории; фокус summary/
-swatch/preset/wish не был виден так же, как у остальных контролов. */
+
 .shopWishBtn.on .ic{fill:currentColor}
 .shopCard .act .ic,.shopTabs .chip .ic{color:var(--cat,#e8c87a)}
 .shopTabs .chip.on .ic{color:#f6e3ae}
@@ -1851,11 +1758,7 @@ button:disabled{cursor:not-allowed}
 summary:focus-visible,.sw:focus-visible,.lookPreset:focus-visible,.shopWishBtn:focus-visible,.liveStrip:focus-visible{outline:2px solid #39e6ff;outline-offset:2px}
 .shopSearchRow input[type="search"]{font-size:16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#myModel{animation:none!important}.liveChar,.liveZoneGlow,.liveZoneBg{transition:none!important}}
-/* v1.61 pass A (версию бампает координатор): жители живой зоны говорят —
-реплика-пузырь над фигурой; пустой rarBadge рисовал видимую пустую
-пилюлю с рамкой; wish-кнопка полупрозрачная поверх блика карточки;
-длинные имена/места резались краем без многоточия. Бархат/шампань,
-циан только акцент, тап и высоты без изменений. */
+
 .liveChar{overflow:visible}
 .liveBubble{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translate(-50%,4px);width:max-content;max-width:min(148px,38vw);padding:7px 10px;border-radius:13px;border:1px solid rgba(232,200,122,.6);background:linear-gradient(165deg,#2a1838,#140d1e);color:#fff3d6;font-size:11.5px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 14px 32px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,244,214,.16);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;z-index:5}
 .liveBubble::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#1c1129;border-right:1px solid rgba(232,200,122,.6);border-bottom:1px solid rgba(232,200,122,.6)}
@@ -1897,7 +1800,7 @@ html{-webkit-text-size-adjust:100%}
 @media(orientation:landscape) and (max-height:500px){:root{--navH:calc(55px + var(--sab))} .velvetNav button span{display:block!important;font-size:11px!important;line-height:1}.velvetNav button .icNav{width:18px!important;height:18px!important} /* v1.75 landscape подписи читаемые */}
 .modelWrap[data-face="Круглое"] .model{transform:scaleX(1.045)}.modelWrap[data-face="Квадратное"] .model{transform:scaleX(1.03)}.modelWrap[data-face="Вытянутое"] .model{transform:scaleY(1.035)}.modelWrap[data-face="Сердце"] .model{transform:scaleX(.985) scaleY(1.015)}.modelWrap[data-face="Ромб"] .model{transform:scaleX(.975)}.modelWrap[data-face="Треугольное"] .model{transform:scaleX(1.015) scaleY(.99)}
 .modelWrap[data-eyes-shape="Большие"] .lookEye{width:15px!important;height:15px!important}.modelWrap[data-eyes-shape="Узкие"] .lookEye{height:5px!important}.modelWrap[data-eyes-shape="Круглые"] .lookEye{border-radius:50%!important}
-</style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)
+/*v1.51 Part A: надписи/размеры/кнопки/иконки/цвета по темам*/ /*v1.54 PART C ELITE LABELS/BUTTONS/ICONS/THEMES*/ /*v1.87 elite ui*/:root{--v87-gold:linear-gradient(180deg,#f7e3ac,#e3bd6b 48%,#b98c34);--v87-velvet:linear-gradient(160deg,#4a1238,#2a0e24 58%,#170a1c);--v87-glass:linear-gradient(165deg,rgba(255,244,214,.07),rgba(255,255,255,.014) 44%,rgba(92,23,71,.26)),linear-gradient(180deg,#1b1426,#0d0a14);--v87-inset:linear-gradient(180deg,rgba(255,244,214,.035),rgba(255,255,255,.006)),#0a0810;--v87-line:rgba(232,200,122,.42);--v87-line-soft:rgba(232,200,122,.20);--v87-shadow:0 22px 52px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,244,214,.10);--v87-r:20px}html{-webkit-text-size-adjust:100%}body{background:radial-gradient(900px 520px at 88% -10%,rgba(122,31,77,.38),transparent 62%),radial-gradient(700px 480px at -14% 30%,rgba(92,23,71,.26),transparent 58%),radial-gradient(560px 380px at 50% 112%,rgba(201,162,77,.10),transparent 62%),linear-gradient(180deg,#0a0812,#06070c 42%,#050409)!important}img{max-width:100%}button{font-family:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid rgba(57,230,255,.9)!important;outline-offset:2px}button:disabled{opacity:.45!important;filter:saturate(.55);cursor:not-allowed!important;transform:none!important}::selection{background:rgba(232,200,122,.4);color:#fff8e6}header{background:linear-gradient(180deg,#171021,#0b0813 72%,#08060e)!important;border-bottom:1px solid var(--v87-line)!important;box-shadow:0 16px 38px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,244,214,.10),inset 0 -1px 0 rgba(232,200,122,.22)!important;gap:8px!important}header img{width:38px!important;height:38px!important;border-radius:12px!important}header b{color:#f3dca4!important;letter-spacing:.24em!important}#versionPill,#clockPill,#coins{height:36px!important;display:inline-flex!important;align-items:center!important;gap:6px;padding:0 13px!important;border-radius:999px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,rgba(255,244,214,.08),rgba(42,14,36,.55))!important;color:#f6ead0!important;font-weight:800!important;font-size:13.5px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.42)!important;white-space:nowrap}#coins{color:#f3dca4!important}header .acct{height:36px!important;border-radius:999px!important;border:1px solid var(--v87-line)!important;background:var(--v87-velvet)!important;color:#f6ead0!important;font-weight:800!important;padding:0 14px!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.16),0 8px 20px rgba(0,0,0,.42)!important}.fxBtn,.musicBtn,header .velvetBell{width:40px!important;height:40px!important;flex:none!important;display:inline-grid!important;place-items:center;border-radius:50%!important;border:1px solid var(--v87-line-soft)!important;background:linear-gradient(165deg,rgba(255,244,214,.07),rgba(42,14,36,.5))!important;color:#f3dca4!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.4)!important;cursor:pointer}.fxBtn:active,.musicBtn:active{transform:scale(.94)}.ic,.icSm{width:20px;height:20px;flex:none;vertical-align:-4px}.velvetNav{left:calc(10px + var(--sal))!important;right:calc(10px + var(--sar))!important;width:auto!important;max-width:740px;margin:0 auto!important;bottom:calc(10px + var(--sab))!important;height:calc(var(--navH) - 16px)!important;border-radius:26px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(180deg,rgba(32,20,44,.97),rgba(12,8,20,.98))!important;box-shadow:0 26px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.14)!important;padding:7px!important;gap:5px!important}.velvetNav button{position:relative;border-radius:19px!important;min-height:0!important;height:100%;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px!important;color:#cbbd9d!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.02em!important;line-height:1.15!important;border:1px solid transparent!important;background:transparent!important;transition:color .18s,background .18s,border-color .18s,transform .18s}.velvetNav button .icNav{width:22px!important;height:22px!important;color:#e8c87a}.velvetNav button:active{transform:scale(.96)}.velvetNav button.on{color:#fff8e6!important;background:linear-gradient(165deg,rgba(122,31,77,.78),rgba(42,14,36,.92))!important;border-color:rgba(232,200,122,.72)!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.22),0 12px 28px rgba(0,0,0,.55)!important}.velvetNav button.on::after{content:"";position:absolute;top:6px;width:5px;height:5px;border-radius:50%;background:#39e6ff;box-shadow:0 0 10px rgba(57,230,255,.95)}.velvetNav button.on .icNav{color:#f7e3ac}main.wrap{max-width:780px!important;padding:16px calc(16px + var(--sar)) calc(var(--navH) + 22px) calc(16px + var(--sal))!important}.glass{background:var(--v87-glass)!important;border:1px solid var(--v87-line-soft)!important;border-radius:26px!important;padding:22px!important;margin:0 0 16px!important;box-shadow:var(--v87-shadow)!important}.glass::before{left:28px!important;right:28px!important;background:linear-gradient(90deg,transparent,rgba(232,200,122,.9),rgba(201,162,77,.45),transparent)!important}h2{font-size:clamp(24px,6.4vw,30px)!important;letter-spacing:.07em!important;line-height:1.18!important;color:#f8edd2!important;margin:0 0 10px!important;text-wrap:balance}h3{color:#f3dca4;line-height:1.25;text-wrap:balance}small{color:#c9bb9c!important;font-size:14px;line-height:1.6}.sectionHead{align-items:center!important;margin-bottom:14px!important;gap:12px!important}.sectionHead .kicker{color:#e8c87a!important;letter-spacing:.26em!important}.kicker{color:#e8c87a!important}.hero{border-radius:28px!important;border:1px solid var(--v87-line-soft);margin-bottom:16px!important;padding:26px 22px 30px!important;box-shadow:var(--v87-shadow)!important}h1{letter-spacing:.14em!important}.pill{border-color:rgba(232,200,122,.65)!important;color:#f3dca4!important;background:rgba(12,8,20,.78)!important;padding:8px 15px!important}.badge,.liveCount,.liveZoneCount,.shopBadge,.rarBadge{border-radius:999px!important;border:1px solid var(--v87-line-soft)!important;background:linear-gradient(165deg,rgba(255,244,214,.07),rgba(42,14,36,.5))!important;color:#f6ead0!important;font-weight:800}.liveDot{background:#39e6ff!important;box-shadow:0 0 10px rgba(57,230,255,.95)!important}.cta{min-height:56px!important;border-radius:18px!important;padding:16px 20px!important;background:var(--v87-gold)!important;color:#241503!important;border:1px solid rgba(255,240,196,.85)!important;font-size:15.5px!important;font-weight:900!important;letter-spacing:.1em!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(90,60,8,.5),0 18px 40px rgba(0,0,0,.55),0 0 30px rgba(232,200,122,.16)!important;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-align:center;overflow-wrap:anywhere;transition:transform .16s,box-shadow .16s,filter .16s}.cta:hover{filter:brightness(1.05)}.cta:active{transform:scale(.985)!important}button.act,.chip,.tab,.storyChoice{min-height:52px!important;border-radius:16px!important;padding:13px 16px!important;background:linear-gradient(165deg,rgba(255,244,214,.065),rgba(255,255,255,.012) 52%,rgba(92,23,71,.30))!important;border:1px solid var(--v87-line-soft)!important;color:#fdf6e7!important;font-size:15px!important;font-weight:700;line-height:1.35!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.10),0 12px 28px rgba(0,0,0,.42)!important;overflow-wrap:anywhere;transition:transform .16s,border-color .16s,box-shadow .16s}button.act:hover,.chip:hover{border-color:rgba(232,200,122,.62)!important;transform:translateY(-1px)}button.act:active,.chip:active{transform:scale(.98)!important}.chip.on,.tab.on,button.act.on{background:linear-gradient(160deg,rgba(122,31,77,.72),rgba(42,14,36,.94))!important;border-color:rgba(232,200,122,.85)!important;color:#fff8e6!important;box-shadow:inset 0 0 0 1px rgba(232,200,122,.55),inset 0 1px 0 rgba(255,244,214,.2),0 14px 32px rgba(0,0,0,.52)!important;font-weight:900!important}.followLead{background:var(--v87-velvet)!important;border-color:rgba(232,200,122,.75)!important;color:#f8edd2!important}.backBtn{min-height:48px!important;border-radius:999px!important;padding:11px 18px!important;background:rgba(255,244,214,.05)!important;border:1px solid var(--v87-line-soft)!important;color:#f3dca4!important;font-weight:800!important}.authTabs,.profileTabs,.placesSeg,.shopTabs,.musicTabs,.tabs{background:var(--v87-inset)!important;border:1px solid var(--v87-line-soft)!important;border-radius:19px!important;padding:5px!important;gap:5px!important;box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}.authTabs button,.profileTabs button,.placesSeg button,.shopTabs button,.musicTabs button,.tabs .tab{min-height:48px!important;border-radius:14px!important;border:1px solid transparent!important;background:transparent!important;color:#cbbd9d!important;font-weight:800!important;font-size:14px!important;padding:11px 8px!important;box-shadow:none!important;overflow-wrap:anywhere}.authTabs button.on,.profileTabs button.on,.placesSeg button.on,.shopTabs button.on,.musicTabs button.on,.tabs .tab.on{background:linear-gradient(160deg,rgba(122,31,77,.8),rgba(42,14,36,.95))!important;border-color:rgba(232,200,122,.8)!important;color:#fff8e6!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.2),0 10px 24px rgba(0,0,0,.5)!important}label{letter-spacing:.18em!important;color:#e8c87a!important;margin:20px 0 9px!important}input,select,textarea{min-height:56px;border-radius:16px!important;padding:15px 16px!important;background:var(--v87-inset)!important;border:1px solid var(--v87-line-soft)!important;color:#fdf6e7!important;box-shadow:inset 0 2px 12px rgba(0,0,0,.45)!important}input:focus,select:focus,textarea:focus{border-color:rgba(232,200,122,.85)!important;box-shadow:0 0 0 3px rgba(57,230,255,.16),inset 0 2px 12px rgba(0,0,0,.45)!important}input[type=range]{min-height:44px;accent-color:#e8c87a;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}input[type=checkbox],input[type=radio]{min-height:0;width:22px;height:22px;accent-color:#c9a24d}.grid,.row,.menu,.stat,.dossier{gap:12px!important;align-items:stretch!important}.grid,.row{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))!important}.card,.venueCard,.shopCard,.musicCard,.meetCard,.storyRow,.quest,.liveCard,.livePlaceCard,.bundleCard,.invCard,.salonCard,.coldCard,.spotCard,.ritualCard,.rendezvousCard,.noteCard,.epilogueCard{border-radius:var(--v87-r)!important;border:1px solid var(--v87-line-soft)!important;background:var(--v87-glass)!important;box-shadow:0 18px 44px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,244,214,.09)!important;overflow-wrap:anywhere}.card{align-items:center!important;padding:16px!important;gap:14px!important}.ava{border-radius:22px!important;border-color:var(--v87-line)!important;background:radial-gradient(circle at 30% 20%,#4a1238,#0d0a14 74%)!important}.ring{color:#f3dca4!important}.venueGrid{display:grid!important;grid-template-columns:1fr!important;gap:16px!important}.venueCard{overflow:hidden!important;display:flex!important;flex-direction:column!important}.venueCard .vimg{height:196px!important}.venueCard .vbody{padding:18px!important;gap:12px!important}.venueMeta span{border-radius:999px!important;border-color:var(--v87-line-soft)!important;background:rgba(255,244,214,.045)!important;padding:5px 11px!important}.venueMenu button{min-height:44px;border-radius:999px!important;border-color:var(--v87-line-soft)!important;background:rgba(255,244,214,.05)!important;padding:10px 14px!important;font-weight:700}.venueBtns,.shopBtns,.bundleBtns{display:grid!important;gap:10px!important;margin-top:auto!important}.venueBtns{grid-template-columns:1.25fr 1fr!important}.shopGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.shopCard{display:flex!important;flex-direction:column!important;padding:16px!important;gap:9px!important;height:100%}.shopPrice,.price{color:#f3dca4!important;font-weight:900!important}.shopIcon{color:#e8c87a}.shopWishBtn{width:44px!important;height:44px!important;border-radius:50%!important;border:1px solid var(--v87-line-soft)!important;background:linear-gradient(165deg,#2a1838,#140d1e)!important;color:#f3dca4!important;display:grid;place-items:center}.shopSearchRow{gap:10px!important}.bundleGrid{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.musicGrid{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}.musicCard{padding:16px!important;height:100%}.musicControls button,.musicOrder button{min-height:48px;border-radius:14px!important}.stat div,.dossier div{border-radius:17px!important;padding:15px!important;background:linear-gradient(165deg,rgba(255,244,214,.055),rgba(92,23,71,.22))!important;border-color:var(--v87-line-soft)!important}.progress,.meter{height:8px!important;border-radius:999px!important;background:rgba(255,244,214,.09)!important}.progress i,.meter i{background:linear-gradient(90deg,#7a2a5e,#e8c87a)!important;border-radius:999px!important}.pulseItem{border-left:2px solid #e8c87a!important;border-radius:0 15px 15px 0!important;padding:11px 14px!important}.liveZone{border-radius:26px!important;border:1px solid var(--v87-line-soft)!important;box-shadow:var(--v87-shadow)!important;overflow:hidden!important}.liveStrip,.liveHere{border-radius:20px!important;border:1px solid var(--v87-line-soft)!important;background:var(--v87-glass)!important;padding:14px 16px!important}.liveActs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}.liveActs button{min-height:52px!important}.liveSayRow,.chatRow{border-radius:20px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,rgba(42,14,36,.97),rgba(13,9,20,.97))!important;padding:10px!important;gap:10px!important;box-shadow:0 -14px 38px rgba(0,0,0,.5)!important}.liveSayRow input,.chatRow input{min-height:52px!important}.liveBubble{border-color:rgba(232,200,122,.72)!important;background:linear-gradient(165deg,#331a40,#170e22)!important;color:#fff3d6!important;border-radius:14px!important;box-shadow:0 14px 32px rgba(0,0,0,.55)!important}#chat{border-radius:20px!important;border-color:var(--v87-line-soft)!important;background:var(--v87-inset)!important;padding:16px!important}.msg{max-width:86%!important;border-radius:19px!important;padding:12px 15px!important;line-height:1.58!important;overflow-wrap:anywhere}.msg.mine{background:linear-gradient(160deg,rgba(122,31,77,.8),rgba(42,14,36,.96))!important;border:1px solid rgba(232,200,122,.55)!important;border-bottom-right-radius:7px!important;color:#fff8e6!important}.msg:not(.mine){background:linear-gradient(165deg,rgba(255,244,214,.06),rgba(20,14,28,.92))!important;border:1px solid var(--v87-line-soft)!important;border-bottom-left-radius:7px!important}.msgWho{color:#e8c87a!important;font-size:12px!important;font-weight:900;letter-spacing:.06em}.storyChoice{text-align:left!important}.choiceMeta{color:#f3dca4!important}.lock,.boundaryBox,.sealed,.authStatus,.venueClosed,.timeoutBox{border-radius:19px!important;padding:16px!important;line-height:1.62!important}.cipher{color:#f3dca4!important;border-color:rgba(232,200,122,.65)!important;border-radius:19px!important;background:rgba(232,200,122,.05)!important}.modelStage{border-radius:28px!important;border-color:var(--v87-line-soft)!important;box-shadow:var(--v87-shadow)!important}.modelName{border-radius:19px!important;border-color:var(--v87-line-soft)!important;background:rgba(10,7,16,.84)!important;padding:14px 17px!important}.personModel{border-radius:21px!important;border-color:var(--v87-line-soft)!important}.sw{width:46px!important;height:46px!important;border:2px solid rgba(255,244,214,.3)!important}.sw.on{border-color:#e8c87a!important;box-shadow:0 0 0 3px rgba(232,200,122,.55),0 0 20px rgba(57,230,255,.28)!important}.lookPresets{gap:10px!important;padding:4px 2px 10px!important}.lookPreset{border-radius:18px!important;border:1px solid var(--v87-line-soft)!important;background:var(--v87-glass)!important;min-height:52px}.lookPreset.on{border-color:rgba(232,200,122,.9)!important;box-shadow:inset 0 0 0 1px rgba(232,200,122,.6),0 14px 32px rgba(0,0,0,.5)!important}.lookSliders label{margin:16px 0 6px!important}#trophyModal,#updateModal,#livePlaceModal,#shopModal{background:rgba(4,3,8,.88)!important;}.trophyCard,.updateCard,.shopModalCard,.versionCard{border-radius:28px!important;border:1px solid var(--v87-line)!important;background:radial-gradient(440px 300px at 50% 0%,rgba(122,31,77,.5),transparent 70%),linear-gradient(180deg,#1d1428,#0b0813)!important;box-shadow:0 44px 100px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,244,214,.14)!important;padding:26px 22px!important;max-height:calc(100dvh - var(--sat) - var(--sab) - 32px);overflow-y:auto;overscroll-behavior:contain}#velvetToast{border-radius:999px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,#331a40,#140d1e)!important;color:#fff3d6!important;padding:13px 20px!important;box-shadow:0 22px 52px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,244,214,.16)!important;font-weight:800;max-width:calc(100vw - 32px - var(--sal) - var(--sar));text-align:center}#offlineBanner{left:calc(50% + (var(--sal) - var(--sar))/2)!important;width:min(720px,calc(100vw - 24px - var(--sal) - var(--sar)))!important;border-radius:999px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(135deg,rgba(51,26,64,.97),rgba(16,10,24,.97))!important;color:#f6ead0!important;padding:12px 18px!important;box-shadow:0 22px 52px rgba(0,0,0,.7)!important;text-align:center;font-weight:700}#velvetInstall,#velvetIos{border-radius:24px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,#241631,#0e0a16)!important;box-shadow:0 30px 70px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.13)!important}#miniPlayer{left:calc(12px + var(--sal))!important;right:calc(12px + var(--sar))!important;width:auto!important;max-width:756px;margin:0 auto!important;border-radius:22px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,rgba(36,22,49,.97),rgba(13,9,20,.98))!important;box-shadow:0 26px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.13)!important;padding:11px 13px!important}.updatePending{border-radius:999px!important;border:1px solid var(--v87-line)!important;background:var(--v87-velvet)!important;color:#f3dca4!important;font-weight:900;min-height:48px;padding:12px 18px!important}#splash .logoWord{letter-spacing:.44em!important;padding-left:.44em!important}#splash .tag{color:#e8dcc0!important}.authCard{border-radius:28px!important}.authStatus.ok{border-color:rgba(232,200,122,.6)!important;color:#f6ead0!important}.passWrap button{width:44px;height:44px;display:grid;place-items:center;color:#e8c87a!important}.weatherBar{border-radius:19px!important;border-color:var(--v87-line-soft)!important;background:linear-gradient(160deg,rgba(232,200,122,.08),rgba(42,14,36,.34))!important;padding:14px 16px!important}.weatherSyncBtn{min-height:48px!important;border-radius:999px!important;border-color:var(--v87-line-soft)!important;color:#f3dca4!important;padding:11px 16px!important}.velvetFold{border-radius:19px!important;border-color:var(--v87-line-soft)!important;background:rgba(255,244,214,.03)!important;padding:4px 16px 14px!important}.velvetFold>summary{min-height:52px;display:flex;align-items:center;color:#f3dca4!important}.txRow{gap:12px!important;padding:12px 2px!important;border-bottom:1px solid rgba(232,200,122,.12)}footer{padding-bottom:calc(var(--navH) + 26px)!important;color:#a99a7d!important}@media(max-width:430px){main.wrap{padding-inline:calc(13px + var(--sar)) calc(13px + var(--sal))!important}.glass{padding:20px 16px!important;border-radius:24px!important}.hero{padding:22px 18px 26px!important}.shopGrid{gap:10px!important}.shopCard{padding:14px!important}.venueBtns{grid-template-columns:1fr 1fr!important}}@media(max-width:360px){.glass{padding:18px 14px!important}h2{font-size:23px!important}.cta{min-height:54px!important;font-size:14.5px!important}button.act,.chip{min-height:50px!important;padding:12px 13px!important}.card{gap:11px!important;padding:14px!important}.liveActs{grid-template-columns:1fr 1fr!important;gap:8px!important}.msg{max-width:92%!important}}@media(max-width:340px){.shopGrid{grid-template-columns:1fr 1fr!important}.velvetNav button{font-size:9.5px!important}.authTabs button,.profileTabs button{font-size:12.5px!important;padding-inline:4px!important}}@media(min-width:640px){.venueGrid{grid-template-columns:1fr 1fr!important}.shopGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.musicGrid{grid-template-columns:1fr 1fr!important}.bundleGrid{grid-template-columns:1fr 1fr!important}}@media(min-width:900px){main.wrap{max-width:880px!important}.shopGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}main.wrap::-webkit-scrollbar{display:block;width:8px}main.wrap::-webkit-scrollbar-thumb{background:rgba(232,200,122,.35);border-radius:99px}}@media(orientation:landscape) and (max-height:500px){.hero{min-height:0!important}.glass{padding:18px!important}.velvetNav{bottom:calc(6px + var(--sab))!important;border-radius:22px!important}.modelStage{min-height:0!important;height:min(520px,86dvh)!important}}@media(prefers-reduced-motion:reduce){.cta,button.act,.chip,.velvetNav button,.card{transition:none!important}.cta:hover,button.act:hover,.chip:hover{transform:none!important}}/*v1.87 fx:переходы/эффекты всей игры,transform+opacity only,reduced-motion уважается*/ @keyframes v87Screen{from{opacity:0;transform:translateY(12px) scale(.996)}to{opacity:1;transform:none}}[data-velvet-section]:not(.sectionOff){animation:v87Screen .34s cubic-bezier(.22,1,.36,1) both!important}@keyframes v87Rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}.venueGrid>.venueCard,.shopGrid>.shopCard,.musicGrid>.musicCard,.bundleGrid>.bundleCard{animation:v87Rise .45s cubic-bezier(.22,1,.36,1) both}.venueGrid>*:nth-child(2),.shopGrid>*:nth-child(2),.musicGrid>*:nth-child(2){animation-delay:.05s}.venueGrid>*:nth-child(3),.shopGrid>*:nth-child(3),.musicGrid>*:nth-child(3){animation-delay:.1s}.venueGrid>*:nth-child(4),.shopGrid>*:nth-child(4),.musicGrid>*:nth-child(4){animation-delay:.15s}.shopGrid>*:nth-child(5){animation-delay:.2s}.shopGrid>*:nth-child(6){animation-delay:.25s}@keyframes v87Pop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}.trophyCard,.updateCard,.shopModalCard,.versionCard{animation:v87Pop .38s cubic-bezier(.22,1.25,.36,1) both!important}@keyframes v87Toast{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}#velvetToast{animation:v87Toast .32s cubic-bezier(.22,1,.36,1) both}.cta{position:relative;overflow:hidden}.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);transform:translateX(-120%);pointer-events:none}#authSubmit::after,#enterBtn::after,#updateApplyBtn::after{animation:v87Sheen 3.8s ease-in-out infinite!important}@keyframes v87Sheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}@keyframes v87Pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.8)}}.liveDot{animation:v87Pulse 1.8s ease-in-out infinite}@keyframes v87Msg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.msg{animation:v87Msg .28s cubic-bezier(.22,1,.36,1) both}@keyframes v87Bubble{from{opacity:0;transform:translate(-50%,6px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}.liveChar.talking .liveBubble{animation:v87Bubble .3s cubic-bezier(.22,1.3,.36,1) both}@keyframes v87Glow{0%,100%{filter:drop-shadow(0 0 14px rgba(232,200,122,.45))}50%{filter:drop-shadow(0 0 30px rgba(232,200,122,.8))}}.sealed .wax,.trophyIcon{animation:v87Glow 2.8s ease-in-out infinite!important}@keyframes v87Shimmer{from{background-position:0% 50%}to{background-position:200% 50%}}.cipher{background-image:linear-gradient(100deg,rgba(232,200,122,.04),rgba(232,200,122,.16),rgba(232,200,122,.04))!important;background-size:200% 100%!important;animation:v87Shimmer 3.2s linear infinite}.shopCard{transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s,box-shadow .22s}.shopCard:hover{transform:translateY(-3px);border-color:rgba(232,200,122,.6)!important}.rar-legendary{border-color:rgba(232,200,122,.85)!important;box-shadow:0 18px 44px rgba(0,0,0,.52),0 0 26px rgba(232,200,122,.22),inset 0 1px 0 rgba(255,244,214,.16)!important}.rar-epic{border-color:rgba(201,79,124,.65)!important}.velvetNav button.on .icNav{animation:v87Pop .3s cubic-bezier(.22,1.4,.36,1) both}#splash img{animation:emblemIn .9s ease-out both,v87Glow 3.4s ease-in-out 1s infinite!important}.progress i,.meter i{transition:width .55s cubic-bezier(.22,1,.36,1)!important}.typingDots i{animation:v87Pulse 1.1s ease-in-out infinite}.typingDots i:nth-child(2){animation-delay:.15s}.typingDots i:nth-child(3){animation-delay:.3s}.glass{transition:border-color .25s}input,select,textarea{transition:border-color .2s,box-shadow .2s!important}@media(prefers-reduced-motion:reduce){[data-velvet-section],.venueGrid>*,.shopGrid>*,.musicGrid>*,.bundleGrid>*,.trophyCard,.updateCard,.shopModalCard,.versionCard,#velvetToast,.msg,.liveChar.talking .liveBubble,.liveDot,.sealed .wax,.trophyIcon,.cipher,#splash img,.velvetNav button.on .icNav,.typingDots i{animation:none!important}.cta::after{display:none!important}.shopCard:hover{transform:none!important}}</style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)
 // handle двумя латинскими словами
 </script></head><body class="noNav">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1963,8 +1866,8 @@ html{-webkit-text-size-adjust:100%}
 <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m5 9.5 7 7 7-7"/></symbol>
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
-<div id="splash" role="button" tabindex="0" aria-label="VELVET загружается. Нажмите Enter, чтобы войти"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.86.0</div></div>
-<div id="velvetToast" role="status" aria-live="polite" tabindex="0" title="Нажмите, чтобы закрыть"></div><header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.86.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins" role="status" aria-label="Баланс: 600 монет">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="button" tabindex="0" aria-label="VELVET загружается. Нажмите Enter, чтобы войти"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.87.0</div></div>
+<div id="velvetToast" role="status" aria-live="polite" tabindex="0" title="Нажмите, чтобы закрыть"></div><header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.87.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins" role="status" aria-label="Баланс: 600 монет">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <div id="offlineBanner" role="status" hidden>Город офлайн · прогресс сохранён на устройстве, синхронизация продолжится при сети</div>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
@@ -2020,7 +1923,7 @@ html{-webkit-text-size-adjust:100%}
 <label for="about">О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="group" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.86.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.87.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -2536,7 +2439,7 @@ function pruneFolded(opening){
   if(drop.length){const _sum=drop.reduce((a,[,v])=>a+(Number(v)||0),0);
    opening.prunedSum=clampInt((opening.prunedSum||0)+_sum,-2*COIN_CAP,2*COIN_CAP,0);
    try{const _dev=(typeof deviceId!=='undefined'&&deviceId)||'legacy';opening.prunedBy=(opening.prunedBy&&typeof opening.prunedBy==='object'&&!Array.isArray(opening.prunedBy))?opening.prunedBy:{};
-    const _b=opening.prunedBy[_dev]||(opening.prunedBy[_dev]={sum:0,through:0});_b.sum=clampInt((_b.sum||0)+_sum,-2*COIN_CAP,2*COIN_CAP,0);_b.through=Math.max(_b.through||0,opening.through||0)}catch(e){}
+    const _b=opening.prunedBy[_dev]||(opening.prunedBy[_dev]={sum:0,through:0});_b.sum=clampInt((_b.sum||0)+_sum,-2*COIN_CAP,2*COIN_CAP,0);_b.through=Math.max(_b.through||0,opening.through||0,Date.now())}catch(e){}
    const dropIds=new Set(drop.map(([k])=>k));opening.prunedIds=[...new Set([...(Array.isArray(opening.prunedIds)?opening.prunedIds:[]),...dropIds])].slice(-6000); /* v1.85 stale-карта не двоит pruned */ opening.foldedMap=Object.fromEntries(entries.filter(([k])=>!dropIds.has(k)));
    opening.prunedThrough=Math.max(opening.prunedThrough||0,opening.through||0)}}
  opening.foldedIds=Object.keys(opening.foldedMap);return opening}
@@ -3731,10 +3634,9 @@ r.exchangedTrust=clampInt(r.exchangedTrust,0,100,0);r.exchangedAt=clampN(r.excha
   {const _escByItem={};out.pendingGifts.filter(g=>g&&g.status==='escrow').forEach(g=>{(_escByItem[g.itemId]=_escByItem[g.itemId]||[]).push(g)});
    Object.entries(_escByItem).forEach(([itemId,list])=>{const led=out.bagLedger&&out.bagLedger[itemId];if(!led)return;
     const avail=(led.bought||0)-((led.gifted||0)-list.length)+(led.ret||0);const excess=list.length-Math.max(0,avail);
-    if(excess>0){list.sort((a,b)=>(a.at||0)-(b.at||0));const drop=new Set(list.slice(-excess).map(g=>g.id));
-     out.pendingGifts=out.pendingGifts.filter(g=>!drop.has(g.id));
-     let left=excess;Object.values(led.dev||{}).sort((x,y)=>(y.g||0)-(x.g||0)).forEach(c=>{const d=Math.min(left,c.g||0);c.g-=d;left-=d});
-     led.gifted=Math.max(0,(led.gifted||0)-excess);out._escrowDropped85=(out._escrowDropped85||0)+excess}})} /* v1.85 избыточный эскроу не исчезает молча: лимит вернётся в migrate */
+    if(excess>0){list.sort((a,b)=>(a.at||0)-(b.at||0));const drop=list.slice(-excess);
+     drop.forEach(g=>{g.status='returned';g.returnedAt=g.returnedAt||g.at||0;led.dev=led.dev||{};const rk='ret-'+String(g.id).replace(/[^A-Za-z0-9-]/g,'').slice(0,50);if(!led.dev[rk]){led.dev[rk]={b:0,g:0,r:1};led.ret=(led.ret||0)+1}});
+     out._escrowDropped85=(out._escrowDropped85||0)+excess}})} /* v1.85 избыточный эскроу не исчезает молча: лимит вернётся в migrate */
   out.pendingGifts=(()=>{const _a=out.pendingGifts;const _e=_a.filter(g=>g&&g.status==='escrow');const _r=_a.filter(g=>!(g&&g.status==='escrow'));return [..._r.slice(Math.max(0,_r.length-Math.max(0,60-_e.length))),..._e].sort((a,b)=>(a.at||0)-(b.at||0))})() /* v1.74 обрезка не съедает эскроу */}
  const _en85=(()=>{const proj=(e,at)=>Math.min(100,clampInt(e,0,100,100)+Math.floor(Math.max(0,Date.now()-(at||0))/300000));
   const ea=proj(a.energy,a.energyAt),eb=proj(b.energy,b.energyAt);
@@ -3999,7 +3901,7 @@ function renderChat(){if(!current)return;const r=rel(current.id);
  const _chatHtml=(html||'<div class="msg system">Начните разговор. Помните: контакты до открытия истории передавать нельзя.</div>')+typing;
  if(box.__velvetHtml!==_chatHtml||!box.firstChild){box.__velvetHtml=_chatHtml;box.innerHTML=_chatHtml}
  if(nearBottom||typing)box.scrollTop=box.scrollHeight}
-const CONTACT_RE=([/(?:Холон|Тель[-\s]Авив|Иерусалим|Хайфа|Нетания|Беэр[-\s]Шева|Рамат[-\s]Ган|Петах[-\s]Тиква|Ашдод|Ришон[-\s]ле[-\s]Цион|Бат[-\s]Ям|Герцлия|Кфар[-\s]Саба|Раанана|Модиин|Ашкелон|Реховот|Хадера)\s*,?\s+[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]+\s*,?\s*\d{1,4}(?!\d)/,/(?:пиши|напиши|ищи|найди|добавь|стучи|add|message|dm)\s+(?:мне\s*)?[:\-]?\s*@?[a-z][a-z0-9]{1,}\.[a-z][a-z0-9_.]{1,}/i,/(?:у\s+меня\s+дома|дома\s+у\s+меня|мой\s+дом|у\s+моего\s+дома|приезжай|приходи)\s*:?\s*[А-ЯЁ][а-яё-]+\s*,?\s*(?:\d{1,4}|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё\d])/i,/^\s*[А-ЯЁ][а-яё-]+\s*,\s*[А-ЯЁ][а-яё-]+\s*,\s*(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)\s*$/,/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co|ly|ee|gl|cc|site|online|xyz|link|app)\b/i,/t\.me|wa\.me/i,/instagram(?!m?\w)|telegram(?!m?\w)|whatsapp|insta(?![a-z])|(?<!\b(?:bad|weak|no|poor|strong)\s)signal(?!\s+(?:is\s+)?(?:пл[оo][хx][оo]й|[сc]л[аa]бый|bad|weak|poor|strong|lost|strength))|snap(?![a-z])(?!\s+(?:a\s+)?(?:ф[оo]т[оo]|photo|picture|pic))|\btg\s+[@a-z0-9_]|\big\s+[@a-z0-9_]|t\s*me\s|ищи меня:|инстаграм(?!м?н[а-яё])|инста(?![а-яё])|инст(?![а-яёa-z])|инсте|инстой|телеграм(?![а-яё])|телеге|телегу|телеги|ватсап|вотсап|воцап|вайбер|viber|фейсбук|дискорд(?!ант)|discord(?!ant)|snapchat|снапчат|снап(?!шот)|(?:^|[^а-яёa-z])(?:в|через)\s+сигнал(?![а-яё])|(?:^|[^a-zа-яё0-9])тг(?:$|[^a-zа-яё0-9])|whats\s*app|wats\s*app|ват?цап|вотцап|facebook|tiktok|тикток|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(?<![а-яёa-z\u0590-\u05FF])(дом[аеуы]?|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+(?!\d)(?!\s*(?:этаж|комнат|лет|год|часов|часа|час(?![а-яё])|минут|дней|дня|человек|кота|котов|собаки|собак|детей|ребёнка|שנים|קומות))/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/,
+const CONTACT_RE=([/(?:Холон|Тель[-\s]Авив|Иерусалим|Хайфа|Нетания|Беэр[-\s]Шева|Рамат[-\s]Ган|Петах[-\s]Тиква|Ашдод|Ришон[-\s]ле[-\s]Цион|Бат[-\s]Ям|Герцлия|Кфар[-\s]Саба|Раанана|Модиин|Ашкелон|Реховот|Хадера)\s*,?\s+[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]+\s*,?\s*\d{1,4}(?!\d)/,/(?:пиши|напиши|ищи|найди|добавь|стучи|add|message|dm)\s+(?:мне\s*)?[:\-]?\s*@?[a-z][a-z0-9]{1,}\.[a-z][a-z0-9_.]{1,}/i,/(?:у\s+меня\s+дома|дома\s+у\s+меня|мой\s+дом|у\s+моего\s+дома|приезжай|приходи)\s*:?\s*[А-ЯЁ][а-яё-]+\s*,?\s*(?:\d{1,4}|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё\d])/i,/^\s*[А-ЯЁ][а-яё-]+\s*,\s*[А-ЯЁ][а-яё-]+\s*,\s*(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)\s*$/,/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co|ly|ee|gl|cc|site|online|xyz|link|app)\b/i,/t\.me|wa\.me/i,/instagram(?!m?\w)|telegram(?!m?\w)|whatsapp|insta(?![a-z])|(?<!\b(?:bad|weak|no|poor|strong)\s)signal(?!\s+(?:is\s+)?(?:пл[оo][хx][оo]й|[сc]л[аa]бый|bad|weak|poor|strong|lost|strength))|snap(?![a-z])(?!\s+(?:a\s+)?(?:ф[оo]т[оo]|photo|picture|pic))|\btg\s+[@a-z0-9_]|\big\s+[@a-z0-9_]|(?<![a-z])t\s*me\s|ищи меня:|инстаграм(?!м?н[а-яё])|инста(?![а-яё])|инсту(?![а-яё])|инсте(?![а-яё])|инст(?![а-яёa-z])|инсте|инстой|телеграм(?![а-яё])|телеге|телегу|телеги|ватсап|вотсап|воцап|вайбер|viber|фейсбук|дискорд(?!ант)|discord(?!ant)|snapchat|снапчат|снап(?!шот)|(?:^|[^а-яёa-z])(?:в|через)\s+сигнал(?![а-яё])|(?:^|[^a-zа-яё0-9])тг(?:$|[^a-zа-яё0-9])|whats\s*app|wats\s*app|ват?цап|вотцап|facebook|tiktok|тикток|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(?<![а-яёa-z\u0590-\u05FF])(дом[аеуы]?|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+(?!\d)(?!\s*(?:этаж|комнат|лет|год|часов|часа|час(?![а-яё])|минут|дней|дня|человек|кота|котов|собаки|собак|детей|ребёнка|שנים|קומות))/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/,
  /(?:^|[^а-яёa-z])(вот\s+сап|ват\s+сап|теле\s+грам|инста\s+грам|фейс\s+бук|teleg\s+ram|insta\s+gram)(?![а-яёa-z])/i,
  /(?:^|[^а-яёa-z])(ник|логин|юзернейм|username|handle)\s*[:=]\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,
  /(?:[Жж]иву\s+на|[Мм]ой\s+адрес\s*:?|[Аа]дрес\s*:)\s*[А-ЯA-ZЁ][\wА-Яа-яЁё-]+\s*,?\s*(?:\d+|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё])/,
@@ -4192,8 +4094,8 @@ function looksLikeContact(t){
   if(/^\d{1,4}\s*,\s*[А-ЯЁ][а-яё-]+\s*,\s*[А-ЯЁ][а-яё-]+/.test(_n85))return true;
   if(/(я\s+)?живу(?![а-яё])[^.!?]{0,80}на\s+(улице\s+)?[А-ЯЁ][а-яё-]+[^.!?]{0,60}\b\d{1,4}\b/.test(_n85))return true;
   if(/[a-z0-9_.-]+\s+на\s+(гмейл|гмейле|gmail|мейл|почте)\s+точка\s+ком(?![а-яёa-z])/i.test(_l85))return true; // v1.85 ссылка-приглашение не обычная речь
-  const _plat=/(инстаграм|телеграм|ватсап|вотсап|воцап|тикток|фейсбук|дискорд|снапчат|instagram|telegram|whatsapp|tiktok|facebook|discord|snapchat|youtube|ютуб|אינסטגרם|טלגרם|וואטסאפ|ווטסאפ|טיקטוק|פייסבוק)/i;
-  if(_plat.test(_l85)&&_l85.split(/\s+/).length>=2&&!/@|_|\d{3,}/.test(_l85)&&!/(мой|моя|твой|твоя|пиши|напиши|добавь|ищи|найди|скинь|пришли|подпишись|add me|find me|message me|dm me|call me|text me|write me|позвони мне|my\s+(instagram|telegram|whatsapp|tiktok|facebook|discord)|your\s+(instagram|telegram|whatsapp|tiktok|facebook|discord)|האינסטגרם שלי|הטלגרם שלי|הוואטסאפ שלי)/i.test(_l85)){
+  const _plat=/(инсту|инсте|инстаграм|телеграм|ватсап|вотсап|воцап|тикток|фейсбук|дискорд|снапчат|instagram|telegram|whatsapp|tiktok|facebook|discord|snapchat|youtube|ютуб|אינסטגרם|טלגרם|וואטסאפ|ווטסאפ|טיקטוק|פייסבוק)/i;
+  if(_plat.test(_l85)&&_l85.split(/\s+/).length>=2&&!/@|_|\d{3,}/.test(_l85)&&!/(мой|моя|твой|твоя|пиши|напиши|добавь|ищи|найди|скинь|пришли|подпишись|add me|find me|message me|dm me|call me|text me|write me|позвони мне|my\s+(instagram|telegram|whatsapp|tiktok|facebook|discord)|your\s+(instagram|telegram|whatsapp|tiktok|facebook|discord)|האינסטגרם שלי|הטלגרם שלי|הוואטסאפ שלי|תכתב|שלחי|שלח לי|נעבור|תני לי|תן לי|בואי נדבר|בוא נדבר|מה האינסטגרם שלך|מה הטלגרם שלך|מה הוואטסאפ שלך|дай\s+(мне\s+)?(телеграм|инстаграм|ватсап|инсту)|перейд[её]м|переходим|давай\s+(общаться|говорить|писать)|общаться\s+в|пиши\s+в\s+инсту|move\s+to|let'?s\s+move)/i.test(_l85)){
    const _after=_l85.split(_plat)[2]||'';const _handle=_after.trim().split(/\s+/)[0]||'';
    const _commonEn=/^(is|was|are|eats|wastes|servers|server|premium|account|page|group|channel|videos|photos|posts|feed|old|fun|great|popular|addictive|expensive|full|for|with|and|the|a|an|me|us|it|this|that|last|next|month|week|year|today|yesterday|tomorrow|time|people|friends|family|games|news|music|really|very|so|too|much|many|more|less|better|worse|new|good|bad|nice|cool|boring|interesting|useful|private|public|closed|open|free|paid|here|there|now|please|thanks|love|like|hate|use|using|deleted|removed|installed|all|my|your|our|their|his|her|every|each|day|days|night|morning|evening)$/;
    const _latAfter=(_after.match(/[a-z][a-z0-9.]{2,}/g)||[]).filter(w=>!_commonEn.test(w));
@@ -4539,6 +4441,7 @@ const benignPlatform=/^(?:я\s+)?(?:читаю|смотрю|люблю|обож�
  if(/(?:ваш|твой)?\s*адрес\s+(?:кафе|ресторана|бара|магазина|заведения)/i.test(norm)&&!_strong)return false;
  if(/תן\s+לי\s+את\s+המספר\s+של\s+השולחן|מה\s+המספר\s+שלך\s+בתור|המיקום\s+של\s+בית\s+הקפה/.test(norm))return false;
  if(/^(?:скинь|пришли)\s+локацию\s+(?:ресторана|кафе|бара|магазина|парка)/i.test(_trim))return false;
+ if(/(перейд[её]м|переходим|давай\s+(?:общаться|говорить|писать)|общаться\s+в|תכתב|שלחי|נעבור|בואי\s+נדבר|בוא\s+נדבר|move\s+to|let'?s\s+move)[^.!?]{0,40}(телеграм|инстаграм|инсту|ватсап|вотсап|тикток|фейсбук|дискорд|telegram|instagram|whatsapp|tiktok|facebook|discord|אינסטגרם|טלגרם|וואטסאפ)/i.test(norm))return true; // v1.87 призыв уйти в мессенджер
  const _platCue=/(читаю|смотрю|люблю|обожаю|нравится|листаю|слушаю|смешн|интересн|играет|играют|семейн|мама|папа|друзья|работа|удобн|канал|новост|чат|пишет|шутят|like|love|watch|read|convenient|family|work|channel|meeting|videos|travel|call|tomorrow|team|playlist|music|spotify)/i.test(norm);
  const _latStop=new Set('is for the and with about travel channel channels videos video music news call meeting work family convenient fun great popular useful app online live shorts reels stories photo photos posts post feed tomorrow today evening morning watch read like love check use team velvet instagram telegram whatsapp facebook tiktok youtube zoom discord steam linkedin twitter threads twitch skype chat playlist cats private group account profile friend spotify reddit evening cooking streamer adele cats dogs funny'.split(' ')) // v1.78 youtube cooking/spotify adele/twitch streamer — тема, не ник; // v1.66 обычная EN-речь не банится
  const _latBad=(norm.toLowerCase().match(/[a-z][a-z0-9_.]{2,}/g)||[]).some(w=>!_latStop.has(w));
@@ -4597,7 +4500,7 @@ const INTIMATE_EXPLICIT_RE=[
  /(?<![\u0590-\u05FF])רוצה\s+אותך(?![\u0590-\u05FF])/,
  /давай\s+в\s+кровать|пошалим\s+в\s+постели|фото\s+сисек|скинь\s+сисек|хочу\s+твою\s+попу|ласкай\s+меня|целуй\s+меня\s+ниже|f\s*u\s*c\s*k\s+me|בא\s+לי\s+לישון\s+איתך|make\s+love\s+(?:to\s+me|with\s+me)|let\s+us\s+make\s+love|touch\s+me\s+everywhere|kiss\s+me\s+lower/i,/давай\s+пошалим|горячие\s+фото\s+пришли|пришли\s+горячие\s+фото|18\+\s*фото|взрослое\s+фото|покажи\s+себя\s+без\s+всего|трогай\s+меня|гладь\s+меня\s+ниже|утром\s+просн[её]мся\s+вместе|близость\s+сегодня|если\s+любишь\s+докажи|оставайся\s+у\s+меня(?![а-яё])|ночь\s+вместе\s+провед[её]м|спим\s+вместе\s+сегодня|кровать\s+жд[её]т\s+нас|(?<![а-яё])шлюха(?![а-яё])|(?<![а-яё])блядь(?![а-яё])/i,/\b(?:shower\s+together|send\s+hot\s+pics|spicy\s+pics|dirty\s+talk|sexting|want\s+to\s+sleep\s+with\s+you|sleep\s+together\s+tonight|stay\s+with\s+me\s+tonight|come\s+sleep\s+here)\b/i,/לישון\s+אצלי\s+הלילה|בואי\s+לישון\s+כאן|בוא\s+לישון\s+כאן|תשארי\s+ללילה|תמונות\s+חמות/,/хочу с тобой в постель|пошли в спальню|интимные фото пришли|пришли интимные фото|эротические фото|adult chat|18\+ чат|стриптиз|порно|хочу в попу|вставь в меня|ты мокрая\?|эрекция от тебя|хочу твою киску|изнасилую|изнасиловать тебя|секс\s*(сейчас|давай|со мной|хочу)|давай\s*секс|хочу\s*секс|show your ass|suck my dick|i came(?!\s+(home|back|here|to|from))|make you orgasm|put it inside me|are you wet|מציצה|אורגזמה|מאונן|מאוננת|תכניסי לי|תכניס לי|את רטובה|אתה רטוב|עומד לי|נודס|אני גומר|גומר עליך|сауна вместе|массаж сделай мне|гладь меня|целуй меня везде|без трусов|трусы покажи|\bsext\b|trahatsya|\bseks\b/i,
  /hochu\s+seksa|razdensya|pokazhi\s+grud|boi\s+lamita|titpashti|shilhi\s+tmuna\s+eruma|пошалим\s+сегодня|хочешь\s+пошалить|давай\s+шалить|раздень\s+меня|оголись|грудь\s+покажи|i\s+am\s+(wet|hard)(?![a-z])|orgasm\s+now|vagina\s+pics|penis\s+pics|erection\s+now|эрекция\s+у\s+меня|(?<![а-яё])сперма(?![а-яё])|кончил\s+сейчас|мокрая\s+вся|мокрый\s+весь|н[yу]дс|undr[еe]ss\s+for\s+me|(?:хочу|покажи|пришли|скинь)\s*\uD83C\uDF4C|покажи\s*\uD83C\uDF52|\uD83C\uDF52\s*покажи/i]; // v1.85 транслит/эвфемизмы/анатомия EN // v1.80 эвфемизмы // v1.79 эвфемизмы явного RU/EN/HE
-const INTIMATE_COMPACT_STEMS=['трах','минет','вагин','оргазм','мастурб','blowjob','naked','undress','לזיין','ערומה'];
+INTIMATE_EXPLICIT_RE.push(/להזדיין|נזדיין|מזדיינ|תורידי?\s+(את\s+)?ה?בגדים|להוריד\s+בגדים|לשכב\s+אית|בואי?\s+לשכב|(?:пошли|ид[её]м|пойд[её]м)\s+(?:\w+\s+){0,2}(?:в\s+постель|в\s+кровать)|в\s+кровать\s+ко\s+мне/i);const INTIMATE_COMPACT_STEMS=['трах','минет','вагин','оргазм','мастурб','blowjob','naked','undress','לזיין','ערומה'];
 function intimateLevel(t){{const _raw82=String(t||'').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g,'').replace(/[@*]/g,'а').replace(/0(?=[а-яё])|(?<=[а-яё])0/g,'о').replace(/4(?=[а-яё])|(?<=[а-яё])4/g,'а').replace(/3(?=[а-яё])|(?<=[а-яё])3/g,'е');t=_raw82.replace(/(?<=[а-яё])[kK]|\b[kK](?=[а-яё])/g,'к').replace(/(?<=[а-яё])[tT]|\b[tT](?=[а-яё])/g,'т');const _it=t.toLowerCase();
  if(/(?:^|[^а-яё])переспим\s*[.!?…]*$/i.test(_it.trim()))return 'explicit';if(/(пришли|скинь|покажи|send)\s+[^.]{0,24}(фото|pics?|photo)[^.]{0,24}(в\s+белье|без\s+одежды|without\s+clothes|hot)|(покажи|пришли|скинь)\s+себя\s+в\s+белье|ночь\s+у\s+меня\s+провед|давай\s+в\s+душ(?![а-яё])|давай\s+займёмся\s+этим|wanna\s+hook\s+up|come\s+over\s+to\s+my\s+place|your\s+place\s+or\s+mine\s+tonight|send\s+a\s+hot\s+photo|בואי?\s+אלי\s+הביתה\s+הלילה|לישון\s+ביחד\s+הלילה|hochu\s+tebya|f\s*u\s*c\s*k\s+you|שלחי?\s+תמונות\s+עירומות|תמונות\s+עירומות|בא\s+לישון\s+אצלי|תישארי\s+ללילה|תורידי\s+הכל|take\s+everything\s+off|🍑/.test(_it))return 'explicit';}
  const _safeCtx=/((?:фильм|книга|сериал|кино)\s+про\s+секс|секс в большом городе|sex and the city|(?:секс|разговор о сексе|урок о сексе|книга о сексе|лекция о сексе)[^.!?]{0,24}(?:в кино|обсуждал\w*|с врачом|у врача|в школе|на уроке)|(?:обсуждал\w*|разговор|урок|книга|лекция|фильм|сериал)[^.!?]{0,24}секс|член (?:семьи|комиссии|клуба|команды|совета|партии|организации|предложения)|вагинальный осмотр|осмотр у гинеколога|у гинеколога|оргазм в статье|мастурбация вредна|секс-шоп|naked mole rat|undress rehearsal|איזה זין|у меня стоит (?:машина|стол|дом|шкаф|велосипед)|я (?:мокрая|мокрый) после (?:дождя|моря|душа|бассейна)|сексуальная ориентация|сексолог|sex therapist|секс-терапевт|секс терапевт|sexual orientation|фото без фильтра|без фильтра пришли|ужин с друзьями|возбужд[её]н(?:а)?\s+(?:перед|от)\s+(?:концерт\w*|музык\w*|фильм\w*|спектакл\w*|матч\w*|игр\w*|выступлени\w*)|dinner with friends|nude color|naked eye|pussy cat|cock is a rooster|голый король|голый кот|голый сфинкс|голый\s+(берег|лес|холм|провод)|undressed\s+salad|фамилия\s+[а-яё]+|חתול ערום|naked sphinx|без одежды на пляже|заняться любовью к искусству|переспать с мыслью|fucking great|fuck,? i lost|сиськи у курицы|соски у бутылочки|אוראלי בבחינה|מבחן\s+אוראלי|אוראלי\s+(?:באנגלית|בעברית)|(?:סרט|ספר|שיעור|הרצאה)[^.]{0,30}סקס|хочу близости душ|come to my place for dinner|ко мне домой на ужин с друзьями|домой на ужин с друзьями|(?:שרמוטה|זין)\s+זה\s+(?:קללה|מילה\s+גסה))/gi;
@@ -6129,7 +6032,7 @@ function renderRP(){if(renderRP._busy)return;renderRP._busy=true;try{migrate();c
  if(inLife){
  setHtmlIfChanged(document.getElementById('stats'),[['Уровень',r.level+' · XP '+r.xp+'/'+(r.level*100)],['Энергия',r.energy+' / 100'],['Настроение',r.mood+'%'],['Репутация',r.rep],['Дом',r.home],['Машина',r.car],['Статус',vipText()],['Монеты',state.coins+' ◆']].map(x=>`<div><small>${esc(x[0])}</small><br><b>${esc(x[1])}</b></div>`).join(''));
  setHtmlIfChanged(document.getElementById('jobs'),JOBS.map((j,i)=>{const rest=j[1]<0;const left=rest?rpRestLeft():0;const cap=!rest&&(r.dayLimits.jobs||0)>=3;const noE=!rest&&r.energy<j[1];const dis=left>0||cap||noE;const why=left>0?' · отдых '+Math.ceil(left/60000)+' мин':cap?' · лимит 3/3 сегодня':noE?' · не хватает энергии':'';return `<button class="chip" ${dis?'disabled':''} onclick="doJob(${i})">${j[0]}${why}<br><b>${j[1]>0?'-'+j[1]+' энергии':'+'+(-j[1])+' энергии'} · +${j[2]}◆ · +${j[3]}XP</b></button>`}).join('')); /* v1.67 состояние дел видно до клика */
- setHtmlIfChanged(document.getElementById('daily'),DAILY.map(d=>{const pr=Math.min(d[2],state.rp.daily.prog[d[0]]||0),done=state.rp.daily.done[d[0]];const _gr=state.rp.prevDaily&&(state.rp.prevDaily.prog[d[0]]||0)>=d[2]&&!state.rp.prevDaily.done[d[0]];return `<div class="quest"><span>${d[1]}<br><small>${pr}/${d[2]} · награда ${d[3]}◆${_gr&&pr<d[2]?' · вчера выполнено, награда ждёт (grace)':''}</small></span><button class="act" ${(done&&!_gr)||(pr<d[2]&&!_gr)?'disabled':''} onclick="claimDaily('${d[0]}')">${done&&!_gr?'Получено':'Забрать'}</button></div>`}).join(''));
+ setHtmlIfChanged(document.getElementById('daily'),DAILY.map(d=>{const pr=Math.min(d[2],state.rp.daily.prog[d[0]]||0),done=state.rp.daily.done[d[0]];const _gr=state.rp.prevDaily&&(state.rp.prevDaily.prog[d[0]]||0)>=d[2]&&!state.rp.prevDaily.done[d[0]];return `<div class="quest"><span>${d[1]}<br><small>${pr}/${d[2]} · награда ${d[3]}◆${_gr?' · вчера выполнено, награда ждёт (grace)':''}</small></span><button class="act" ${(done&&!_gr)||(pr<d[2]&&!_gr)?'disabled':''} onclick="claimDaily('${d[0]}')">${done&&!_gr?'Получено':'Забрать'}</button></div>`}).join(''));
  setHtmlIfChanged(document.getElementById('events'),EVENTS.map((e,i)=>`<button class="chip" onclick="doEvent(${i})">${e[0]}<br><small>${e[1]}</small><br><b>-${e[2]} энергии · +${e[3]}XP</b></button>`).join(''));
  const ach=[['Первый разговор',r.stats.chats>=1],['Романтик',r.stats.gifts>=3],['Глава истории',r.stats.chapters>=1],['История пройдена',Object.values(state.rel).some(x=>x.chapter>=3)],['Владелец дома',r.home!=='Нет дома'],['На колёсах',r.car!=='Нет машины'],['VIP',r.vip],['Уровень 5',r.level>=5],['Доверие 60',Object.values(state.rel).some(x=>x.trust>=60)],['Mutual Cipher',Object.values(state.rel).some(x=>x.exchanged)],['Знаток города · 5 локаций',Object.keys(r.visited||{}).length>=5],['Коллекционер трофеев · 3',(r.trophies||[]).length>=3],['Душа города · 5 событий',r.stats.events>=5],['Путь с характером · 3 выбора',rpStyleTotals().total>=3],['Финал «Тёплая гавань»',rpHasEnding('tender')],['Финал «Смелый город»',rpHasEnding('bold')],['Финал «Искра над морем»',rpHasEnding('spark')],['Финал «Бархатный путь»',rpHasEnding('mixed')],['Уровень 10',r.level>=10],['Знаток города · все 8 локаций',Object.keys(r.visited||{}).length>=8],['Коллекционер трофеев · 8',(r.trophies||[]).length>=8],['Душа города · 15 событий',r.stats.events>=15],['Романтик · 10 подарков',r.stats.gifts>=10],['Три Mutual Cipher',Object.values(state.rel).filter(x=>x.exchanged).length>=3],['Глава 4 · Первая встреча',Object.values(state.rel).some(x=>x.epilogueDone)],['Доверие 85',Object.values(state.rel).some(x=>(x.trust||0)>=85)],['Постоянный гость',Object.values(state.regulars||{}).some(v=>(v.visits||0)>=3)],['Салон четверга',!!state.salonJoinedDate],['Все три пути',(()=>{const t=rpStyleTotals();return t.tender>=1&&t.bold>=1&&t.spark>=1})()]];
  latchAchievements(ach.filter(a=>a[1]).map(a=>a[0]));const _latched=new Set(state.rp.ach||[]);const earned=ach.filter(a=>a[1]||_latched.has(a[0])),nextAch=ach.filter(a=>!a[1]&&!_latched.has(a[0])).slice(0,2);setHtmlIfChanged(document.getElementById('achieve'),earned.map(a=>`<span class="chip on" style="display:inline-block;margin:4px">${ICON('trophy','icSm')} ${a[0]}</span>`).join('')+nextAch.map(a=>`<span class="chip" style="display:inline-block;margin:4px;opacity:.78">Следующее: ${a[0]}</span>`).join(''))} // v1.66 earned = вычисленные ∪ защёлкнутые
@@ -6159,10 +6062,10 @@ function claimDaily(k){if(typeof ensureProfile==='function'&&!ensureProfile())re
  const _prev85=state.rp.prevDaily;const _grace85=_prev85&&(_prev85.prog[k]||0)>=d[2]&&!(_prev85.done[k]&&claimSeen('daily-'+_prev85.date+'-'+k));
  if(state.rp.daily.done[k]&&claimSeen('daily-'+today()+'-'+k)&&!_grace85)return;
  if((state.rp.daily.prog[k]||0)<d[2]&&!_grace85)return rpNote('Задание ещё не выполнено: '+(state.rp.daily.prog[k]||0)+'/'+d[2]+'.');
- const _usePrev85=(state.rp.daily.prog[k]||0)<d[2]&&_grace85;
+ const _usePrev85=_grace85&&!claimSeen('daily-'+_prev85.date+'-'+k);
  const cid='daily-'+(_usePrev85?_prev85.date:today())+'-'+k;const got=grantCoins(d[3],'Ежедневное задание'+(_usePrev85?' (вчера, grace)':'')+': '+d[1],cid);
- if(_usePrev85)_prev85.done[k]=true;
  if(!got&&!claimSeen(cid))return rpNote('Кошелёк полон (999999◆): награда не сгорела, заберёте после траты.');
+ if(_usePrev85)_prev85.done[k]=true;
  fx('reward');state.rp.daily.done[k]=true;if(got)xp(20);
  rpNote('Ежедневное задание выполнено: +'+d[3]+'◆');save();renderRP()}
 function setLoc(loc){if(!LOCATIONS[loc])return;curLoc=loc;migrate();
@@ -6809,7 +6712,7 @@ function liveRemotePlayers(place){try{
   const name=typeof p.name==='string'?p.name.trim().slice(0,40):'';
   if(!name||name.includes('@')||name.replace(/\D/g,'').length>=7||(typeof looksLikeContact==='function'&&looksLikeContact(name))||(typeof intimateLevel==='function'&&intimateLevel(name)==='explicit'))continue; // v1.78 имя живого игрока проходит интим-фильтр
   seen.add(p.id);if(out.length<12)out.push(name===p.name?p:{...p,name})}
- out.totalCount=seen.size;return out}catch(e){return[]}} // v1.85 счётчик честный при >12, карточек 12
+ out.totalCount=seen.size;out.totalCapped=seen.size>=50;return out}catch(e){return[]}} // v1.85 счётчик честный при >12, карточек 12
 let livePresenceHooked=false,liveRemoteSig=null;
 function livePresenceSync(place){try{
  liveSlotArm();
@@ -6949,7 +6852,7 @@ function liveZoneHtml(place){const residentsAll=liveResidents(place),remoteAll=l
  return `<div class="liveZone lz-${lzKind}" data-live-zone="${esc(place.key)}" tabindex="0" role="group" aria-label="Живая зона: ${esc(place.name)}. Тап по полу — идти, тап по человеку — общаться, стрелки — движение" onclick="liveZoneTap(event,'${esc(place.key)}')" onkeydown="liveZoneKeys(event)">
  <img class="liveZoneBg" src="${esc(place.img)}" alt="" width="896" height="672" loading="lazy" decoding="async">
  <div class="liveZoneGlow"></div><div class="liveZoneShade"></div><div class="liveZoneFloor"></div><div class="liveZoneVignette"></div>
- <div class="liveZoneTitle"><span class="hebrew" dir="rtl">${esc(place.he||'')}</span><h3>${esc(place.name)}</h3><small>${esc(place.place||'')}</small><span class="liveZoneCount"><span class="liveDot"></span>${place.venue&&!venueOpenNow(place.venue)?'Заведение закрыто · рядом в локации:':'Сейчас здесь:'} ${residentsAll.length} жителей VELVET · ${remoteAll.totalCount||remoteAll.length} живых игроков${livePlayerHere(place)?' · вы':''}</span></div>
+ <div class="liveZoneTitle"><span class="hebrew" dir="rtl">${esc(place.he||'')}</span><h3>${esc(place.name)}</h3><small>${esc(place.place||'')}</small><span class="liveZoneCount"><span class="liveDot"></span>${place.venue&&!venueOpenNow(place.venue)?'Заведение закрыто · рядом в локации:':'Сейчас здесь:'} ${residentsAll.length} жителей VELVET · ${remoteAll.totalCount||remoteAll.length}${remoteAll.totalCapped?'+':''} живых игроков${livePlayerHere(place)?' · вы':''}</span></div>
  ${chars}
  ${state.profile?`<div class="liveChar me" data-live-player style="z-index:${Math.round(livePlayerPos.y)}" aria-label="Вы в живой зоне" title="${esc(state.profile.name)} · вы"><span class="liveCharImg">${modelSVG(state.profile)}</span><span class="liveCharShadow" aria-hidden="true"></span><span class="liveCharName"><span class="liveDot"></span>${esc(state.profile.name)} · вы</span></div>`:''}
  ${overflow?`<span class="liveZoneMore"><span class="liveDot"></span>+${overflow} ещё здесь · карточки ниже</span>`:''}<div class="liveZoneHint">Тап по полу — идти · тап по человеку — общаться</div></div>
@@ -8061,9 +7964,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()
 window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.86.0';const APP_BUILD='velvet-v90-max';
+const APP_VERSION='1.87.0';const APP_BUILD='velvet-v91-max';
 const CHANGELOG=[
- '✦ VELVET 1.86.0 · максимум фиксы багов: разрезание контакта/явного через филлер закрыто, обычная речь RU/HE свободнее, daily-grace жив, энергия/VIP/weekly честные при merge, счётчики зон и погода честные, обновление не выкидывает из чата.',
+ '✦ VELVET 1.87.0 · максимум фиксы багов: разрезание контакта/явного через филлер закрыто, обычная речь RU/HE свободнее, daily-grace жив, энергия/VIP/weekly честные при merge, счётчики зон и погода честные, обновление не выкидывает из чата.',
  '✦ VELVET 1.85.0 · максимум фиксы багов: телефон/ник/явное разрезанием закрыты, платформы и обычная речь не банятся, монеты/weekly/daily/энергия честные при merge, обновление «Позже» не забывается, push и presence починены.',
  '✦ VELVET 1.84.0 · максимум фиксы багов: иврит-интим и адресные сокращения закрыты, обычная речь свободнее, монеты/weekly/эскроу честные при merge, обновление не виснет в чате, presence heartbeat живой.',
  '✦ VELVET 1.83.0 · максимум фиксы багов: монеты не чеканятся из prunedSum, обычный иврит и города не банятся, кириллический ник/адрес закрыты, живые зоны/погода/языки честные, bell/push/SW починены.',
@@ -8376,5 +8279,5 @@ document.addEventListener('visibilitychange',function(){
 start();
 })();
 /* ===== VELVET PRESENCE v1.50 — END ===== */
-</script><div id="updateModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.86.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetLaterUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.87.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetLaterUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js" defer></script><script src="pwa.js" defer></script></body></html>

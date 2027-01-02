@@ -9114,3 +9114,48 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
+
+-- VELVET v1.87.0 (заготовка, НЕ применено live): элитный UI/UX/layout,
+-- эффекты/переходы всей игры + механика. Обёртка contact_like v1.87
+-- зеркалит клиент: призыв уйти в мессенджер на HE/RU/EN закрыт
+-- (תכתבי לי בוואטסאפ, נעבור לטלגרם, дай телеграм, перейдём в телеграм,
+-- пиши в инсту, move to whatsapp), meet me tomorrow свободен.
+-- Зонные сообщения: перед выдачей execute на velvet_send_zone_message
+-- добавить серверную intimate-проверку (сейчас только contact_like).
+do $$ begin
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v187%'
+       and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                        where n.nspname = 'public' and p.proname = 'velvet_contact_like_v186wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v186wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  -- velvet_contact_like_v187
+  select case
+    when btrim(coalesce(p_text,'')) ~* '^meet me (tomorrow|today|please|at|in|on)\b' then false
+    else public.velvet_contact_like_v186wrap(p_text)
+      or coalesce(p_text,'') ~ '(תכתב|שלחי|שלח לי|נעבור|תני לי|תן לי|בואי נדבר|בוא נדבר|מה האינסטגרם שלך|מה הטלגרם שלך|מה הוואטסאפ שלך)'
+      or coalesce(p_text,'') ~* '(дай\s+(мне\s+)?(телеграм|инстаграм|ватсап|инсту)|перейд[её]м|переходим|давай\s+(общаться|говорить|писать)|общаться\s+в|пиши\s+в\s+инсту|move\s+to|let''s\s+move)'
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v186wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.87: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v187%' then
+    raise exception 'contact filter v1.87 not wired';
+  end if;
+end $$;
+-- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
