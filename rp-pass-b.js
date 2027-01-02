@@ -105,7 +105,7 @@ function eventWindow(idx, ctx) {
   const w = EVENT_WINDOWS[idx]; if (!w || !ctx) return { ideal: false, label: '' };
   const hour = clamp(ctx.hour, 0, 23, 12);
   const inTime = hour >= w.from && hour < w.to && (w.dow === undefined || ctx.dow === w.dow);
-  const rainy = ['Лёгкий дождь','Гроза','Снег'].includes(ctx.weatherName) || ctx.precip === true; // v1.83 гроза/снег — осадки, indoor-бонус
+  const rainy = ['Лёгкий дождь','Гроза','Снег'].includes(ctx.weatherName) || ctx.precip === true;
   const indoor = [1, 2, 6, 11, 13, 15].includes(idx);
   return { ideal: inTime, label: w.label, rainyBonus: rainy && indoor };
 }
@@ -161,7 +161,7 @@ function weatherEntryFor(client, at, now, weathers, hour) {
       || !Number.isInteger(client.code) || client.code < 0 || client.code > 99) return null;
   const pick = (name, text, display) => { const w = (Array.isArray(weathers) ? weathers : [])
     .find(x => x && x.name === name);
-    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text, name: display || name, precip: name === 'Лёгкий дождь', source: client.source || 'fallback' }) : null; }; // v1.83 флаг осадков, v1.78 source погоды прокинут: бонусы только geo
+    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text, name: display || name, precip: name === 'Лёгкий дождь', source: client.source || 'fallback' }) : null; };
   const code = client.code;
   if (code >= 95) return pick('Лёгкий дождь', 'Гроза над морем: гром, молнии и уютные места внутри. Набережная подождёт до утра.', 'Гроза');
   if ((code >= 71 && code <= 77) || code === 85 || code === 86)
@@ -169,7 +169,7 @@ function weatherEntryFor(client, at, now, weathers, hour) {
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return pick('Лёгкий дождь');
   if (code === 45 || code === 48) return pick('Туман с моря');
   const isDay = typeof client.isDay === 'boolean' ? client.isDay : (hour >= 6 && hour < 20);
-  if (!isDay && code <= 2) return pick('Ясная ночь'); // v1.83 ночью ясный код — ночь, не хамсин
+  if (!isDay && code <= 2) return pick('Ясная ночь');
   if (client.temp >= 32) return pick('Хамсин');
   if (!isDay) return pick('Ясная ночь');
   if (code === 3) return pick('Пасмурный город'); // v1.74 пасмурно — не бриз
@@ -1215,10 +1215,10 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/куришь|сигарет/.test(low)) line = 'Не курю и дым рядом не люблю.';
       else if (/сколько зарабатываешь|твой доход/.test(low)) line = 'Точную цифру не называю — это личное. Работаю честно, бюджет спокойный.';
       else if (/у тебя есть дети|есть ли дети/.test(low)) line = 'Детей у меня пока нет. О семье думаю тепло и без спешки.';
-      else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = (n.languages||[]).includes('Русский') ? 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : 'אני מדבר' + (n.gender==='Женщина'?'ת':'') + ' עברית — בוא נדבר בעברית, ככה אגיד מדויק.'; // v1.83 fallback только на языке жителя
+      else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = (n.languages||[]).includes('Русский') ? 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : 'אני מדבר' + (n.gender==='Женщина'?'ת':'') + ' עברית — בוא נדבר בעברית, ככה אגיד מדויק.';
       else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
         line = /בוקר טוב/.test(t) ? 'בוקר טוב! איך הבוקר שלך?' : /לילה טוב/.test(t) ? 'לילה טוב, נדבר מחר.' : /תודה/.test(t) ? 'בשמחה, כיף לדבר איתך.' : /מה שלומך|מה נשמע/.test(t) ? 'שלומי טוב, תודה. ואצלך?' : TOPIC_HE_EN[n.id].he;
-      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = (n.languages||[]).includes('Русский') ? 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : (n.languages||[]).includes('Иврит') ? 'אנגלית אצלי חלשה, בכנות. בוא נדבר בעברית — ככה אגיד מדויק.' : 'English is weak for me, honestly.'; // v1.83 Итай/Надия не предлагают русский
+      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = (n.languages||[]).includes('Русский') ? 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : (n.languages||[]).includes('Иврит') ? 'אנגלית אצלי חלשה, בכנות. בוא נדבר בעברית — ככה אגיד מדויק.' : 'English is weak for me, honestly.';
       else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
         line = /good morning/i.test(t) ? 'Good morning! How is yours?' : /good night/i.test(t) ? 'Good night, talk tomorrow.' : /thank/i.test(t) ? 'You are welcome, truly.' : /how are you/i.test(t) ? 'I am good, thank you. How is your evening?' : /where are you from/i.test(t) ? 'I live in ' + n.city + '. Where is home for you?' : /how old/i.test(t) ? 'I am ' + n.age + '.' : TOPIC_HE_EN[n.id].en;
       else if (/деньг|бюджет|финанс|зарплат|богат|щедр/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].money;
@@ -1491,8 +1491,8 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
           const done = {}; [wA.done, wB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) done[k] = true; })); // true побеждает: false не воскрешает награду
           const base = {};
           STAT_KEYS.forEach(k => {
-            base[k] = Math.min(clamp((wA.base || {})[k], 0, 999999, 0),
-              clamp((wB.base || {})[k], 0, 999999, 0)); // v1.82 base=min: прогресс недели не съедается, claim-id держит анти-фарм
+            base[k] = Math.max(clamp((wA.base || {})[k], 0, 999999, 0),
+              clamp((wB.base || {})[k], 0, 999999, 0));
           });
           const _pvA = (wA.prevWeek && validWeekStr(wA.prevWeek.week)) ? wA.prevWeek : null;
           const _pvB = (wB.prevWeek && validWeekStr(wB.prevWeek.week)) ? wB.prevWeek : null;
@@ -1507,8 +1507,11 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         } else { const _newer = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
           const _older = _newer === wB ? wA : wB;
           out.rp.weekly = Object.assign({}, _newer);
-          if (_older && validWeekStr(_older.week) && _older.week < _newer.week) {
-            const _pp = {}; try { weeklyQuests(_older.week).forEach(q => { _pp[q[0]] = clamp((_older.prog || {})[q[0]], 0, 999999, 0); }); } catch (e) {} // v1.82 grace не пересчитывается из stats новой недели (фарм)
+          const _prevWk = (() => { try { const m = /^(\d{4})-W(\d{2})$/.exec(_newer.week); if (!m) return '';
+            const jan4 = Date.UTC(+m[1], 0, 4); const d = new Date(jan4 + (+m[2] - 1) * 7 * 86400000 - 7 * 86400000);
+            return weekKey(d.toISOString().slice(0, 10)); } catch (e) { return ''; } })();
+          if (_older && validWeekStr(_older.week) && _older.week === _prevWk) {
+            const _pp = {}; try { weeklyQuests(_older.week).forEach(q => { _pp[q[0]] = clamp((_older.prog || {})[q[0]], 0, 999999, 0); }); } catch (e) {}
             const _ex = (_newer.prevWeek && _newer.prevWeek.week === _older.week) ? _newer.prevWeek : null;
             if (_ex) { // v1.81 grace сливается с существующим prevWeek, не сгорает
               const _mp = {}; [...Object.keys(_ex.prog || {}), ...Object.keys(_pp)].forEach(k => { _mp[k] = Math.max((_ex.prog || {})[k] || 0, _pp[k] || 0); });
@@ -1557,7 +1560,7 @@ function ensureWeekly() {
   if (!w.done || typeof w.done !== 'object' || Array.isArray(w.done)) w.done = {};
   w.base = cleanBase(w.base && typeof w.base === 'object' && !Array.isArray(w.base) ? w.base : stats);
   w.totalDone = clamp(w.totalDone, 0, 99999, 0);
-  try { const _pr = {}; weeklyQuests(w.week).forEach(q => { _pr[q[0]] = Math.max(0, weeklyProg(q, w)); }); w.prog = _pr; } catch (e) {} // v1.82 снапшот prog для grace-merge без фарма
+  try { const _pr = {}; weeklyQuests(w.week).forEach(q => { _pr[q[0]] = Math.max(0, weeklyProg(q, w)); }); w.prog = _pr; } catch (e) {}
   return w;
 }
 root.velvetClaimWeekly = function (id) {

@@ -217,8 +217,10 @@
       if (!profileSeen && !isStandalone && cl.contains('hasProfile')) {
         profileSeen = true; bannerTries = 0; showBanner(); // анкета дольше ретраев
       }
-      var _bell=document.querySelector('.velvetBell'); if (_bell) _bell.hidden = !cl.contains('hasProfile'); // v1.83 bell после логина без перезагрузки
-      if (cl.contains('hasProfile') && typeof subscribePush === 'function' && 'Notification' in window && Notification.permission === 'granted') subscribePush(); // v1.83 push sync после позднего логина
+      var _bell=document.querySelector('.velvetBell'); if (_bell) _bell.hidden = !cl.contains('hasProfile');
+      var _hasP = cl.contains('hasProfile');
+      if (_hasP && !profileMo._hadProfile && typeof subscribePush === 'function' && 'Notification' in window && Notification.permission === 'granted') subscribePush();
+      profileMo._hadProfile = _hasP;
       if (banner.classList.contains('show'))
         banner.inert = cl.contains('velvetModalOpen') || cl.contains('kbOpen');
     });
@@ -264,7 +266,7 @@
         .replace(/[\uFF10-\uFF19]/g, function (d) { return String(d.charCodeAt(0) - 0xFF10); })
         .replace(/[\u0591-\u05C7\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
       if (/@|https?:|www\./.test(s) || s.replace(/[^0-9]/g, '').length >= 7) return true;
-      if (/(вахидов|vahido|וחידוב|живу\s+(в|на)|мой\s+дом|адрес\s*:|call me on my|меня зовут\s+\S+\s+[а-яёa-z]\.|fifty|sixty|seventy)/.test(s)) return true; // v1.83 push не светит фамилию/адрес/телефон словами
+      if (/(вахидов|vahido|וחידוב|живу\s+(в|на)|мой\s+дом|адрес\s*:|call me on my|меня зовут\s+\S+\s+[а-яёa-z]\.|fifty|sixty|seventy)/.test(s)) return true;
       if (/\b[a-z0-9-]+\s*(\.|dot|точка)\s*(com|net|org|io|me|co|il|ru)\b/.test(s)) return true;
       var digitWords = s.split(/[^a-zа-я\u0590-\u05ff]+/).filter(function (w) {
         return /^(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|zero|oh|one|two|three|four|five|six|seven|eight|nine|אפס|אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה)$/.test(w);
@@ -326,7 +328,7 @@
       fetch(window.SUPABASE_URL + '/rest/v1/velvet_push_subs?on_conflict=user_id,endpoint', {
         method: 'POST', headers: headers,
         body: JSON.stringify({ user_id: u.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth })
-      }).then(function (r) { if (r && r.ok) { pushSyncedSig = sig; pushSyncTries = 0; } else if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); }).catch(function () { if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); }); // v1.83 retry POST
+      }).then(function (r) { if (r && r.ok) { pushSyncedSig = sig; pushSyncTries = 0; } else if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); }).catch(function () { if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); });
     } catch (e) {}
   }
   function subscribePush() {
@@ -393,7 +395,7 @@
   
   var bell = document.createElement('button');
   bell.className = 'velvetBell';
-  bell.hidden = !document.body.classList.contains('hasProfile'); // v1.82 гость не видит bell при медленной auth
+  bell.hidden = !document.body.classList.contains('hasProfile');
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Уведомления VELVET');
   bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5v-5a6 6 0 0 1 12 0v5l1.6 3H4.4zM10 21a2.2 2.2 0 0 0 4 0"/></svg>';
@@ -533,26 +535,31 @@
           }
         });
         var lastUpdateCheck = Date.now(); var updateBackoffUntil = 0; // v1.71 backoff после failed install
+        var lastVersionCheck = 0;
+        function versionCheck() {
+          if (document.hidden || Date.now() - lastVersionCheck < 60000) return;
+          lastVersionCheck = Date.now();
+          fetch('/version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+            var cur = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '';
+            if (v && v.version && cur && v.version !== cur && !reg.waiting && !reg.installing) {
+              var guard = 'velvet-ver-reload-' + v.version;
+              try { if (sessionStorage.getItem(guard)) return; sessionStorage.setItem(guard, '1'); } catch (e) { return; }
+              reg.unregister().catch(function () {}).then(function () { location.reload(); });
+            }
+          }).catch(function () {});
+        }
         function checkUpdate(force) {
+          versionCheck();
           if (document.hidden || Date.now() < updateBackoffUntil || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {}).then(function () {
-            // v1.83 битый sw.js на деплое: version.json новее оболочки и
-            // waiting нет — один unregister+reload, защита от лупа по версии.
-            fetch('/version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-              var cur = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '';
-              if (v && v.version && cur && v.version !== cur && !reg.waiting && !reg.installing) {
-                var guard = 'velvet-ver-reload-' + v.version;
-                try { if (sessionStorage.getItem(guard)) return; sessionStorage.setItem(guard, '1'); } catch (e) { return; }
-                reg.unregister().catch(function () {}).then(function () { location.reload(); });
-              }
-            }).catch(function () {});
+            versionCheck();
             if (!reg.waiting && !reg.installing && navigator.serviceWorker.controller) {
               try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
             }
           });
         }
-        setInterval(checkUpdate, 5 * 60 * 1000);
+        setInterval(checkUpdate, 5 * 60 * 1000); setTimeout(versionCheck, 4000);
         document.addEventListener('visibilitychange', function () { checkUpdate(false); });
         window.addEventListener('focus', function () { checkUpdate(false); });
         window.addEventListener('online', function () { checkUpdate(true); });
