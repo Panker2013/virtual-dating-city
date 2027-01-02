@@ -923,7 +923,7 @@ function curRel() {
  'showCity', 'requestMyWeather',
  'shopTab', 'shopShowMore', 'setMusicZone', 'profileTab', 'liveApproach',
  'flipKeycard', 'shopBundleBuy', 'shopBundleWish', 'shopShowBundle', 'shopSearch',
-  'returnEscrowNow', 'shopSetSort', 'shopToggleAfford'].forEach(name => { // v1.76 эскроу/сортировка вторым рубежом
+  'returnEscrowNow', 'shopSetSort', 'shopToggleAfford', 'prepareEvening'] /* v3.6 подготовка к вечеру под тем же guard, без двойного wrap */.forEach(name => { // v1.76 эскроу/сортировка вторым рубежом
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
