@@ -2527,13 +2527,13 @@ begin
              and prof->'appearance'->>'gender' not in ('Мужчина','Женщина'))
          or ((prof->'appearance') ? 'hairStyle'
              and prof->'appearance'->>'hairStyle' not in
-               ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+               ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон','Шегги','Кроп'))
          or ((prof->'appearance') ? 'body'
              and prof->'appearance'->>'body' not in
-               ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+               ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое','Спортивно-мягкое'))
          or ((prof->'appearance') ? 'style'
              and prof->'appearance'->>'style' not in
-               ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+               ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'))
          or ((prof->'appearance') ? 'scene'
              and prof->'appearance'->>'scene' not in
                ('salon','city','jaffa','champagne','graphite'))
@@ -2708,11 +2708,11 @@ begin
   end if;
   if (new.gender is not null and new.gender not in ('Мужчина','Женщина'))
      or (new.body is not null and new.body not in
-           ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+           ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое','Спортивно-мягкое'))
      or (new.hair_style is not null and new.hair_style not in
-           ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+           ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон','Шегги','Кроп'))
      or (new.style is not null and new.style not in
-           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'))
      or (new.pets is not null and new.pets not in
            ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
      or (new.goal is not null and new.goal not in
@@ -3029,11 +3029,11 @@ begin
   end if;
   if (new.gender is not null and new.gender not in ('Мужчина','Женщина'))
      or (new.body is not null and new.body not in
-           ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+           ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое','Спортивно-мягкое'))
      or (new.hair_style is not null and new.hair_style not in
-           ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+           ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон','Шегги','Кроп'))
      or (new.style is not null and new.style not in
-           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'))
      or (new.pets is not null and new.pets not in
            ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
      or (new.goal is not null and new.goal not in
@@ -4189,7 +4189,7 @@ begin
      or (new.hair_style is not null and new.hair_style not in
            ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон'))
      or (new.style is not null and new.style not in
-           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+           ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'))
      or (new.pets is not null and new.pets not in
            ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
      or (new.goal is not null and new.goal not in
@@ -8331,3 +8331,204 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- catalog mirror 157/143 broken v1.73 — проверка зеркала в тестах клиента.
+
+-- ============================================================
+-- VELVET v1.74.0 (заготовка, НЕ применено live)
+-- contact_like v1.74 (цена-кодировка возвращена, короткие ссылки,
+-- HE домой/מייל שלי/חפש אותי, my gmail is, leet/разрезанные буквы,
+-- benign-исключения целой фразы), blocked_pair убран из public
+-- (оракул блоков через RPC) в private-схему, presence публикует
+-- только имя, push-guard чужую подписку не удаляет молча.
+-- Применять только целиком одной транзакцией:
+-- staging -> проверки -> бэкап -> prod.
+-- ============================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v173wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v173wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select case
+    when btrim(coalesce(p_text,'')) ~* '^(telegram|instagram|whatsapp|tiktok|facebook) is (fun|great|convenient|old|popular|useful)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~ '^(יש לי (טלגרם|ווטסאפ|וואטסאפ|אינסטגרם)( אבל אני (מעדיף|מעדיפה) לדבר כאן)?|טלגרם נוח לי)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^(группа|канал|чат) в (фейсбуке|телеграме|ватсапе|дискорде)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^(мой )?(инстаграм|телеграм|ватсап) (закрыт|закрытая|приватный)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^i use (gmail|discord|instagram|telegram|whatsapp)( for work)?[.!]?$'
+    then false
+    else public.velvet_contact_like_v173wrap(p_text)
+      or coalesce(p_text,'') ~ '(בוא|בואי|תבוא|תבואי)\s+(אליי הביתה|הביתה אליי|לישון אצלי)'
+      or coalesce(p_text,'') ~ '(המייל|הגימייל|גימייל|מייל)\s+שלי\s*:?\s*@?[a-z][a-z0-9_.]{2,}'
+      or coalesce(p_text,'') ~ '(חפש|חפשי|תחפש|תחפשי)\s+אותי\s+(ב)?@?[a-z][a-z0-9_.]{2,}'
+      or lower(coalesce(p_text,'')) ~ '\mmy (gmail|mail|email|insta|instagram|telegram|whatsapp|discord|tiktok) (is|:|-)\s*@?[a-z][a-z0-9_.]{2,}'
+      or lower(coalesce(p_text,'')) ~ '\m(bit\.ly|t\.co|tinyurl\.com|rb\.gy|shorturl\.at)/[a-z0-9_-]{2,}'
+      or lower(coalesce(p_text,'')) ~ '[a-z][a-z0-9_.]{2,}\s+(at|собака)\s+(example dot com|gmail|yandex|outlook|hotmail|icloud|proton)'
+      or lower(coalesce(p_text,'')) ~ '\m(te1egram|whats4pp|inst4gram|t3legram)\M'
+      or lower(coalesce(p_text,'')) ~ '\mt\s+e\s+l\s+e\s+g\s+r\s+a\s+m\M'
+      or coalesce(p_text,'') ~ '(вoтсап|тeлеграм|инстaграм)'
+      or (select coalesce(sum(char_length(m[1])),0) >= 9
+            from regexp_matches(coalesce(p_text,''), '([0-9]{2,})\s*₪', 'g') as m)
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v173wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+-- blocked_pair: private-схема не экспонируется PostgREST, политика
+-- чтения presence продолжает работать, RPC-оракула блоков нет.
+create schema if not exists velvet_private;
+revoke all on schema velvet_private from public, anon;
+grant usage on schema velvet_private to authenticated;
+create or replace function velvet_private.velvet_blocked_pair(p_a uuid, p_b uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select case when p_a is distinct from auth.uid() and p_b is distinct from auth.uid() then false
+    else exists (select 1 from public.velvet_blocks b
+      where (b.blocker_id = p_a and b.blocked_id = p_b)
+         or (b.blocker_id = p_b and b.blocked_id = p_a)) end
+$$;
+revoke execute on function velvet_private.velvet_blocked_pair(uuid, uuid) from public, anon;
+grant execute on function velvet_private.velvet_blocked_pair(uuid, uuid) to authenticated;
+drop policy if exists velvet_presence_read_fresh on public.velvet_presence;
+create policy velvet_presence_read_fresh on public.velvet_presence
+  for select to authenticated
+  using (updated_at > now() - interval '3 minutes'
+         and exists (select 1 from public.velvet_presence_own own
+                      where own.place_id = velvet_presence.place_id
+                        and own.updated_at > now() - interval '3 minutes'
+                        and own.place_since < now() - interval '5 seconds')
+         and not velvet_private.velvet_blocked_pair((select auth.uid()), velvet_presence.user_id));
+drop function if exists public.velvet_blocked_pair(uuid, uuid);
+-- Presence: сервер публикует только имя, не ФИО прямым API.
+create or replace function public.velvet_presence_guard()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare clean jsonb := '{}'::jsonb; k text; v text;
+begin
+  new.display_name := split_part(btrim(regexp_replace(new.display_name,
+    '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g')), ' ', 1);
+  if char_length(new.display_name) not between 1 and 40
+     or public.velvet_contact_like(new.display_name) then
+    raise exception 'presence display_name out of bounds';
+  end if;
+  v := new.appearance ->> 'gender';
+  if v in ('Мужчина', 'Женщина') then
+    clean := clean || jsonb_build_object('gender', v);
+  end if;
+  foreach k in array array['body','style','hairStyle','accessory',
+      'facialHair','tattoo','scene','glasses','earrings','necklace',
+      'hat','hairAccessory','watch','bag','eyesColor','outfitType',
+      'makeup','hairLength','jewelryMetal']
+  loop
+    v := new.appearance ->> k;
+    if v is not null then
+      v := btrim(regexp_replace(v,
+        '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g'));
+      if char_length(v) between 1 and 40
+         and v ~ '^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё /-]*$'
+         and not public.velvet_contact_like(v) then
+        clean := clean || jsonb_build_object(k, v);
+      end if;
+    end if;
+  end loop;
+  foreach k in array array['skin','hairColor','outfit','eyes','accent']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and v ~ '^#[0-9a-fA-F]{6}$' then
+      clean := clean || jsonb_build_object(k, lower(v));
+    end if;
+  end loop;
+  foreach k in array array['figure','aura','groom','shine']
+  loop
+    v := new.appearance ->> k;
+    if v is not null and v ~ '^-?(100|[0-9]{1,2})$' then
+      clean := clean || jsonb_build_object(k, v);
+    end if;
+  end loop;
+  v := new.appearance ->> 'height';
+  if v is not null and v ~ '^(1[4-9][0-9]|2[01][0-9]|220)$' then
+    clean := clean || jsonb_build_object('height', v);
+  end if;
+  if tg_op = 'UPDATE'
+     and old.place_id = new.place_id
+     and old.display_name = new.display_name
+     and old.appearance = clean
+     and old.updated_at > now() - interval '5 seconds' then
+    return old;
+  end if;
+  if tg_op = 'INSERT' or old.place_id is distinct from new.place_id then
+    new.place_since := now();
+  else
+    new.place_since := old.place_since;
+  end if;
+  new.appearance := clean;
+  new.updated_at := now();
+  return new;
+end $$;
+revoke execute on function public.velvet_presence_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_presence_guard on public.velvet_presence;
+create trigger velvet_presence_guard
+  before insert or update on public.velvet_presence
+  for each row execute function public.velvet_presence_guard();
+-- Push: знающий чужой endpoint не сносит чужую подписку молча.
+create or replace function public.velvet_push_subs_guard()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  new.updated_at := now();
+  if new.p256dh !~ '^[A-Za-z0-9_-]{80,100}$'
+     or new.auth !~ '^[A-Za-z0-9_-]{20,32}$' then
+    raise exception 'push subscription keys out of bounds';
+  end if;
+  if new.endpoint !~ '^https://(fcm\.googleapis\.com|[a-z0-9-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)/' then
+    raise exception 'push endpoint not allowed';
+  end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-push-endpoint:' || new.endpoint));
+  perform pg_advisory_xact_lock(hashtext('velvet-push-subs:' || new.user_id::text));
+  if exists (select 1 from public.velvet_push_subs
+              where endpoint = new.endpoint and user_id <> new.user_id) then
+    raise exception 'push endpoint belongs to another account';
+  end if;
+  delete from public.velvet_push_subs
+   where user_id = new.user_id
+     and endpoint <> new.endpoint
+     and endpoint in (select endpoint from public.velvet_push_subs
+                       where user_id = new.user_id
+                         and endpoint <> new.endpoint
+                       order by updated_at desc offset 9);
+  return new;
+end $$;
+revoke execute on function public.velvet_push_subs_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_push_subs_guard on public.velvet_push_subs;
+create trigger velvet_push_subs_guard
+  before insert or update on public.velvet_push_subs
+  for each row execute function public.velvet_push_subs_guard();
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy survived sweep v1.74: %', bad;
+  end if;
+  select string_agg(c.relname, ', ') into bad
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public' and c.relkind = 'r'
+     and c.relname like 'velvet\_%' and not c.relrowsecurity;
+  if bad is not null then
+    raise exception 'RLS disabled on velvet tables v1.74: %', bad;
+  end if;
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname = 'public' and p.proname = 'velvet_blocked_pair') then
+    raise exception 'public blocked_pair oracle remains v1.74';
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v173wrap%' then
+    raise exception 'contact filter v1.74 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 — проверка зеркала в тестах клиента.

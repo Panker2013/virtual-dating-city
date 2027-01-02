@@ -192,20 +192,21 @@ function weatherEntryFor(client, at, now, weathers, hour) {
   if (!client || !at || at > now + 5 * 60 * 1000 || now - at > 90 * 60 * 1000) return null;
   if (!Number.isFinite(client.temp) || client.temp < -60 || client.temp > 60
       || !Number.isInteger(client.code) || client.code < 0 || client.code > 99) return null;
-  const pick = (name, text) => { const w = (Array.isArray(weathers) ? weathers : [])
+  const pick = (name, text, display) => { const w = (Array.isArray(weathers) ? weathers : [])
     .find(x => x && x.name === name);
-    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text }) : null; };
+    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text, name: display || name }) : null; }; // v1.74 гроза/снег называются честно
   const code = client.code;
-  if (code >= 95) return pick('Лёгкий дождь', 'Гроза над морем: гром, молнии и уютные места внутри. Набережная подождёт до утра.');
+  if (code >= 95) return pick('Лёгкий дождь', 'Гроза над морем: гром, молнии и уютные места внутри. Набережная подождёт до утра.', 'Гроза');
   if ((code >= 71 && code <= 77) || code === 85 || code === 86)
-    return pick('Туман с моря', 'Холодный ветер и редкий для Израиля снег в воздухе. Тёплые улочки Яффо и горячий чай — лучший план.');
+    return pick('Лёгкий дождь', 'Холодный ветер и редкий для Израиля снег в воздухе. Тёплые улочки Яффо и горячий чай — лучший план.', 'Снег');
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return pick('Лёгкий дождь');
   if (code === 45 || code === 48) return pick('Туман с моря');
   if (client.temp >= 32) return pick('Хамсин');
   const isDay = typeof client.isDay === 'boolean' ? client.isDay : (hour >= 6 && hour < 20);
   if (!isDay) return pick('Ясная ночь');
-  if (hour >= 17 && hour < 20) return pick('Золотой закат');
-  if (code === 3) return pick('Морской бриз', 'Пасмурно над городом, но море рядом и воздух мягкий. Хороший день для прогулки без жары.');
+  if (code === 3) return pick('Пасмурный город'); // v1.74 пасмурно — не бриз
+  const sunset = client.sunsetAt && now >= client.sunsetAt - 60 * 60 * 1000 && now <= client.sunsetAt + 90 * 60 * 1000;
+  if (sunset || (!client.sunsetAt && hour >= 17 && hour < 20)) return pick('Золотой закат'); // v1.74 закат по реальному солнцу, не 17:00 летом
   if (hour >= 5 && hour < 9) return pick('Морской бриз', 'Ясное израильское утро: кофе, море и город, который только просыпается.');
   return pick('Морской бриз');
 }
@@ -1404,6 +1405,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/кот(?:а|у|ом|е|ы|ов)?(?![а-яё])|кошк|собак|животн|питом|пёс|пес(?![а-яё])/.test(low)) line = topics.pets;
       // «семь» (число) и «брать» — не семья: раньше оба уводили в family.
       else if (/друз|подруг|свои люди|твоя компания/.test(low) && typeof TOPIC_V173 !== 'undefined' && TOPIC_V173[n.id]) line = TOPIC_V173[n.id].friends; // v1.73
+      else if (/тво[её] утро|как начинается твой день|утренн(?:ий|яя) (?:ритуал|привычк)|что делаешь утром/.test(low) && typeof TOPIC_V174 !== 'undefined' && TOPIC_V174[n.id]) line = TOPIC_V174[n.id].morning; // v1.74
       else if (/семь(?:я|и|ю|е|ёй)|семейн|родител|мам[аеуы]|пап[аеуы]|брат(?:а|у|ом|е|ья|ьев|ьям)?(?![а-яё])|сестр/.test(low)) line = topics.family;
       else if (/мечта|мечты|цель в жизни|планы на будущее|кем хочешь стать/.test(low)) line = topics.dream;
       else if (/шутк|анекдот|рассмеши|пошути|смешн/.test(low)) line = topics.humor;
@@ -1499,15 +1501,13 @@ const weatherNowOrig = root.weatherNow;
 if (typeof weatherNowOrig === 'function' && !weatherNowOrig._rpB) {
   root.weatherNow = function () {
     try {
-      const fresh = weatherEntryFor(
-        (typeof clientWeather !== 'undefined') ? clientWeather : null,
-        (typeof clientWeatherAt !== 'undefined') ? clientWeatherAt : 0,
-        Date.now(), WEATHERS, new Date().getHours());
+      const cw = (typeof clientWeather !== 'undefined') ? clientWeather : null;
+      const fresh = weatherEntryFor(cw,
+        (cw && cw.observedAt) || ((typeof clientWeatherAt !== 'undefined') ? clientWeatherAt : 0), // v1.74 свежесть от наблюдения, не от fetch
+        Date.now(), WEATHERS,
+        (typeof weatherHour === 'function') ? weatherHour() : new Date().getHours()); // v1.74 час места погоды
       if (fresh) return fresh;
-      if (typeof clientWeather !== 'undefined' && clientWeather) {
-        const d = new Date(); // устаревшая реальная погода не врёт: игровая по локальному времени клиента
-        return WEATHERS[(d.getDate() * 3 + Math.floor(d.getHours() / 4)) % WEATHERS.length];
-      }
+      if (cw) return weatherNowOrig(); // v1.74 fallback ядра по времени суток, без дубля формулы
     } catch (e) { /* ядро ниже */ }
     return weatherNowOrig();
   };
