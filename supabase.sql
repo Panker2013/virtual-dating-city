@@ -1,7 +1,11 @@
--- Virtual Dating City — Supabase free tier schema
--- Run in Supabase SQL Editor. Anonymous device-based prototype:
--- each browser gets a random device_id; RLS allows anon access scoped by device_id header check in app queries.
--- For production, switch to Supabase Auth and auth.uid() policies.
+-- Virtual Dating City — Supabase schema (VELVET)
+-- DO NOT RUN THIS FILE IN PRODUCTION FROM THE TOP.
+-- Prepared/staging-first runbook: apply the whole file in ONE transaction
+-- (psql --single-transaction -v ON_ERROR_STOP=1) on staging first, run the
+-- checks in the version sections, back up production, only then prod.
+-- Early prototype sections create anon_all policies that later sections
+-- revoke; a partial apply would leave anon open. RPC execute is never
+-- issued to client roles.
 
 create extension if not exists pgcrypto;
 
@@ -7650,5 +7654,101 @@ do $$ begin
   if public.velvet_catalog_price('coffee') is distinct from 25
      or not public.velvet_item_giftable('boardCafe') then
     raise exception 'catalog mirror 157/143 broken v1.64'; end if;
+end $$;
+commit;
+
+-- ===== VELVET v1.65.0 (заготовка, НЕ применено live) =====
+-- Применять только целиком одной транзакцией: staging -> проверки ->
+-- бэкап -> prod. RPC execute клиентам не выдавать.
+-- v1.65: rel-velocity grandfather первого INSERT + безопасный парсинг
+-- чисел (битый chapter/trust не валит sync кастом), ассерты RLS/грантов.
+begin;
+create or replace function public.velvet_rel_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  vkey text := coalesce('user:' || new.user_id::text, new.device_id);
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  rec record;
+  old_rel jsonb;
+  d_chapter int;
+  d_trust int;
+  total_chapter int;
+  total_trust int;
+  bag_key text;
+begin
+  -- Сумка: только giftable каталога 143, не 6 legacy и не выдуманные id.
+  if jsonb_typeof(new.state -> 'bag') = 'object' then
+    for bag_key in select jsonb_object_keys(new.state -> 'bag') loop
+      if not public.velvet_item_giftable(bag_key) then
+        raise exception 'bag item not in catalog: %', bag_key;
+      end if;
+    end loop;
+  end if;
+  if jsonb_typeof(new.state -> 'bagLedger') = 'object' then
+    for bag_key in select jsonb_object_keys(new.state -> 'bagLedger') loop
+      if not public.velvet_item_giftable(bag_key) then
+        raise exception 'bagLedger item not in catalog: %', bag_key;
+      end if;
+    end loop;
+  end if;
+  if jsonb_typeof(new.state -> 'rel') <> 'object' then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-rel-velocity:' || vkey));
+  for rec in select key as partner_id, value as rel
+               from jsonb_each(new.state -> 'rel') loop
+    if rec.partner_id !~ '^[a-z]{2,24}$' then continue; end if;
+    old_rel := case when tg_op = 'INSERT' then '{}'::jsonb
+                    else coalesce(old.state -> 'rel' -> rec.partner_id, '{}'::jsonb) end;
+    d_chapter := greatest(0,
+      case when rec.rel ->> 'chapter' ~ '^-?[0-9]{1,9}$' then (rec.rel ->> 'chapter')::int else 0 end -
+      case when old_rel ->> 'chapter' ~ '^-?[0-9]{1,9}$' then (old_rel ->> 'chapter')::int else 0 end);
+    d_trust := greatest(0,
+      case when rec.rel ->> 'trust' ~ '^-?[0-9]{1,9}$' then (rec.rel ->> 'trust')::int else 0 end -
+      case when old_rel ->> 'trust' ~ '^-?[0-9]{1,9}$' then (old_rel ->> 'trust')::int else 0 end);
+    if tg_op = 'INSERT' then
+      -- v1.65 grandfather: первое состояние уже прокачанного игрока не
+      -- считается дневным gain (иначе chapter3/trust>35 вечно падает),
+      -- но абсолютные капы супер-логики держатся.
+      if (case when rec.rel ->> 'chapter' ~ '^-?[0-9]{1,9}$' then (rec.rel ->> 'chapter')::int else 0 end) > 3
+         or (case when rec.rel ->> 'trust' ~ '^-?[0-9]{1,9}$' then (rec.rel ->> 'trust')::int else 0 end) > 100 then
+        raise exception 'rel absolute cap on insert: %', rec.partner_id;
+      end if;
+      continue;
+    end if;
+    if d_chapter = 0 and d_trust = 0 then continue; end if;
+    insert into public.velvet_rel_velocity
+      (account_key, partner_id, day, chapter_gain, trust_gain)
+    values (vkey, rec.partner_id, today_il, d_chapter, d_trust)
+    on conflict (account_key, partner_id, day)
+    do update set
+      chapter_gain = public.velvet_rel_velocity.chapter_gain + excluded.chapter_gain,
+      trust_gain = public.velvet_rel_velocity.trust_gain + excluded.trust_gain
+    returning chapter_gain, trust_gain into total_chapter, total_trust;
+    if total_chapter > 1 then
+      raise exception 'chapter velocity cap: %', rec.partner_id;
+    end if;
+    if total_trust > 35 then
+      raise exception 'trust velocity cap: %', rec.partner_id;
+    end if;
+  end loop;
+  return new;
+end $$;
+revoke execute on function public.velvet_rel_velocity_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_rel_velocity_guard on public.app_state;
+create trigger velvet_rel_velocity_guard
+  before insert or update on public.app_state
+  for each row execute function public.velvet_rel_velocity_guard();
+do $$ begin
+  if not exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = 'public' and c.relname = 'velvet_rel_velocity'
+                   and c.relrowsecurity) then
+    raise exception 'velvet_rel_velocity RLS off v1.65'; end if;
+  if exists (select 1 from pg_policies where schemaname = 'public'
+             and tablename = 'velvet_rel_velocity'
+             and ('anon' = any(roles) or 'public' = any(roles) or 'authenticated' = any(roles))) then
+    raise exception 'client policy on velvet_rel_velocity v1.65'; end if;
+  if public.velvet_catalog_price('coffee') is distinct from 25
+     or not public.velvet_item_giftable('boardCafe') then
+    raise exception 'catalog mirror 157/143 broken v1.65'; end if;
 end $$;
 commit;

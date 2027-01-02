@@ -2012,8 +2012,8 @@ html{-webkit-text-size-adjust:100%}
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-label="VELVET загружается"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.64.0</div></div>
-<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.64.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="button" tabindex="0" aria-label="VELVET загружается. Нажмите Enter, чтобы войти"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.65.0</div></div>
+<header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.65.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><span id="coins" role="status" aria-label="Баланс: 600 монет">◆ 600</span><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
 <section class="glass authCard sectionOff" id="authBox" data-velvet-section="auth"><button class="act backBtn" id="authBackBtn" hidden onclick="showSection('city')">← В город</button><span class="badge">✦ Аккаунт VELVET</span><h2 style="margin-top:12px">Вход и регистрация</h2><small>Один аккаунт — один персонаж навсегда. Без регистрации город, персонаж и все разделы закрыты.</small>
@@ -2067,7 +2067,7 @@ html{-webkit-text-size-adjust:100%}
 <label>О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><p><small id="charNote" style="color:#ff9db1"></small></p><button class="cta" id="enterBtn" onclick="enterCity()">Создать персонажа и войти</button></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="tablist" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.64.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.65.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -2527,7 +2527,7 @@ function unequipGifted(item){ // последний экземпляр ушёл 
  if(wornHere){app[slot]='Нет';syncWearForm(slot,'Нет');
   if(['necklace','earrings','watch'].includes(slot)&&app.necklace==='Нет'&&app.earrings==='Нет'&&app.watch==='Нет'){app.jewelryMetal='Нет';syncWearForm('jewelryMetal','Нет')}}
  app.accessory=(typeof charAccessoryOf==='function')?charAccessoryOf(app):'none';
- state.profile.accessory=app.accessory;state.profile.appearanceUpdatedAt=Date.now();
+ state.profile.accessory=app.accessory;state.profile.appearanceUpdatedAt=Date.now();app.updatedAt=state.profile.appearanceUpdatedAt;
  if(typeof look!=='undefined')look.accessory=app.accessory}
 function wearItem(id){if(!ensureProfile())return;migrate();const item=shopItem(id);
  if(!item||!item.wear||(state.bag[id]||0)<=0)return;
@@ -2543,7 +2543,7 @@ function wearItem(id){if(!ensureProfile())return;migrate();const item=shopItem(i
   if((slot==='necklace'||slot==='earrings'||slot==='watch')&&(!state.profile.appearance.jewelryMetal||state.profile.appearance.jewelryMetal==='Нет')){state.profile.appearance.jewelryMetal='Шампань';syncWearForm('jewelryMetal','Шампань')} // форма редактора не затирает металл обратно в «Нет» при сохранении
   if(WEAR_OVERLAY.includes(item.wear))state.profile.appearance.accessory=item.wear;
   else if(typeof charAccessoryOf==='function'){state.profile.appearance.accessory=charAccessoryOf(state.profile.appearance);state.profile.accessory=state.profile.appearance.accessory}
-  state.profile.appearanceUpdatedAt=Date.now()}
+  state.profile.appearanceUpdatedAt=Date.now();state.profile.appearance.updatedAt=state.profile.appearanceUpdatedAt}
  if(typeof syncLookUI==='function')syncLookUI();
  if(typeof renderMyModel==='function')renderMyModel();
  save();note('✦ Надето: '+item.name+'. Аксессуар виден на вашем персонаже.')}
@@ -2822,6 +2822,8 @@ function scheduleCharDraft(){
  if(charDraftTimer)clearTimeout(charDraftTimer);
  const delay=Math.max(0,Math.min(350,charDraftSince+2000-now));
  charDraftTimer=setTimeout(()=>{charDraftTimer=0;charDraftSince=0;saveCharDraft()},delay)}
+function flushCharDraft(){if(charDraftTimer){clearTimeout(charDraftTimer);charDraftTimer=0;charDraftSince=0;saveCharDraft()}}
+window.addEventListener('pagehide',flushCharDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushCharDraft()});
 function saveCharDraft(){
  const uid=charDraftUid;
  if(!uid||charDraftOwner()!==uid)return; // аккаунт сменился, пока тикал дебаунс
@@ -3121,7 +3123,7 @@ function normalizeProfileAppearance(p){
   ['gender','body','style','hairStyle','skin','hairColor','outfit','eyes','accessory','facialHair','tattoo','scene','figure','aura','groom','shine'].forEach(k=>{app[k]=flat[k]});
   app.updatedAt=Number(p.mergedAt)||app.updatedAt;charCoherence(app)}
  p.appearance=app;
- p.appearanceUpdatedAt=app.updatedAt||Math.min(Math.max(Number(p.appearanceUpdatedAt)||0,0),Date.now()+86400000);
+ p.appearanceUpdatedAt=Math.max(app.updatedAt||0,Math.min(Math.max(Number(p.appearanceUpdatedAt)||0,0),Date.now()+86400000));app.updatedAt=p.appearanceUpdatedAt; // v1.65 штамп надетого аксессуара не откатывается
  p.gender=app.gender;p.body=app.body;p.hair=app.hairStyle;p.style=app.style;
  p.skin=app.skin;p.hairColor=app.hairColor;p.outfit=app.outfit;
  p.eyes=app.eyes;p.accessory=app.accessory;
@@ -3577,7 +3579,7 @@ function save(){try{migrate()}catch(e){}state.updatedAt=Date.now();
  if(!safeSet(stateKey(),body)){trim(50); // quota: ужимаем чат и пробуем ещё раз
   if(!safeSet(stateKey(),JSON.stringify(state))){trim(10);safeSet(stateKey(),JSON.stringify(state))}}
  try{renderRP()}catch(e){}
- const c=document.getElementById('coins');if(c){c.textContent='◆ '+(state.coins>=100000?Math.round(state.coins/1000)+'k':state.coins>=10000?(state.coins/1000).toFixed(1).replace('.0','')+'k':state.coins);c.title='Баланс: ◆ '+state.coins}
+ const c=document.getElementById('coins');if(c){c.textContent='◆ '+(state.coins>=100000?Math.round(state.coins/1000)+'k':state.coins>=10000?(state.coins/1000).toFixed(1).replace('.0','')+'k':state.coins);c.title='Баланс: ◆ '+state.coins;c.setAttribute('aria-label','Баланс: '+state.coins+' монет')}
  scheduleSync()}
 function authHeaders(extra){const u=authUser();const t=u&&authSession?authSession.access_token:null;return{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+(t||window.SUPABASE_ANON_KEY),'x-velvet-device':u?'user:'+u.id:deviceId,...(extra||{})}} // истёкший токен без живого user в REST не отправляем
 // REST без таймаута вешал syncBusy навсегда на зависшей сети: все запросы
@@ -3595,7 +3597,7 @@ function syncSigOf(body){const b=body.replace(/"updatedAt":\d+/,'"updatedAt":0')
  let h1=2166136261,h2=5381;for(let i=0;i<b.length;i++){const c=b.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=(Math.imul(h2,33)^c)|0}
  return b.length+':'+(h1>>>0).toString(36)+':'+(h2>>>0).toString(36)}
 function sync(){if(syncBusy){syncAgain=true;return syncPromise}syncPromise=syncOnce();return syncPromise}
-async function syncOnce(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;const u=authUser();if(!u)return;
+async function syncOnce(){if(!supabaseBase()||!window.SUPABASE_ANON_KEY)return;const u=authUser();if(!u)return;
  // Стартовая save() планирует sync ещё до bindAccount: чужой/гостевой
  // снимок и неподтверждённый аккаунт на сервер не уезжают (гейт города
  // тот же, что в bindAccount; локальная копия при этом не теряется).
@@ -3609,8 +3611,8 @@ async function syncOnce(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)ret
   // keepalive-лимит браузера — 64КБ БАЙТ: кириллическое тело в 40К символов
   // (~80КБ) с keepalive отклонялось целиком и sync при закрытии терялся.
   const keep=bodyBytes<60000;
-  let r=await fetchTimeout(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',keepalive:keep,headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body});
-  if(r.status===401&&await refreshSession()){r=await fetchTimeout(window.SUPABASE_URL+'/rest/v1/app_state',{method:'POST',keepalive:keep,headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body})}
+  let r=await fetchTimeout(supabaseBase()+'/rest/v1/app_state',{method:'POST',keepalive:keep,headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body});
+  if(r.status===401&&await refreshSession()){r=await fetchTimeout(supabaseBase()+'/rest/v1/app_state',{method:'POST',keepalive:keep,headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body})}
   if(r.ok){lastSyncSig=sig;lastSyncUser=u.id;syncFails=0;
    if(state.profile&&state.profile.ownerId===u.id)syncProfileRow(u)}
   // Любой постоянный 4xx (кроме 401/408/429) не ретраим бесконечно:
@@ -3655,11 +3657,11 @@ async function syncProfileRow(u){if(profileSyncBusy){profileSyncAgain=true;retur
  // сигнатуре без updated_at, запоминаем только после успешного ответа.
  const body=JSON.stringify(row),sig=syncSigOf(body);
  if(sig===lastProfileSig&&lastProfileUser===u.id)return;
- let r=await fetchTimeout(window.SUPABASE_URL+'/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body});
+ let r=await fetchTimeout(supabaseBase()+'/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body});
  // Истёкший access_token после сна вкладки: как sync(), один refresh+повтор,
  // иначе строка профиля молча отставала от app_state до следующего входа.
  if(r&&r.status===401&&await refreshSession())
-  r=await fetchTimeout(window.SUPABASE_URL+'/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body});
+  r=await fetchTimeout(supabaseBase()+'/rest/v1/profiles?on_conflict=user_id',{method:'POST',headers:authHeaders({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}),body});
  if(r&&r.ok){lastProfileSig=sig;lastProfileUser=u.id;profileSyncFails=0}else failed=true}catch(e){failed=true}finally{profileSyncBusy=false;
   if(profileSyncAgain){profileSyncAgain=false;syncProfileRow(u)}
   else if(failed&&++profileSyncFails<=3&&authUser()&&authUser().id===u.id&&!profileSyncRetryTimer){
@@ -3823,7 +3825,7 @@ function loadRemote(){const u=authUser();
  // стирала dedup нового аккаунта и плодила параллельный loadRemote.
  const p=loadRemoteOnce().finally(()=>{if(loadRemotePromise===p)loadRemotePromise=null});
  loadRemotePromise=p;return loadRemotePromise}
-async function loadRemoteOnce(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return;
+async function loadRemoteOnce(){if(!supabaseBase()||!window.SUPABASE_ANON_KEY)return;
  // Без гостевого режима и без anon-доступа к app_state: гостевую строку
  // не читаем (и не подмешиваем в аккаунт при истёкшей сессии).
  const u=authUser();if(!u)return;const key='user:'+u.id;
@@ -3831,7 +3833,7 @@ async function loadRemoteOnce(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_K
  // зависший r.json() вешал loadRemotePromise (и bindAccount) навсегда.
  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
  const to=ctl?setTimeout(()=>ctl.abort(),10000):null;
- try{const get=()=>fetch(window.SUPABASE_URL+'/rest/v1/app_state?device_id=eq.'+encodeURIComponent(key)+'&select=state',{headers:authHeaders(),signal:ctl?ctl.signal:undefined});
+ try{const get=()=>fetch(supabaseBase()+'/rest/v1/app_state?device_id=eq.'+encodeURIComponent(key)+'&select=state',{headers:authHeaders(),signal:ctl?ctl.signal:undefined});
   let r=await get();
   if(r.status===401&&await refreshSession())r=await get();
   if(!r.ok)return;
@@ -4014,7 +4016,7 @@ function renderStory(){if(!current)return;const r=boundaryOf(rel(current.id));
  const wornLine=wornItem?'<br><small>✦ Сейчас на партнёре ваш подарок: '+esc(wornItem.name)+' — '+esc(current.name)+' носит его и помнит жест.</small>':'';
  setHtmlIfChanged(document.getElementById('lockBox'),(r.exchanged?ICON('unlock','icSm')+'<b>Контакты открыты.</b> Mutual Cipher завершена по взаимному согласию — это навсегда, доверие больше не закрывает контакты. Встречайтесь в безопасном публичном месте.'
   :(r.chapter>=3&&r.trust>=(r.intimateWarnings?70:60))?ICON('unlock','icSm')+'<b>История пройдена.</b> Нажмите «Обменяться контактами» и пройдите церемонию Mutual Cipher — только после неё контакты открыты.'
-  :r.chapter>=3?ICON('lock','icSm')+'<b>История пройдена, церемония ещё закрыта.</b> Из-за предупреждения о границах партнёру нужно доверие 70: сейчас '+r.trust+'/70. Доверие растёт от истории, чата и подарков по вкусу — контакты только после церемонии.'
+  :r.chapter>=3?ICON('lock','icSm')+'<b>История пройдена, церемония ещё закрыта.</b> '+(r.intimateWarnings?'Из-за предупреждения о границах партнёру нужно доверие 70: сейчас '+r.trust+'/70.':'Нужно доверие 60: сейчас '+r.trust+'/60.')+' Доверие растёт от истории, чата и подарков по вкусу — контакты только после церемонии.'
   :ICON('lock','icSm')+'<b>Контакты закрыты.</b> Телефон, адрес и соцсети нельзя передавать никаким способом, пока пара не пройдёт совместную историю, доверие не достигнет 60 и оба не подтвердят Mutual Cipher. Сейчас: глава '+Math.min(r.chapter+1,3)+' из 3, доверие '+r.trust+'/'+(r.intimateWarnings?70:60)+', ревность '+(r.jealousy||0)+'.')+wornLine);
  try{renderBoundary()}catch(e){}
  const btn=document.getElementById('contactBtn');
@@ -4337,6 +4339,9 @@ function looksLikeContact(t){
  if(/(?:^|[^a-zа-яё])(?:steam|стим)\s*[:\-]\s*@?[a-z][a-z0-9_.]{2,}/i.test(norm))return true;
  if(/(?:^|[^a-zа-яё])(?:steam|стим)\s+@?[a-z][a-z0-9]*[_.][a-z0-9_.]+/i.test(norm))return true;
  if(/^(?:мой|моя)\s+(?:steam|стим)\s+@?[a-z][a-z0-9_.]{2,}\s*[.!]?$/i.test(norm.trim()))return true;
+ if(/(?:^|[^a-zа-яё])(?:steam|стим|playstation|psn|xbox)\s+@?([a-z][a-z0-9_.]{2,30})(?![a-z0-9_])/i.test(norm)&&!/(?:steam|стим|playstation|psn|xbox)\s+(?:games|friends|store|sale|library|игра|игры|друзья|магазин)(?![a-zа-яё])/i.test(norm))return true; // v1.65 голый handle после игровой платформы
+ if(/ник\s+(?:тот\s+же\s+)?везде(?![а-яё])/i.test(norm))return true;
+ if(/(?:הרצל|רוטשילד|אלנבי|דיזנגוף|סוקולוב|בן\s+גוריון)\s*,?\s*(?:שתים\s+עשרה|אחת\s+עשרה|עשר|תשע|שמונה|שבע|שש|חמש|ארבע|שלוש|שתיים|אחת)(?![\u0590-\u05FF\d])/i.test(norm))return true; // v1.65 ивритский адрес словами
  if(/^gmail\s+@?[a-z][a-z0-9_.]{2,30}\s*[.!]?$/i.test(norm.trim())&&!/^gmail\s+(?:account|mail|inbox|app|is|удобн)/i.test(norm.trim()))return true;
  if(/^www\s+[a-z][a-z0-9-]{1,30}\s+(?:com|net|org|io|me|il|ru|co)\s*[.!]?$/i.test(norm.trim()))return true;
  if(/^[a-z][a-z0-9-]{2,30}\s+(?:com|net|org|io|me|il|ru)\s*[.!]?$/i.test(norm.trim()))return true;
@@ -4346,7 +4351,8 @@ function looksLikeContact(t){
  if(/^(?:אני\s+)?(?:אוהב|אוהבת|קורא|קוראת|צופה)\s+(?:טלגרם|אינסטגרם|ווטסאפ|וואטסאפ|טיקטוק|פייסבוק)(?:\s+\S+)?\s*[.!]?$/.test(norm.trim()))return false;
  if(/^(?:טלגרם|אינסטגרם|ווטסאפ|וואטסאפ|טיקטוק|פייסבוק)\s+(?:נוח|כיף|טוב|יפה)\s*[.!]?$/.test(norm.trim()))return false;
  if(/аккаунт\s+velvet/i.test(norm)&&!/аккаунт\s+velvet\s*[:\-]?\s*@?[a-z][a-z0-9_.]{2,}/i.test(norm))return false;
- if(/ник\s+в\s+игре/i.test(norm)&&!/ник\s+в\s+игре\s*[:\-]?\s*@?[a-z][a-z0-9_.]{2,}/i.test(norm))return false;
+ if(/(?:мой\s+)?ник\s+в\s+игре\s*[:\-—]?\s*@?[a-z][a-z0-9_.]{2,30}(?![a-z0-9_])/i.test(norm))return true; // v1.65: «ник в игре andreyv» — это handle, не обычная речь
+ if(/ник\s+в\s+игре/i.test(norm))return false;
  if(/(?:גר|גרה|בוא\s+אליי|בואי\s+אליי|הכתובת\s+שלי|אני\s+גר|אני\s+גרה)[^.!?]{0,40}[\u0590-\u05FF]{2,}\s*,?\s*\d{1,4}(?![\d])/.test(norm))return true;
  if(/^\s*[\u0590-\u05FF]{2,}\s*,\s*[\u0590-\u05FF]{2,}\s+\d{1,4}\s*$/.test(norm))return true;
  if(/(?:встретимся|приезжай|приходи|заходи)\s+у\s+меня\s+дома\s*,?\s*[А-ЯЁ][а-яё-]+\s+\d{1,4}(?![\d])/i.test(norm))return true;
@@ -5078,6 +5084,7 @@ function renderWeather(){const w=weatherNow(),e=document.getElementById('weather
 
 /* Темы: танцы и готовка, свой голос у каждого. */
 const TOPIC_V163={masha:{dance:'Танцую, когда рисую, — кисть задаёт ритм. Уличные музыканты на набережной добивают.',cook:'Готовлю ярко: шакшука и салаты, как палитра. Кухня — вторая мастерская.'},noa:{dance:'После ночной смены танцую на кухне под тихую музыку — возвращаюсь к себе.',cook:'Готовлю впрок: суп, рис, овощи. Забота о себе — тёплая еда.'},david:{dance:'Танцую только со своими. На свадьбах друзей меня не остановить.',cook:'Стейки и салаты точно по таймеру. Кухня любит порядок.'},sofia:{dance:'Танец — свет в движении. Снимаю танцоров и завидую их свободе.',cook:'Готовлю по кадру: яркие завтраки, красивые тарелки.'},itay:{dance:'На кухне танцую между сковородками: ритм, огонь, музыка.',cook:'Готовка — жизнь: шук утром, ужин для своих вечером. Рецепты — в сердце.'},lena:{dance:'Люблю танго: геометрия и доверие. Архитектура, только живая.',cook:'Готовлю по чертежу: пропорции и терпение. Выпечка надёжна, как здания.'},yael:{dance:'Танцую с детьми на переменах — лучшие учителя радости.',cook:'Домашнее и тёплое: супы, запеканки, чай с мятой.'},alex:{dance:'Танцую как NPC с багом анимации, но от души. Это ценят.',cook:'Паста и омлеты уровня стартапа. Для своих — по-настоящему.'},omar:{dance:'В Яффо на свадьбах танцуют до утра. Ноги сами несут в круг.',cook:'Хумус и фалафель на глаз, по-дедовски. Рецепт помнят, не пишут.'},boris:{dance:'Танцую по-старому и уверенно. На праздниках зовут первым.',cook:'Шашлык и уха на рыбалке. Честный огонь, свои рядом.'},tali:{dance:'Дома под эфиопскую музыку, когда семья собирается. Радость делят.',cook:'Инжера и тёплые блюда для большой семьи. Забота становится вкусом.'},camille:{dance:'Танцую, как дегустирую вино: медленно, по нотам.',cook:'Французско-израильские вечера: сыры, вино, тёплый хлеб.'},ron:{dance:'Редко, но ученики вытаскивают в круг. История умеет веселиться.',cook:'Простые блюда и чайные церемонии. Тишина и вкус без шума.'},nadia:{dance:'На семейных праздниках в Акко: большой круг и тепло.',cook:'Кнафе и домашнее с утра. Рецепты от мамы, главное — тепло.'}};
+const TOPIC_V165={masha:{feelings:'Ты мне нравишься, когда не торопишь краски. Чувства — как картина: им нужен воздух.',boundaries:'Мои границы простые: уважение, публичные места и контакты только после истории и взаимного согласия.'},noa:{feelings:'Я осторожна с чувствами после смен, но рядом с тобой становится тише и теплее.',boundaries:'Мне важна безопасность: без давления, без личных данных до церемонии, первая встреча — среди людей.'},david:{feelings:'Скажу прямо: интерес есть. Я ценю людей, которые держат слово и не играют в туман.',boundaries:'Границы — это порядок: история, доверие, оба подтвердили — тогда контакты. Раньше никак.'},sofia:{feelings:'Ты попадаешь в мой кадр чаще, чем я планировала. Это хороший знак.',boundaries:'Мой кадр не для чужих адресов и номеров до церемонии. Сначала история и согласие обоих.'},itay:{feelings:'Чувства у меня как вкус: честно и без лишней соли. С тобой вкус становится глубже.',boundaries:'На кухне и в жизни: не давить, не спешить. Контакты — после трёх глав, доверия и Mutual Cipher.'},lena:{feelings:'Мне нравится надёжность в тебе. Чувства строятся, как дом: фундамент раньше крыши.',boundaries:'Границы — несущие стены. Личное не передаём, пока история и взаимное согласие не построены.'},yael:{feelings:'С тобой легко и по-доброму. Я замечаю это и не прячу улыбку.',boundaries:'Доброта включает границы: публичная первая встреча и никаких контактов до церемонии.'},alex:{feelings:'Мой внутренний алгоритм говорит: совпадение растёт. А сердце, кажется, не спорит.',boundaries:'Без багов безопасности: личные данные закрыты, пока пара не пройдёт историю и оба не подтвердят.'},omar:{feelings:'В Яффо чувства не кричат — они садятся рядом и наливают чай. Ты умеешь так.',boundaries:'Уважение к семье и к тебе: сначала история здесь, контакты только после взаимного согласия.'},boris:{feelings:'Я человек прямой: ты мне симпатичен, когда говоришь честно и без суеты.',boundaries:'Мои правила старые и верные: не давить, встречаться публично, личное — после церемонии.'},tali:{feelings:'Тепло к тебе растёт тихо, как семейный вечер. Мне это дорого.',boundaries:'Забота — это и границы: без личных данных до истории, доверия и согласия обоих.'},camille:{feelings:'Ты как хорошее вино: сначала нота интереса, потом долгое послевкусие.',boundaries:'Вкус включает меру. Контакты открываем только после церемонии, не раньше.'},ron:{feelings:'История учит: настоящее чувство не шумит. Рядом с тобой мне спокойно и интересно.',boundaries:'Границы хранят достоинство обоих. Личное — после трёх глав, доверия и Mutual Cipher.'},nadia:{feelings:'Ты мне нравишься своей теплотой. В Акко такие вещи замечают сердцем.',boundaries:'Сладость без уважения не бывает. Контакты — только после истории и взаимного согласия.'}};
 const PERSONA={
  masha:{greet:'Привет! Я как раз смотрела на фонтан и думала, кого бы сюда позвать. Ты вовремя ✨',mood:'вдохновлена городом',lines:['Обожаю, когда вечер сам складывается в историю.','Ты замечаешь детали — это редкость.','Давай как-нибудь поснимаем закат на набережной?']},
  noa:{greet:'שלום. Рада, что ты написал. Я ценю спокойные разговоры без суеты.',mood:'спокойна и внимательна',lines:['Мне важно, чтобы рядом было легко молчать.','Расскажи, как проходит твой день на самом деле?','Прогулка у моря лечит лучше любых слов.']},
@@ -5345,6 +5352,8 @@ function npcReply(n,t){
  if(/привет|здравств|שלום|хай/.test(low)){const now=Date.now();
   if(r.greetedAt&&now-r.greetedAt<12*60*60*1000)return r.memory&&r.memory.loc?'Мы уже здоровались — и я помню «'+r.memory.loc+'». Продолжим оттуда, где остановились?':'Мы уже здоровались сегодня. Расскажи что-то настоящее.';
   r.greetedAt=now;return p.greet}
+ if(/я тебе нрав|что ты чувству|твои чувства|ты влюбл|есть чувства|нравлюсь ли/.test(low)&&TOPIC_V165[n.id])return TOPIC_V165[n.id].feelings;
+ if(/границ|что нельзя|твои правила|безопасн.*встреч|личные данные/.test(low)&&TOPIC_V165[n.id])return TOPIC_V165[n.id].boundaries;
  if(/танц|сальс|бачат|танго|дискотек/.test(low)&&TOPIC_V163[n.id])return TOPIC_V163[n.id].dance;
  if(/готов|рецепт|кухн|печь|выпечк|варить|жарить/.test(low)&&TOPIC_V163[n.id])return TOPIC_V163[n.id].cook;
  if(/кофе|кафе|есть|голод|вкусн/.test(low))return 'Тогда нам в Cafe HaBalcon. Я знаю столик у окна — там вечер становится теплее.';
@@ -5876,14 +5885,14 @@ function doJob(i){if(typeof ensureProfile==='function'&&!ensureProfile())return;
  if(j[1]<0){ // Отдых дома: кулдаун 30 минут, бесконечная энергия закрыта.
   const left=rpRestLeft();
   if(left>0)return rpNote('Отдых ещё восстанавливает силы: следующий через '+Math.ceil(left/60000)+' мин. Энергия также растёт сама: +1 энергии за 5 минут.');
-  state.rp.dayLimits.restAt=Date.now();state.rp.energy=Math.min(100,state.rp.energy-j[1]);if(state.rp.energy>=100)state.rp.energyAt=Date.now()}
+  const _beforeEnergy=state.rp.energy;state.rp.dayLimits.restAt=Date.now();state.rp.energy=Math.min(100,state.rp.energy-j[1]);state.rp._restGrew=state.rp.energy>_beforeEnergy;if(state.rp.energy>=100)state.rp.energyAt=Date.now()}
  else{
   if(state.rp.dayLimits.jobs>=MAX_SHIFTS)return rpNote('Дневной лимит дел: '+MAX_SHIFTS+' смены/тренировки в день. Завтра — новые.');
   if(j[2]>0&&state.coins+j[2]>COIN_CAP)return rpNote('Кошелёк полон (999999◆): смена не сгорела — потратьте монеты и приходите, оплата '+j[2]+'◆ ждёт.');
   if(!needEnergy(j[1]))return;
   state.rp.dayLimits.jobs++}
- const jobGot=j[2]>0?grantCoins(j[2],'Работа: '+j[0],'job-'+today()+'-'+i+'-'+state.rp.dayLimits.jobs):0;state.rp.mood=Math.min(100,state.rp.mood+3);state.rp.stats.jobs++;dailyProg('job');xp(j[3])
- rpNote(j[0]+': '+(j[2]>0&&!jobGot?'кошелёк полон, монеты не начислены':'+'+j[2]+'◆')+', +'+j[3]+'XP. Энергия '+state.rp.energy+' / 100');save();renderRP()}
+ const jobGot=j[2]>0?grantCoins(j[2],'Работа: '+j[0],'job-'+today()+'-'+i+'-'+state.rp.dayLimits.jobs):0;state.rp.mood=Math.min(100,state.rp.mood+3);state.rp.stats.jobs++;dailyProg('job');const _xpGain=j[1]<0?(state.rp._restGrew?j[3]:0):j[3];delete state.rp._restGrew;xp(_xpGain)
+ rpNote(j[0]+': '+(j[2]>0&&!jobGot?'кошелёк полон, монеты не начислены':'+'+j[2]+'◆')+', +'+_xpGain+'XP. Энергия '+state.rp.energy+' / 100');save();renderRP()}
 function rpRestLeft(){return Math.max(0,(state.rp.dayLimits.restAt||0)+30*60*1000-Date.now())}
 function doEvent(i){migrate();const e=EVENTS[i];if(!e)return;const dl=state.rp.dayLimits;dl.events=Array.isArray(dl.events)?dl.events:[];if(dl.events.includes(i))return rpNote('Это событие сегодня уже было. Завтра город соберётся снова.');if(dl.events.length>=3)return rpNote('Дневной лимит событий: 3 в день. Завтра — новые встречи.');if(!needEnergy(e[2]))return;dl.events.push(i);state.rp.mood=Math.min(100,state.rp.mood+12);state.rp.rep=Math.min(999,(state.rp.rep||0)+3);state.rp.stats.events++;dailyProg('event');xp(e[3]);pushPulse('City Pulse: событие «'+e[0]+'» собрало группу города');rpNote(e[0]+': '+(e[4]||'настроение и репутация выросли, группа познакомилась.')+' Настроение и репутация выросли.');save();renderRP()}
 
@@ -6066,7 +6075,7 @@ function miniPick(choiceIdx){if(!current)return note('Сначала откро�
  if(firstToday){const miniGained=addTrust(r,pts*2,'mini');if(miniGained>0)xp(8)} // XP только за реальное доверие: сброс мини-игры до финиша не фармит XP при исчерпанном капе
  if(ms.round>=MINI.length){
   if(firstToday){r.miniPlayedDate=today();
-   if(ms.score>=MINI.length*2-2&&r.miniRewardDate!==today()&&((state.rp.miniCoinsDay===today()?(state.rp.miniCoinsCount||0):0)<2)){const mid='mini-'+today()+'-'+current.id;state.rp.miniCoinsDay=today();state.rp.miniCoinsCount=(state.rp.miniCoinsDay===today()?(state.rp.miniCoinsCount||0):0)+1;const got=grantCoins(60,'Мини-игра: идеальное чувство партнёра',mid);if(got||claimSeen(mid)){r.miniRewardDate=today();if(got)pushPulse('City Pulse: пара идеально поймала настроение на свидании +60◆')}}}}
+   if(ms.score>=MINI.length*2-2&&r.miniRewardDate!==today()&&((state.rp.miniCoinsDay===today()?(state.rp.miniCoinsCount||0):0)<2)){const mid='mini-'+today()+'-'+current.id;const got=grantCoins(60,'Мини-игра: идеальное чувство партнёра',mid);if(got||claimSeen(mid)){if(state.rp.miniCoinsDay!==today()){state.rp.miniCoinsDay=today();state.rp.miniCoinsCount=0}state.rp.miniCoinsCount=(state.rp.miniCoinsCount||0)+1;r.miniRewardDate=today();if(got)pushPulse('City Pulse: пара идеально поймала настроение на свидании +60◆')}}}}
  save();renderMini();renderStory()}
 
 // ===== VELVET MUSIC: плеер, каталог, платные заказы и очередь без перекрытия =====
@@ -6549,14 +6558,14 @@ function liveInviteSlot(){const n=new Date();const opts=[18,19,20,21].map(h=>{co
 function liveActivity(n,place,d){const list=LIVE_ACTIVITIES[place.kind]||LIVE_ACTIVITIES.loc;
  return (LIVE_ACTIVITY_BY_ID[n.id]||list[0])+' · '+list[Math.floor(liveHash(n.id+'|act|'+place.key+'|'+liveSlotKey(d))*list.length)]}
 let livePlayerKey='',livePlayerLoc='';
-function livePlayerHere(place){return !!state.profile&&(livePlayerKey===place.key||(place.kind==='loc'&&livePlayerLoc===place.loc))}
+function livePlayerHere(place){return !!state.profile&&livePlayerKey===place.key} // v1.65 один источник истины: venue не двоит игрока в его локации
 function liveRemotePlayers(place){try{
  const vp=window.velvetPresence;if(!vp||typeof vp.others!=='function')return[];
  /* Defense-in-depth поверх presence: дубли одного игрока не двоят зону,
     имя режется до 40 и контакт-подобное имя в зоне не показывается никак. */
  const seen=new Set(),out=[];
  for(const p of (vp.others(place.presenceId)||[])){
-  if(!p||!p.isPlayer||typeof p.id!=='string'||!p.id||seen.has(p.id))continue;
+  if(!p||!p.isPlayer||typeof p.id!=='string'||!/^player:[A-Za-z0-9-]{8,64}$/.test(p.id)||seen.has(p.id))continue; // v1.65 remote id только серверного формата
   if(p.placeId&&place.presenceId&&p.placeId!==place.presenceId)continue; // чужое место не показываем рядом
   if(typeof p.updatedAt==='number'&&(p.updatedAt<Date.now()-5*60*1000||p.updatedAt>Date.now()+60000))continue; // устаревший/из будущего — не «сейчас здесь»
   const name=typeof p.name==='string'?p.name.trim().slice(0,40):'';
@@ -6614,7 +6623,7 @@ function livePlayerCardHtml(){const p=state.profile;if(!p)return'';
 function liveAgo(p){const at=p&&typeof p.updatedAt==='number'?p.updatedAt:0;
  if(!at)return'';const min=Math.floor((Date.now()-at)/60000);
  return min>=2?' · обновлено '+min+' мин назад':''}
-function liveRemoteCardHtml(p,place){return `<div class="liveCard"><div class="personModel">${modelSVG(liveRemoteLook(p))}</div><div class="liveBody"><b>${esc(p.name)}</b><br><small><span class="liveDot"></span><span class="liveHere">Живой игрок · сейчас здесь</span>${liveAgo(p)}<br>Контакты и настоящая жизнь — только после совместной истории, доверия и взаимного согласия. Приветствие и историю откроет серверная история, жест — уже сейчас.</small><div class="liveActs"><button class="act" disabled title="Откроет серверная история живых игроков">${ICON('sparkle','icSm')}Приветствие · скоро</button><button class="act liveRemoteGift" onclick="liveGiftPlayer('${esc(p.id)}','${esc(place?place.key:'')}')">${ICON('gift','icSm')}Подарить жест</button></div></div></div>`}
+function liveRemoteCardHtml(p,place){return `<div class="liveCard"><div class="personModel">${modelSVG(liveRemoteLook(p))}</div><div class="liveBody"><b>${esc(p.name)}</b><br><small><span class="liveDot"></span><span class="liveHere">Живой игрок · сейчас здесь</span>${liveAgo(p)}<br>Контакты и настоящая жизнь — только после совместной истории, доверия и взаимного согласия. Приветствие и историю откроет серверная история, жест — уже сейчас.</small><div class="liveActs"><button class="act" disabled title="Откроет серверная история живых игроков">${ICON('sparkle','icSm')}Приветствие · скоро</button><button class="act liveRemoteGift" onclick="liveGiftPlayer('${escJs(p.id)}','${escJs(place?place.key:'')}')">${ICON('gift','icSm')}Подарить жест</button></div></div></div>`}
 function liveGiftPlayer(playerId,placeKey){if(!ensureProfile())return;migrate();
  const place=livePlaceByKey(placeKey);
  const player=liveRemotePlayers(place||{presenceId:''}).find(x=>x.id===playerId)
@@ -6665,7 +6674,7 @@ function liveCharBase(id,place,i){const slot=liveSlotKey();
   y:Math.max(56,Math.min(88,gy+(liveHash(id+'|y|'+place.key+'|'+slot)-0.5)*6)),
   phase:liveHash(id+'|p|'+place.key)*6.283,speed:0.25+liveHash(id+'|s|'+place.key)*0.3}}
 function liveCharHtml(o,name,id,place,i,sel,remote){const b=liveCharBase(id,place,i);
- return `<button type="button" class="liveChar${sel?' sel':''}" data-live-id="${esc(id)}" data-live-wander data-bx="${b.x.toFixed(2)}" data-by="${b.y.toFixed(2)}" data-phase="${b.phase.toFixed(3)}" data-speed="${b.speed.toFixed(3)}" style="z-index:${Math.round(b.y)}" onclick="liveSelect('${esc(id)}','${esc(place.key)}')" aria-pressed="${sel?'true':'false'}" title="${esc(name)}${remote?' · живой игрок':''}" aria-label="${esc(name)}${remote?', живой игрок':''}: сейчас здесь, открыть общение">${remote?'':'<span class="liveBubble" aria-hidden="true"></span>'}<span class="liveCharImg">${modelSVG(o)}</span><span class="liveCharShadow" aria-hidden="true"></span><span class="liveCharName"><span class="liveDot"></span>${esc(name)}</span></button>`}
+ return `<button type="button" class="liveChar${sel?' sel':''}" data-live-id="${esc(id)}" data-live-wander data-bx="${b.x.toFixed(2)}" data-by="${b.y.toFixed(2)}" data-phase="${b.phase.toFixed(3)}" data-speed="${b.speed.toFixed(3)}" style="z-index:${Math.round(b.y)}" onclick="liveSelect('${escJs(id)}','${escJs(place.key)}')" aria-pressed="${sel?'true':'false'}" title="${esc(name)}${remote?' · живой игрок':''}" aria-label="${esc(name)}${remote?', живой игрок':''}: сейчас здесь, открыть общение">${remote?'':'<span class="liveBubble" aria-hidden="true"></span>'}<span class="liveCharImg">${modelSVG(o)}</span><span class="liveCharShadow" aria-hidden="true"></span><span class="liveCharName"><span class="liveDot"></span>${esc(name)}</span></button>`}
 function liveSelHtml(place){const residents=liveResidents(place),remote=liveRemotePlayers(place);
  if(liveSelectedKey!==place.key||(!residents.some(n=>n.id===liveSelectedId)&&!remote.some(p=>p.id===liveSelectedId))){
   liveSelectedKey=place.key;liveSelectedId=residents.length?residents[0].id:(remote.length?remote[0].id:'')}
@@ -6723,8 +6732,9 @@ function liveSelect(id,placeKey){if(!ensureProfile())return;const place=livePlac
  liveZoneKick()}
 function liveGiftHtml(n,place,dis){migrate();
  const gifts=BOUTIQUE.filter(i=>i.giftable&&(state.bag[i.id]||0)>0);
+ const giftPreview=i=>typeof giftTrustPreview==='function'?giftTrustPreview(i,n):1;
  if(!gifts.length)return `<div class="liveActs"><button class="act" ${dis?'disabled':''} onclick="liveGift('','${n.id}','${esc(place.key)}')">${ICON('gift','icSm')}Подарить · выбрать в магазине</button></div>`;
- return `<div class="liveActs">${gifts.slice(0,6).map(i=>`<button class="act" ${dis?'disabled':''} onclick="liveGift('${i.id}','${n.id}','${esc(place.key)}')">${ICON(i.icon,'icSm')}Подарить: ${esc(i.name)} × ${state.bag[i.id]}</button>`).join('')}</div>
+ return `<div class="liveActs">${gifts.slice(0,6).map(i=>{const pv=giftPreview(i);return `<button class="act" ${dis||pv<=0?'disabled':''} onclick="liveGift('${i.id}','${n.id}','${esc(place.key)}')">${ICON(i.icon,'icSm')}${pv>0?'Подарить: '+esc(i.name)+' × '+state.bag[i.id]+' · доверие +'+pv:'Лимит доверия сегодня · '+esc(i.name)}</button>`}).join('')}</div>
  <small>Подарок из инвентаря: доверие растёт только в пределах дневного лимита подарков, личные данные не передаются.</small>`}
 function liveGift(itemId,personId,placeKey){if(!ensureProfile())return;migrate();
  const place=livePlaceByKey(placeKey),n=NPCS.find(x=>x.id===personId);if(!place||!n)return;
@@ -6983,8 +6993,8 @@ function venueOrder(place,item,price){if(!ensureProfile())return;migrate();
  reg.detail='вы любите «'+item+'»'+(state.profile&&state.profile.interests&&state.profile.interests[0]?' и разговоры про '+String(state.profile.interests[0]).toLowerCase():'');
  const memoryNote=remembered?' ✦ '+host+' помнит: «Как обычно — '+remembered+'? Сегодня вы выбрали '+item+'. Ваш столик ждёт».'
   :reg.visits===2?' ✦ '+host+' запомнил вас: теперь вы постоянный гость.':'';
- const present=livePresenceVenue(venue).filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);const personId=current&&present.some(n=>n.id===current.id)?current.id:(present[0]?present[0].id:(venue.people.find(id=>!boundaryOf(rel(id)).intimateBlocked)||''));
- if(rewarded&&personId&&!boundaryOf(rel(personId)).intimateBlocked){const r=rel(personId);rewardNote+=' · доверие '+((NPCS.find(n=>n.id===personId)||{}).name||'')+' +'+(isBar?7:5);addTrust(r,isBar?7:5,'venue');r.chat.push(isBar?'☾ Velvet Hour: '+item+' · '+place+'. Ночь, искра и тонкие намёки.':'♨ Chef’s Table: '+item+' · '+place+'. Тёплый ужин и спокойный разговор сближают.');renderChat();renderStory()}
+ const present=livePresenceVenue(venue).filter(n=>!boundaryOf(rel(n.id)).intimateBlocked);const personId=current&&present.some(n=>n.id===current.id)?current.id:(present[0]?present[0].id:''); // v1.65 доверие только реально присутствующему
+ if(rewarded&&personId&&!boundaryOf(rel(personId)).intimateBlocked){const r=rel(personId);const _gained=addTrust(r,isBar?7:5,'venue');rewardNote+=_gained>0?' · доверие '+((NPCS.find(n=>n.id===personId)||{}).name||'')+' +'+_gained:' · дневной лимит доверия: вкус есть, доверия нет';r.chat.push(isBar?'☾ Velvet Hour: '+item+' · '+place+'. Ночь, искра и тонкие намёки.':'♨ Chef’s Table: '+item+' · '+place+'. Тёплый ужин и спокойный разговор сближают.');renderChat();renderStory()}
  const ritualNote=rewarded?ritualStep(venue.kind,place,personId):'';
  venueNotes('✓ '+item+' · '+place+(catalogPrice?' · -'+catalogPrice+' ◆':'')+discountNote+rewardNote+memoryNote+ritualNote);
  venuesSig='';save();renderRP();renderVenues();renderRitual()}
@@ -7442,8 +7452,9 @@ function authTab(m){authMode=m;['login','register','reset'].forEach(x=>{const b=
  if(authCooldownLeft()>0&&!authBusy){authStartCooldown(authCooldownLeft(),'Сервер просит подождать, чтобы защитить аккаунт.');return}
  authMsg(m==='login'?(authNeedConfirm?'Подтвердите email по письму и нажмите «Я подтвердил — проверить» — или войдите с паролем.':'Введите email и пароль вашего аккаунта VELVET.'):m==='register'?'Создайте аккаунт: один персонаж будет закреплён за ним навсегда, гостевой прогресс объединится.':m==='newpass'?'Вы вошли по ссылке восстановления. Задайте новый пароль — и город снова ваш.':'Укажите email — отправим ссылку для нового пароля.')}
 function togglePass(){const i=document.getElementById('authPass');i.type=i.type==='password'?'text':'password';const b=document.getElementById('passEyeBtn');if(b){const show=i.type==='text';b.innerHTML=ICON(show?'eye-off':'eye');b.setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль')}}
-function authReady(){if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY){authMsg('Регистрация временно недоступна. Попробуйте чуть позже.','err');return false}return true}
-async function authFetch(path,body,method){const _ac=new AbortController();const _to=setTimeout(()=>_ac.abort(),12000);let r;try{r=await fetch(window.SUPABASE_URL+path,{signal:_ac.signal,method:method||'POST',headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+(((path.indexOf('/auth/v1/user')===0||path.indexOf('/auth/v1/logout')===0)&&authSession&&authSession.access_token)||window.SUPABASE_ANON_KEY),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+function supabaseBase(){return window.SUPABASE_URL&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(window.SUPABASE_URL)?window.SUPABASE_URL:''} // v1.65 токен только своему Supabase-хосту
+function authReady(){if(!supabaseBase()||!window.SUPABASE_ANON_KEY){authMsg('Регистрация временно недоступна. Попробуйте чуть позже.','err');return false}return true}
+async function authFetch(path,body,method){if(!supabaseBase())throw new Error('Сервер временно недоступен');const _ac=new AbortController();const _to=setTimeout(()=>_ac.abort(),12000);let r;try{r=await fetch(supabaseBase()+path,{signal:_ac.signal,method:method||'POST',headers:{apikey:window.SUPABASE_ANON_KEY,Authorization:'Bearer '+(((path.indexOf('/auth/v1/user')===0||path.indexOf('/auth/v1/logout')===0)&&authSession&&authSession.access_token)||window.SUPABASE_ANON_KEY),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
  let j=null;try{if(!(+(r.headers&&r.headers.get('content-length'))>262144))j=await r.json()}catch(e){} // auth-ответ >256КБ не наш: не парсим
  if(!r.ok){const _em=j&&(j.msg||j.message||j.error_description||j.error);const err=new Error(typeof _em==='string'&&_em?_em:('Ошибка сервера '+r.status));err.status=r.status;err.code=(j&&(j.code||j.error_code))||'';throw err}
  return j}catch(e){throw e}finally{clearTimeout(_to)}}
@@ -7662,7 +7673,7 @@ async function authLogout(){
  try{if(window.velvetPresence)await window.velvetPresence.leave()}catch(e){}
  // v1.62: push-подписка не остаётся на разлогиненном устройстве.
  try{if(u&&authSession&&window.SUPABASE_URL&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(window.SUPABASE_URL))
-  await fetchTimeout(window.SUPABASE_URL+'/rest/v1/velvet_push_subs?user_id=eq.'+encodeURIComponent(u.id),
+  await fetchTimeout(supabaseBase()+'/rest/v1/velvet_push_subs?user_id=eq.'+encodeURIComponent(u.id),
    {method:'DELETE',headers:authHeaders({Prefer:'return=minimal'})},8000)}catch(e){}
  try{if(authSession)await authFetch('/auth/v1/logout',{})}catch(e){}
  // Выход занимает секунды (sync+logout fetch), город при этом жив: действия
@@ -7794,11 +7805,11 @@ document.querySelectorAll('.glass').forEach(el=>io.observe(el))}catch(e){documen
 const fade=()=>{if(done)return;done=true;sp.classList.add('hide');sp.setAttribute('aria-hidden','true');
  const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?0:380;
  setTimeout(()=>{sp.style.display='none'},ms)};
-const ready=Promise.race([Promise.all([document.fonts?document.fonts.ready:Promise.resolve(),
+const ready=Promise.race([Promise.all([document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,600))]):Promise.resolve(),
  ...['assets/velvet-splash-bg.webp','assets/velvet-emblem-v2.webp'].map(src=>{const im=new Image();im.src=src;return im.decode?im.decode().catch(()=>{}):Promise.resolve()})]),
  new Promise(r=>setTimeout(r,2500))]);
 ready.then(()=>setTimeout(fade,Math.max(0,900-(performance.now()-t0))));
-sp.addEventListener('pointerdown',()=>setTimeout(fade,Math.max(0,350-(performance.now()-t0))),{once:true})})();
+sp.addEventListener('pointerdown',()=>setTimeout(fade,Math.max(0,350-(performance.now()-t0))),{once:true});sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fade()}})})();
 /* Колокольчик из pwa.js: эмодзи -> тонкий SVG в бренде (логика pwa.js не тронута) */
 (()=>{const hdr=document.querySelector('header');if(!hdr||!window.MutationObserver)return;
 const fix=()=>{const b=hdr.querySelector('.velvetBell');if(b&&!b.dataset.svg){b.dataset.svg='1';b.innerHTML=ICON('bell');return true}return false};
@@ -7845,8 +7856,9 @@ window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.64.0';const APP_BUILD='velvet-v68-max';
+const APP_VERSION='1.65.0';const APP_BUILD='velvet-v69-max';
 const CHANGELOG=[
+ '✦ VELVET 1.65.0 · максимум без остановки: жители говорят о чувствах и границах своим голосом; контакты закрыты от «ник в игре» и игровых ников, обычная речь свободна; живые зоны честные — подарок с лимитом виден сразу, доверие только присутствующему, игрок не двоится; аксессуары не воскресают, черновик персонажа не теряется, недельные задания и мини-игра без сгорания наград; PWA не сносит картинки, push не перезагружает чат, splash с клавиатуры; без гостя, супер-логика та же.',
  '✦ VELVET 1.64.0 · максимум без остановки: живые места по расписанию — закрытые заведения честно ждут открытия, жители действуют своим характером, прогулка снаружи и закат вечером, приглашение на ближайший слот; персонаж видимее — веснушки, брови, макияж, пирсинг и металл украшений на модели; бутик — наборы одним подтверждением со скидкой −5%; контакты закрыты от голых ников, обычная речь о платформах свободна; погода по реальному солнцу и без старой гео после переезда; обновление честно, кэш картинок не сносится, город быстрее; без гостя, супер-логика та же.',
  '✦ VELVET 1.63.0 · максимум без остановки: глава 4 «Первая настоящая встреча» после церемонии Mutual Cipher — публичное место, свой голос каждого жителя; в живых зонах прогулка и закат вместе; бутик — 6 подарочных наборов по вкусу партнёра; жители говорят о танцах и готовке; контакты закрыты крепче, обычная речь свободна; push не показывает личные данные; PWA, кэш и серверная заготовка крепче; без гостя, город быстрее.',
  '✦ VELVET 1.62.0 · максимум без остановки: жители говорят о добром утре, праздниках Израиля, шутках и благодарности своим голосом — 33 темы; город живее — события Тали, Камиля, Рона и Надии, жители живой зоны говорят своими фразами; магазин шире — 157 товаров и 143 подарка, все праздники Израиля; квесты и достижения глубже, мини-игра 12 раундов без предсказуемого ответа; контакты закрыты крепче — телефон словами по частям, ивритский адрес, био и linktree не проходят, обычная речь свободна, попытки контакта дают паузу Вуали; анти-фарм чата без чередования фраз; город быстрее — живая зона и поиск бутика легче, редактор не затирает профиль старым черновиком; серверная заготовка крепче, кэш чистится сам.',
@@ -8052,7 +8064,7 @@ function placeIdOf(place){
  return PLACES.indexOf(place)>=0?place:null}
 function me(){
  try{
-  if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY)return null;
+  if(!supabaseBase()||!window.SUPABASE_ANON_KEY)return null;
   var u=(typeof authUser==='function')?authUser():null;
   if(!u||typeof u.id!=='string')return null;
   if(typeof isEmailConfirmed==='function'&&!isEmailConfirmed(u))return null;
@@ -8096,9 +8108,9 @@ function fail(status){
     каждую минуту, пробуем снова через 10 минут. Игра живёт на NPC. */
  disabledUntil=Date.now()+((status===404||status===403)?10*60*1000:60*1000); return null}
 async function rest(path,opts){
- var r=await fetchTimeout(window.SUPABASE_URL+path,opts,8000);
+ var r=await fetchTimeout(supabaseBase()+path,opts,8000);
  if(r&&r.status===401&&typeof refreshSession==='function'&&await refreshSession())
-  r=await fetchTimeout(window.SUPABASE_URL+path,opts,8000);
+  r=await fetchTimeout(supabaseBase()+path,opts,8000);
  return r}
 async function publish(place){
  var m=me(), pid=placeIdOf(place)||curPlace;
@@ -8205,5 +8217,5 @@ document.addEventListener('visibilitychange',function(){
 start();
 })();
 /* ===== VELVET PRESENCE v1.50 — END ===== */
-</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.64.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.65.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetCloseUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="rp-pass-b.js" defer></script><script src="pwa.js" defer></script></body></html>

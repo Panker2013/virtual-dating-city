@@ -1027,7 +1027,7 @@ function curRel() {
  // Обратная сторона Founding Keycard — серийный номер и код plus-one:
  // при истёкшей сессии/госте карта не переворачивается вторым рубежом
  // (copySerial уже гардился, flip — нет).
- 'flipKeycard'].forEach(name => {
+ 'flipKeycard', 'shopBundleBuy', 'shopBundleWish', 'shopShowBundle', 'shopSearch'].forEach(name => {
   const orig = root[name];
   if (typeof orig !== 'function' || orig._rpB) return;
   const guarded = function () {
@@ -1360,6 +1360,8 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       // поддержка; «идеальное свидание» раньше кофе/места из той же фразы.
       else if (/прости меня|извини меня|прости, что|извини, что|я был не прав|я была не права|давай помиримся|не обижайся/.test(low)) line = topics.sorry;
       else if (/спокойной ночи|доброй ночи|пора спать|ложусь спать|good night|לילה טוב/.test(low)) line = topics.night;
+      else if (/я тебе нрав|что ты чувству|твои чувства|ты влюбл|есть чувства|нравлюсь ли/.test(low) && typeof TOPIC_V165 !== 'undefined' && TOPIC_V165[n.id]) line = TOPIC_V165[n.id].feelings;
+      else if (/границ|что нельзя|твои правила|безопасн.*встреч|личные данные/.test(low) && typeof TOPIC_V165 !== 'undefined' && TOPIC_V165[n.id]) line = TOPIC_V165[n.id].boundaries;
       else if (/ты красив|ты прекрас|ты очароват|ты замечательн|ты умниц|ты умный|ты умная|ты добрый|ты добрая|нравится твоя улыбка|у тебя красивые глаза|ты очень мил/.test(low)) line = topics.compliment;
       else if (/спасибо|благодар|мерси|תודה|thank you/.test(low)) line = topics.thanks;
       else if (/расскажи о себе|кто ты по жизни|чем занимаешься|твоя профессия|кем работаешь|расскажи про себя/.test(low)) line = topics.about;
@@ -1700,9 +1702,9 @@ function renderWeeklyAndAchievements() {
   if (!state.profile) return;
   // Скрытый профиль не пересобираем на каждый save() в чате/городе:
   // при входе в профиль renderRP ядра + эта обёртка дадут свежий блок.
+  const w = ensureWeekly(); // v1.65 base недели ставится до скрытого профиля, прогресс не сгорает
   const rpBox = el('rpBox');
   if (rpBox && rpBox.classList && rpBox.classList.contains('sectionOff')) return;
-  const w = ensureWeekly();
   const td = today(), wkNow = weekKey(td);
   const qBox = el('quests');
   if (qBox) {

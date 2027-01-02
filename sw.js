@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.64.0 / velvet-v68-max). Бамп чистит старые shell-кэши (v67 и раньше); картинки в стабильном assets-кэше при активации;
+// (1.65.0 / velvet-v69-max). Бамп чистит старые shell-кэши (v68 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v68-max';
+const VERSION = 'velvet-v69-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -434,10 +434,11 @@ self.addEventListener('notificationclick', (event) => {
       const client = clients.find((c) => c.focused || c.visibilityState === 'visible') || clients[0];
       if (client && 'focus' in client) {
         let here = '';
-        try { const u = new URL(client.url); here = u.pathname + u.search; } catch (e) {}
+        try { const u = new URL(client.url); here = u.pathname; } catch (e) {} // v1.65 ?source=push не перезагружает чат
         // Уже на целевом экране: только фокус. navigate перезагрузил бы
         // город и прервал чат/черновик ради того же самого экрана.
-        if (here === target) return client.focus();
+        let targetPath = target; try { targetPath = new URL(target, self.location.origin).pathname; } catch (e) {}
+        if (here === targetPath) return client.focus();
         // navigate может упасть (неконтролируемая вкладка) или вернуть
         // не-промис в старых движках: цель не теряем.
         return Promise.resolve(client.navigate(target)).then(() => client.focus())

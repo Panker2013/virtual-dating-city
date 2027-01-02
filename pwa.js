@@ -179,9 +179,19 @@
     // aria-modal: Tab не уводит фокус под шит.
     if (e.key === 'Tab' && iosSheet.classList.contains('show')) {
       var c = document.getElementById('velvetIosClose');
-      if (c && document.activeElement !== c) { e.preventDefault(); c.focus(); }
+      if (c) { e.preventDefault(); c.focus(); } // v1.65 Shift+Tab с кнопки не уходит под шит
     }
   });
+  function resetBannerMode() {
+    if (!updateMode) return;
+    updateMode = false;
+    var p = banner.querySelector('p');
+    if (p) p.textContent = 'Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.';
+    var btn = document.getElementById('velvetInstallBtn');
+    if (btn) { btn.textContent = 'Установить приложение'; btn.onclick = null; }
+    var notifyBtn = document.getElementById('velvetNotifyBtn');
+    if (notifyBtn) notifyBtn.style.display = '';
+  }
   function hideBanner(remember) { document.body.classList.remove('hasInstall');
     banner.classList.remove('show');banner.setAttribute('aria-hidden','true');banner.inert=true;
     if (remember) { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {} }
@@ -488,7 +498,7 @@
       if (!registration) return;
       if (registration && registration.waiting) return;
       if (registration && registration.installing) return;
-      var keep = [d.version + '-shell', d.version + '-runtime'];
+      var keep = [d.version + '-shell', d.version + '-runtime', 'velvet-assets-v1']; // v1.65 стабильные картинки не сносим
       // Ответ GET_VERSION мог прийти от старого контроллера уже после
       // установки новой версии: кэши сборки новее названной не трогаем.
       var buildOf = function (name) { var m = /^velvet-v(\d+)(?:-|$)/.exec(name); return m ? +m[1] : null; };
@@ -497,7 +507,7 @@
         return Promise.all(keys.filter(function (k) {
           if (k.indexOf('velvet-') !== 0 || keep.indexOf(k) >= 0) return false;
           var b = buildOf(k);
-          return b === null || ownBuild === null || b < ownBuild;
+          return b !== null && ownBuild !== null && b < ownBuild; // неизвестные velvet-* не трогаем
         }).map(function (k) { return caches.delete(k).catch(function () {}); }));
       }).catch(function () {});
     });
@@ -508,7 +518,7 @@
     // В busy-момент не теряем обновление, а повторяем показ позже.
     var updateSnoozeTimer = 0;
     function snoozeUpdateBanner() {
-      hideBanner(false);
+      hideBanner(false); resetBannerMode(); // v1.65 install-баннер не наследует update-текст
       if (updateSnoozeTimer) return;
       updateSnoozeTimer = setTimeout(function () {
         updateSnoozeTimer = 0;
@@ -661,12 +671,12 @@
          // После обновления purge сносит runtime — догрев снова нужен.
          if (!('caches' in window)) { startWarm(); return; }
          caches.keys().then(function (names) {
-           var runtimes = names.filter(function (n) { return /^velvet-v\d+.*-runtime$/.test(n); });
+           var runtimes = names.filter(function (n) { return n === 'velvet-assets-v1' || /^velvet-v\d+.*-runtime$/.test(n); });
            if (!runtimes.length) { startWarm(); return; }
            // Только runtime самой новой сборки: старый ещё не снесён purge-ом
            // на момент проверки, и его записи маскировали пустой новый
            // runtime — после чистки первый офлайн встречал заглушки.
-           var newest = runtimes.reduce(function (best, n) {
+           var newest = runtimes.indexOf('velvet-assets-v1') >= 0 ? 'velvet-assets-v1' : runtimes.reduce(function (best, n) {
              var b = +(/^velvet-v(\d+)/.exec(n) || [])[1] || 0;
              return b > best.b ? { n: n, b: b } : best;
            }, { n: runtimes[0], b: -1 }).n;
