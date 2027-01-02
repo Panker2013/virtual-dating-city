@@ -1490,8 +1490,8 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
           const done = {}; [wA.done, wB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) done[k] = true; })); // true побеждает: false не воскрешает награду
           const base = {};
           STAT_KEYS.forEach(k => {
-            base[k] = Math.max(clamp((wA.base || {})[k], 0, 999999, 0),
-              clamp((wB.base || {})[k], 0, 999999, 0));
+            base[k] = Math.min(clamp((wA.base || {})[k], 0, 999999, 0),
+              clamp((wB.base || {})[k], 0, 999999, 0)); // v1.82 base=min: прогресс недели не съедается, claim-id держит анти-фарм
           });
           const _pvA = (wA.prevWeek && validWeekStr(wA.prevWeek.week)) ? wA.prevWeek : null;
           const _pvB = (wB.prevWeek && validWeekStr(wB.prevWeek.week)) ? wB.prevWeek : null;
@@ -1507,7 +1507,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
           const _older = _newer === wB ? wA : wB;
           out.rp.weekly = Object.assign({}, _newer);
           if (_older && validWeekStr(_older.week) && _older.week < _newer.week) {
-            const _pp = {}; try { weeklyQuests(_older.week).forEach(q => { _pp[q[0]] = Math.max(0, weeklyProg(q, { base: _older.base || {} }, out.rp.stats || {})); }); } catch (e) {}
+            const _pp = {}; try { weeklyQuests(_older.week).forEach(q => { _pp[q[0]] = clamp((_older.prog || {})[q[0]], 0, 999999, 0); }); } catch (e) {} // v1.82 grace не пересчитывается из stats новой недели (фарм)
             const _ex = (_newer.prevWeek && _newer.prevWeek.week === _older.week) ? _newer.prevWeek : null;
             if (_ex) { // v1.81 grace сливается с существующим prevWeek, не сгорает
               const _mp = {}; [...Object.keys(_ex.prog || {}), ...Object.keys(_pp)].forEach(k => { _mp[k] = Math.max((_ex.prog || {})[k] || 0, _pp[k] || 0); });
@@ -1556,6 +1556,7 @@ function ensureWeekly() {
   if (!w.done || typeof w.done !== 'object' || Array.isArray(w.done)) w.done = {};
   w.base = cleanBase(w.base && typeof w.base === 'object' && !Array.isArray(w.base) ? w.base : stats);
   w.totalDone = clamp(w.totalDone, 0, 99999, 0);
+  try { const _pr = {}; weeklyQuests(w.week).forEach(q => { _pr[q[0]] = Math.max(0, weeklyProg(q, w)); }); w.prog = _pr; } catch (e) {} // v1.82 снапшот prog для grace-merge без фарма
   return w;
 }
 root.velvetClaimWeekly = function (id) {

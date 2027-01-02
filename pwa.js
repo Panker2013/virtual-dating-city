@@ -390,6 +390,7 @@
   
   var bell = document.createElement('button');
   bell.className = 'velvetBell';
+  bell.hidden = !document.body.classList.contains('hasProfile'); // v1.82 гость не видит bell при медленной auth
   bell.type = 'button';
   bell.setAttribute('aria-label', 'Уведомления VELVET');
   bell.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5v-5a6 6 0 0 1 12 0v5l1.6 3H4.4zM10 21a2.2 2.2 0 0 0 4 0"/></svg>';
