@@ -794,6 +794,10 @@ function contactLikeLite(t) {
   // и детектор их не видел.
   const squashed = s.replace(/[^a-zа-я0-9\u0590-\u05ff]/g, '');
   const digits = s.replace(/[^0-9]/g, '').length;
+  if (/^(телеграм|инстаграм|ватсап|вотсап|тикток|фейсбук|дискорд|telegram|instagram|whatsapp|tiktok|facebook|discord)\s*[.!]?$/.test(s.trim())) return false;
+  if (/^(есть|у меня|у нас)\s+(телеграм|инстаграм|ватсап|вотсап|тикток|фейсбук|дискорд|telegram|instagram|whatsapp|tiktok|facebook|discord)(\s+(канал|группа|чат))?\s*[.!]?$/.test(s.trim())) return false;
+  if (/^[a-z][a-z0-9_.-]{5,30}\s*[.!]?$/.test(s.trim()) && !/^(velvet|telegram|instagram|whatsapp|facebook|tiktok|discord|youtube|coffee|sunset)$/.test(s.trim().replace(/[.!]/g,''))) return true;
+  if (/(пиши|напиши|ищи|найди|добавь|стучи|add|message|dm)\s+(мне\s*)?[:\-]?\s*@?[a-z][a-z0-9_.-]{3,30}/.test(s)) return true;
   if (/@/.test(s) || digits >= 7) return true;
   // Телефон словами RU/EN/HE и смешанный обход (цифры + слова-цифры):
   // ярлык выбора из истории пяти слов-цифр не содержит, ложных нет.
@@ -1370,6 +1374,8 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/книг|читаешь|любимый автор/.test(low)) line = topics.books;
       else if (/кино|фильм|театр|сериал|спектакл/.test(low)) line = topics.cinema;
       else if (/любимое место|твоё место|твое место|покажи.*город|любимый район|куда сходим|куда пойдём|куда пойдем/.test(low)) line = topics.place;
+      else if (/танц|сальс|бачат|танго|дискотек/.test(low) && typeof TOPIC_V163 !== 'undefined' && TOPIC_V163[n.id]) line = TOPIC_V163[n.id].dance;
+      else if (/готов|рецепт|кухн|печь|выпечк|варить|жарить/.test(low) && typeof TOPIC_V163 !== 'undefined' && TOPIC_V163[n.id]) line = TOPIC_V163[n.id].cook;
       else if (/кофе|кафе|поесть|покушать|голод|вкусн|хумус|шакшук|кнафе/.test(low)) line = topics.coffee;
       else if (/море|набережн|закат|пляж|медуз/.test(low)) line = topics.sea;
       else if (/работ|бизнес|деньги|устал|смен|дедлайн/.test(low)) line = topics.work;

@@ -7546,3 +7546,109 @@ do $$ begin
 end $$;
 
 commit;
+
+-- ===== VELVET v1.64.0 (заготовка, НЕ применено live) =====
+-- Применять только целиком одной транзакцией: staging -> проверки ->
+-- бэкап -> prod. RPC execute клиентам не выдавать.
+-- Закрывает аудит v1.63: delta-guard повторными sync (chapter/trust
+-- velocity по дням) и bag whitelist только 6 legacy-предметов.
+begin;
+create table if not exists public.velvet_rel_velocity (
+  account_key text not null,
+  partner_id text not null,
+  day date not null,
+  chapter_gain int not null default 0 check (chapter_gain >= 0),
+  trust_gain int not null default 0 check (trust_gain >= 0),
+  primary key (account_key, partner_id, day)
+);
+alter table public.velvet_rel_velocity enable row level security;
+revoke all on table public.velvet_rel_velocity from public, anon, authenticated;
+comment on table public.velvet_rel_velocity is
+  'VELVET rel velocity v1.64: chapter <=1/day/partner, trust gain <=35/day/partner, Asia/Jerusalem; super-logic 3 chapters + trust 60/70 + both Mutual Cipher cannot be farmed by repeated sync';
+create or replace function public.velvet_rel_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  vkey text := coalesce('user:' || new.user_id::text, new.device_id);
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  rec record;
+  old_rel jsonb;
+  d_chapter int;
+  d_trust int;
+  total_chapter int;
+  total_trust int;
+  bag_key text;
+begin
+  -- Сумка: только giftable каталога 143, не 6 legacy и не выдуманные id.
+  if jsonb_typeof(new.state -> 'bag') = 'object' then
+    for bag_key in select jsonb_object_keys(new.state -> 'bag') loop
+      if not public.velvet_item_giftable(bag_key) then
+        raise exception 'bag item not in catalog: %', bag_key;
+      end if;
+    end loop;
+  end if;
+  if jsonb_typeof(new.state -> 'bagLedger') = 'object' then
+    for bag_key in select jsonb_object_keys(new.state -> 'bagLedger') loop
+      if not public.velvet_item_giftable(bag_key) then
+        raise exception 'bagLedger item not in catalog: %', bag_key;
+      end if;
+    end loop;
+  end if;
+  if jsonb_typeof(new.state -> 'rel') <> 'object' then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-rel-velocity:' || vkey));
+  for rec in select key as partner_id, value as rel
+               from jsonb_each(new.state -> 'rel') loop
+    if rec.partner_id !~ '^[a-z]{2,24}$' then continue; end if;
+    old_rel := case when tg_op = 'INSERT' then '{}'::jsonb
+                    else coalesce(old.state -> 'rel' -> rec.partner_id, '{}'::jsonb) end;
+    d_chapter := greatest(0,
+      coalesce((rec.rel ->> 'chapter')::int, 0) -
+      coalesce((old_rel ->> 'chapter')::int, 0));
+    d_trust := greatest(0,
+      coalesce((rec.rel ->> 'trust')::int, 0) -
+      coalesce((old_rel ->> 'trust')::int, 0));
+    if d_chapter = 0 and d_trust = 0 then continue; end if;
+    insert into public.velvet_rel_velocity
+      (account_key, partner_id, day, chapter_gain, trust_gain)
+    values (vkey, rec.partner_id, today_il, d_chapter, d_trust)
+    on conflict (account_key, partner_id, day)
+    do update set
+      chapter_gain = public.velvet_rel_velocity.chapter_gain + excluded.chapter_gain,
+      trust_gain = public.velvet_rel_velocity.trust_gain + excluded.trust_gain
+    returning chapter_gain, trust_gain into total_chapter, total_trust;
+    if total_chapter > 1 then
+      raise exception 'chapter velocity cap: %', rec.partner_id;
+    end if;
+    if total_trust > 35 then
+      raise exception 'trust velocity cap: %', rec.partner_id;
+    end if;
+  end loop;
+  return new;
+end $$;
+revoke execute on function public.velvet_rel_velocity_guard()
+  from public, anon, authenticated;
+drop trigger if exists velvet_rel_velocity_guard on public.app_state;
+create trigger velvet_rel_velocity_guard
+  before insert or update on public.app_state
+  for each row execute function public.velvet_rel_velocity_guard();
+create or replace function public.velvet_rel_velocity_cleanup()
+returns integer language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  delete from public.velvet_rel_velocity
+   where day < (now() at time zone 'Asia/Jerusalem')::date - 90;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke execute on function public.velvet_rel_velocity_cleanup()
+  from public, anon, authenticated;
+grant execute on function public.velvet_rel_velocity_cleanup() to service_role;
+do $$ begin
+  if exists (select 1 from pg_policies where schemaname = 'public'
+             and tablename = 'velvet_rel_velocity'
+             and ('anon' = any(roles) or 'public' = any(roles))) then
+    raise exception 'anon/public policy on velvet_rel_velocity'; end if;
+  if public.velvet_catalog_price('coffee') is distinct from 25
+     or not public.velvet_item_giftable('boardCafe') then
+    raise exception 'catalog mirror 157/143 broken v1.64'; end if;
+end $$;
+commit;

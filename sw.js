@@ -1,10 +1,10 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.63.0 / velvet-v67-max). Бамп чистит старые кэши (v62 и раньше) при активации;
+// (1.64.0 / velvet-v68-max). Бамп чистит старые shell-кэши (v67 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v67-max';
+const VERSION = 'velvet-v68-max';
 const SHELL = VERSION + '-shell';
-const RUNTIME = VERSION + '-runtime'; // версионный: при обновлении старые кэши чистятся полностью
+const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
 // экрана/офлайн-страницы. splash-bg/texture/hero/локации/модели (12 x ~8КБ)
 // НЕ в precache: с выросшей оболочкой v1.51 они раздували установку и
