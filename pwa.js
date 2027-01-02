@@ -156,12 +156,12 @@
   function showIosSheet() {
     iosReturnFocus = document.activeElement;
     iosSheet.classList.add('show'); iosSheet.removeAttribute('aria-hidden'); iosSheet.inert = false;
-    document.querySelectorAll('header,main.wrap,.velvetNav,#velvetToast').forEach(function(el){ if(!iosSheet.contains(el)) el.inert = true; }); // v1.77 SR не уходит под шит
+    document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ if(!iosSheet.contains(el)) el.inert = true; }); // v1.77 SR не уходит под шит
     var c = document.getElementById('velvetIosClose'); if (c) c.focus();
   }
   function hideIosSheet() {
     iosSheet.classList.remove('show'); iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
-    document.querySelectorAll('header,main.wrap,.velvetNav,#velvetToast').forEach(function(el){ el.inert = false; });
+    document.querySelectorAll('header,main.wrap,.velvetNav').forEach(function(el){ el.inert = false; });
     if (iosReturnFocus && iosReturnFocus.focus) iosReturnFocus.focus();
     iosReturnFocus = null;
   }
