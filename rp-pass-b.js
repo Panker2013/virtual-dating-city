@@ -1349,17 +1349,23 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       const contactAsk = /(твой телефон|твой номер|номер телефона|твои контакты|твой контакт|твой ник|твой аккаунт|твоя страница|your phone|phone number|your number|your insta|your telegram|your whatsapp|your handle|הטלפון שלך|המספר שלך|תן לי את המספר|תני לי את המספר|איך למצוא אותך|מחוץ לאפליקציה|скинь.*(номер|телефон|контакт|ник|инст|телеграм|ватсап)|дай.*(номер|телефон|контакт|ник)|напиши мне в|пиши мне в|добавь меня в|как тебя найти|найди меня в|вне игры|вне приложения|вне velvet|в реале|в реальной жизни|встретимся по-настоящему|по-настоящему встретимся|meet in real life|outside the app|(?:дай|скинь|твой|напиши|добавь)[^.!?]{0,24}(?:инстаграм|инст[ауе](?![а-яё])|телеграм|телеге|ватсап|вотсап|whatsapp|instagram|telegram|тг(?![а-яё]))|(?:инстаграм|телеграм|ватсап|вотсап|instagram|telegram|whatsapp)[^.!?]{0,16}(?:ник|аккаунт|страниц|профил|твой|твоя))/.test(low);
       // «у тебя дома кот?» — про питомца, а не про адрес: дом спрашиваем
       // только в контексте адреса/приглашения домой.
-      const homeAsk = /(где ты жив|где живёшь|где живешь|живёшь где|живешь где|твой адрес|адрес твой|где твой дом|к тебе домой|твоя улица|номер дома|в каком районе|твой район|where do you live|your address|your street|איפה אתה גר|איפה את גרה|הכתובת שלך|איפה הבית שלך)/.test(low);
-      if (contactAsk || homeAsk)
+      const cityAsk = /(где ты жив|где живёшь|где живешь|живёшь где|живешь где|where do you live|איפה אתה גר|איפה את גרה)/.test(low) && !/(адрес|улиц|номер дома|район|address|street|כתובת|רחוב)/.test(low);
+      const dreamAsk = /дом мечты|какой дом|где хочешь жить|твой дом мечты/.test(low);
+      const homeAsk = !dreamAsk && /(твой адрес|адрес твой|где твой дом|к тебе домой|твоя улица|номер дома|в каком районе|твой район|your address|your street|הכתובת שלך|איפה הבית שלך)/.test(low); // v1.77 город публичен, адрес закрыт
+      if (dreamAsk && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].home;
+      else if (cityAsk && !contactAsk) line = /[\u0590-\u05FF]/.test(t) ? ('אני גר' + (n.gender === 'Женщина' ? 'ה' : '') + ' ב' + (n.city || 'VELVET') + '. ואצלך איפה הבית?') : /^where/i.test(t.trim()) ? ('I live in ' + (n.city || 'VELVET') + '. Where is home for you?') : ('Я живу в городе ' + (n.city || 'VELVET') + '. А твой дом где?');
+      else if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
-          : contactAsk ? topics.contact : topics.home;
+          : /[\u0590-\u05FF]/.test(t) ? 'הפרטים האישיים נפתחים רק אחרי סיפור משותף, אמון והסכמה הדדית כאן ב-VELVET.' : /^(your|where|how|what|can|could|please|give|send|add|message)/i.test(t.trim()) ? 'Personal details unlock only after our shared story, trust and mutual consent here in VELVET.' : contactAsk ? topics.contact : topics.home;
       else if (/сколько тебе лет|твой возраст/.test(low)) line = 'Мне ' + n.age + '. А тебе? Возраст в анкете честный.';
       else if (/как тебя зовут|твоё имя|твое имя/.test(low)) line = 'Я ' + n.name + ' из города ' + n.city + '. Приятно познакомиться по-настоящему.';
       else if (/куришь|сигарет/.test(low)) line = 'Не курю и дым рядом не люблю.';
       else if (/сколько зарабатываешь|твой доход/.test(low)) line = 'Точную цифру не называю — это личное. Работаю честно, бюджет спокойный.';
       else if (/у тебя есть дети|есть ли дети/.test(low)) line = 'Детей у меня пока нет. О семье думаю тепло и без спешки.';
+      else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.';
       else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
         line = /בוקר טוב/.test(t) ? 'בוקר טוב! איך הבוקר שלך?' : /לילה טוב/.test(t) ? 'לילה טוב, נדבר מחר.' : /תודה/.test(t) ? 'בשמחה, כיף לדבר איתך.' : /מה שלומך|מה נשמע/.test(t) ? 'שלומי טוב, תודה. ואצלך?' : TOPIC_HE_EN[n.id].he;
+      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.';
       else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
         line = /good morning/i.test(t) ? 'Good morning! How is yours?' : /good night/i.test(t) ? 'Good night, talk tomorrow.' : /thank/i.test(t) ? 'You are welcome, truly.' : /how are you/i.test(t) ? 'I am good, thank you. How is your evening?' : /where are you from/i.test(t) ? 'I live in ' + n.city + '. Where is home for you?' : /how old/i.test(t) ? 'I am ' + n.age + '.' : TOPIC_HE_EN[n.id].en;
       else if (/деньг|бюджет|финанс|зарплат|богат|щедр/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].money;
@@ -1409,6 +1415,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/тво[её] утро|как начинается твой день|утренн(?:ий|яя) (?:ритуал|привычк)|что делаешь утром/.test(low) && typeof TOPIC_V174 !== 'undefined' && TOPIC_V174[n.id]) line = TOPIC_V174[n.id].morning; // v1.74
       else if (/твой вечер|как проходит твой вечер|вечерн(?:ий|яя) (?:ритуал|привычк)|что делаешь вечером/.test(low) && typeof TOPIC_V175 !== 'undefined' && TOPIC_V175[n.id]) line = TOPIC_V175[n.id].evening; // v1.75
       else if (/первое впечатление|что ты подумал|что ты подумала|каким ты меня увидел|какой ты меня увидел/.test(low) && typeof TOPIC_V176 !== 'undefined' && TOPIC_V176[n.id]) line = TOPIC_V176[n.id].first; // v1.76
+      else if (/идеальн(?:ый|ые) выходн|твой выходной|как любишь отдыхать|лучший выходной/.test(low) && typeof TOPIC_V177 !== 'undefined' && TOPIC_V177[n.id]) line = TOPIC_V177[n.id].weekend; // v1.77
       else if (/семь(?:я|и|ю|е|ёй)|семейн|родител|мам[аеуы]|пап[аеуы]|брат(?:а|у|ом|е|ья|ьев|ьям)?(?![а-яё])|сестр/.test(low)) line = topics.family;
       else if (/мечта|мечты|цель в жизни|планы на будущее|кем хочешь стать/.test(low)) line = topics.dream;
       else if (/шутк|анекдот|рассмеши|пошути|смешн/.test(low)) line = topics.humor;

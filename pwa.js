@@ -160,13 +160,17 @@
     }, 2800);
   }
   var iosReturnFocus = null;
+  var syncInstallH = function(){ if(document.body.classList.contains('hasInstall') && banner.classList.contains('show')) document.documentElement.style.setProperty('--installH', banner.offsetHeight + 'px'); };
+  window.addEventListener('resize', syncInstallH); window.addEventListener('orientationchange', function(){ setTimeout(syncInstallH, 60); }); // v1.77 тост не перекрывает баннер после поворота
   function showIosSheet() {
     iosReturnFocus = document.activeElement;
     iosSheet.classList.add('show'); iosSheet.removeAttribute('aria-hidden'); iosSheet.inert = false;
+    document.querySelectorAll('header,main.wrap,.velvetNav,#velvetToast').forEach(function(el){ if(!iosSheet.contains(el)) el.inert = true; }); // v1.77 SR не уходит под шит
     var c = document.getElementById('velvetIosClose'); if (c) c.focus();
   }
   function hideIosSheet() {
     iosSheet.classList.remove('show'); iosSheet.setAttribute('aria-hidden', 'true'); iosSheet.inert = true;
+    document.querySelectorAll('header,main.wrap,.velvetNav,#velvetToast').forEach(function(el){ el.inert = false; });
     if (iosReturnFocus && iosReturnFocus.focus) iosReturnFocus.focus();
     iosReturnFocus = null;
   }
@@ -629,8 +633,9 @@
         // не жрёт трафик на saveData/2G, SW сам положит в кэш и не дёрнет
         // сеть повторно внутри окна ревалидации.
         (function warmRuntime() {
+         var warmTries = 0;
          var startWarm = function () {
-          if (!document.body.classList.contains('hasProfile')) { setTimeout(startWarm, 15000); return; } // v1.69 гостю на экране входа догрев не нужен
+          if (!document.body.classList.contains('hasProfile')) { if (++warmTries > 40) return; setTimeout(startWarm, document.hidden ? 60000 : 15000); return; } // v1.77 гостю на экране входа догрев не нужен, ночью таймер не вечный
           var conn = navigator.connection || {};
           if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
           // Порциями по 3 с низким приоритетом: 20 параллельных fetch

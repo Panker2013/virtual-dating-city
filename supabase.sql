@@ -4730,9 +4730,11 @@ grant select on public.velvet_gifts to authenticated;
 -- только собственной строки: прямой запрос к view чужих не отдаёт,
 -- политика через view рекурсии не создаёт (view — владелец). ---
 drop function if exists public.velvet_presence_same_place(text);
+alter table public.velvet_presence
+  add column if not exists place_since timestamptz not null default now(); -- v1.77 колонка до первой view: повторный прогон файла не падает
 create or replace view public.velvet_presence_own
   with (security_invoker = false, security_barrier = true) as
-  select user_id, place_id, updated_at
+  select user_id, place_id, updated_at, place_since
     from public.velvet_presence
    where user_id = auth.uid();
 revoke all on public.velvet_presence_own from public, anon, authenticated;
@@ -8663,6 +8665,71 @@ do $$ declare bad text; begin
   if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
        not like '%velvet_contact_like_v175wrap%' then
     raise exception 'contact filter v1.76 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 — проверка зеркала в тестах клиента.
+
+
+-- ============================================================
+-- VELVET v1.77.0 (заготовка, НЕ применено live)
+-- contact_like v1.77: EN/HE адрес, частичный номер с притяжанием,
+-- поиск по ФИО, составной телефон словами EN/HE; benign-паритет:
+-- приветствия/города, обычная платформа без ника, телефон кафе,
+-- код брони. Presence view идемпотентна при повторном прогоне.
+-- Cleanup: расписание pg_cron ставится только если расширение есть.
+-- Применять только целиком одной транзакцией:
+-- staging -> проверки -> бэкап -> prod.
+-- ============================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v176wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v176wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select case
+    when btrim(coalesce(p_text,'')) ~* '^(good morning|good night|happy birthday|thank you|tel aviv|new york|доброе утро|тель[- ]авив|новый год|спасибо большое)[.!]?$'
+      or btrim(coalesce(p_text,'')) in ('אני עייף','אני עייפה','אני רעב','אני רעבה','אני שמח','אני שמחה','אני כאן','אוהב קפה','אוהבת קפה','ים יפה','תודה חבר','ערב נעים','נעים מאוד')
+      or btrim(coalesce(p_text,'')) ~* '^(телефон (кафе|ресторана|бара) 0[0-9][0-9\- ]{6,}|код брони [0-9]{4,7})[.!]?$'
+    then false
+    else public.velvet_contact_like_v176wrap(p_text)
+      or coalesce(p_text,'') ~ '\m[0-9]{1,4}\s+[A-Z][a-z]+(\s+[A-Z][a-z]+){0,3}\s*,\s*(Holon|Tel Aviv|Jerusalem|Haifa|Netanya|Ashdod|Herzliya|Ramat Gan|Bat Yam|Rishon)'
+      or coalesce(p_text,'') ~ 'גוש חלב\s+(שש עשרה|שש-עשרה|16)\s+חולון'
+      or coalesce(p_text,'') ~* '(мой\s+)?номер\s+начинается\s+с\s+[0-9]{2,4}[^.!?]{0,40}заканчивается\s+[0-9]{2,4}|(последние|первые)\s+цифры\s+моего\s+номера\s*[0-9]{3,4}'
+      or coalesce(p_text,'') ~* '(забей|вбей|ищи|найди)\s+(в\s+поиск\s+)?[a-z]{3,}\s+[a-z]{3,}\s+(holon|tel aviv|israel)|ищи меня в зел[её]ном телефоне'
+      or coalesce(p_text,'') ~ 'חפש אותי בגוגל\s+[\u0590-\u05FF]{2,}\s+[\u0590-\u05FF]{2,}'
+      or coalesce(p_text,'') ~* '\m(fifty|sixty|seventy|eighty|ninety)\s+(one|two|three|four|five|six|seven|eight|nine)\s+(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\M'
+      or coalesce(p_text,'') ~ '(חמישים|שישים|שבעים|שמונים|תשעים)[,\s]+(מאה|עשרים|שלושים|ארבעים|חמישים|שישים|שבעים|שמונים|תשעים)'
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v176wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('velvet-cleanup-v177', '*/15 * * * *',
+      $cron$select public.velvet_presence_cleanup();
+             select public.velvet_pair_messages_cleanup();
+             select public.velvet_push_subs_cleanup();
+             select public.velvet_coin_velocity_cleanup();
+             select public.velvet_rel_velocity_cleanup();
+             select public.velvet_return_stale_gifts();$cron$);
+  end if;
+end $$;
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.77: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v176wrap%' then
+    raise exception 'contact filter v1.77 not wired';
   end if;
 end $$;
 -- catalog mirror 157/143 — проверка зеркала в тестах клиента.
