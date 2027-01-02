@@ -41,7 +41,7 @@
     '#velvetIos button{width:100%;margin-top:18px;min-height:52px;border:0;border-radius:16px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(180deg,#f6e2a8,#dfba68 55%,#b98c34);color:#14101c;cursor:pointer}' +
     '@media(max-width:380px){#velvetInstall .btns{display:grid;grid-template-columns:1fr 1fr}#velvetInstall .primary{grid-column:1/-1}#velvetInstall button{width:100%;padding:12px 8px;font-size:14px}}' +
     '.velvetBell{margin-left:10px;border:1px solid rgba(232,200,122,.55);background:rgba(255,255,255,.05);color:#e8c87a;' +
-    'border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:19px;cursor:pointer;flex:none}' +
+    'border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:19px;cursor:pointer;flex:none}.velvetBell[hidden]{display:none!important}' +
     '.velvetBell.on{background:linear-gradient(160deg,rgba(122,31,77,.7),rgba(42,14,36,.9));border-color:#e8c87a}' +
     '.velvetBell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}' +
     '#velvetInstall button:focus-visible,#velvetIos button:focus-visible,.velvetBell:focus-visible{outline:2px solid #39e6ff;outline-offset:2px}' +
@@ -217,6 +217,8 @@
       if (!profileSeen && !isStandalone && cl.contains('hasProfile')) {
         profileSeen = true; bannerTries = 0; showBanner(); // анкета дольше ретраев
       }
+      var _bell=document.querySelector('.velvetBell'); if (_bell) _bell.hidden = !cl.contains('hasProfile'); // v1.83 bell после логина без перезагрузки
+      if (cl.contains('hasProfile') && typeof subscribePush === 'function' && 'Notification' in window && Notification.permission === 'granted') subscribePush(); // v1.83 push sync после позднего логина
       if (banner.classList.contains('show'))
         banner.inert = cl.contains('velvetModalOpen') || cl.contains('kbOpen');
     });
@@ -262,6 +264,7 @@
         .replace(/[\uFF10-\uFF19]/g, function (d) { return String(d.charCodeAt(0) - 0xFF10); })
         .replace(/[\u0591-\u05C7\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
       if (/@|https?:|www\./.test(s) || s.replace(/[^0-9]/g, '').length >= 7) return true;
+      if (/(вахидов|vahido|וחידוב|живу\s+(в|на)|мой\s+дом|адрес\s*:|call me on my|меня зовут\s+\S+\s+[а-яёa-z]\.|fifty|sixty|seventy)/.test(s)) return true; // v1.83 push не светит фамилию/адрес/телефон словами
       if (/\b[a-z0-9-]+\s*(\.|dot|точка)\s*(com|net|org|io|me|co|il|ru)\b/.test(s)) return true;
       var digitWords = s.split(/[^a-zа-я\u0590-\u05ff]+/).filter(function (w) {
         return /^(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|zero|oh|one|two|three|four|five|six|seven|eight|nine|אפס|אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה)$/.test(w);
@@ -323,7 +326,7 @@
       fetch(window.SUPABASE_URL + '/rest/v1/velvet_push_subs?on_conflict=user_id,endpoint', {
         method: 'POST', headers: headers,
         body: JSON.stringify({ user_id: u.id, endpoint: j.endpoint, p256dh: keys.p256dh, auth: keys.auth })
-      }).then(function (r) { if (r && r.ok) pushSyncedSig = sig; }).catch(function () {});
+      }).then(function (r) { if (r && r.ok) { pushSyncedSig = sig; pushSyncTries = 0; } else if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); }).catch(function () { if (pushSyncTries++ < 5) setTimeout(function () { syncPushSub(sub); }, Math.min(120000, 15000 * Math.pow(2, pushSyncTries))); }); // v1.83 retry POST
     } catch (e) {}
   }
   function subscribePush() {
@@ -534,6 +537,16 @@
           if (document.hidden || Date.now() < updateBackoffUntil || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {}).then(function () {
+            // v1.83 битый sw.js на деплое: version.json новее оболочки и
+            // waiting нет — один unregister+reload, защита от лупа по версии.
+            fetch('/version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+              var cur = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '';
+              if (v && v.version && cur && v.version !== cur && !reg.waiting && !reg.installing) {
+                var guard = 'velvet-ver-reload-' + v.version;
+                try { if (sessionStorage.getItem(guard)) return; sessionStorage.setItem(guard, '1'); } catch (e) { return; }
+                reg.unregister().catch(function () {}).then(function () { location.reload(); });
+              }
+            }).catch(function () {});
             if (!reg.waiting && !reg.installing && navigator.serviceWorker.controller) {
               try { navigator.serviceWorker.controller.postMessage({ type: 'PURGE_CACHES' }); } catch (e) {}
             }

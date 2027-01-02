@@ -8402,6 +8402,10 @@ create or replace function public.velvet_presence_guard()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare clean jsonb := '{}'::jsonb; k text; v text;
 begin
+  if tg_op = 'UPDATE' and old.display_name = new.display_name
+     and old.appearance = new.appearance and old.place_id = new.place_id then
+    return new; -- v1.83 heartbeat без изменений: цепочку contact_like не гоняем
+  end if;
   new.display_name := split_part(btrim(regexp_replace(new.display_name,
     '[\x00-\x1f\x7f\x{200b}-\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}\x{feff}]', '', 'g')), ' ', 1);
   if char_length(new.display_name) not between 1 and 40
@@ -8864,4 +8868,66 @@ end $$;
 -- contact_like зеркалит клиент v1.82: обычный иврит אני+глагол не контакт,
 -- город+продолжение без улицы/номера свободно, адрес без номера/фамилия/
 -- инициал/EN-телефон словами закрыты, третье лицо+платформа EN/HE свободно.
+-- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
+
+-- VELVET v1.83.0 (заготовка, НЕ применено live): максимум фиксы багов.
+-- Реальная обёртка contact_like v1.80-v1.83 (раньше были только комментарии):
+-- обычный иврит/города/профессии свободны, кириллический ник, адрес без
+-- номера, фамилия/инициал, EN-телефон словами, call me on my cell закрыты.
+do $$ begin
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v183%' then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v179wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  -- velvet_contact_like_v183
+  select case
+    when btrim(coalesce(p_text,'')) ~ '^[א-ת]{2,14} [א-ת]{2,14}$'
+      and btrim(coalesce(p_text,'')) !~ '(וחידוב|כהן|לוי|פרץ|ביטון|אברהם|פרידמן|שפירא|אזולאי|חדד)'
+    then false -- v1.83 двухсловный иврит не ФИО: יין אדום/באר שבע/מהנדס תוכנה
+    when btrim(coalesce(p_text,'')) ~* '^(אני|שמי) [א-ת]{2,} [א-ת]{2,}$'
+    then true
+    else public.velvet_contact_like_v179wrap(p_text)
+      or coalesce(p_text,'') ~* '(мой\s+)?(ник|юзернейм|username|handle)\s*[:\-]?\s*[а-яёa-z][а-яёa-z0-9_]{2,}'
+      or coalesce(p_text,'') ~* '(ищи|добавь|напиши|пиши)\s+(меня\s+)?[:\-]?\s*[а-яё][а-яё0-9_]{3,}'
+      or coalesce(p_text,'') ~* '(мой\s+дом|адрес|домой)\s*(на|:|-)\s*[а-яё][а-яё-]{3,}'
+      or coalesce(p_text,'') ~ 'רחוב\s+[א-ת]{2,}'
+      or coalesce(p_text,'') ~* 'живу\s+(в\s+\S+\s+)?на\s+(улице\s+)?(герцль|соколов|ротшильд|алленби|дизенгоф|вайцман|бялик|жаботинский|арлозоров)'
+      or btrim(coalesce(p_text,'')) ~ '^[А-ЯЁ][а-яё]+(ов|ев|ин|ский|ская|ова|ева|ина)[.!]?$'
+      or coalesce(p_text,'') ~ 'меня\s+зовут\s+[А-ЯЁ][а-яё]{2,}\s+[А-ЯЁ]\.'
+      or coalesce(p_text,'') ~* 'call\s+me\s+on\s+my\s+(cell|mobile|phone)'
+      or (select count(*) >= 3 from regexp_matches(coalesce(p_text,''),
+            '\y(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+(one|two|three|four|five|six|seven|eight|nine)\y', 'gi'))
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v179wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+-- Constraint супер-логики: trust_at_exchange NULL больше не проходит,
+-- порог 70 при предупреждениях; повторный прогон заменяет слабую версию.
+alter table public.relationships
+  drop constraint if exists relationships_exchange_invariant;
+alter table public.relationships
+  add constraint relationships_exchange_invariant check (
+    not contacts_exchanged or (chapter >= 3 and cipher_you and cipher_partner
+      and trust_at_exchange >= case when intimate_warnings > 0 then 70 else 60 end)
+  ) not valid;
+-- После чистки legacy-строк на staging: validate constraint вручную.
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.83: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v183%' then
+    raise exception 'contact filter v1.83 not wired';
+  end if;
+end $$;
 -- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.

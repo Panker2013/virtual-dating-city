@@ -105,7 +105,7 @@ function eventWindow(idx, ctx) {
   const w = EVENT_WINDOWS[idx]; if (!w || !ctx) return { ideal: false, label: '' };
   const hour = clamp(ctx.hour, 0, 23, 12);
   const inTime = hour >= w.from && hour < w.to && (w.dow === undefined || ctx.dow === w.dow);
-  const rainy = ctx.weatherName === 'Лёгкий дождь';
+  const rainy = ['Лёгкий дождь','Гроза','Снег'].includes(ctx.weatherName) || ctx.precip === true; // v1.83 гроза/снег — осадки, indoor-бонус
   const indoor = [1, 2, 6, 11, 13, 15].includes(idx);
   return { ideal: inTime, label: w.label, rainyBonus: rainy && indoor };
 }
@@ -161,15 +161,16 @@ function weatherEntryFor(client, at, now, weathers, hour) {
       || !Number.isInteger(client.code) || client.code < 0 || client.code > 99) return null;
   const pick = (name, text, display) => { const w = (Array.isArray(weathers) ? weathers : [])
     .find(x => x && x.name === name);
-    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text, name: display || name, source: client.source || 'fallback' }) : null; }; // v1.78 source погоды прокинут: бонусы только geo
+    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text, name: display || name, precip: name === 'Лёгкий дождь', source: client.source || 'fallback' }) : null; }; // v1.83 флаг осадков, v1.78 source погоды прокинут: бонусы только geo
   const code = client.code;
   if (code >= 95) return pick('Лёгкий дождь', 'Гроза над морем: гром, молнии и уютные места внутри. Набережная подождёт до утра.', 'Гроза');
   if ((code >= 71 && code <= 77) || code === 85 || code === 86)
     return pick('Лёгкий дождь', 'Холодный ветер и редкий для Израиля снег в воздухе. Тёплые улочки Яффо и горячий чай — лучший план.', 'Снег');
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return pick('Лёгкий дождь');
   if (code === 45 || code === 48) return pick('Туман с моря');
-  if (client.temp >= 32) return pick('Хамсин');
   const isDay = typeof client.isDay === 'boolean' ? client.isDay : (hour >= 6 && hour < 20);
+  if (!isDay && code <= 2) return pick('Ясная ночь'); // v1.83 ночью ясный код — ночь, не хамсин
+  if (client.temp >= 32) return pick('Хамсин');
   if (!isDay) return pick('Ясная ночь');
   if (code === 3) return pick('Пасмурный город'); // v1.74 пасмурно — не бриз
   const sunset = client.sunsetAt && now >= client.sunsetAt - 60 * 60 * 1000 && now <= client.sunsetAt + 90 * 60 * 1000;
@@ -1214,10 +1215,10 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/куришь|сигарет/.test(low)) line = 'Не курю и дым рядом не люблю.';
       else if (/сколько зарабатываешь|твой доход/.test(low)) line = 'Точную цифру не называю — это личное. Работаю честно, бюджет спокойный.';
       else if (/у тебя есть дети|есть ли дети/.test(low)) line = 'Детей у меня пока нет. О семье думаю тепло и без спешки.';
-      else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.';
+      else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = (n.languages||[]).includes('Русский') ? 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : 'אני מדבר' + (n.gender==='Женщина'?'ת':'') + ' עברית — בוא נדבר בעברית, ככה אגיד מדויק.'; // v1.83 fallback только на языке жителя
       else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
         line = /בוקר טוב/.test(t) ? 'בוקר טוב! איך הבוקר שלך?' : /לילה טוב/.test(t) ? 'לילה טוב, נדבר מחר.' : /תודה/.test(t) ? 'בשמחה, כיף לדבר איתך.' : /מה שלומך|מה נשמע/.test(t) ? 'שלומי טוב, תודה. ואצלך?' : TOPIC_HE_EN[n.id].he;
-      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.';
+      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = (n.languages||[]).includes('Русский') ? 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : (n.languages||[]).includes('Иврит') ? 'אנגלית אצלי חלשה, בכנות. בוא נדבר בעברית — ככה אגיד מדויק.' : 'English is weak for me, honestly.'; // v1.83 Итай/Надия не предлагают русский
       else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
         line = /good morning/i.test(t) ? 'Good morning! How is yours?' : /good night/i.test(t) ? 'Good night, talk tomorrow.' : /thank/i.test(t) ? 'You are welcome, truly.' : /how are you/i.test(t) ? 'I am good, thank you. How is your evening?' : /where are you from/i.test(t) ? 'I live in ' + n.city + '. Where is home for you?' : /how old/i.test(t) ? 'I am ' + n.age + '.' : TOPIC_HE_EN[n.id].en;
       else if (/деньг|бюджет|финанс|зарплат|богат|щедр/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].money;

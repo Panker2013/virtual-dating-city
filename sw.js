@@ -1,6 +1,6 @@
-// v1.82.0 / velvet-v86-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
+// v1.83.0 / velvet-v87-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
 
-const VERSION = 'velvet-v86-max';
+const VERSION = 'velvet-v87-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
@@ -12,7 +12,9 @@ const CORE_PRECACHE = ['/index.html','/offline.html','/manifest.webmanifest','/p
 const RUNTIME_KEEP = new Set(["/assets/velvet-accessories.webp", "/assets/velvet-boutique.webp", "/assets/velvet-emblem-v2.webp", "/assets/velvet-emblem.webp", "/assets/velvet-gifts.webp", "/assets/velvet-gt-night.webp", "/assets/velvet-hero.webp", "/assets/velvet-salon.webp", "/assets/velvet-splash-bg.webp", "/assets/velvet-texture.webp", "/assets/locations/cafe.webp", "/assets/locations/cinema.webp", "/assets/locations/jaffa.webp", "/assets/locations/market.webp", "/assets/locations/park.webp", "/assets/locations/promenade.webp", "/assets/locations/restaurant.webp", "/assets/locations/rooftop.webp", "/assets/models/man-bald.webp", "/assets/models/man-bob.webp", "/assets/models/man-curly.webp", "/assets/models/man-long.webp", "/assets/models/man-mohawk.webp", "/assets/models/man-short.webp", "/assets/models/woman-bald.webp", "/assets/models/woman-bob.webp", "/assets/models/woman-curly.webp", "/assets/models/woman-long.webp", "/assets/models/woman-mohawk.webp", "/assets/models/woman-short.webp", "/icons/apple-splash-1125x2436.png", "/icons/apple-splash-1170x2532.png", "/icons/apple-splash-1179x2556.png", "/icons/apple-splash-1206x2622.png", "/icons/apple-splash-1242x2208.png", "/icons/apple-splash-1242x2688.png", "/icons/apple-splash-1260x2736.png", "/icons/apple-splash-1284x2778.png", "/icons/apple-splash-1290x2796.png", "/icons/apple-splash-1320x2868.png", "/icons/apple-splash-1334x750.png", "/icons/apple-splash-1488x2266.png", "/icons/apple-splash-1536x2048.png", "/icons/apple-splash-1640x2360.png", "/icons/apple-splash-1668x2388.png", "/icons/apple-splash-1668x2420.png", "/icons/apple-splash-1792x828.png", "/icons/apple-splash-2048x1536.png", "/icons/apple-splash-2048x2732.png", "/icons/apple-splash-2064x2752.png", "/icons/apple-splash-2208x1242.png", "/icons/apple-splash-2266x1488.png", "/icons/apple-splash-2360x1640.png", "/icons/apple-splash-2388x1668.png", "/icons/apple-splash-2420x1668.png", "/icons/apple-splash-2436x1125.png", "/icons/apple-splash-2532x1170.png", "/icons/apple-splash-2556x1179.png", "/icons/apple-splash-2622x1206.png", "/icons/apple-splash-2688x1242.png", "/icons/apple-splash-2732x2048.png", "/icons/apple-splash-2736x1260.png", "/icons/apple-splash-2752x2064.png", "/icons/apple-splash-2778x1284.png", "/icons/apple-splash-2796x1290.png", "/icons/apple-splash-2868x1320.png", "/icons/apple-splash-750x1334.png", "/icons/apple-splash-828x1792.png", "/icons/apple-touch-icon.png", "/icons/favicon-16.png", "/icons/favicon-32.png", "/icons/icon-120.png", "/icons/icon-144.png", "/icons/icon-152.png", "/icons/icon-167.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-192.png", "/icons/icon-maskable-512.png", "/icons/screenshot-mobile.jpg", "/icons/screenshot-wide.jpg"]); // v1.76 манифест текущих ассетов
 const RUNTIME_MAX = 96; // v1.77 KEEP-набор влезает целиком // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
-const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
+const lastReval = new Map();
+const revalInFlight = new Map(); // v1.83 дедуп SWR
+const revalFailAt = new Map(); // v1.83 backoff при ошибке // pathname -> время последней SWR-ревалидации (дедуп скролла)
 let runtimePuts = 0; // trim runtime-кэша проверяем не на каждой картинке, а раз в 10 записей
 let ownCachePs = null; // Cache-объекты своих кэшей: caches.open() на каждый ассет — лишний IPC в Cache Storage
 const matchOwn = async (request, opts) => {
@@ -218,10 +220,13 @@ self.addEventListener('fetch', (event) => {
       if (cached && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))) {
         const last = lastReval.get(url.pathname) || 0;
         if (Date.now() - last < REVAL_MS) return cached;
+        if (revalInFlight.has(url.pathname)) return cached; // v1.83 один fetch на путь
+        if (Date.now() - (revalFailAt.get(url.pathname) || 0) < 5 * 60 * 1000) return cached; // v1.83 офлайн-шторм закрыт
         if (lastReval.size > 200) lastReval.clear(); // карта не растёт от чужих путей
         /* v1.81 время ревалидации — только при успехе ниже */
       }
-      const network = fetch(request,{cache:'no-cache'}).then((res) => {
+      revalInFlight.set(url.pathname, 1);
+      const network = fetch(request,{cache:'no-cache'}).then((res) => { revalInFlight.delete(url.pathname); if (!res || !res.ok) revalFailAt.set(url.pathname, Date.now());
         res = unredirect(res);
         const typeOk = typeOkFor(url.pathname, res) &&
           (request.destination !== 'image' || !ctOf(res) || ctOf(res).startsWith('image/'));
@@ -233,7 +238,7 @@ self.addEventListener('fetch', (event) => {
             if (target !== RUNTIME) return; // shell/precache не триммим никогда
             if (++runtimePuts % 10 !== 1) return; // keys() раз в 10 записей, но и на первой после рестарта SW (счётчик сбрасывается, кэш мог перерасти в прошлой жизни)
             const keys = await c.keys();
-            if(keys.length>RUNTIME_MAX)await Promise.all(keys.slice(0,keys.length-RUNTIME_MAX).map((k)=>c.delete(k)));
+            if(keys.length>RUNTIME_MAX){const _excess=keys.length-RUNTIME_MAX;const _nonKeep=keys.filter((k)=>!RUNTIME_KEEP.has(new URL(k.url).pathname));const _victims=[..._nonKeep,...keys.filter((k)=>RUNTIME_KEEP.has(new URL(k.url).pathname))].slice(0,_excess);await Promise.all(_victims.map((k)=>c.delete(k)))} // v1.83 KEEP вытесняется последним
           }).catch(() => {});
           try { event.waitUntil(putP); } catch (e) {  }
         }
@@ -243,10 +248,10 @@ self.addEventListener('fetch', (event) => {
         if (!cached && res && (!res.ok || !typeOk) && wantPlaceholder)
           return imagePlaceholder();
         return res;
-      }).catch(() => cached || ((request.destination !== 'font' && request.destination !== 'style' &&
+      }).catch(() => { revalInFlight.delete(url.pathname); revalFailAt.set(url.pathname, Date.now()); return cached || ((request.destination !== 'font' && request.destination !== 'style' &&
           (request.destination === 'image' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')))
         ? imagePlaceholder()
-        : new Response('', { status: 504 })));
+        : new Response('', { status: 504 })); });
       if (cached) event.waitUntil(network.catch(() => {}));
       return cached || network;
     })
@@ -270,6 +275,7 @@ self.addEventListener('push', (event) => {
       .replace(/[\uFF10-\uFF19]/g, (d) => String(d.charCodeAt(0) - 0xFF10))
       .replace(/[\u0591-\u05C7\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]/g, '');
     if (/@|https?:|www\./.test(s) || s.replace(/[^0-9]/g, '').length >= 7) return true;
+    if (/(вахидов|vahido|וחידוב|живу\s+(в|на)|мой\s+дом|адрес\s*:|call me on my|меня зовут\s+\S+\s+[а-яёa-z]\.|fifty|sixty|seventy)/.test(s)) return true; // v1.83
     if (/\b[a-z0-9-]+\s*(\.|dot|точка)\s*(com|net|org|io|me|co|il|ru)\b/.test(s)) return true;
     const digitWords = s.split(/[^a-zа-я\u0590-\u05ff]+/)
       .filter((w) => /^(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|zero|oh|one|two|three|four|five|six|seven|eight|nine|אפס|אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה|עשר|עשרה)$/.test(w)).length;
