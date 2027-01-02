@@ -139,7 +139,7 @@
           "value": "no-cache, no-store, must-revalidate"
         }
       ],
-      "source": "/((?!assets/|icons/|favicon\\.ico).*)"
+      "source": "/((?!assets/|icons/|favicon\\.ico|version\\.json|robots\\.txt).*)"
     },
     {
       "headers": [
@@ -232,7 +232,7 @@
       "source": "/favicon.ico"
     },
     {
-      "source": "/((?!assets/|icons/|config\\.js|pwa\\.js|rp-pass-b\\.js|city-data\\.js|changelog\\.js|styles\\.css|sw\\.js|offline\\.html|manifest\\.webmanifest|favicon\\.ico).*)",
+      "source": "/((?!assets/|icons/|config\\.js|pwa\\.js|rp-pass-b\\.js|city-data\\.js|changelog\\.js|styles\\.css|sw\\.js|offline\\.html|manifest\\.webmanifest|favicon\\.ico|version\\.json|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ]

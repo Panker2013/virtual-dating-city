@@ -25,72 +25,56 @@
     {
       "purpose": "any",
       "sizes": "120x120",
-      "src": "/icons/icon-120.png",
+      "src": "/icons/icon-120.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "144x144",
-      "src": "/icons/icon-144.png",
+      "src": "/icons/icon-144.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "152x152",
-      "src": "/icons/icon-152.png",
+      "src": "/icons/icon-152.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "167x167",
-      "src": "/icons/icon-167.png",
+      "src": "/icons/icon-167.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "180x180",
-      "src": "/icons/apple-touch-icon.png",
+      "src": "/icons/apple-touch-icon.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "192x192",
-      "src": "/icons/icon-192.png",
+      "src": "/icons/icon-192.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "any",
       "sizes": "512x512",
-      "src": "/icons/icon-512.png",
+      "src": "/icons/icon-512.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "maskable",
       "sizes": "192x192",
-      "src": "/icons/icon-maskable-192.png",
+      "src": "/icons/icon-maskable-192.png?v=5.8.0",
       "type": "image/png"
     },
     {
       "purpose": "maskable",
       "sizes": "512x512",
-      "src": "/icons/icon-maskable-512.png",
+      "src": "/icons/icon-maskable-512.png?v=5.8.0",
       "type": "image/png"
-    }
-  ],
-  "screenshots": [
-    {
-      "form_factor": "narrow",
-      "label": "Velvet Love Role Play — виртуальный город знакомств (телефон)",
-      "sizes": "540x960",
-      "src": "/icons/screenshot-mobile.jpg",
-      "type": "image/jpeg"
-    },
-    {
-      "form_factor": "wide",
-      "label": "Velvet Love Role Play — виртуальный город знакомств (широкий экран)",
-      "sizes": "1280x720",
-      "src": "/icons/screenshot-wide.jpg",
-      "type": "image/jpeg"
     }
   ],
   "shortcuts": [
@@ -102,7 +86,7 @@
       "icons": [
         {
           "sizes": "192x192",
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=5.8.0",
           "type": "image/png",
           "purpose": "any"
         }
@@ -116,7 +100,7 @@
       "icons": [
         {
           "sizes": "192x192",
-          "src": "/icons/icon-192.png",
+          "src": "/icons/icon-192.png?v=5.8.0",
           "type": "image/png",
           "purpose": "any"
         }
