@@ -1351,8 +1351,16 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
           : contactAsk ? topics.contact : topics.home;
-      else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id]) line = TOPIC_HE_EN[n.id].he;
-      else if (/^(hi|hello|hey|how are you|good evening|tell me|what do you|do you like|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id]) line = TOPIC_HE_EN[n.id].en;
+      else if (/мечта|мечты|планы на год|твои планы|цель на год/.test(low) && typeof TOPIC_V172 !== 'undefined' && TOPIC_V172[n.id]) line = /план/.test(low) ? TOPIC_V172[n.id].plan : TOPIC_V172[n.id].dream;
+      else if (/сколько тебе лет|твой возраст/.test(low)) line = 'Мне ' + n.age + '. А тебе? Возраст в анкете честный.';
+      else if (/как тебя зовут|твоё имя|твое имя/.test(low)) line = 'Я ' + n.name + ' из города ' + n.city + '. Приятно познакомиться по-настоящему.';
+      else if (/куришь|сигарет/.test(low)) line = 'Не курю и дым рядом не люблю.';
+      else if (/сколько зарабатываешь|твой доход/.test(low)) line = 'Точную цифру не называю — это личное. Работаю честно, бюджет спокойный.';
+      else if (/у тебя есть дети|есть ли дети/.test(low)) line = 'Детей у меня пока нет. О семье думаю тепло и без спешки.';
+      else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
+        line = /בוקר טוב/.test(t) ? 'בוקר טוב! איך הבוקר שלך?' : /לילה טוב/.test(t) ? 'לילה טוב, נדבר מחר.' : /תודה/.test(t) ? 'בשמחה, כיף לדבר איתך.' : /מה שלומך|מה נשמע/.test(t) ? 'שלומי טוב, תודה. ואצלך?' : TOPIC_HE_EN[n.id].he;
+      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
+        line = /good morning/i.test(t) ? 'Good morning! How is yours?' : /good night/i.test(t) ? 'Good night, talk tomorrow.' : /thank/i.test(t) ? 'You are welcome, truly.' : /how are you/i.test(t) ? 'I am good, thank you. How is your evening?' : /where are you from/i.test(t) ? 'I live in ' + n.city + '. Where is home for you?' : /how old/i.test(t) ? 'I am ' + n.age + '.' : TOPIC_HE_EN[n.id].en;
       else if (/деньг|бюджет|финанс|зарплат|богат|щедр/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].money;
       else if (/дом мечты|какой дом|где хочешь жить|твой дом|дом для тебя/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].home;
       else if (/(хочешь|планируешь|мечтаешь|думаешь).{0,18}(дет|реб[её]н|семь)|дети в планах|стать (мамой|папой|родител)/.test(low) && typeof TOPIC_V170 !== 'undefined' && TOPIC_V170[n.id]) line = TOPIC_V170[n.id].children; // v1.70 выше family
@@ -1433,8 +1441,10 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       line = 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.';
     if (lastPartner && lastPartner.slice(n.name.length + 2) === line) {
       const lines = (typeof PERSONA !== 'undefined' && PERSONA[n.id] && PERSONA[n.id].lines) || [];
-      const alt = lines.find(x => x !== line);
-      if (alt) line = alt;
+      const alt = /[\u0590-\u05FF]/.test(t) ? 'ספר לי עוד, אני כאן ומקשיב' + (n.gender === 'Женщина' ? 'ה.' : '.')
+        : /^(hi|hello|hey|what|where|how|thank|good)/i.test(t.trim()) ? 'Tell me more, I am here and listening.'
+        : lines.find(x => x !== line);
+      if (alt) line = alt; // v1.72 анти-повтор не ломает язык
     }
     return line;
   };
@@ -1563,7 +1573,7 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
         }
         r.lastChapterDate = dateMax(a.lastChapterDate, b.lastChapterDate)
           || (validDateStr(r.lastChapterDate) ? r.lastChapterDate : '');
-        r.jealousy = Math.max(numMax(a.jealousy, b.jealousy, 100), clamp(r.jealousy, 0, 100, 0));
+        { const jdA=a.jealousyDecayDate||'', jdB=b.jealousyDecayDate||''; const jSide=jdB>jdA?b:a; r.jealousy=clamp(jSide.jealousy,0,100,0); } // v1.72 остывшая ревность не воскресает
         r.jealousyDecayDate = dateMax(a.jealousyDecayDate, b.jealousyDecayDate,
           r.jealousyDecayDate) || '';
         r.cipherYouAt = numMax(a.cipherYouAt, b.cipherYouAt, 9e15);

@@ -8232,3 +8232,42 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- catalog mirror 157/143 broken v1.71 — проверка зеркала в тестах клиента.
+
+-- ============================================================
+-- VELVET v1.72.0 (заготовка, НЕ применено live)
+-- contact_like v1.72: тележка, адрес со слэшем, улица латиницей,
+-- gmail без собаки, цена-кодировка; presence только имя;
+-- coin-velocity: кламп монет без ledger запрещён — guard должен
+-- либо отклонять sync, либо писать compensating transaction.
+-- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod.
+-- ============================================================
+create or replace function public.velvet_contact_like_v172(t text)
+returns boolean language sql immutable as $$
+  select public.velvet_contact_like(t)
+    or t ~* '(тележка|тележк[аеу])\s+@?[a-z][a-z0-9_.]{2,}'
+    or t ~ '[А-ЯЁ][а-яё-]+\s+\d{1,3}\s*/\s*\d{1,3}\s*,?\s*(Холон|Тель-Авив|Иерусалим|Хайфа|Бат-Ям|Рамат-Ган|Герцлия|Нетания|Ашдод|Яффо|Акко|Эйлат)'
+    or t ~* '\m(herzl|rothschild|dizengoff|weizmann|allenby)\s+\d{1,3}\M'
+    or t ~* '\m[a-z][a-z0-9_.]{2,}\s+(gmail|yandex|outlook|hotmail|icloud|proton)\M'
+    or t ~ '(\d{2,}\s*₪\s*){2,}\d{2,}'
+    or t ~ 'בואי?\s+ניפגש\s+בחוץ'
+    or t ~* '\moutside\s+the\s+(app|game|velvet)\M'
+$$;
+revoke execute on function public.velvet_contact_like_v172(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy survived sweep v1.72: %', bad;
+  end if;
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v172') then
+    raise exception 'contact filter v1.72 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 broken v1.72 — проверка зеркала в тестах клиента.
