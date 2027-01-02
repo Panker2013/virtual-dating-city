@@ -207,7 +207,7 @@ function epilogueText(endingKey, name, branchCount, exchanged) {
   if (branchCount >= 2) t += ' Вы дважды возвращались к своим выборам и доводили их до последствий — именно это партнёр ценит больше слов.';
   t += exchanged
     ? ' Контакты открыты по взаимному согласию: первая настоящая встреча — в публичном месте, и близкие знают, куда вы идёте.'
-    : ' Впереди церемония Mutual Cipher: история и доверие на месте, осталось свободное согласие обоих.';
+    : ' Впереди церемония Взаимный шифр: история и доверие на месте, осталось свободное согласие обоих.';
   return t;
 }
 
@@ -948,7 +948,7 @@ function ceremonyPrep(announce) {
   if (!Array.isArray(r.chat)) r.chat = [];
   let dirty = false;
   if (announce && (ex.expiredYou || ex.expiredPartner)) {
-    r.chat.push('✦ Mutual Cipher: подтверждение истекло (72 часа). Согласие должно быть свежим и свободным — подтвердите заново, когда будете готовы.');
+    r.chat.push('✦ Взаимный шифр: подтверждение истекло (72 часа). Согласие должно быть свежим и свободным — подтвердите заново, когда будете готовы.');
     dirty = true;
   }
   if (announce && r.cipherPartner && !r.exchanged) {
@@ -968,7 +968,7 @@ root.velvetWithdrawCipher = function () {
   const r = curRel(); if (!r || r.exchanged || !r.cipherYou) return; // повторный тап не спамит чат
   r.cipherYou = false; r.cipherYouAt = 0; r.cipherWithdrawnAt = Date.now();
   if (!Array.isArray(r.chat)) r.chat = [];
-  r.chat.push('✦ Вы отозвали своё подтверждение Mutual Cipher. Согласие должно быть свободным — церемония подождёт, контакты остаются закрыты.');
+  r.chat.push('✦ Вы отозвали своё подтверждение Взаимный шифр. Согласие должно быть свободным — церемония подождёт, контакты остаются закрыты.');
   try { save(); } catch (e) {  }
   try { if (typeof renderChat === 'function') renderChat(); } catch (e) {  }
   if (typeof exchange === 'function') exchange();
