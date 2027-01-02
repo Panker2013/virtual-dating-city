@@ -1,15 +1,15 @@
-// v5.1.0 / velvet-v132-max VERSION синхронна с APP_VERSION/APP_BUILD; network-first навигация исключают зависание на старом кэше
+// v5.2.0 / velvet-v133-max VERSION синхронна с APP_VERSION/APP_BUILD; network-first навигация исключают зависание на старом кэше
 
-const VERSION = 'velvet-v132-max';
+const VERSION = 'velvet-v133-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1';
 const MUSIC_CACHE = 'velvet-music-v1'; // v5.1 стабильный кэш настоящих Suno MP3, не чистится с shell // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
-  '/index.html', '/styles.css?v=5.1.0', '/offline.html', '/manifest.webmanifest', '/pwa.js', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
+  '/index.html', '/styles.css?v=5.2.0', '/offline.html', '/manifest.webmanifest', '/pwa.js', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
   '/assets/velvet-emblem-v2.webp', '/assets/velvet-splash-bg.webp', // v1.66 первый экран офлайн целостный (+9КБ)
   '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png' // favicon: офлайн-страница и push-badge без сети
 ];
-const CORE_PRECACHE = ['/index.html','/styles.css?v=5.1.0','/offline.html','/manifest.webmanifest','/pwa.js']; // v3.5 styles.css core: оболочка без стилей не активируется // v1.70 core обязателен: неполная оболочка не активируется
+const CORE_PRECACHE = ['/index.html','/styles.css?v=5.2.0','/offline.html','/manifest.webmanifest','/pwa.js']; // v3.5 styles.css core: оболочка без стилей не активируется // v1.70 core обязателен: неполная оболочка не активируется
 const RUNTIME_KEEP = new Set(["/assets/velvet-accessories.webp", "/assets/velvet-boutique.webp", "/assets/velvet-city.webp", "/assets/velvet-emblem.webp", "/assets/velvet-emblem-v2.webp", "/assets/velvet-gifts.webp", "/assets/velvet-gt-night.webp", "/assets/velvet-heart.webp", "/assets/velvet-hero.webp", "/assets/velvet-logo.webp", "/assets/velvet-salon.webp", "/assets/velvet-splash-bg.webp", "/assets/velvet-texture.webp", "/assets/locations/cafe.webp", "/assets/locations/cinema.webp", "/assets/locations/jaffa.webp", "/assets/locations/market.webp", "/assets/locations/park.webp", "/assets/locations/promenade.webp", "/assets/locations/restaurant.webp", "/assets/locations/rooftop.webp", "/assets/models/man-bald.webp", "/assets/models/man-bob.webp", "/assets/models/man-curly.webp", "/assets/models/man-long.webp", "/assets/models/man-mohawk.webp", "/assets/models/man-short.webp", "/assets/models/woman-bald.webp", "/assets/models/woman-bob.webp", "/assets/models/woman-curly.webp", "/assets/models/woman-long.webp", "/assets/models/woman-mohawk.webp", "/assets/models/woman-short.webp", "/assets/wardrobe/man-evening.webp", "/assets/wardrobe/woman-evening.webp", "/assets/wardrobe/man-suit.webp", "/assets/wardrobe/woman-velvet.webp", "/assets/wardrobe/man-promenade.webp", "/assets/wardrobe/woman-emerald.webp", "/assets/boutique/bags.webp", "/assets/boutique/beauty.webp", "/assets/boutique/beauty2.webp", "/assets/boutique/books.webp", "/assets/boutique/cars.webp", "/assets/boutique/dates.webp", "/assets/boutique/flowers.webp", "/assets/boutique/gadgets.webp", "/assets/boutique/gifts.webp", "/assets/boutique/glasses.webp", "/assets/boutique/home.webp", "/assets/boutique/jewelry.webp", "/assets/boutique/music.webp", "/assets/boutique/sport.webp", "/assets/boutique/sweets.webp", "/assets/boutique/travel.webp", "/assets/boutique/watches.webp", "/assets/boutique/wine.webp", "/icons/apple-touch-icon.png", "/icons/favicon-16.png", "/icons/favicon-32.png", "/icons/icon-120.png", "/icons/icon-144.png", "/icons/icon-152.png", "/icons/icon-167.png", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-192.png", "/icons/icon-maskable-512.png", "/icons/screenshot-mobile.jpg", "/icons/screenshot-wide.jpg"]); // v4.2.0 манифест текущих ассетов
 const RUNTIME_MAX = 128; // v1.77 KEEP-набор влезает целиком // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
@@ -105,19 +105,28 @@ const imagePlaceholder = () => new Response('<svg xmlns="http://www.w3.org/2000/
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method === 'HEAD' && new URL(request.url).pathname.endsWith('.mp3')) { // v5.2 HEAD из музыкального кэша офлайн
+    event.respondWith((async()=>{const cache=await caches.open(MUSIC_CACHE).catch(()=>null);const hit=cache&&await cache.match(request.url,{ignoreVary:true}).catch(()=>null);
+      if(hit)return new Response(null,{status:200,headers:{'Content-Type':hit.headers.get('content-type')||'audio/mpeg'}});
+      try{return await fetch(request)}catch(e){return new Response(null,{status:503})}})());return}
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname === '/config.js' || url.pathname === '/sw.js') return;
-  if (url.pathname.endsWith('.mp3') && !request.headers.has('range')) { // v5.1 MP3 cache-first, Range честно мимо кэша
+  if (url.pathname.endsWith('.mp3')) { // v5.2 MP3 cache-first + Range 206 срез из полного кэша, allowlist шести треков
     event.respondWith((async () => {
       const cache = await caches.open(MUSIC_CACHE).catch(() => null);
-      const hit = cache && await cache.match(request, {ignoreVary:true}).catch(() => null);
-      if (hit) return hit;
-      const res = await fetch(request);
-      if (cache && res && res.status === 200 && ctOf(res).includes('audio')) {
-        const copy = res.clone(); event.waitUntil(cache.put(request, copy).catch(() => {}));
-      }
-      return res;
+      let hit = cache && await cache.match(request.url, {ignoreVary:true}).catch(() => null);
+      if (!hit) { const res = await fetch(request.url); // полный файл, не Range-кусок
+        if (cache && res && res.status === 200 && (ctOf(res).includes('audio')||ctOf(res).includes('octet-stream'))) {
+          const copy = res.clone(); event.waitUntil(cache.put(request.url, copy).catch(() => {})); hit = res;
+        } else return res; }
+      const range = request.headers.get('range');
+      if (!range) return hit;
+      const buf = await hit.clone().arrayBuffer(); const total = buf.byteLength;
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim()); if (!m) return hit;
+      let start = m[1]===''?Math.max(0,total-(+m[2]||0)):+m[1]; let end = m[2]===''?total-1:Math.min(total-1,+m[2]);
+      if (start>end||start>=total) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+total}});
+      return new Response(buf.slice(start,end+1),{status:206,headers:{'Content-Type':hit.headers.get('content-type')||'audio/mpeg','Content-Range':'bytes '+start+'-'+end+'/'+total,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});
     })());
     return;
   }
