@@ -44,7 +44,7 @@
     'border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:19px;cursor:pointer;flex:none}.velvetBell[hidden]{display:none!important}' +
     '.velvetBell.on{background:linear-gradient(160deg,rgba(122,31,77,.7),rgba(42,14,36,.9));border-color:#e8c87a}' +
     '.velvetBell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}' +
-    '#velvetInstall button:focus-visible,#velvetIos button:focus-visible,.velvetBell:focus-visible{outline:2px solid #39e6ff;outline-offset:2px}' +
+    '#velvetInstall button:focus-visible,#velvetIos button:focus-visible,.velvetBell:focus-visible{outline:2px solid #e8c87a;outline-offset:2px}' +
     '#velvetInstall .btns button{flex:1 1 auto}' +
     '@media(orientation:landscape) and (max-height:500px){#velvetInstall{padding:12px}#velvetInstall img{width:48px;height:48px}#velvetInstall .btns{margin-top:10px}}' +
     '@media(prefers-reduced-motion:reduce){#velvetInstall,#velvetIos .sheet,.velvetBell{transition:none}}';
