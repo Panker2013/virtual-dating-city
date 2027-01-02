@@ -19,7 +19,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://virtual-dating-city.vercel.app/"><meta property="og:image" content="https://virtual-dating-city.vercel.app/icons/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:image:alt" content="VELVET — виртуальный город знакомств"><meta property="og:image:type" content="image/png"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://virtual-dating-city.vercel.app/icons/icon-512.png"><meta name="twitter:image:alt" content="VELVET — виртуальный город знакомств"><meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;700;800;900&display=swap" rel="stylesheet"></noscript>
-<style>:root{--champagne:#e8c87a;--gold:#c9a24d;--cyan:#39e6ff;--text:#fdf6e7;--muted:#b8ad97;--line:rgba(232,200,122,.32);--line-soft:rgba(232,200,122,.16)}
+<style>:root{--cyan:#39e6ff;--text:#fdf6e7;--muted:#b8ad97;--line:rgba(232,200,122,.32);--line-soft:rgba(232,200,122,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--text);font-family:Manrope,Inter,system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.5;}
@@ -121,7 +121,6 @@ button.act{cursor:pointer;font-family:inherit;}
 .passWrap{position:relative}.passWrap button{position:absolute;top:50%;transform:translateY(-50%);background:transparent;border:0;font-size:20px;cursor:pointer;}
 .authLinks{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.authLinks button{flex:1}
 header .acct{margin-left:0;cursor:pointer;font-family:inherit;}
-
 .sectionOff{display:none!important}
 [hidden]{display:none!important}
 body.noNav #miniPlayer{display:none!important}
@@ -199,7 +198,7 @@ h1{font-size:clamp(40px,13vw,64px)}
 }
 @media(max-width:360px){.row,#personBox .row{grid-template-columns:1fr}}
 .chatRow{display:grid;margin-top:10px;align-items:stretch}#people .act{margin:0 0 14px;min-height:54px}#people .card{margin-bottom:10px}
-:root{--graphite:#0b0910;--panel:#16111c;--panel2:#1d1624;--velvet:#2a0e24;--velvet2:#5c1747;--surface-panel:linear-gradient(165deg,rgba(255,244,214,.045),rgba(255,255,255,.008) 42%,rgba(92,23,71,.20)),linear-gradient(180deg,var(--panel2),var(--panel));--surface-inset:linear-gradient(180deg,rgba(255,244,214,.03),rgba(255,255,255,.006)),#0e0b13;--shadow-panel:0 16px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,244,214,.08);--shadow-raised:0 8px 20px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,244,214,.07)}
+:root{--panel:#16111c;--panel2:#1d1624;--velvet2:#5c1747;--surface-panel:linear-gradient(165deg,rgba(255,244,214,.045),rgba(255,255,255,.008) 42%,rgba(92,23,71,.20)),linear-gradient(180deg,var(--panel2),var(--panel));--surface-inset:linear-gradient(180deg,rgba(255,244,214,.03),rgba(255,255,255,.006)),#0e0b13;--shadow-panel:0 16px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,244,214,.08);--shadow-raised:0 8px 20px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,244,214,.07)}
 .ic{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .icSm{margin-right:8px;}
 .icNav{width:21px;height:21px}
@@ -294,7 +293,6 @@ button.act:disabled,.cta:disabled,.chip:disabled{opacity:.68;cursor:default;colo
 .venueCard .vimg img{transition:transform .6s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover) and (pointer:fine){.venueCard:hover .vimg img{transform:scale(1.05)}}
 .cta::after{top:0;bottom:0;width:45%;}
-
 #chat{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.cta::after,.liveDot,.navBadge{animation:none!important}}
 .velvetNav{transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s}
@@ -341,9 +339,9 @@ button.act:disabled,.cta:disabled,.chip:disabled{opacity:.68;cursor:default;colo
 #shopModal.show{display:grid}
 .shopModalCard{max-width:440px;width:100%;text-align:center;}
 .shopModalCard .shopIcon{font-size:72px;line-height:1.1}
-.shopConfirmMeta{border:1px solid var(--line-soft);border-radius:17px;padding:14px;margin:16px 0;background:rgba(255,255,255,.03);line-height:1.65}
+.shopConfirmMeta{border-radius:17px;padding:14px;margin:16px 0;line-height:1.65}
 .donateNote{border:1px solid rgba(57,230,255,.5);border-radius:17px;padding:14px 16px;margin:14px 0;line-height:1.6}
-/*VELVET VISUAL PASS: экраны/карточки/360px (только CSS,*/*/.chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px}
+/*VELVET VISUAL PASS: экраны/карточки/360px (только CSS,*/.chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px}
 .tabs .chip,.authTabs .chip,.shopTabs .chip{align-items:center}
 .chip b,.chip small{max-width:100%}
 .menu button.act{flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:14px 12px}
@@ -435,7 +433,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url('assets
 .keyFlip .keycard{height:100%;box-sizing:border-box}
 .keyHint{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-top:10px}
 @media (prefers-reduced-motion:reduce){.keyFlipInner{transition:none}}
-/*VELVET MUSIC v1.21: плеер, очередь заказов, каталог ==*/*/
+/*VELVET MUSIC v1.21: плеер, очередь заказов, каталог ==*/
 .musicTabs{margin:14px 0}
 .musicTabs button{flex:1 1 118px;justify-content:center;text-align:center}
 .musicNow{display:flex;gap:16px;align-items:center;border:1px solid rgba(232,200,122,.6);box-shadow:0 24px 58px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12)}
@@ -468,7 +466,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:url('assets
 #miniPlayer{position:fixed;z-index:41;display:flex;gap:12px;align-items:center;}
 #miniPlayer[hidden]{display:none}
 .miniDisc{flex:none;border-radius:50%;display:grid;place-items:center;color:#f3d68b;border:1px solid rgba(232,200,122,.6);}
-
 .miniMain{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spotCard,.noteCard,.passCard,.archiveBox,.musicOrder,.txRow,.mechanic{border-radius:16px}
 .musicNow,.musicCard{background-image:radial-gradient(420px 220px at 12% 0%,rgba(92,23,71,.50),transparent 70%),linear-gradient(180deg,rgba(29,22,36,.90),rgba(14,11,19,.94)),url('assets/velvet-texture.webp');background-size:auto,auto,cover;background-position:center}
@@ -559,7 +556,6 @@ summary:focus-visible,.keyFlip:focus-visible{outline:2px solid var(--cyan);outli
 .ritualSteps>*{flex:1 1 0;min-width:0}
 .glass,header,.velvetNav{background-size:512px}
 .velvetFold summary,.archiveBox summary{min-height:48px;display:flex;align-items:center}
-input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
 @media(max-width:400px){.storyRow button.act{flex:1 1 100%}.row{grid-template-columns:1fr 1fr}}
 @media(forced-colors:active){button,.glass,.chip{border:1px solid ButtonText}}
 /*v1.24 HEADER FINAL: grid, no overlap 320-430, equal 44px h*/header{min-width:0;}
@@ -569,15 +565,12 @@ header b{white-space:nowrap}
 #versionPill,#coins,header .acct{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 #clockPill{text-overflow:ellipsis;}
 header .fxBtn,header .velvetBell{flex:none}
-
 @media(max-width:400px){header{grid-template-columns:auto auto minmax(0,1fr) auto auto auto;padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right))}}
-
-
 .grid>*,.menu>*,.row>*,.tabs>*,.shopTabs>*,.musicTabs>*,.venueBtns>*,.stat>*,.dossier>*{min-width:0}
 .glass,.card,.venueCard,.shopCard,.meetCard,.storyRow{max-width:100%;overflow-wrap:break-word}
 button{max-width:100%}
 .velvetNav button{min-width:0}
-/*v1.25.0 PWA full-screen: Dynamic Island / notch / home*/*/:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);}
+/*v1.25.0 PWA full-screen: Dynamic Island / notch / home*/:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);}
 body{overscroll-behavior:none;touch-action:manipulation}
 img,video,canvas{max-width:100%}
 input,select,textarea{font-size:max(16px,1em)}
@@ -606,14 +599,12 @@ header .acct{font-size:12.5px}}
 @
 .updateBtns{position:sticky;bottom:0;padding:14px 0 4px}
 @media(max-width:400px){.weatherBar{flex-wrap:wrap}.weatherSyncBtn{width:100%}}
-/*v1.31.0 SAFE-AREA IDEAL: header clear below island, na*/*/:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);}
+/*v1.31.0 SAFE-AREA IDEAL: header clear below island, na*/:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);}
 header{height:var(--headH)!important;padding-top:calc(var(--sat) + 6px)!important;padding-bottom:6px!important;}
 .velvetNav{padding-top:5px!important;padding-bottom:calc(5px + var(--sab))!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.velvetNav button.on::after{bottom:3px!important}
 body.noNav main.wrap,body.chatMode main.wrap{padding-bottom:calc(16px + var(--sab))!important}
 #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transform:translateY(calc(100% + var(--navH) + 40px))!important}
 #velvetInstall.show{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
-
 /*v1.31 audit max: install above player, tap targets, landsc*/body{--installBottom:calc(var(--navH) + 12px)}body.hasMini{--installBottom:calc(var(--navH) + 86px)}
 #velvetInstall{bottom:var(--installBottom)!important;}
 .cta .ic,.cta svg{color:#211503!important}
@@ -621,9 +612,8 @@ body.noNav main.wrap,body.chatMode main.wrap{padding-bottom:calc(16px + var(--sa
 .emblemWrap{width:min(58vw,240px,34dvh)!important}
 .modelStage{min-height:min(380px,58dvh)!important}
 #coins{border-color:rgba(232,200,122,.55)!important}
-
 @media(orientation:landscape) and (max-height:500px){#velvetInstall{bottom:calc(var(--navH) + 8px)!important}#velvetInstall img{width:44px!important;height:44px!important}.trophyIcon{font-size:72px!important}}
-/*мини-плеер не перекрывает конец контента: v1.31 !important*//*PASS A (элит*/*/
+/*мини-плеер не перекрывает конец контента: v1.31 !important*//*PASS A (элит*/
 body.hasMini.noNav main.wrap{padding-bottom:calc(16px + var(--sab))!important}
 header .fxBtn,header .velvetBell{width:44px!important;height:44px!important}
 .hebrew{color:#f0d9a0}
@@ -655,15 +645,12 @@ p:has(>small:empty){display:none}
 #achieve .chip{margin:0!important;min-height:48px}
 @media(max-width:400px){.salonCount{flex-wrap:nowrap;gap:6px}.salonCount div{flex:1 1 0;min-width:0}}
 .trophyCard .cta+.cta,.shopModalCard .cta+.cta{margin-top:10px}
-/*v1.35 MAX: keyboard, nav cascade, header row, splash l*/*/html,body{height:var(--vvH,100dvh)!important;min-height:0!important}
-
-
+/*v1.35 MAX: keyboard, nav cascade, header row, splash l*/html,body{height:var(--vvH,100dvh)!important;min-height:0!important}
 #splash{overflow-y:auto}
 @media(orientation:landscape) and (max-height:500px){.emblemWrap{width:min(30vw,120px,26dvh)!important}#splash .logoWord{font-size:30px!important}#splash{gap:6px}}
 @media(min-width:768px){.velvetNav{left:50%;}}
-
 .salonCount div{background:rgba(43,10,36,.55)!important}
-/*v1.36 MAX: header/nav/weather/chat elite fixes =====*/*/#coins{overflow:hidden!important;text-overflow:ellipsis;}
+/*v1.36 MAX: header/nav/weather/chat elite fixes =====*/#coins{overflow:hidden!important;text-overflow:ellipsis;}
 .acct{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){#clockPill{display:none!important}}
 .velvetNav{transform:none!important;padding-inline:max(calc(6px + var(--sal,0px)),calc((100% - 840px)/2)) max(calc(6px + var(--sar,0px)),calc((100% - 840px)/2))!important}
@@ -671,7 +658,7 @@ p:has(>small:empty){display:none}
 #splash{justify-content:safe center!important}
 .glass{background-size:auto,auto,512px!important;background-repeat:no-repeat,no-repeat,repeat!important}
 #chat{max-height:min(54dvh,calc(var(--vvH,100dvh)*.54))!important}
-/*v1.37 VISUAL/PWA: nav hide regression, clock on phones*/*/.velvetNav.navOff,body.chatMode .velvetNav{transform:translateY(calc(120% + var(--sab)))!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+/*v1.37 VISUAL/PWA: nav hide regression, clock on phones*/.velvetNav.navOff,body.chatMode .velvetNav{transform:translateY(calc(120% + var(--sab)))!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
 @media(min-width:768px){header{padding-left:max(calc(12px + var(--sal)),calc((100% - 840px)/2));padding-right:max(calc(12px + var(--sar)),calc((100% - 840px)/2))}}
 @media(min-width:1100px){header{padding-left:max(calc(12px + var(--sal)),calc((100% - 980px)/2));padding-right:max(calc(12px + var(--sar)),calc((100% - 980px)/2))}
 .velvetNav{padding-inline:max(calc(6px + var(--sal)),calc((100% - 980px)/2)) max(calc(6px + var(--sar)),calc((100% - 980px)/2))!important}}
@@ -710,7 +697,7 @@ body.hasMini #velvetInstall{bottom:calc(var(--navH) + 86px)!important}
 body.hasMini.chatMode #velvetInstall{bottom:calc(92px + var(--sab))!important}
 }
 header button:focus-visible,.velvetNav button:focus-visible{outline-offset:-2px}
-/*PASS B2 (элит-визуал/PWA, v1.37 без бампа): финальный */*/body.chatMode #miniPlayer{bottom:calc(12px + var(--sab))!important}
+/*PASS B2 (элит-визуал/PWA, v1.37 без бампа): финальный */body.chatMode #miniPlayer{bottom:calc(12px + var(--sab))!important}
 @media(max-width:400px){header img{display:none}}
 @media(min-width:361px) and (max-width:400px){
 header b{font-size:14px;}
@@ -727,7 +714,7 @@ header img{clip-path:none!important;-webkit-mask-image:none!important;mask-image
 #versionPill:active{transform:none!important}
 #splash{transition:opacity .35s ease,visibility 0s linear .35s}
 #splash.hide{visibility:hidden}
-/*v1.39 HEADER PERFECT (скриншот 22:19: «Тель-Авив 22:19*/*/header{display:grid!important;align-items:center!important;overflow:hidden!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;}
+/*v1.39 HEADER PERFECT (скриншот 22:19: «Тель-Авив 22:19*/header{display:grid!important;align-items:center!important;overflow:hidden!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;}
 header>*{position:static!important;min-width:0!important;margin:0!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;opacity:1!important;text-shadow:none!important}
 header>img{grid-column:1}header>b{grid-column:2;color:#f6e3ae!important;letter-spacing:.14em!important}
 #versionPill{grid-column:3}
@@ -745,12 +732,11 @@ header [hidden]{display:none!important}
 #clockPill .clockPlace{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #clockPill b{flex:none}
 #clockPill:empty{display:none!important}
-/*v1.41 VISUAL/PWA PASS B (Gemini P0 toast/copy + P1 кон*/*/:root{--velvet-panel:radial-gradient(520px 260px at 85% 0%,rgba(232,200,122,.14),transparent 62%),radial-gradient(520px 300px at 0% 100%,rgba(122,31,77,.34),transparent 65%),linear-gradient(160deg,#1d1226,#0d0a14);--velvet-border:rgba(232,200,122,.5)}
+/*v1.41 VISUAL/PWA PASS B (Gemini P0 toast/copy + P1 кон*/:root{--velvet-panel:radial-gradient(520px 260px at 85% 0%,rgba(232,200,122,.14),transparent 62%),radial-gradient(520px 300px at 0% 100%,rgba(122,31,77,.34),transparent 65%),linear-gradient(160deg,#1d1226,#0d0a14);--velvet-border:rgba(232,200,122,.5)}
 .keycard,.salonCard,.musicNow,.lock{background:var(--velvet-panel);border-color:var(--velvet-border)}
 .authCard::after{background:radial-gradient(520px 260px at 85% 0%,rgba(232,200,122,.13),transparent 62%),radial-gradient(520px 300px at 0% 100%,rgba(122,31,77,.32),transparent 65%)}
 .musicProgress i{background:linear-gradient(90deg,#7a2a5e,var(--champagne))}
 .bar i{background:linear-gradient(90deg,transparent,#e8c87a,#c46a9a)}
-#coins{max-width:112px}
 @media(max-width:600px){#coins{max-width:88px}}
 @media(min-width:361px) and (max-width:430px){header{grid-template-columns:auto minmax(54px,1fr) minmax(0,auto) minmax(0,auto) auto auto!important}}
 @media(orientation:landscape) and (max-height:500px){
@@ -760,20 +746,17 @@ header .fxBtn::after,header .velvetBell::after{content:"";position:absolute;}
 .shopBalance{align-items:stretch}
 .shopBalance span,.venueMeta span,.keyMeta span,.farmPill{display:inline-flex;align-items:center;min-height:36px}
 .rsvpList span{min-height:38px}
-input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#e8c87a;border:1px solid rgba(255,236,180,.7)}
-#velvetToast{position:fixed;left:calc(12px + var(--sal));right:calc(12px + var(--sar));z-index:96;margin:auto;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:14.5px;line-height:1.45;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);cursor:pointer;overflow-wrap:anywhere}
+#velvetToast{position:fixed;margin:auto;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:14.5px;line-height:1.45;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);cursor:pointer;overflow-wrap:anywhere}
 #velvetToast.show{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .25s ease,transform .25s ease}
-body.hasMini #velvetToast{bottom:calc(var(--navH) + 88px)}
 body.hasMini.noNav #velvetToast{bottom:calc(12px + var(--sab))}
 @media(orientation:landscape) and (max-height:500px){#velvetToast{min-height:44px}}
-/*v1.41 VISUAL/PWA PASS C*/*/html{background:#160f1e}
+/*v1.41 VISUAL/PWA PASS C*/html{background:#160f1e}
 :root{--surface-raised:linear-gradient(165deg,rgba(255,244,214,.06),rgba(255,255,255,.012) 55%,rgba(92,23,71,.24)),#1c1326}
 .chip,.quest,.meetCard,.stat div,.dossier div{background-color:#1c1326}
 .stat div{display:flex;flex-direction:column;gap:2px}
 main.wrap>.glass:last-child{margin-bottom:0}
-/*v1.45.0 MAX (Gemini P0/P1 + аудиты логики/визуала/скор*/*/header>button{position:relative!important}
+/*v1.45.0 MAX (Gemini P0/P1 + аудиты логики/визуала/скор*/header>button{position:relative!important}
 header>button::after{pointer-events:auto}
-main.wrap{padding-bottom:calc(var(--navH) + 6px)!important}
 body.hasMini main.wrap{padding-bottom:calc(var(--navH) + 88px)!important}
 @media(max-width:340px){.velvetNav{padding-left:calc(2px + var(--sal))!important;padding-right:calc(2px + var(--sar))!important;padding-inline:calc(2px + var(--sal)) calc(2px + var(--sar))!important;}}
 .musicOrder.now{background:linear-gradient(150deg,rgba(232,200,122,.22),rgba(92,23,71,.5) 60%,rgba(10,14,24,.85))!important;box-shadow:inset 0 0 0 1px rgba(232,200,122,.35),0 10px 28px rgba(0,0,0,.45)}
@@ -785,7 +768,7 @@ body.hasMini main.wrap{padding-bottom:calc(var(--navH) + 88px)!important}
 header{grid-template-columns:auto auto auto minmax(0,1fr) auto auto auto auto auto!important}
 header .musicBtn{grid-column:7}header .fxBtn{grid-column:8}header .velvetBell{grid-column:9}
 header .musicBtn{width:44px!important;height:44px!important;border-radius:12px;display:grid;place-items:center;padding:0;cursor:pointer}
-@media(max-width:600px){header{grid-template-columns:auto minmax(0,1fr) minmax(0,auto) minmax(0,auto) auto auto auto!important}header .musicBtn{grid-column:5}header .fxBtn{grid-column:6}header .velvetBell{grid-column:7}}
+@media(max-width:600px){header .musicBtn{grid-column:5}header .fxBtn{grid-column:6}header .velvetBell{grid-column:7}}
 @media(max-width:360px){header .musicBtn{grid-column:4}header .fxBtn{grid-column:5}header .velvetBell{grid-column:6}}
 @media(orientation:landscape) and (max-height:500px){header .musicBtn::after{content:"";position:absolute;}}
 .nextChapterPlaque{margin:12px 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(232,200,122,.55);background:linear-gradient(160deg,rgba(232,200,122,.12),rgba(92,23,71,.35));color:#f6ead0;line-height:1.5}
@@ -811,13 +794,11 @@ button.act:hover{border-color:rgba(232,200,122,.85)}
 .badge{border-color:rgba(232,200,122,.5);}
 .authStatus.ok{background:rgba(92,23,71,.22)}
 main.wrap>.glass{margin-bottom:0}
-
-/*v1.45 PASS B ELITE VISUAL/PWA (версия НЕ бампнута, con*/*/body.kbOpen .velvetNav{transform:translateY(calc(120% + var(--sab)))!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
-body.kbOpen main.wrap{padding-bottom:calc(16px + var(--sab))!important;scroll-padding-bottom:18px}
+/*v1.45 PASS B ELITE VISUAL/PWA (версия НЕ бампнута, con*/body.kbOpen .velvetNav{transform:translateY(calc(120% + var(--sab)))!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+body.kbOpen main.wrap{padding-bottom:calc(16px + var(--sab))!important;}
 body.kbOpen.hasMini main.wrap{padding-bottom:calc(92px + var(--sab))!important}
 body.kbOpen.hasMini.noNav main.wrap{padding-bottom:calc(16px + var(--sab))!important}
 body.kbOpen #miniPlayer{bottom:calc(12px + var(--sab))!important}
-body.kbOpen.hasMini #velvetToast{bottom:calc(92px + var(--sab))}
 body.kbOpen.hasMini.noNav #velvetToast{bottom:calc(12px + var(--sab))}
 body.kbOpen #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 @media(min-width:431px){#versionPill,#clockPill,#coins,header .acct{height:44px;min-height:44px}}
@@ -835,8 +816,8 @@ body.kbOpen #velvetInstall{visibility:hidden!important;opacity:0!important;point
 /*планшет: навигация крупнее и элитнее при той же высоте бар*/@media(min-width:768px){.velvetNav button,.velvetNav button span{font-size:11.5px}}
 .emblemWrap{display:grid;place-items:center}
 #splash img{width:100%;height:100%}
-/*v1.45 CHARACTER EDITOR*/*//*v1.45 CHARACTER EDITOR ELITE (версия НЕ бампнута, conf*/*/#createBox .modelStage{position:sticky;top:8px;z-index:6;margin:14px 0 12px}
-#createBox .modelName{left:12px;right:12px;bottom:12px;padding:10px 14px}
+/*v1.45 CHARACTER EDITOR*//*v1.45 CHARACTER EDITOR ELITE (версия НЕ бампнута, conf*/#createBox .modelStage{position:sticky;top:8px;z-index:6;margin:14px 0 12px}
+#createBox .modelName{left:12px;right:12px;bottom:12px;}
 .lookBar{margin:0 0 16px}
 .lookPresets{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .lookPresets::-webkit-scrollbar{display:none}
@@ -851,7 +832,6 @@ body.kbOpen #velvetInstall{visibility:hidden!important;opacity:0!important;point
 .lookRange output{color:#f3d68b;font-weight:900;font-variant-numeric:tabular-nums}
 .lookRange input{width:100%;height:44px;min-height:44px;padding:0;border:0;background:transparent;box-shadow:none;accent-color:#e8c87a;cursor:pointer}
 @media(max-width:430px){.lookSliders{grid-template-columns:1fr}}
-
 .lookLayer{position:absolute;inset:0;pointer-events:none}
 .lookTint,.lookScene,.lookAura,.lookStyle,.lookShine,.lookGroom,.lookEye,.lookOverlay{position:absolute;pointer-events:none}
 .lookTint{inset:0;mix-blend-mode:soft-light;opacity:.85;-webkit-mask-image:linear-gradient(180deg,transparent 24%,#000 46%);mask-image:linear-gradient(180deg,transparent 24%,#000 46%)}
@@ -875,7 +855,7 @@ body.kbOpen #velvetInstall{visibility:hidden!important;opacity:0!important;point
 .lookEye{top:12.3%;width:2.2%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen;opacity:.8}
 .lookOverlay{inset:0;width:100%;height:100%}
 .sw[aria-pressed="true"]{border-color:#e8c87a;box-shadow:0 0 0 3px rgba(232,200,122,.85),0 8px 18px rgba(0,0,0,.45)}
-/*v1.45 PASS B2 ELITE*/*//*v1.45 PASS B2 ELITE EDITOR/PWA (версия НЕ бампнута, co*/*/#createBox .modelStage{width:min(100%,430px,45.9dvh);aspect-ratio:17/20;height:auto;min-height:0;margin-left:auto;margin-right:auto;border-color:rgba(232,200,122,.45);background:radial-gradient(620px 420px at 50% 12%,rgba(122,31,77,.5),transparent 65%),linear-gradient(180deg,#1a1220,#0b0910);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,244,214,.12)}
+/*v1.45 PASS B2 ELITE*//*v1.45 PASS B2 ELITE EDITOR/PWA (версия НЕ бампнута, co*/#createBox .modelStage{aspect-ratio:17/20;height:auto;margin-left:auto;margin-right:auto;border-color:rgba(232,200,122,.45);background:radial-gradient(620px 420px at 50% 12%,rgba(122,31,77,.5),transparent 65%),linear-gradient(180deg,#1a1220,#0b0910);box-shadow:0 30px 70px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,244,214,.12)}
 body.kbOpen #createBox .modelStage{position:relative}
 #modelName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #modelDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -892,11 +872,11 @@ body.kbOpen #createBox .modelStage{position:relative}
 #appearanceSummary{display:block;margin:14px 0 2px;padding:12px 14px;border:1px solid rgba(232,200,122,.42);border-radius:14px;background:linear-gradient(160deg,rgba(232,200,122,.10),rgba(92,23,71,.28));color:#f6ead0;line-height:1.55}
 #appearanceSummary:empty{display:none}
 body.chatMode #velvetInstall,body.noNav #velvetInstall{bottom:calc(12px + var(--sab))}
-/*v1.48 VISUAL/PWA*/*/:root{color-scheme:dark}
+/*v1.48 VISUAL/PWA*/:root{color-scheme:dark}
 #splash{height:var(--vvH,100dvh)}
 body.velvetModalOpen #velvetToast{opacity:1!important;visibility:visible!important}
 body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-/*v1.51.0 VISUAL/PWA pass B (config.js не тронут) =====*/*/body.velvetModalOpen #velvetIos{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/*v1.51.0 VISUAL/PWA pass B (config.js не тронут) =====*/body.velvetModalOpen #velvetIos{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){#velvetInstall,.velvetNav,#miniPlayer{transition:none!important}}
 .liveStrip{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;color:#f6ead0;font-family:inherit;text-align:left;cursor:pointer}
 .liveFaces{display:flex;flex:none}
@@ -928,7 +908,7 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 .liveZone{position:relative;height:340px;background:#0a0b12;touch-action:manipulation;outline:none}
 .liveZoneBg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;display:block;}
 .liveZoneShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,12,.18) 0%,rgba(6,7,12,0) 38%,rgba(20,10,24,.34) 62%,rgba(6,7,12,.88) 100%)}
-.liveZoneGlow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(46% 34% at 50% 30%,rgba(232,200,122,.20),rgba(232,200,122,0) 70%),radial-gradient(38% 30% at 82% 16%,rgba(92,23,71,.42),rgba(92,23,71,0) 72%),radial-gradient(30% 24% at 14% 20%,rgba(57,230,255,.10),rgba(57,230,255,0) 70%)}
+.liveZoneGlow{position:absolute;inset:0;pointer-events:none;}
 .liveZoneVignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(88% 78% at 50% 46%,rgba(0,0,0,0) 58%,rgba(3,4,8,.52) 100%);box-shadow:inset 0 0 0 1px rgba(232,200,122,.16),inset 0 -42px 54px rgba(3,4,8,.55)}
 .liveCharShadow{display:block;width:52px;height:13px;margin:-7px auto 0;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.62),rgba(0,0,0,0) 72%);pointer-events:none}
 .liveZoneFloor{position:absolute;left:-10%;right:-10%;bottom:-6%;height:52%;background:radial-gradient(60% 90% at 50% 100%,rgba(92,23,71,.5),rgba(6,7,12,0) 70%),linear-gradient(180deg,rgba(232,200,122,0),rgba(232,200,122,.10));border-top:1px solid rgba(232,200,122,.22);transform:perspective(420px) rotateX(38deg);transform-origin:bottom;pointer-events:none}
@@ -957,15 +937,14 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 .liveZoneMore{position:absolute;right:12px;bottom:36px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid rgba(232,200,122,.55);background:linear-gradient(160deg,rgba(23,18,31,.92),rgba(92,23,71,.72));color:#f6ead0;font-size:12px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,214,.18);pointer-events:none}
 .liveCharName{vertical-align:top}
 @media(max-width:340px){.liveZoneMore{bottom:32px;font-size:11px;padding:5px 9px}}
-/*v1.50 graphics max*/*/.shopHero{box-shadow:var(--shadow-panel),inset 0 0 0 1px rgba(232,200,122,.28),inset 0 1px 0 rgba(255,244,214,.16)}
+/*v1.50 graphics max*/.shopHero{box-shadow:var(--shadow-panel),inset 0 0 0 1px rgba(232,200,122,.28),inset 0 1px 0 rgba(255,244,214,.16)}
 .shopHero b,.shopHero small{text-shadow:0 2px 14px rgba(0,0,0,.92)}
 .shopModalCard{background-image:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.38),transparent 70%),linear-gradient(180deg,rgba(17,12,24,.86),rgba(10,8,16,.94)),url('assets/velvet-gifts.webp');background-size:auto,auto,cover;background-position:center,center,center 62%;}
 .trophyCard{background-image:radial-gradient(420px 300px at 50% 0%,rgba(92,23,71,.34),transparent 70%),linear-gradient(180deg,rgba(17,12,24,.84),rgba(9,8,15,.94)),url('assets/velvet-gt-night.webp');background-size:auto,auto,cover;background-position:center,center,center 66%;}
 .shopCard .shopIcon,.invCard .shopIcon{background-image:radial-gradient(circle at 32% 26%,rgba(20,14,28,.34),rgba(42,14,36,.62) 72%),url('assets/velvet-accessories.webp');background-size:auto,cover;background-position:center,center 42%;box-shadow:inset 0 1px 0 rgba(255,244,214,.22),inset 0 -10px 20px rgba(0,0,0,.5),0 10px 24px rgba(0,0,0,.45)}
 .shopCard .shopIcon svg,.invCard .shopIcon svg{filter:drop-shadow(0 2px 8px rgba(0,0,0,.9))}
 .venueCard .vimg img{filter:saturate(1.07) contrast(1.04)}
-
-/*VELVET BOUTIQUE MAX v1.50: бархат/шампань/свет, элитны*/*/.shopTabs{flex-wrap:nowrap;scroll-snap-type:x proximity;}
+/*VELVET BOUTIQUE MAX v1.50: бархат/шампань/свет, элитны*/.shopTabs{flex-wrap:nowrap;scroll-snap-type:x proximity;}
 .shopTabs .chip{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap;}
 .shopCard{position:relative;overflow:hidden;min-height:0;}
 .shopCard::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,244,214,.09) 45%,transparent 60%);transform:translateX(-70%);transition:transform .8s ease}
@@ -978,9 +957,8 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 .shopCard .shopPrice s{color:#9c8b6d;font-size:15px;margin-right:7px;text-shadow:none}
 .shopCard .act{min-height:48px;border-radius:14px}
 .rarBadge{align-self:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:5px 11px;}
-.rar-common{color:#cfc4ae;border-color:rgba(207,196,174,.45);background:rgba(207,196,174,.08)}
 .rar-rare{color:#f6e3ae;border-color:rgba(232,200,122,.65);background:rgba(232,200,122,.12);box-shadow:0 0 16px rgba(232,200,122,.18)}
-.rar-epic{color:#f0a8d8;background:rgba(122,31,77,.28);box-shadow:0 0 18px rgba(196,77,143,.25)}
+.rar-epic{box-shadow:0 0 18px rgba(196,77,143,.25)}
 .rar-legendary{color:#241631;background:linear-gradient(180deg,#ffeec2,#d9b45f)}
 .shopCard.rar-legendary{border-color:rgba(240,217,160,.9);box-shadow:0 24px 54px rgba(0,0,0,.65),0 0 34px rgba(232,200,122,.20),inset 0 1px 0 rgba(255,244,214,.25)}
 .shopCard.rar-epic{border-color:rgba(196,77,143,.62)}
@@ -1001,7 +979,6 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 .shopCard{border-radius:20px}
 .shopCard h3{font-size:19px}.shopCard small{font-size:12.5px}.shopCard .shopPrice{font-size:19px}
 #shopDeals{grid-template-columns:1fr}}
-
 .shopCard{--cat:#e8c87a}
 .shopCard .shopIcon{color:var(--cat);border-color:color-mix(in srgb,var(--cat) 65%,transparent);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--cat) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -12px 22px rgba(0,0,0,.5)}
 .shopCard::after{content:"";position:absolute;top:0;left:14%;right:14%;height:2px;border-radius:999px;background:linear-gradient(90deg,transparent,var(--cat),transparent);opacity:.85}
@@ -1014,7 +991,7 @@ body.velvetModalOpen #velvetInstall{visibility:hidden!important;opacity:0!import
 .shopCard .act+.act{margin-top:8px}
 @media(max-width:430px){.shopCard .shopMeta{min-height:2.8em;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.shopCard::before{transition:none}}
-/*v1.51 ELITE LABELS/BUTTONS/ICONS/THEMES =====*/*/:root{--velvet-rose:#c94f7c;--velvet-wine:#7a2a5e;--velvet-champagne:#e8c87a}
+/*v1.51 ELITE LABELS/BUTTONS/ICONS/THEMES =====*/:root{--velvet-rose:#c94f7c;--velvet-wine:#7a2a5e;--velvet-champagne:#e8c87a}
 button.act:active,.cta:active,.chip:active,.liveStrip:active,.liveMoveRow button:active{transform:translateY(1px)!important}
 .velvetNav .icNav{width:20px;height:20px}
 .velvetNav .navBadge{font-size:11px!important;line-height:18px}
@@ -1029,9 +1006,9 @@ button.act:active,.cta:active,.chip:active,.liveStrip:active,.liveMoveRow button
 @media(max-width:340px){header>b::after{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;letter-spacing:0;color:#f6e3ae}}
 @media(min-width:768px){header .acct{max-width:150px}.liveZone{height:420px}.liveChar{width:88px}.liveCharImg{width:76px;height:122px}}
 @media(min-width:768px) and (max-width:867px){.velvetNav{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))!important}}
-/*v1.72 табы не под Dynamic Island*/*/@media(orientation:landscape) and (max-height:500px){.liveZone{height:min(280px,58dvh)}}
+/*v1.72 табы не под Dynamic Island*/@media(orientation:landscape) and (max-height:500px){.liveZone{height:min(280px,58dvh)}}
 @media(prefers-reduced-motion:reduce){button.act:active,.cta:active,.chip:active{transform:none!important}}
-/*v1.53 pass: элитные состояния/фокус (версия не бампнута)*/*/.shopTabs .chip[aria-pressed="true"]{box-shadow:0 8px 24px rgba(232,200,122,.35),inset 0 0 0 1px rgba(255,244,214,.5)}
+/*v1.53 pass: элитные состояния/фокус (версия не бампнута)*/.shopTabs .chip[aria-pressed="true"]{box-shadow:0 8px 24px rgba(232,200,122,.35),inset 0 0 0 1px rgba(255,244,214,.5)}
 .shopCard .act,.invCard .act{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center}
 .shopCard .act .icSm,.invCard .act .icSm{flex:none;margin-right:0}
 button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #39e6ff;outline-offset:2px}
@@ -1111,21 +1088,20 @@ button.act:has(>.ic) .ic,.cta:has(>.ic) .ic{margin-right:0;flex:none}
 @media(prefers-reduced-motion:reduce){.cta::after{animation:none!important}}
 /*v1.56: компактный магазин 320px + планшетный редактор в дв*/@media(max-width:360px){.shopCard .shopIcon,.invCard .shopIcon{width:52px;height:52px}}
 @media(min-width:760px){#appearanceBox .rowLong{grid-template-columns:repeat(3,minmax(0,1fr))}.shopGrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
-/*v1.57 elite fixes*/*/.shopCard.locked{opacity:1}.shopCard.locked .shopIcon,.shopCard.locked h3{opacity:.55}
+/*v1.57 elite fixes*/.shopCard.locked{opacity:1}.shopCard.locked .shopIcon,.shopCard.locked h3{opacity:.55}
 .modelStage .model,#person .profileModel .model,.personModel .model{animation:none!important}
 #myModel{animation:kenburns 16s ease-in-out infinite alternate}
 body:not(.hasProfile) header{grid-template-columns:auto auto auto minmax(0,1fr) auto auto auto!important}
 body:not(.hasProfile) #versionPill{grid-column:3;justify-self:start}body:not(.hasProfile) #clockPill{grid-column:4;justify-self:end}body:not(.hasProfile) header .acct{grid-column:5}body:not(.hasProfile) header .fxBtn{grid-column:6}body:not(.hasProfile) header .velvetBell{grid-column:7}
-/*v1.78 гость >600: часы и Войти не в одной ячейке, версия н*/@media(max-width:600px){body:not(.hasProfile) header{grid-template-columns:auto minmax(0,1fr) auto auto auto!important}body:not(.hasProfile) #clockPill{grid-column:2}body:not(.hasProfile) #versionPill{display:none}body:not(.hasProfile) header .acct{grid-column:3} /*v1.82 часы гостя не на звуке*/*/body:not(.hasProfile) header .fxBtn{grid-column:4}body:not(.hasProfile) header .velvetBell{grid-column:5}}
+/*v1.78 гость >600: часы и Войти не в одной ячейке, версия н*/@media(max-width:600px){body:not(.hasProfile) #clockPill{grid-column:2}body:not(.hasProfile) #versionPill{display:none}body:not(.hasProfile) header .acct{grid-column:3} /*v1.82 часы гостя не на звуке*/body:not(.hasProfile) header .fxBtn{grid-column:4}body:not(.hasProfile) header .velvetBell{grid-column:5}}
 .shopBadge{white-space:normal;max-width:100%;text-align:center}
-@media(max-width:430px){.shopCard .shopIcon{margin-top:20px}}
-@media(orientation:landscape) and (max-height:500px){#createBox .modelStage{position:relative;width:min(100%,300px,40dvh)}}
+
+@media(orientation:landscape) and (max-height:500px){#createBox .modelStage{position:relative;}}
 @media(max-width:480px){#appearanceBox .rowLong{grid-template-columns:1fr 1fr}}
 select{text-overflow:ellipsis}
 .navBadge{display:grid;place-items:center;line-height:1!important}
 @media(max-width:340px){.navBadge{right:calc(50% - 22px)!important}header>b{font-size:13px!important}header>b::after{content:none!important}}
-body.hasInstall.hasMini #velvetToast{bottom:calc(var(--navH) + 86px + var(--installH,210px) + 10px)}
-/*v1.59 elite/perf*/*/.liveZoneGlow{will-change:auto}
+/*v1.59 elite/perf*/.liveZoneGlow{will-change:auto}
 @media(max-width:340px){.velvetNav .icNav{width:19px;height:19px}}
 @media(min-width:900px) and (orientation:landscape){.hero{min-height:46dvh}#chat{max-height:min(62dvh,640px)}.liveZone{height:460px}}
 /*v1.59 pass A: ровные карточки/подписи, поиск бутика, стили*/.lookStyle-classic{border-color:rgba(216,203,178,.5);box-shadow:inset 0 0 0 1px rgba(232,200,122,.14)}
@@ -1165,10 +1141,9 @@ header .acct{overflow:hidden;text-overflow:ellipsis}
 #appearanceSummary{overflow-wrap:anywhere}
 .liveSayLog small{overflow-wrap:anywhere}
 .epilogueCard{margin-top:12px;}.epilogueCard h3{margin:0 0 6px;font-size:17px;color:#f3d68b}.epilogueCard small{display:block;line-height:1.55;color:#e8dcc4}.epilogueCard .storyChoice{width:100%;min-height:48px;margin-top:8px}.epilogueDone{border-color:rgba(232,200,122,.55)}.bundleHead{display:flex;align-items:center;gap:8px;margin:16px 0 4px;color:#f3d68b;font-weight:800}.bundleSub{display:block;margin:0 0 10px;line-height:1.5}.bundleGrid{margin:0 0 14px}.bundleCard{display:flex;flex-direction:column;gap:7px;min-width:0}.bundleCard h3{margin:0;font-size:16px;color:#ffeec2;display:flex;align-items:center;gap:8px}.bundleCard small{line-height:1.5;color:#e8dcc4}.bundleItems{display:flex;flex-wrap:wrap;gap:6px}.bundleItems span{border:1px solid rgba(232,200,122,.3);border-radius:999px;padding:4px 9px;font-size:12px;color:#f6eeda;background:rgba(92,23,71,.35)}.bundleMeta{margin-top:auto;color:#f3d68b;font-weight:700;font-size:13px}.liveActs button.act{min-height:46px;height:100%}@media(max-width:430px){.bundleBtns,.bundleGrid{grid-template-columns:1fr}}
-/*VELVET v1.64 elite final layer =====*/*/.chatRow,.liveSayRow{position:sticky;bottom:calc(8px + var(--sab,0px));z-index:6;}
+/*VELVET v1.64 elite final layer =====*/.chatRow,.liveSayRow{position:sticky;bottom:calc(8px + var(--sab,0px));z-index:6;}
 .liveZone{contain:layout paint}
 .cta::after{animation:none}
-
 .bundleBtns{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bundleBtns button{min-width:0;overflow-wrap:anywhere}
 @media(max-width:430px){.bundleBtns{grid-template-columns:1fr}}
@@ -1176,13 +1151,13 @@ header .acct{overflow:hidden;text-overflow:ellipsis}
 .txAmt.plus{color:#f0d9a0}
 .lookFaceDetail{pointer-events:none}
 /*v1.66 landscape-телефон: шапка/nav компактнее, чат живёт; */@media (orientation:landscape) and (max-height:500px){:root{--headH:calc(51px + var(--sat));} #clockPill,#versionPill{display:none!important}}
-/*v1.67 landscape не клиппит шапку/nav*/*/@media (max-width:340px){#versionPill{display:none!important}#coins{flex:none!important}}
+/*v1.67 landscape не клиппит шапку/nav*/@media (max-width:340px){#versionPill{display:none!important}#coins{flex:none!important}}
 #offlineBanner{position:fixed;transform:translateX(-50%);top:calc(var(--headH,64px) + 8px);z-index:40;margin:8px auto;max-width:720px;font-size:13px}#offlineBanner[hidden]{display:none}
 /*v1.71: 320px шапка без клипа, landscape подписи nav, лицо */@media(max-width:340px){#clockPill{display:none!important}}
-@media(orientation:landscape) and (max-height:500px){ .velvetNav button span{display:block!important;line-height:1} /*v1.75 landscape подписи читаемые*/*/}
+@media(orientation:landscape) and (max-height:500px){ .velvetNav button span{display:block!important;line-height:1} /*v1.75 landscape подписи читаемые*/}
 .modelWrap[data-face="Круглое"] .model{transform:scaleX(1.045)}.modelWrap[data-face="Квадратное"] .model{transform:scaleX(1.03)}.modelWrap[data-face="Вытянутое"] .model{transform:scaleY(1.035)}.modelWrap[data-face="Сердце"] .model{transform:scaleX(.985) scaleY(1.015)}.modelWrap[data-face="Ромб"] .model{transform:scaleX(.975)}.modelWrap[data-face="Треугольное"] .model{transform:scaleX(1.015) scaleY(.99)}
 .modelWrap[data-eyes-shape="Большие"] .lookEye{width:15px!important;height:15px!important}.modelWrap[data-eyes-shape="Узкие"] .lookEye{height:5px!important}.modelWrap[data-eyes-shape="Круглые"] .lookEye{border-radius:50%!important}
-/*v1.87 elite ui*/*//*v1.51 Part A: надписи/размеры/кнопки/иконки/цвета по темам*/ /*v1.54 PART C ELITE LABELS/BUTTONS/ICONS/THEMES*/*/:root{--v87-gold:linear-gradient(180deg,#f7e3ac,#e3bd6b 48%,#b98c34);--v87-velvet:linear-gradient(160deg,#4a1238,#2a0e24 58%,#170a1c);--v87-glass:linear-gradient(165deg,rgba(255,244,214,.07),rgba(255,255,255,.014) 44%,rgba(92,23,71,.26)),linear-gradient(180deg,#1b1426,#0d0a14);--v87-inset:linear-gradient(180deg,rgba(255,244,214,.035),rgba(255,255,255,.006)),#0a0810;--v87-line:rgba(232,200,122,.42);--v87-line-soft:rgba(232,200,122,.20);--v87-shadow:0 22px 52px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,244,214,.10);--v87-r:20px}
+/*v1.87 elite ui*//*v1.51 Part A: надписи/размеры/кнопки/иконки/цвета по темам*/ /*v1.54 PART C ELITE LABELS/BUTTONS/ICONS/THEMES*/:root{--v87-gold:linear-gradient(180deg,#f7e3ac,#e3bd6b 48%,#b98c34);--v87-velvet:linear-gradient(160deg,#4a1238,#2a0e24 58%,#170a1c);--v87-glass:linear-gradient(165deg,rgba(255,244,214,.07),rgba(255,255,255,.014) 44%,rgba(92,23,71,.26)),linear-gradient(180deg,#1b1426,#0d0a14);--v87-inset:linear-gradient(180deg,rgba(255,244,214,.035),rgba(255,255,255,.006)),#0a0810;--v87-line:rgba(232,200,122,.42);--v87-line-soft:rgba(232,200,122,.20);--v87-shadow:0 22px 52px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,244,214,.10);--v87-r:20px}
 html{-webkit-text-size-adjust:100%}
 body{background:radial-gradient(900px 520px at 88% -10%,rgba(122,31,77,.38),transparent 62%),radial-gradient(700px 480px at -14% 30%,rgba(92,23,71,.26),transparent 58%),radial-gradient(560px 380px at 50% 112%,rgba(201,162,77,.10),transparent 62%),linear-gradient(180deg,#0a0812,#06070c 42%,#050409)!important}
 img{max-width:100%}
@@ -1198,11 +1173,11 @@ header b{color:#f3dca4!important;letter-spacing:.24em!important}
 header .acct{border-radius:999px!important;border:1px solid var(--v87-line)!important;background:var(--v87-velvet)!important;color:#f6ead0!important;font-weight:800!important;padding:0 14px!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.16),0 8px 20px rgba(0,0,0,.42)!important}
 .fxBtn,.musicBtn,header .velvetBell{flex:none!important;display:inline-grid!important;place-items:center;border-radius:50%!important;border:1px solid var(--v87-line-soft)!important;background:linear-gradient(165deg,rgba(255,244,214,.07),rgba(42,14,36,.5))!important;color:#f3dca4!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.4)!important;cursor:pointer}
 .ic,.icSm{width:20px;height:20px;flex:none;vertical-align:-4px}
-.velvetNav{left:calc(10px + var(--sal))!important;right:calc(10px + var(--sar))!important;width:auto!important;margin:0 auto!important;bottom:calc(10px + var(--sab))!important;border-radius:26px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(180deg,rgba(32,20,44,.97),rgba(12,8,20,.98))!important;box-shadow:0 26px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.14)!important;padding:7px!important;gap:5px!important}
+.velvetNav{width:auto!important;margin:0 auto!important;bottom:calc(10px + var(--sab))!important;border-radius:26px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(180deg,rgba(32,20,44,.97),rgba(12,8,20,.98))!important;box-shadow:0 26px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.14)!important;padding:7px!important;gap:5px!important}
 .velvetNav button{position:relative;border-radius:19px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px!important;color:#cbbd9d!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.02em!important;line-height:1.15!important;border:1px solid transparent!important;background:transparent!important;transition:color .18s,background .18s,border-color .18s,transform .18s}
 .velvetNav button .icNav{color:#e8c87a}
-.velvetNav button.on{color:#fff8e6!important;background:linear-gradient(165deg,rgba(122,31,77,.78),rgba(42,14,36,.92))!important;border-color:rgba(232,200,122,.72)!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.22),0 12px 28px rgba(0,0,0,.55)!important}
-.velvetNav button.on::after{content:"";position:absolute;top:6px;width:5px;height:5px;border-radius:50%;background:#39e6ff;box-shadow:0 0 10px rgba(57,230,255,.95)}
+.velvetNav button.on{color:#fff8e6!important;border-color:rgba(232,200,122,.72)!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.22),0 12px 28px rgba(0,0,0,.55)!important}
+.velvetNav button.on::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;}
 .velvetNav button.on .icNav{color:#f7e3ac}
 main.wrap{max-width:780px!important;padding:16px calc(16px + var(--sar)) calc(var(--navH) + 22px) calc(16px + var(--sal))!important}
 .glass{background:var(--v87-glass)!important;border:1px solid var(--v87-line-soft)!important;border-radius:26px!important;padding:22px!important;margin:0 0 16px!important;box-shadow:var(--v87-shadow)!important}
@@ -1218,7 +1193,7 @@ h1{letter-spacing:.14em!important}
 .pill{border-color:rgba(232,200,122,.65)!important;color:#f3dca4!important;background:rgba(12,8,20,.78)!important;padding:8px 15px!important}
 .badge,.liveCount,.liveZoneCount,.shopBadge,.rarBadge{border-radius:999px!important;border:1px solid var(--v87-line-soft)!important;background:linear-gradient(165deg,rgba(255,244,214,.07),rgba(42,14,36,.5))!important;color:#f6ead0!important;font-weight:800}
 .liveDot{background:#39e6ff!important;box-shadow:0 0 10px rgba(57,230,255,.95)!important}
-.cta{border-radius:18px!important;padding:16px 20px!important;color:#241503!important;border:1px solid rgba(255,240,196,.85)!important;font-size:15.5px!important;font-weight:900!important;letter-spacing:.1em!important;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-align:center;overflow-wrap:anywhere;transition:transform .16s}
+.cta{padding:16px 20px!important;color:#241503!important;border:1px solid rgba(255,240,196,.85)!important;font-size:15.5px!important;font-weight:900!important;letter-spacing:.1em!important;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-align:center;overflow-wrap:anywhere;transition:transform .16s}
 .cta:active{transform:scale(.985)!important}
 button.act,.chip,.tab,.storyChoice{border-radius:16px!important;padding:13px 16px!important;background:linear-gradient(165deg,rgba(255,244,214,.065),rgba(255,255,255,.012) 52%,rgba(92,23,71,.30))!important;border:1px solid var(--v87-line-soft)!important;color:#fdf6e7!important;font-size:15px!important;font-weight:700;line-height:1.35!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.10),0 12px 28px rgba(0,0,0,.42)!important;overflow-wrap:anywhere;transition:transform .16s,border-color .16s}
 button.act:active,.chip:active{transform:scale(.98)!important}
@@ -1230,8 +1205,7 @@ button.act:active,.chip:active{transform:scale(.98)!important}
 .authTabs button.on,.profileTabs button.on,.placesSeg button.on,.shopTabs button.on,.musicTabs button.on,.tabs .tab.on{background:linear-gradient(160deg,rgba(122,31,77,.8),rgba(42,14,36,.95))!important;border-color:rgba(232,200,122,.8)!important;color:#fff8e6!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.2),0 10px 24px rgba(0,0,0,.5)!important}
 label{letter-spacing:.18em!important;color:#e8c87a!important;margin:20px 0 9px!important}
 input,select,textarea{border-radius:16px!important;padding:15px 16px!important;background:var(--v87-inset)!important;border:1px solid var(--v87-line-soft)!important;color:#fdf6e7!important;box-shadow:inset 0 2px 12px rgba(0,0,0,.45)!important}
-input:focus,select:focus,textarea:focus{border-color:rgba(232,200,122,.85)!important;}
-input[type=range]{min-height:44px;accent-color:#e8c87a;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+input[type=range]{accent-color:#e8c87a;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 input[type=checkbox],input[type=radio]{min-height:0;width:22px;height:22px;accent-color:#c9a24d}
 .grid,.row,.menu,.stat,.dossier{gap:12px!important;align-items:stretch!important}
 .grid,.row{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))!important}
@@ -1267,8 +1241,8 @@ input[type=checkbox],input[type=radio]{min-height:0;width:22px;height:22px;accen
 .liveBubble{border-color:rgba(232,200,122,.72)!important;background:linear-gradient(165deg,#331a40,#170e22)!important;color:#fff3d6!important;border-radius:14px!important;box-shadow:0 14px 32px rgba(0,0,0,.55)!important}
 #chat{border-radius:20px!important;border-color:var(--v87-line-soft)!important;background:var(--v87-inset)!important;padding:16px!important}
 .msg{max-width:86%!important;padding:12px 15px!important;line-height:1.58!important;overflow-wrap:anywhere}
-.msg.mine{background:linear-gradient(160deg,rgba(122,31,77,.8),rgba(42,14,36,.96))!important;border:1px solid rgba(232,200,122,.55)!important;border-bottom-right-radius:7px!important;color:#fff8e6!important}
-.msg:not(.mine){background:linear-gradient(165deg,rgba(255,244,214,.06),rgba(20,14,28,.92))!important;border:1px solid var(--v87-line-soft)!important;border-bottom-left-radius:7px!important}
+.msg.mine{background:linear-gradient(160deg,rgba(122,31,77,.8),rgba(42,14,36,.96))!important;border:1px solid rgba(232,200,122,.55)!important;color:#fff8e6!important}
+.msg:not(.mine){background:linear-gradient(165deg,rgba(255,244,214,.06),rgba(20,14,28,.92))!important;border:1px solid var(--v87-line-soft)!important;}
 .msgWho{color:#e8c87a!important;font-size:12px!important;font-weight:900;letter-spacing:.06em}
 .storyChoice{text-align:left!important}
 .choiceMeta{color:#f3dca4!important}
@@ -1288,7 +1262,7 @@ input[type=checkbox],input[type=radio]{min-height:0;width:22px;height:22px;accen
 #velvetToast{border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,#331a40,#140d1e)!important;color:#fff3d6!important;box-shadow:0 22px 52px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,244,214,.16)!important;font-weight:800;text-align:center}
 #offlineBanner{left:calc(50% + (var(--sal) - var(--sar))/2)!important;width:min(720px,calc(100vw - 24px - var(--sal) - var(--sar)))!important;border-radius:999px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(135deg,rgba(51,26,64,.97),rgba(16,10,24,.97))!important;color:#f6ead0!important;padding:12px 18px!important;box-shadow:0 22px 52px rgba(0,0,0,.7)!important;text-align:center;font-weight:700}
 #velvetInstall,#velvetIos{border-radius:24px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,#241631,#0e0a16)!important;box-shadow:0 30px 70px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.13)!important}
-#miniPlayer{left:calc(12px + var(--sal))!important;right:calc(12px + var(--sar))!important;width:auto!important;margin:0 auto!important;border-radius:22px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,rgba(36,22,49,.97),rgba(13,9,20,.98))!important;box-shadow:0 26px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.13)!important;padding:11px 13px!important}
+#miniPlayer{width:auto!important;margin:0 auto!important;border-radius:22px!important;border:1px solid var(--v87-line)!important;background:linear-gradient(165deg,rgba(36,22,49,.97),rgba(13,9,20,.98))!important;box-shadow:0 26px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,244,214,.13)!important;padding:11px 13px!important}
 .updatePending{border-radius:999px!important;border:1px solid var(--v87-line)!important;background:var(--v87-velvet)!important;color:#f3dca4!important;font-weight:900;}
 #splash .logoWord{letter-spacing:.44em!important;padding-left:.44em!important}
 #splash .tag{color:#e8dcc0!important}
@@ -1370,10 +1344,8 @@ to{opacity:1;transform:translate(-50%,0) scale(1)}}
 .cta:hover{filter:brightness(1.05)}
 button.act:hover,.chip:hover{transform:translateY(-1px);border-color:rgba(232,200,122,.62)!important}}
 .rar-legendary{border-color:rgba(232,200,122,.85)!important;box-shadow:0 18px 44px rgba(0,0,0,.52),0 0 26px rgba(232,200,122,.22),inset 0 1px 0 rgba(255,244,214,.16)!important}
-.rar-epic{border-color:rgba(201,79,124,.65)!important}
 .velvetNav button.on .icNav{animation:v87Pop .3s cubic-bezier(.22,1.4,.36,1) both}
 #splash img{animation:emblemIn .9s ease-out both!important;filter:drop-shadow(0 0 24px rgba(232,200,122,.5))}
-.progress i,.meter i{transition:none!important}
 #storyBar{transition:transform .55s cubic-bezier(.22,1,.36,1)!important;transform-origin:left}
 .typingDots i{animation:v87Pulse 1.1s ease-in-out infinite}
 .typingDots i:nth-child(2){animation-delay:.15s}
@@ -1385,10 +1357,10 @@ input,select,textarea{transition:border-color .2s!important}
 .shopCard:hover{transform:none!important}}
 .velvetNav{height:66px!important;max-width:856px!important}
 .velvetNav button{height:50px!important;min-height:0!important}
-#miniPlayer{transform:none!important;max-width:856px!important;bottom:calc(var(--navH) + 8px)!important}
+#miniPlayer{transform:none!important;max-width:856px!important;}
 body.hasMini.chatMode #miniPlayer{bottom:calc(96px + var(--sab))!important}
 #miniPlayer .act{min-height:48px!important;padding:0 14px!important}
-#velvetToast{max-width:min(560px,calc(100vw - 32px - var(--sal) - var(--sar)))!important;bottom:calc(var(--navH) + 12px)}
+#velvetToast{max-width:min(560px,calc(100vw - 32px - var(--sal) - var(--sar)))!important;}
 body.chatMode #velvetToast,body.noNav #velvetToast,body.kbOpen #velvetToast{bottom:calc(100px + var(--sab))!important}
 .liveHere{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;display:inline!important;color:#f0d9a0;font-weight:800}
 #velvetIos{border:0!important;border-radius:0!important;background:rgba(4,3,8,.88)!important;box-shadow:none!important}
@@ -1476,17 +1448,15 @@ body.hasInstall #velvetToast{bottom:calc(var(--navH) + 118px)!important}
 body.velvetModalOpen main.wrap *,body.velvetModalOpen header *,body.velvetModalOpen .velvetNav *{animation-play-state:paused!important}
 #livePlaceCard{animation:v87Pop .32s cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){#livePlaceCard{animation:none}}
-/*v1.90 elite consolidation*/*/:root{--h-head-btn:44px;--err:#e88aa0}
+/*v1.90 elite consolidation*/:root{--h-head-btn:44px;}
 #clockPill::after{content:none!important}
 header .acct,#versionPill,#clockPill,#coins{height:var(--h-head-btn)!important;min-height:var(--h-head-btn)!important}
 .fxBtn,.musicBtn,header .velvetBell{width:var(--h-head-btn)!important;height:var(--h-head-btn)!important;min-width:var(--h-head-btn)!important;min-height:var(--h-head-btn)!important}
 header .acct::after,#versionPill::after,#coins::after,.fxBtn::after,.musicBtn::after,header .velvetBell::after{content:none!important}
-header button{transition:transform .14s cubic-bezier(.22,1,.36,1),border-color .18s,background .18s}
 @media(orientation:landscape) and (max-height:500px){
 :root{--navH:calc(72px + var(--sab))!important}
 }
 /*подпись nav: мелкая на 320-340, крупнее на планшете (v1.89*/
-
 .venueBtns button,.profileLinks button{height:auto!important;min-height:var(--h-act)!important}
 .shopCard small{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:0!important}
 #velvetToast.err{border-color:rgba(232,138,160,.75)!important;box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,205,220,.25)!important}
@@ -1502,7 +1472,7 @@ body.velvetModalOpen :is(#miniPlayer,#velvetToast,#velvetInstall) *{animation-pl
 .emptyState .act{margin:0 auto;min-width:min(260px,100%)}
 input[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:rgba(232,138,160,.85)!important;box-shadow:0 0 0 2px rgba(232,138,160,.35)!important}
 @media(prefers-reduced-motion:reduce){header button{transition:none!important}}
-/*v1.91 одна система кнопок/табов/шапки, элитные краски,*/*/:root{--h-cta:56px;--h-act:52px;--h-tab:48px;--h-input:56px}
+/*v1.91 одна система кнопок/табов/шапки, элитные краски,*/:root{--h-cta:56px;--h-act:52px;--h-tab:48px;--h-input:56px}
 .cta{min-height:var(--h-cta)!important}
 button.act,.chip,.tab,.storyChoice,.liveActs button{min-height:var(--h-act)!important}
 .authTabs button,.profileTabs button,.placesSeg button,.shopTabs button,.musicTabs button,.tabs .tab{min-height:var(--h-tab)!important}
@@ -1519,13 +1489,13 @@ button:active:not(:disabled),.velvetNav button:active,.fxBtn:active,.musicBtn:ac
 .shopCard .shopIcon{width:72px!important;height:72px!important}
 #velvetToast.long{border-radius:20px!important;text-align:left}
 .liveCloseTop{position:sticky;top:0;z-index:3;width:100%;margin-bottom:12px;background:linear-gradient(165deg,rgba(74,18,56,.96),rgba(23,10,28,.97))!important}
-@media(orientation:landscape) and (max-height:500px){:root{--headH:calc(57px + var(--sat))}}
+
 @media(max-width:360px){.authTabs button,.profileTabs button{overflow-wrap:normal!important;word-break:normal!important;padding-inline:4px!important}.cta{min-height:var(--h-cta)!important}button.act,.chip{min-height:var(--h-act)!important}}
 @media(prefers-reduced-motion:reduce){.venueGrid.riseIn>*,.shopGrid.riseIn>*,.musicGrid.riseIn>*,.bundleGrid.riseIn>*{animation:none!important}}
-:root{--col:880px;--r-panel:26px;--r-card:20px;--r-btn:16px;--r-tab:14px}
+:root{--col:880px;--r-panel:26px;--r-card:20px;--r-tab:14px}
 .velvetNav button span{letter-spacing:.01em!important}
 .velvetNav button .icNav{width:20px!important;height:20px!important}
-.shopTabs,.musicTabs,.tabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(104px,1fr);overflow-x:auto;}
+.shopTabs,.musicTabs,.tabs{display:grid!important;grid-auto-flow:column;overflow-x:auto;}
 .shopTabs::-webkit-scrollbar,.musicTabs::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
 .liveChar.sel .liveCharImg,.liveChar.me .liveCharImg{border-color:#e8c87a!important;box-shadow:0 0 0 2px rgba(232,200,122,.6),0 16px 34px rgba(0,0,0,.66)!important}
 .coldCard{border-color:rgba(232,200,122,.4)!important}
@@ -1545,24 +1515,21 @@ body.chatMode #chat{max-height:min(62dvh,calc(var(--vvH,100dvh) - var(--headH) -
 .msg,.txRow,.giftHistRow,.musicOrder{content-visibility:auto;contain-intrinsic-size:auto 64px}
 .authTabs button{overflow-wrap:normal!important}
 @media(max-width:430px){header{grid-template-columns:auto minmax(0,1fr) auto auto auto!important}}
-@media(max-width:360px){header{grid-template-columns:auto minmax(0,1fr) auto auto!important}#coins{max-width:none!important}.authTabs button{letter-spacing:0!important}}
-
+@media(max-width:360px){#coins{max-width:none!important}.authTabs button{letter-spacing:0!important}}
 @media(min-width:640px){.grid,.menu,.invGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(min-width:768px){main.wrap{max-width:var(--col)!important}.velvetNav,#miniPlayer{max-width:calc(var(--col) - 24px)!important}header{padding-inline:max(calc(12px + var(--sal)),calc((100% - var(--col))/2 + 12px))!important}}
 @media(min-width:900px){.menu{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){#miniPlayer.playing .miniDisc{animation:none!important}}
 /*v1.93 elite consolidation: geometry tokens, brand, hover/r*/
-:root{--navH:calc(70px + var(--sab,0px));--v93-gold:#e8c87a;--v93-champagne:#f6ead0;--v93-velvet:#7a1f4d;--v93-graphite:#0b0910;--v93-ease:cubic-bezier(.22,1,.36,1)}
+:root{--v93-gold:#e8c87a;--v93-champagne:#f6ead0;--v93-velvet:#7a1f4d;--v93-graphite:#0b0910;--v93-ease:cubic-bezier(.22,1,.36,1)}
 .lock{border-color:rgba(232,200,122,.45)!important}
 @media (hover:none){.card:hover,.chip:hover,.liveStrip:hover,.liveChar:hover{transform:none!important}}
-.velvetNav button:active{transform:none!important}
-.shopTabs,.musicTabs,.tabs{scrollbar-width:thin;}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media (orientation:landscape) and (max-height:500px){:root{--navH:calc(72px + var(--sab,0px))}}
 /*v1.94 elite layout consolidation: one gutter, even header/*/
 :root{--gutter:13px;--navH:calc(72px + var(--sab,0px));--h-chip:32px;--gold:#e8c87a;--champagne:#f6ead0;--velvet:#7a1f4d;--graphite:#0b0910;--err:#e88aa0}
 @media(min-width:431px){:root{--gutter:16px}}
-/*one left edge everywhere */*/
+/*one left edge everywhere */
 main.wrap{padding-inline:calc(var(--gutter) + var(--sal,0px)) calc(var(--gutter) + var(--sar,0px))!important;padding-bottom:calc(var(--navH) + 16px)!important}
 .velvetNav{left:calc(var(--gutter) + var(--sal,0px))!important;right:calc(var(--gutter) + var(--sar,0px))!important}
 #miniPlayer{left:calc(var(--gutter) + var(--sal,0px))!important;right:calc(var(--gutter) + var(--sar,0px))!important;bottom:calc(var(--navH) + 10px)!important}
@@ -1571,17 +1538,14 @@ header{padding-inline:calc(var(--gutter) + var(--sal,0px)) calc(var(--gutter) + 
 /*header: even on phone, nothing clipped, sound/music/bell r*/
 @media(max-width:600px){
 #versionPill,#clockPill{display:none!important}
-header{grid-template-columns:auto auto minmax(0,1fr) auto auto auto auto!important;}
 header>img,header>b,#coins,header .acct,header .musicBtn,header .fxBtn,header .velvetBell{grid-column:auto!important}
 header .acct{max-width:104px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(max-width:360px){
-header{grid-template-columns:auto auto minmax(0,1fr) auto auto auto!important}
 header .acct{max-width:88px!important}
 }
-/*landscape: chrome stops eating a third of the screen */*/
+/*landscape: chrome stops eating a third of the screen */
 @media(orientation:landscape) and (max-height:500px){
-:root{--headH:calc(48px + var(--sat,0px));--navH:calc(62px + var(--sab,0px))}
 header .fxBtn,header .musicBtn,header .velvetBell{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;position:relative}
 header .fxBtn::after,header .musicBtn::after,header .velvetBell::after{content:"";position:absolute;inset:-3px}
 }
@@ -1593,7 +1557,7 @@ header .fxBtn::after,header .musicBtn::after,header .velvetBell::after{content:"
 .sectionHead{align-items:center!important}
 .sectionHead .badge{max-width:48%;text-align:center;border-radius:16px!important;justify-content:center}
 .kicker{letter-spacing:.18em!important}
-/*auth: password never slides under the eye */*/
+/*auth: password never slides under the eye */
 .passWrap input{padding-right:56px!important}
 /*editor: swatches in an even grid, stage not half the scree*/
 #createBox .swatches{display:grid!important;grid-template-columns:repeat(auto-fill,44px)!important;gap:10px!important}
@@ -1605,31 +1569,30 @@ header .fxBtn::after,header .musicBtn::after,header .velvetBell::after{content:"
 @media(max-width:340px){.liveMoveRow button{width:48px!important;height:48px!important;min-height:48px!important}}
 .liveChar{will-change:auto!important}
 .liveChar.talking{will-change:transform!important}
-/*portraits: one 2:3 proportion everywhere */*/
+/*portraits: one 2:3 proportion everywhere */
 .storyRow .personModel{width:72px!important;height:108px!important;border-radius:14px!important}
 .liveCard .personModel{width:84px!important;height:126px!important;border-radius:16px!important}
 .personCard .personModel,.meetCard .personModel{width:96px!important;height:144px!important;border-radius:16px!important}
 /*disabled reads disabled; gated ceremony explains itself on*/
 .cta:disabled{background:linear-gradient(160deg,rgba(74,18,56,.85),rgba(28,12,34,.95))!important;color:#b8ad97!important;box-shadow:none!important}
 button.gateLocked{opacity:.62!important;filter:saturate(.55)}
-/*shop: card buttons same size as everywhere */*/
+/*shop: card buttons same size as everywhere */
 .shopCard .act{font-size:14.5px!important;padding:12px 10px!important}
 .shopCard,.venueCard,.personCard,.meetCard{content-visibility:auto;contain-intrinsic-size:auto 240px}
-/*modals: one radius/padding, no sticky band */*/
+/*modals: one radius/padding, no sticky band */
 .trophyCard,.updateCard,.shopModalCard,.versionCard,.livePlaceCard{border-radius:26px!important;padding:24px 20px!important}
 .updateBtns{background:linear-gradient(180deg,transparent,#1a0f22 34%)!important}
-/*splash/hero geometry */*/
+/*splash/hero geometry */
 .emblemWrap img{border-radius:28px!important;transform:none!important}
 .hero{border-radius:26px!important}
 @media(prefers-reduced-motion:reduce){#splash .bar{display:none!important}}
-/*focus: gold, one ring */*/
+/*focus: gold, one ring */
 :focus-visible{outline:2px solid var(--gold)!important;outline-offset:2px!important}
 .velvetNav button:focus-visible,header button:focus-visible{outline-offset:-2px!important}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(232,200,122,.32)!important;outline:none!important}
-/*radii system + readable nav labels */*/
+/*radii system + readable nav labels */
 .cta{border-radius:var(--r-btn)!important}
 .msg{border-radius:18px!important}
-.velvetNav button span{font-size:11.5px!important}
 /*v1.95 elite cascade fixes: header/toast/landscape/buttons,*/
 @media(max-width:600px){
 header{grid-template-columns:auto minmax(0,1fr) auto auto auto!important;column-gap:8px!important}
@@ -1641,14 +1604,12 @@ body:not(.hasProfile) header{grid-template-columns:auto minmax(0,1fr) auto!impor
 @media(min-width:601px) and (max-width:767px){header{grid-template-columns:auto auto minmax(0,1fr) auto auto auto auto!important}}
 body.hasMini #velvetToast{bottom:calc(var(--navH) + 92px)!important}
 body.hasInstall.hasMini #velvetToast{bottom:calc(var(--navH) + 92px + var(--installH,0px))!important}
-body.kbOpen.hasMini #velvetToast{bottom:calc(var(--kbH,0px) + 92px)!important}
 body.velvetModalOpen #velvetToast:not(.show){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 @media(orientation:landscape) and (max-height:500px){
 :root{--navH:calc(62px + var(--sab,0px))!important}
 .velvetNav{height:54px!important;padding:5px!important}
 .velvetNav button{height:42px!important;min-height:42px!important;padding:2px!important;gap:1px!important}
 .velvetNav button .icNav{width:16px!important;height:16px!important}
-.velvetNav button span{font-size:10px!important}
 #coins,header .acct{height:38px!important;min-height:38px!important}
 }
 @media(max-width:340px){.velvetNav button span{font-size:10.5px!important}}
@@ -1671,19 +1632,18 @@ html[data-daypart="day"] body{background-image:radial-gradient(120% 70% at 50% -
 header .fxBtn,header .musicBtn,header .velvetBell{border-radius:50%!important}
 .shopTabs .chip{background:linear-gradient(160deg,rgba(58,22,44,.92),rgba(24,14,34,.94))!important;border:1px solid rgba(232,200,122,.28)!important}
 .shopTabs .chip.on{background:linear-gradient(160deg,#7a2440,#3d1230 55%,#24102e)!important;border-color:rgba(232,200,122,.85)!important;color:#ffe9b8!important;box-shadow:0 8px 22px rgba(122,36,64,.45),inset 0 1px 0 rgba(255,233,184,.35)!important}
-#personBackBtn{position:sticky!important;top:calc(var(--headH,64px) + 6px);z-index:30;backdrop-filter:none!important}
-/*v1.97*/*/.editorSaveBar{position:sticky;bottom:calc(10px + var(--sab,0px));z-index:7;margin-top:20px;padding:10px;border-radius:20px;border:1px solid rgba(232,200,122,.45);background:linear-gradient(165deg,rgba(74,18,56,.97),rgba(18,10,26,.98));box-shadow:0 -18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,214,.16)}.editorSaveBar #enterBtn{margin-top:0!important}.editorSaveBar #enterBtn::after{animation:none!important}.editorSaveNote{margin:0}.editorSaveNote small{display:block;color:var(--err,#e88aa0);line-height:1.45}.editorSaveNote small:not(:empty){padding:2px 4px 10px}body.kbOpen .editorSaveBar{position:static}body.noNav #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}#createBox .modelStage{width:min(72vw,300px)!important;min-height:0!important}#createBox .modelName{padding:8px 12px}#createBox #modelDesc{-webkit-line-clamp:1}@media(orientation:landscape) and (max-height:500px){#createBox .modelStage{width:min(240px,58svh)!important}.editorSaveBar{bottom:calc(6px + var(--sab,0px));padding:8px}}@media(max-width:360px){.editorSaveBar #enterBtn{font-size:13px!important;letter-spacing:.06em!important;padding-inline:12px!important}}#personBackBtn{top:8px!important}.cta.followLead{background:linear-gradient(160deg,#7a2440,#3d1230 55%,#24102e)!important;color:#ffe9b8!important;box-shadow:inset 0 1px 0 rgba(255,233,184,.28),0 12px 28px rgba(0,0,0,.45)!important}.velvetNav button.on::after{top:auto!important;bottom:3px!important;background:#e8c87a!important;box-shadow:0 0 10px rgba(232,200,122,.8)!important}#createBox .row{grid-template-columns:repeat(3,minmax(0,1fr))!important}#createBox label{letter-spacing:.08em!important}#createBox select{padding-right:30px!important}@media(max-width:340px){.authTabs button{font-size:12px!important;letter-spacing:0!important}}@media(max-width:430px){.sectionHead{flex-direction:column;align-items:flex-start!important}.sectionHead .badge{max-width:100%!important}}header button{transition:transform .14s cubic-bezier(.22,1,.36,1),border-color .18s,background .18s!important}.updateBtns{margin-inline:-20px;padding-inline:20px}body.kbOpen.hasMini #velvetToast{bottom:calc(92px + var(--sab,0px))!important}@media(orientation:landscape) and (max-height:500px){:root{--headH:calc(50px + var(--sat,0px))!important}}body.noNav main.wrap{scroll-padding-bottom:calc(104px + var(--sab,0px))}body.kbOpen main.wrap{scroll-padding-bottom:18px!important}
-/*v1.98 элитный слой*/*/*/
+#personBackBtn{position:sticky!important;z-index:30;backdrop-filter:none!important}
+/*v1.97*/.editorSaveBar{position:sticky;bottom:calc(10px + var(--sab,0px));z-index:7;margin-top:20px;padding:10px;border-radius:20px;border:1px solid rgba(232,200,122,.45);background:linear-gradient(165deg,rgba(74,18,56,.97),rgba(18,10,26,.98));box-shadow:0 -18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,244,214,.16)}.editorSaveBar #enterBtn{margin-top:0!important}.editorSaveBar #enterBtn::after{animation:none!important}.editorSaveNote{margin:0}.editorSaveNote small{display:block;color:var(--err,#e88aa0);line-height:1.45}.editorSaveNote small:not(:empty){padding:2px 4px 10px}body.kbOpen .editorSaveBar{position:static}body.noNav #velvetInstall{visibility:hidden!important;opacity:0!important;pointer-events:none!important}#createBox .modelStage{width:min(72vw,300px)!important;min-height:0!important}#createBox .modelName{padding:8px 12px}#createBox #modelDesc{-webkit-line-clamp:1}@media(orientation:landscape) and (max-height:500px){#createBox .modelStage{width:min(240px,58svh)!important}.editorSaveBar{bottom:calc(6px + var(--sab,0px));padding:8px}}@media(max-width:360px){.editorSaveBar #enterBtn{font-size:13px!important;letter-spacing:.06em!important;padding-inline:12px!important}}#personBackBtn{top:8px!important}.cta.followLead{background:linear-gradient(160deg,#7a2440,#3d1230 55%,#24102e)!important;color:#ffe9b8!important;box-shadow:inset 0 1px 0 rgba(255,233,184,.28),0 12px 28px rgba(0,0,0,.45)!important}.velvetNav button.on::after{top:auto!important;bottom:3px!important;background:#e8c87a!important;box-shadow:0 0 10px rgba(232,200,122,.8)!important}#createBox .row{grid-template-columns:repeat(3,minmax(0,1fr))!important}#createBox label{letter-spacing:.08em!important}#createBox select{padding-right:30px!important}@media(max-width:340px){.authTabs button{font-size:12px!important;letter-spacing:0!important}}@media(max-width:430px){.sectionHead{flex-direction:column;align-items:flex-start!important}.sectionHead .badge{max-width:100%!important}}header button{transition:transform .14s cubic-bezier(.22,1,.36,1),border-color .18s,background .18s!important}.updateBtns{margin-inline:-20px;padding-inline:20px}body.kbOpen.hasMini #velvetToast{bottom:calc(92px + var(--sab,0px))!important}@media(orientation:landscape) and (max-height:500px){:root{--headH:calc(50px + var(--sat,0px))!important}}body.noNav main.wrap{scroll-padding-bottom:calc(104px + var(--sab,0px))}body.kbOpen main.wrap{scroll-padding-bottom:18px!important}
+/*v1.98 элитный слой*/
 .shopModalCard{border:1px solid rgba(232,200,122,.45)!important;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px rgba(92,23,71,.35),inset 0 1px 0 rgba(232,200,122,.25)!important;border-radius:24px!important}
 .shopConfirmMeta{background:linear-gradient(160deg,rgba(92,23,71,.38),rgba(20,14,28,.72))!important;border:1px solid rgba(232,200,122,.32)!important;color:#f3e7cf!important}
 #shopModalConfirm{background:linear-gradient(135deg,#f0d9a0,#e8c87a 45%,#b98a3e)!important;color:#241407!important;border:1px solid rgba(255,240,200,.7)!important;box-shadow:0 12px 32px rgba(232,200,122,.28),inset 0 1px 0 rgba(255,255,255,.65)!important;min-height:56px!important}
 .musicCancelBtn{border-color:rgba(232,200,122,.55)!important;background:linear-gradient(150deg,rgba(92,23,71,.55),rgba(20,14,28,.85))!important;color:#f0d9a0!important}
-.venueCard{content-visibility:auto;contain-intrinsic-size:auto 720px}
-.shopCard{content-visibility:auto;contain-intrinsic-size:auto 540px}
-.meetCard{content-visibility:auto;contain-intrinsic-size:auto 180px}
+.venueCard{content-visibility:auto;}
+.shopCard{content-visibility:auto;}
+.meetCard{content-visibility:auto;}
 .liveZoneGlow{background:radial-gradient(60% 50% at 20% 0%,rgba(232,200,122,.14),transparent 70%),radial-gradient(55% 45% at 85% 10%,rgba(92,23,71,.35),transparent 70%),radial-gradient(70% 60% at 50% 110%,rgba(60,16,48,.4),transparent 75%)!important}
 .velvetNav button:active{transform:scale(.96)!important}
-.velvetNav button span{font-size:11px!important}
 .msg.mine{border-bottom-right-radius:7px!important}
 .msg:not(.mine){border-bottom-left-radius:7px!important}
 .progress i,.meter i{transition:width .55s cubic-bezier(.22,1,.36,1)!important}
@@ -1696,7 +1656,24 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3d6,#e8c87a 55%,#b98a3e);border:1px solid rgba(255,240,200,.8)}
 .dateBtns .act{min-height:54px;height:100%}
 @media(max-width:380px){#createBox .row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:430px){.shopCard .shopIcon{margin-top:8px!important}}</style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)
+@media(max-width:430px){.shopCard .shopIcon{margin-top:8px!important}}
+/*v1.99 winner-map phase0 + elite UI/perf*/
+:root{--r-btn:16px;--ease:cubic-bezier(.22,1,.36,1)}
+body:not(.hasProfile) #coins{display:none!important}
+@media(max-width:600px){header .musicBtn{display:grid!important}}
+@media(max-width:360px){header .musicBtn,header .fxBtn{width:34px!important;height:34px!important;min-width:34px!important}}
+#velvetToast{z-index:65!important}
+body.velvetModalOpen #velvetToast{top:calc(var(--sat,0px) + 12px)!important;bottom:auto!important}
+.riseIn>*{animation-duration:.28s!important}
+.riseIn>*:nth-child(n+9){animation:none!important}
+.velvetNav button span{font-size:10.5px!important}
+@media(orientation:landscape) and (max-height:500px){.velvetNav button span{font-size:10px!important}}
+.venueCard{contain-intrinsic-size:auto 520px}
+.shopCard{contain-intrinsic-size:auto 400px}
+.meetCard{contain-intrinsic-size:auto 150px}
+.chip:not(.on){background:linear-gradient(165deg,rgba(58,22,44,.55),rgba(20,12,30,.72))!important;box-shadow:inset 0 1px 0 rgba(255,244,214,.08)!important}
+.velvetNav button.on{background:linear-gradient(165deg,rgba(122,31,77,.55),rgba(42,14,36,.85))!important;border-radius:16px!important}
+input[type=range]{min-height:44px}</style><script>setTimeout(function(){var sp=document.getElementById('splash');if(sp&&!sp.classList.contains('hide')){sp.style.display='none'}},5000)
 // handle двумя латинскими словами
 </script></head><body class="noNav">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1762,8 +1739,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m5 9.5 7 7 7-7"/></symbol>
 <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 20.5 5 14a8 8 0 0 1 14 0zM12 20.5V6M12 20.5 7.5 8.5M12 20.5l4.5-12M8.5 20.5h7"/></symbol>
 </defs></svg>
-<div id="splash" role="button" tabindex="0" aria-label="VELVET загружается. Нажмите Enter, чтобы войти"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.98.0</div></div>
-<div id="velvetToast" role="status" aria-live="polite" tabindex="0" title="Нажмите, чтобы закрыть"></div><header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.98.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><button id="coins" type="button" onclick="profileTab('shop')" aria-label="Баланс монет. Открыть бутик">◆ 600</button><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
+<div id="splash" role="button" tabindex="0" aria-label="VELVET загружается. Нажмите Enter, чтобы войти"><div class="emblemWrap"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" fetchpriority="high" decoding="async"></div><div class="logoWord">VELVET</div><div class="splashLine"></div><div class="tag">Город · История · Встреча</div><div class="bar"><i></i></div><div class="tag" style="margin-top:18px;opacity:.75">Нажмите, чтобы войти</div><div class="tag" id="splashVersion" style="margin-top:8px;opacity:.6;font-size:11px;letter-spacing:.22em">VELVET v1.99.0</div></div>
+<div id="velvetToast" role="status" aria-live="polite" tabindex="0" title="Нажмите, чтобы закрыть"></div><header><img src="assets/velvet-emblem-v2.webp" alt="" width="512" height="512" decoding="async"><b>VELVET</b><button id="versionPill" type="button" onclick="velvetShowUpdate()" aria-label="Версия и обновления VELVET">v1.99.0</button><span id="clockPill" role="timer" aria-label="Ваше местное время и погода"></span><button id="coins" type="button" onclick="profileTab('shop')" aria-label="Баланс монет. Открыть бутик">◆ 600</button><button class="acct" id="acctBtn" onclick="headerAcct()">Войти</button><button class="musicBtn" id="musicBtn" type="button" hidden onclick="showSection('music')" title="Музыка VELVET" aria-label="Музыка VELVET"><svg class="ic" aria-hidden="true"><use href="#i-music"></use></svg></button><button class="fxBtn" id="fxBtn" onclick="toggleFx('sound')" title="Звук и вибрация" aria-label="Звук: выкл"><svg class="ic " aria-hidden="true"><use href="#i-sound-off"></use></svg></button></header>
 <div id="offlineBanner" role="status" hidden>Город офлайн · прогресс сохранён на устройстве, синхронизация продолжится при сети</div>
 <main class="wrap"><section class="hero sectionOff" id="heroBox" data-velvet-section="auth"><span class="pill"><span class="liveDot" aria-hidden="true"></span>Тель-Авив · Яффо · 18+</span><h1>VELVET</h1>
 <p class="sub">Виртуальный город знакомств. Сначала — совместная история в игре. Только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.</p><button class="cta" style="max-width:520px" onclick="showSection('auth')"><svg class="ic icCta" aria-hidden="true"><use href="#i-sparkle"></use></svg>Вход / регистрация</button><p><small>VELVET закрыт для гостей: сначала аккаунт, затем создание персонажа — и только потом город.</small></p></section>
@@ -1819,7 +1796,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 <label for="about">О себе</label><textarea id="about" rows="3" maxlength="300" placeholder="Пара слов о себе…"></textarea>
 </details><div class="editorSaveBar"><p class="editorSaveNote"><small id="charNote" aria-live="polite"></small></p><button class="cta" id="enterBtn" type="button" onclick="enterCity()">Создать персонажа и войти</button></div></section>
 <div class="profileTabs sectionOff" id="profileTabs" data-velvet-section="profile" role="group" aria-label="Разделы профиля"><button data-profile-tab="life" class="on" onclick="profileTab('life')"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Жизнь</button><button data-profile-tab="shop" onclick="profileTab('shop')"><svg class="ic icSm" aria-hidden="true"><use href="#i-gem"></use></svg>Бутик</button><button data-profile-tab="charter" onclick="profileTab('charter')"><svg class="ic icSm" aria-hidden="true"><use href="#i-moon"></use></svg>Charter</button></div>
-<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.98.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
+<section class="glass sectionOff" id="rpBox" data-velvet-section="profile" data-profile-pane="life"><div class="profileLinks"><button class="act" onclick="showSection('character')"><svg class="ic icSm" aria-hidden="true"><use href="#i-user"></use></svg>Мой персонаж</button><button class="act" onclick="showSection('auth')"><svg class="ic icSm" aria-hidden="true"><use href="#i-lock"></use></svg>Аккаунт</button></div><div class="versionCard" id="versionCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" loading="lazy" decoding="async"><h3>VELVET</h3><small id="versionLine">Версия 1.99.0</small><details class="velvetFold"><summary>Что нового · история версий</summary><ul class="changeList" id="changeList"></ul></details><div class="venueBtns"><button class="act" onclick="velvetCheckUpdate()"><svg class="ic icSm" aria-hidden="true"><use href="#i-sparkle"></use></svg>Проверить обновления</button><button class="act" onclick="velvetShowUpdate()">Что нового</button></div><p><small id="updateStatus"></small></p></div><div id="foundingBox"></div><h2>RP · Ваша жизнь в VELVET</h2><small>Уровень, энергия, настроение, репутация, работа, квесты, события и имущество — всё влияет на историю и отношения.</small>
 <div class="stat" id="stats" style="margin-top:14px"></div>
 <label>Работа и дела · энергия тратится, монеты и опыт растут</label><div class="grid" id="jobs"></div>
 <label>Ежедневные задания</label><div id="daily"></div>
@@ -3592,8 +3569,7 @@ function renderChat(){if(!current)return;const r=rel(current.id);
   if(box.__velvetHtml!==html||!box.firstChild){box.__velvetHtml=html;box.innerHTML=html}
  }
  box.__velvetChat={id:current.id,len:r.chat.length,first:r.chat[0],last:r.chat[r.chat.length-1]};
- box.__velvetHtml=box.innerHTML;
- if(nearBottom)box.scrollTop=box.scrollHeight}
+ if(nearBottom){const _sb=()=>{box.scrollTop=box.scrollHeight};typeof requestAnimationFrame==='function'?requestAnimationFrame(_sb):_sb()}}
 const CONTACT_RE=([/(?:Холон|Тель[-\s]Авив|Иерусалим|Хайфа|Нетания|Беэр[-\s]Шева|Рамат[-\s]Ган|Петах[-\s]Тиква|Ашдод|Ришон[-\s]ле[-\s]Цион|Бат[-\s]Ям|Герцлия|Кфар[-\s]Саба|Раанана|Модиин|Ашкелон|Реховот|Хадера)\s*,?\s+[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]+\s*,?\s*\d{1,4}(?!\d)/,/(?:пиши|напиши|ищи|найди|добавь|стучи|add|message|dm)\s+(?:мне\s*)?[:\-]?\s*@?[a-z][a-z0-9]{1,}\.[a-z][a-z0-9_.]{1,}/i,/(?:у\s+меня\s+дома|дома\s+у\s+меня|мой\s+дом|у\s+моего\s+дома|приезжай|приходи)\s*:?\s*[А-ЯЁ][а-яё-]+\s*,?\s*(?:\d{1,4}|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)(?![а-яё\d])/i,/^\s*[А-ЯЁ][а-яё-]+\s*,\s*[А-ЯЁ][а-яё-]+\s*,\s*(?:один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать)\s*$/,/[\w.+-]+@[\w-]+\.[\w.]+/,/@[a-zA-Z0-9_][a-zA-Z0-9_.\-]{1,30}/,/https?:\/\//i,/www\./i,/\b[\w-]+\.(com|net|org|io|me|il|ru|co|ly|ee|gl|cc|site|online|xyz|link|app)\b/i,/t\.me|wa\.me/i,/instagram(?!m?\w)|telegram(?!m?\w)|whatsapp|insta(?![a-z])|(?<!\b(?:bad|weak|no|poor|strong)\s)signal(?!\s+(?:is\s+)?(?:пл[оo][хx][оo]й|[сc]л[аa]бый|bad|weak|poor|strong|lost|strength))|snap(?![a-z])(?!\s+(?:a\s+)?(?:ф[оo]т[оo]|photo|picture|pic))|\btg\s+[@a-z0-9_]|\big\s+[@a-z0-9_]|(?<![a-z])t\s*me\s|ищи меня:|инстаграм(?!м?н[а-яё])|инста(?![а-яё])|инсту(?![а-яё])|инсте(?![а-яё])|инст(?![а-яёa-z])|инсте|инстой|телеграм(?![а-яё])|телеге|телегу|телеги|ватсап|вотсап|воцап|вайбер|viber|фейсбук|дискорд(?!ант)|discord(?!ant)|snapchat|снапчат|снап(?!шот)|(?:^|[^а-яёa-z])(?:в|через)\s+сигнал(?![а-яё])|(?:^|[^a-zа-яё0-9])тг(?:$|[^a-zа-яё0-9])|whats\s*app|wats\s*app|ват?цап|вотцап|facebook|tiktok|тикток|tele\s*gram|ווטסאפ|וואטסאפ|אינסטה|אינסטגרם|טלגרם|פייסבוק|סנאפצ׳ט|טיקטוק/i,/(улиц[аеуы]|проспект|переулок|шоссе|רחוב|שדרות)\s+[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(?<![а-яёa-z\u0590-\u05FF])(дом[аеуы]?|квартир[аеуы]|בית|דירה)\s*(№|#)?\s*\d+(?!\d)(?!\s*(?:этаж|комнат|лет|год|часов|часа|час(?![а-яё])|минут|дней|дня|человек|кота|котов|собаки|собак|детей|ребёнка|שנים|קומות))/i,/(ул\.|пр-т|пр\.|пер\.|бульвар|набережная|דרך|סמטת)\s*[\wА-Яа-яЁё\u0590-\u05FF-]+\s*,?\s*\d+/i,/(мой|моя|my)\s+(ник|аккаунт|профиль|юзернейм|username|nick|handle)\s*(is|:|-|—)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(ищи меня|найди меня|find me)\s*(как|в|as|on)?\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,/(הכינוי|שם המשתמש|היוזר)\s+שלי/,
  /(?:^|[^а-яёa-z])(вот\s+сап|ват\s+сап|теле\s+грам|инста\s+грам|фейс\s+бук|teleg\s+ram|insta\s+gram)(?![а-яёa-z])/i,
  /(?:^|[^а-яёa-z])(ник|логин|юзернейм|username|handle)\s*[:=]\s*@?[a-z0-9_][a-z0-9_.]{2,}/i,
@@ -4686,7 +4662,7 @@ function note(t){const e=document.getElementById('notice');if(e)e.textContent=t;
 /* v1.90: бесконечные декоративные анимации вне экрана на паузе — плавный скролл, батарея */
 let _animIO=null;
 function velvetAnimPause(){if(!('IntersectionObserver'in window))return;
- if(!_animIO)_animIO=new IntersectionObserver(es=>es.forEach(en=>en.target.classList.toggle('animOff',!en.isIntersecting)),{rootMargin:'140px'});
+ if(!_animIO)_animIO=new IntersectionObserver(es=>es.forEach(en=>{if(!en.target.isConnected){_animIO.unobserve(en.target);return}en.target.classList.toggle('animOff',!en.isIntersecting)}),{rootMargin:'140px'});
  document.querySelectorAll('.personModel .model,.weatherIcon,.trophyIcon,.sealed .wax,#myModel,.modelStage .model,.liveDot,.musicDisc') .forEach(el=>{if(!el._animObs){el._animObs=1;_animIO.observe(el)}})}
 /* Copy (Gemini P0): честный результат. Clipboard API -> fallback textarea;
    при неудаче НЕ говорим «скопировано», а показываем текст для ручного копирования. */
@@ -5116,6 +5092,7 @@ function awardTrophy(kind){
  document.getElementById('trophyIcon').innerHTML=ICON(TROPHY_ICON[curLoc]||'trophy','icTrophy');
  document.getElementById('trophyName').textContent=base[1];
  document.getElementById('trophyText').textContent=(trophyGot&&isNew?'Новый трофей в коллекции! +20◆. ':trophyGot?'Награда трофея +20◆ наконец у вас. ':isNew?'Новый трофей в коллекции! Награда +20◆ ждёт: кошелёк полон, заберёте после траты. ':'Трофей уже в вашей коллекции. ')+'Свидание «'+kind+'» · '+curLoc+' · с '+current.name+'. Коллекция: '+state.rp.trophies.length;
+ if(!isNew&&!trophyGot){save();if(typeof note==='function')note('✦ Трофей «'+base[1]+'» уже в коллекции');return}
  const conf=document.getElementById('confetti');conf.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#e8c87a','#c44d8f','#7a2a5e','#fdf6e7'][i%4]};animation-delay:${(i%12)*.12}s"></i>`).join('');
  (typeof velvetOpenModal==='function'?velvetOpenModal('trophyModal',closeTrophy):document.getElementById('trophyModal').classList.add('show'));fx('trophy');
 }
@@ -7239,7 +7216,7 @@ function velvetCityDataReady(){return typeof NPCS!=='undefined'&&typeof BOUTIQUE
 function loadCityData(){if(velvetCityDataReady())return Promise.resolve(true);
  if(velvetCityDataPromise)return velvetCityDataPromise;
  const loadScript=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=false;const _to=setTimeout(()=>{s.remove();reject(new Error(src+' timeout'))},20000);s.onload=()=>{clearTimeout(_to);resolve(true)};s.onerror=()=>{clearTimeout(_to);s.remove();reject(new Error(src))};document.head.appendChild(s)}); // v1.96 timeout: зависшая сеть не вечный «Открываем город…»
- velvetCityDataPromise=(async()=>{const _a=loadScript('city-data.js?v=velvet-v102-max');const _b=loadScript('rp-pass-b.js?v=velvet-v102-max');await _a;await _b;return true})() // v1.96 параллельно качаются, async=false сохраняет порядок исполнения
+ velvetCityDataPromise=(async()=>{const _a=loadScript('city-data.js?v=velvet-v103-max');const _b=loadScript('rp-pass-b.js?v=velvet-v103-max');await _a;await _b;return true})() // v1.96 параллельно качаются, async=false сохраняет порядок исполнения
   .catch(e=>{velvetCityDataPromise=null;throw e});
  return velvetCityDataPromise}
 function velvetCityRetryShow(){const box=document.getElementById('authUser');if(!box||document.getElementById('cityRetryBtn'))return;const b=document.createElement('button');b.className='cta';b.id='cityRetryBtn';b.type='button';b.textContent='↻ Повторить загрузку города';b.onclick=()=>{b.disabled=true;b.textContent='Открываем город…';bindAccount(false)};box.appendChild(b)} // v1.96 явный выход из error-state, обещанная кнопка существует
@@ -7546,9 +7523,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()
 window.addEventListener('pageshow',e=>{if(e.persisted)liveTick()});
 setTimeout(()=>{const sp=document.getElementById('splash');if(sp&&sp.classList.contains('hide'))sp.remove()},4000);
 /* ===== VELVET version + elite update screen ===== */
-const APP_VERSION='1.98.0';const APP_BUILD='velvet-v102-max';
+const APP_VERSION='1.99.0';const APP_BUILD='velvet-v103-max';
 const CHANGELOG=[
-  '✦ VELVET 1.98.0 · платные действия с подтверждением и отмена музыки: меню локаций, заказы ресторанов/баров и свидание в кафе больше не списывают одним тапом — сначала элитный экран с фактической ценой со скидками, балансом после и честным предупреждением, если награда дня уже получена. Свой музыкальный заказ в очереди отменяется с полным возвратом монет, в модалке заказа видно время ожидания, один игрок не занимает всю очередь. Кнопки свиданий показывают точную цену до тапа. Механика без тупиков: ревность снижается жестом всегда, награда дня не молчит, предложенную встречу можно подтвердить или отклонить прямо в карточке, салон и встреча засчитывают задание дня. Элитный слой: золото подтверждения, бархат вместо циана в живой зоне, ровный ритм карточек без прыжков скролла. Прежнее: редактор и плавность до идеала: кнопка «Сохранить персонажа» липкая внизу редактора и видна на любом скролле, превью персонажа компактнее и не прыгает от клавиатуры, ряды полей без сирот, табы/бейджи ровные, золото вместо циана. Плавность: один тап — один полный migrate (вложенные вызовы коалесцируются), save больше не перерендеривает профиль, HUD монет не пишет в DOM без изменения. Церемония Mutual Cipher и сохранение — всегда по полному санитайзеру, супер-логика та же. Механика без тупиков: чат не показывает одного партнёра, а пишет другому после живой зоны; черновики чата привязаны к аккаунту и чистятся при выходе; правка персонажа честно говорит «сохранено».',
+  '✦ VELVET 1.99.0 · оживший элитный слой: найдена причина «кривизны» — 46 CSS-правил слоёв были мёртвы из-за битого комментария, включая safe-area Dynamic Island, токены стекла/золота и высоты кнопок; весь слой v1.98 был проглочен незакрытым комментарием. Теперь задуманный дизайн реально рендерится. Плюс: музыка достижима на узких телефонах, гость не видит фальшивый баланс, тост не перекрывает модалки, карточки не прыгают, чат быстрее, повторный трофей — тост. Прежнее: платные действия с подтверждением и отмена музыки: меню локаций, заказы ресторанов/баров и свидание в кафе больше не списывают одним тапом — сначала элитный экран с фактической ценой со скидками, балансом после и честным предупреждением, если награда дня уже получена. Свой музыкальный заказ в очереди отменяется с полным возвратом монет, в модалке заказа видно время ожидания, один игрок не занимает всю очередь. Кнопки свиданий показывают точную цену до тапа. Механика без тупиков: ревность снижается жестом всегда, награда дня не молчит, предложенную встречу можно подтвердить или отклонить прямо в карточке, салон и встреча засчитывают задание дня. Элитный слой: золото подтверждения, бархат вместо циана в живой зоне, ровный ритм карточек без прыжков скролла. Прежнее: редактор и плавность до идеала: кнопка «Сохранить персонажа» липкая внизу редактора и видна на любом скролле, превью персонажа компактнее и не прыгает от клавиатуры, ряды полей без сирот, табы/бейджи ровные, золото вместо циана. Плавность: один тап — один полный migrate (вложенные вызовы коалесцируются), save больше не перерендеривает профиль, HUD монет не пишет в DOM без изменения. Церемония Mutual Cipher и сохранение — всегда по полному санитайзеру, супер-логика та же. Механика без тупиков: чат не показывает одного партнёра, а пишет другому после живой зоны; черновики чата привязаны к аккаунту и чистятся при выходе; правка персонажа честно говорит «сохранено».',
   '✦ VELVET 1.96.0 · элитный каскад без мёртвого веса: winner-map консолидация CSS (199 доказуемо мёртвых деклараций убрано, визуал тот же), кнопки шапки одной круглой семьёй, табы бутика бархат+золото с золотым выбранным, выход из чата липкий. Механика без тупиков: церемония Mutual Cipher и мини-игра не переезжают к другому партнёру, сбой загрузки города даёт настоящую кнопку «Повторить», из аккаунта есть «← В город», цены кафе честно с цифрами, фильтры бутика видны. Плавность: город грузится параллельно, портреты без лишнего фильтра, пульс зон на паузе вне экрана.',
   '✦ VELVET 1.95.0 · гость больше не парсит весь город: данные жителей, магазина, историй и мест вынесены в отдельный чанк и грузятся только после подтверждённого входа (первый экран легче на ~427 КБ), шапка/тост/landscape выровнены по каскаду (тост не перекрывает мини-плеер, пустой тост не висит над модалкой, кнопки элитные бархат+золото), форма подтверждения email и нового пароля не прячется при живой сессии, встреча и пауза Вуали объясняют себя, а не молчат.',
   '✦ VELVET 1.94.0 · элитный layout до идеала: шапка ровная на телефоне (версия и часы больше не сжимают кнопки), все левые края по одной линии, мини-плеер и тост не липнут к навигации, landscape не съедает треть экрана, табы и бейджи одной высоты, портреты одной пропорции, закрытая церемония по тапу объясняет точный путь (ревность остывает −6 в день), подарок при дневном лимите предупреждает до покупки, черновик чата переживает перезапуск, CSS консолидирован по компонентам (−23 КБ мёртвых слоёв, вид доказуемо тот же), тост и живые зоны плавнее.',
@@ -7856,5 +7833,5 @@ document.addEventListener('visibilitychange',function(){
 start();
 })();
 /* ===== VELVET PRESENCE v1.50 — END ===== */
-</script><div id="updateModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.98.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetLaterUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
+</script><div id="updateModal" tabindex="-1" role="dialog" aria-modal="true" aria-label="Обновление VELVET"><div class="updateCard"><img src="assets/velvet-emblem-v2.webp" alt="VELVET" width="512" height="512" decoding="async"><div class="kicker" id="updateKicker">✦ Обновление города</div><h2 id="updateTitle">VELVET v1.99.0</h2><small id="updateSub">Город стал ещё элитнее.</small><ul class="changeList" id="updateChanges"></ul><div class="updateBtns"><button class="cta" id="updateApplyBtn" onclick="velvetApplyUpdate()">✦ Обновить сейчас</button><button class="act" onclick="velvetLaterUpdate()">Позже</button></div><p><small id="updateModalStatus"></small></p></div></div>
 <script src="pwa.js" defer></script></body></html>
