@@ -1,6 +1,6 @@
-// v1.91.0 / velvet-v95-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
+// v1.92.0 / velvet-v96-max VERSION синхронна с APP_VERSION/APP_BUILD; модели персонажа — SWR; смешанная версия при медленной сети невозможна; навигация cache-first одной версии
 
-const VERSION = 'velvet-v95-max';
+const VERSION = 'velvet-v96-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
@@ -259,10 +259,15 @@ self.addEventListener('fetch', (event) => {
 });
 
 
-const safePushUrl = (u) => (typeof u === 'string' && u.length <= 200 && u.startsWith('/') && !u.includes('#') &&
+const VELVET_PUSH_ROUTE = /^#\/(?:city|places|meetings|stories|chat|music|profile|zone|character|auth)(?:\/[a-z0-9-]+){0,2}$/;
+const safePushUrl = (u) => { if (typeof u !== 'string') return '/?source=push';
+  const hi = u.indexOf('#'); const base = hi >= 0 ? u.slice(0, hi) : u; const hash = hi >= 0 ? u.slice(hi) : '';
+  if (hash && !VELVET_PUSH_ROUTE.test(hash)) return '/?source=push'; // v1.92 deep-link в push, #access_token режется
+  u = base || '/';
+  return (u.length <= 200 && u.startsWith('/') &&
   !u.startsWith('//') && !u.includes('\\') && !/^\/[^?]*%/.test(u) && !/[\u0000-\u0020\u007f]/.test(u) &&
   !/(?:^|\/)(?:\.|%2e){1,2}(?:\/|\?|$)/i.test(u) && !/\.[a-z0-9]{1,10}(?:\?|$)/i.test(u) &&
-  !/^\/(?:assets|icons|tests|offline|config|sw|supabase|vercel|readme)(?:[/?]|$)/i.test(u) && (!u.includes('?') || /^\/[^?]*\?source=[a-z0-9-]{1,32}$/.test(u))) ? u : '/?source=push';
+  !/^\/(?:assets|icons|tests|offline|config|sw|supabase|vercel|readme)(?:[/?]|$)/i.test(u) && (!u.includes('?') || /^\/[^?]*\?source=[a-z0-9-]{1,32}$/.test(u))) ? u + hash : '/?source=push'; };
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
@@ -324,7 +329,9 @@ self.addEventListener('notificationclick', (event) => {
         let here = '';
         try { const u = new URL(client.url); here = u.pathname; } catch (e) {} // v1.65 ?source=push не перезагружает чат
         let targetPath = target; try { targetPath = new URL(target, self.location.origin).pathname; } catch (e) {}
-        if (here === targetPath) return client.focus();
+        if (here === targetPath) { const _h = target.includes('#') ? target.slice(target.indexOf('#')) : '';
+          if (_h) { try { client.postMessage({ type: 'VELVET_ROUTE', route: _h }); } catch (e) {} } // v1.92 открытая вкладка применяет роут без перезагрузки
+          return client.focus(); }
         return Promise.resolve(client.navigate(target)).then(() => client.focus())
           .catch(() => self.clients.openWindow(target));
       }

@@ -98,7 +98,7 @@
       "name": "Войти в город",
       "short_name": "Город",
       "description": "Открыть город VELVET",
-      "url": "/?source=shortcut-city",
+      "url": "/?source=shortcut-city#/city",
       "icons": [
         {
           "sizes": "192x192",
@@ -112,7 +112,7 @@
       "name": "Создать персонажа",
       "short_name": "Персонаж",
       "description": "Создать персонажа для города VELVET",
-      "url": "/?source=shortcut-create",
+      "url": "/?source=shortcut-create#/character",
       "icons": [
         {
           "sizes": "192x192",
