@@ -1134,7 +1134,7 @@ root.sendMsg = function () {
       let found = 0, sameCount = 0;
       for (let i = chat.length - 1; i >= 0 && found < 8; i--) {
         const m = chat[i];
-        if (typeof m === 'string' && m.startsWith('Вы: ')) { found++; if (normalizeChatLine(m.slice(4)) === normT) sameCount++; }
+        if (typeof m === 'string' && m.startsWith('Вы: ')) { found++; if (normalizeChatLine(m.slice(4).replace(/^\/me\s+/i,'')) === normT) sameCount++; }
       }
       if (sameCount >= 2)
         return note('✦ ' + current.name + ' уже слышал(а) это дважды. Скажите что-то настоящее — доверие растёт от живых слов, а не повторов.');
