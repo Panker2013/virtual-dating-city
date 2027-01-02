@@ -9197,3 +9197,73 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
+
+-- ============================================================
+-- Phase 5 (v3.9) ПОДГОТОВКА, НЕ ПРИМЕНЕНО LIVE.
+-- Применять только целиком одной транзакцией:
+-- staging -> проверки -> бэкап -> prod. Клиент на RPC не переключён,
+-- пока Андрей не подтвердит staging. Контакты/личные данные RPC не отдаёт:
+-- супер-логика (3 главы + доверие 60/70 + ревность <45 + оба Cipher <=72ч)
+-- остаётся в velvet_exchange_contacts, здесь только кошелёк/здоровье.
+-- ============================================================
+create table if not exists public.velvet_rpc_audit (
+  id bigint generated always as identity primary key,
+  user_id uuid not null,
+  rpc text not null check (char_length(rpc) between 1 and 80),
+  ok boolean not null,
+  at timestamptz not null default now()
+);
+alter table public.velvet_rpc_audit enable row level security;
+revoke all on table public.velvet_rpc_audit from public, anon, authenticated;
+create or replace function public.velvet_phase5_snapshot()
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); bal int; tx int;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  select balance into bal from public.velvet_wallets where user_id = uid;
+  select count(*) into tx from public.velvet_ledger where user_id = uid;
+  insert into public.velvet_rpc_audit(user_id, rpc, ok) values (uid, 'phase5_snapshot', true);
+  return jsonb_build_object('ok', true, 'balance', coalesce(bal, 600),
+    'ledger_count', coalesce(tx, 0), 'phase', 5, 'contacts', 'ceremony_only');
+end $$;
+create or replace function public.velvet_phase5_health()
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('ok', true, 'phase', 5,
+    'wallet_rpc', to_regprocedure('public.velvet_spend(text,text)') is not null,
+    'grant_rpc', to_regprocedure('public.velvet_grant(text,text)') is not null,
+    'cipher_rpc', to_regprocedure('public.velvet_cipher_confirm(text,text)') is not null)
+$$;
+revoke execute on function public.velvet_phase5_snapshot() from public, anon;
+revoke execute on function public.velvet_phase5_health() from public, anon;
+-- grant authenticated только на staging-шаге Phase5 после проверок, сейчас RPC клиентам не выданы:
+revoke execute on function public.velvet_phase5_snapshot() from authenticated;
+revoke execute on function public.velvet_phase5_health() from authenticated;
+
+-- Phase 5 (v4.0) маршрут вечера, ПОДГОТОВКА, НЕ ПРИМЕНЕНО LIVE.
+-- staging -> проверки -> бэкап -> prod одной транзакцией; RPC клиентам не выдавать.
+create table if not exists public.velvet_evening_route (
+  user_id uuid not null,
+  route_date date not null,
+  done text[] not null default '{}',
+  claimed boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, route_date),
+  check (cardinality(done) <= 3)
+);
+alter table public.velvet_evening_route enable row level security;
+revoke all on table public.velvet_evening_route from public, anon, authenticated;
+create or replace function public.velvet_route_arrive(p_loc text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare uid uuid := auth.uid(); d date := (now() at time zone 'Asia/Jerusalem')::date; r public.velvet_evening_route;
+begin
+  if uid is null then raise exception 'auth required'; end if;
+  if p_loc is null or char_length(p_loc) > 40 then raise exception 'bad location'; end if;
+  insert into public.velvet_evening_route(user_id, route_date) values (uid, d)
+    on conflict (user_id, route_date) do nothing;
+  update public.velvet_evening_route
+     set done = case when p_loc = any(done) or cardinality(done) >= 3 then done else array_append(done, p_loc) end,
+         updated_at = now()
+   where user_id = uid and route_date = d returning * into r;
+  return jsonb_build_object('ok', true, 'date', d, 'done', to_jsonb(r.done), 'claimed', r.claimed);
+end $$;
+revoke execute on function public.velvet_route_arrive(text) from public, anon, authenticated;
