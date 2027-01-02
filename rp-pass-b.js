@@ -194,7 +194,7 @@ function weatherEntryFor(client, at, now, weathers, hour) {
       || !Number.isInteger(client.code) || client.code < 0 || client.code > 99) return null;
   const pick = (name, text, display) => { const w = (Array.isArray(weathers) ? weathers : [])
     .find(x => x && x.name === name);
-    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text, name: display || name }) : null; }; // v1.74 гроза/снег называются честно
+    return w ? Object.assign({}, w, { temp: Math.round(client.temp), text: text || w.text, name: display || name, source: client.source || 'fallback' }) : null; }; // v1.78 source погоды прокинут: бонусы только geo
   const code = client.code;
   if (code >= 95) return pick('Лёгкий дождь', 'Гроза над морем: гром, молнии и уютные места внутри. Набережная подождёт до утра.', 'Гроза');
   if ((code >= 71 && code <= 77) || code === 85 || code === 86)
@@ -1416,6 +1416,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/твой вечер|как проходит твой вечер|вечерн(?:ий|яя) (?:ритуал|привычк)|что делаешь вечером/.test(low) && typeof TOPIC_V175 !== 'undefined' && TOPIC_V175[n.id]) line = TOPIC_V175[n.id].evening; // v1.75
       else if (/первое впечатление|что ты подумал|что ты подумала|каким ты меня увидел|какой ты меня увидел/.test(low) && typeof TOPIC_V176 !== 'undefined' && TOPIC_V176[n.id]) line = TOPIC_V176[n.id].first; // v1.76
       else if (/идеальн(?:ый|ые) выходн|твой выходной|как любишь отдыхать|лучший выходной/.test(low) && typeof TOPIC_V177 !== 'undefined' && TOPIC_V177[n.id]) line = TOPIC_V177[n.id].weekend; // v1.77
+      else if (/любимый район|какой район|твой район|где любишь гулять/.test(low) && typeof TOPIC_V178 !== 'undefined' && TOPIC_V178[n.id]) line = TOPIC_V178[n.id].district; // v1.78
       else if (/семь(?:я|и|ю|е|ёй)|семейн|родител|мам[аеуы]|пап[аеуы]|брат(?:а|у|ом|е|ья|ьев|ьям)?(?![а-яё])|сестр/.test(low)) line = topics.family;
       else if (/мечта|мечты|цель в жизни|планы на будущее|кем хочешь стать/.test(low)) line = topics.dream;
       else if (/шутк|анекдот|рассмеши|пошути|смешн/.test(low)) line = topics.humor;
