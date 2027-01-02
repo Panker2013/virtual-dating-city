@@ -1607,7 +1607,7 @@ root.velvetClaimWeeklyPrev = function (id) {
 };
 function weeklyProg(q, w) { // v1.66 эндгейм: все истории пройдены — недельные главы засчитаны, как daily
   if (q[3] === 'chapters' && typeof NPCS !== 'undefined' && NPCS.length &&
-      NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && clamp(r.chapter, 0, 3, 0) >= 3; })) return q[4];
+      NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && (clamp(r.chapter, 0, 3, 0) >= 3 || r.intimateBlocked); })) return q[4]; /* v1.96 weekly endgame как daily */
   return clamp(state.rp.stats[q[3]], 0, 999999, 0) - clamp(w.base[q[3]], 0, 999999, 0);
 }
 function renderWeeklyAndAchievements() {
