@@ -9257,11 +9257,12 @@ returns jsonb language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); d date := (now() at time zone 'Asia/Jerusalem')::date; r public.velvet_evening_route;
 begin
   if uid is null then raise exception 'auth required'; end if;
-  if p_loc is null or char_length(p_loc) > 40 then raise exception 'bad location'; end if;
+  if p_loc is null or p_loc not in ('Набережная','Старый Яффо','Рынок','Кафе','Ресторан','Крыша-лаунж','Парк','Кино') then raise exception 'bad location'; end if; -- v4.1 whitelist, произвольные слова маршрут не заполняют
   insert into public.velvet_evening_route(user_id, route_date) values (uid, d)
     on conflict (user_id, route_date) do nothing;
   update public.velvet_evening_route
      set done = case when p_loc = any(done) or cardinality(done) >= 3 then done else array_append(done, p_loc) end,
+         claimed = claimed or cardinality(case when p_loc = any(done) then done else array_append(done, p_loc) end) >= 3,
          updated_at = now()
    where user_id = uid and route_date = d returning * into r;
   return jsonb_build_object('ok', true, 'date', d, 'done', to_jsonb(r.done), 'claimed', r.claimed);
