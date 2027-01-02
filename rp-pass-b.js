@@ -1351,6 +1351,9 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
           : contactAsk ? topics.contact : topics.home;
+      else if (/ревн|бывш|контрол|проверяешь телефон|следишь за мной/.test(low) && typeof TOPIC_V169 !== 'undefined' && TOPIC_V169[n.id]) line = TOPIC_V169[n.id].jealousy; // v1.69 выше старых широких regex
+      else if (/традиц|шабат|пятничн|семейн.*стол|вера|религи/.test(low) && typeof TOPIC_V169 !== 'undefined' && TOPIC_V169[n.id]) line = TOPIC_V169[n.id].tradition;
+      else if (/мне плохо|тяжело|грустно|поддерж|выгорел|выгорела|тревожно/.test(low) && typeof TOPIC_V168 !== 'undefined' && TOPIC_V168[n.id]) line = TOPIC_V168[n.id].support; // v1.69 support своим голосом достижима: раньше topics.support перекрывал
       else if (/груст|мне плохо|мне тяжело|тяжело на душе|одинок|скучаю|поддержи|выгорел|выгорела|нет сил|я устал|я устала|плачу|мне тревожно|не сплю/.test(low)) line = topics.support;
       else if (/доброе утро|утро доброе|бокер тов|בוקר טוב|good morning/.test(low)) line = topics.morning;
       else if (/праздник|ханук|песах|пурим|шавуот|суккот|рош ха-шана|лаг ба-омер|ту би-шват|день независимости/.test(low)) line = topics.holiday;

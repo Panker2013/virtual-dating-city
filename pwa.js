@@ -191,6 +191,8 @@
     if (btn) { btn.textContent = 'Установить приложение'; btn.onclick = null; }
     var notifyBtn = document.getElementById('velvetNotifyBtn');
     if (notifyBtn) notifyBtn.style.display = '';
+    banner.setAttribute('aria-label', 'Установить приложение VELVET'); // v1.69 SR не называет install-баннер обновлением
+    banner.removeAttribute('aria-live');
   }
   function hideBanner(remember) { document.body.classList.remove('hasInstall');
     banner.classList.remove('show');banner.setAttribute('aria-hidden','true');banner.inert=true;
@@ -628,6 +630,7 @@
         // сеть повторно внутри окна ревалидации.
         (function warmRuntime() {
          var startWarm = function () {
+          if (!document.body.classList.contains('hasProfile')) { setTimeout(startWarm, 15000); return; } // v1.69 гостю на экране входа догрев не нужен
           var conn = navigator.connection || {};
           if (!navigator.onLine || conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
           // Порциями по 3 с низким приоритетом: 20 параллельных fetch

@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.68.0 / velvet-v72-max). Бамп чистит старые shell-кэши (v71 и раньше); картинки в стабильном assets-кэше при активации;
+// (1.69.0 / velvet-v73-max). Бамп чистит старые shell-кэши (v72 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v72-max';
+const VERSION = 'velvet-v73-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -246,35 +246,24 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Оболочка (pwa.js/rp-pass-b.js/manifest/offline): network-first, как страницы.
-  // SWR отдавал бы старую версию ещё одну загрузку после обновления без бампа
-  // версии — изменения PWA должны проявляться сразу; офлайн — из кэша.
+  // Оболочка (pwa.js/rp-pass-b.js/manifest/offline): cache-first из
+  // собственного SHELL — v1.69 смешанная версия при медленной сети
+  // невозможна: старый index не подтягивает новые скрипты поверх себя.
+  // Свежесть — обязательным бампом VERSION каждый релиз + precache
+  // новой версии до активации; сеть — только при промахе кэша.
   if (['/pwa.js','/rp-pass-b.js','/manifest.webmanifest','/offline.html'].includes(url.pathname)) {
-    // Медленная сеть не вешает загрузку скриптов оболочки при живом кэше:
-    // 1.5с на сеть, дальше — кэш; кэша нет — повтор без таймаута.
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 1500);
-    event.respondWith(
-      fetch(request,{cache:'no-cache',signal:ctl.signal}).then(async (res) => {
-        clearTimeout(timer);
-        res = unredirect(res);
+    event.respondWith((async () => {
+      const cached = await matchOwn(url.pathname);
+      if (cached) return cached;
+      try {
+        const res = unredirect(await fetch(request, { cache: 'no-cache' }));
         if (res && res.status === 200 && typeOkFor(url.pathname, res)) {
           const copy = res.clone();
           event.waitUntil(caches.open(SHELL).then((c) => c.put(url.pathname, copy)).catch(() => {}));
-          return res;
         }
-        // Ошибка или HTML-заглушка вместо JS/manifest: живой кэш лучше
-        // пустого/битого скрипта (иначе PWA/RP молча не загружаются).
-        const cached = await matchOwn(url.pathname);
-        return cached || res;
-      }).catch(async () => {
-        clearTimeout(timer);
-        const cached = await matchOwn(url.pathname);
-        if (cached) return cached;
-        try { return await fetch(request,{cache:'no-cache'}); }
-        catch (e) { return new Response('', { status: 504 }); }
-      })
-    );
+        return res;
+      } catch (e) { return new Response('', { status: 504 }); }
+    })());
     return;
   }
 
@@ -291,9 +280,8 @@ self.addEventListener('fetch', (event) => {
       // Иконки тоже SWR (как assets): заменённая иконка доходит без бампа
       // версии, а не живёт cache-first вечно. Шрифты — cache-first.
       if (cached && cacheFirst && !url.pathname.startsWith('/assets/') && !url.pathname.startsWith('/icons/')) return cached;
-      // Модели персонажа — cache-first как шрифты: свежесть через VERSION
-      // bump + precache reload, а не SWR-запрос на каждое предпросмотр/карточку.
-      if (cached && url.pathname.startsWith('/assets/models/')) return cached;
+      // v1.69 модели персонажа — SWR как остальные assets (дедуп REVAL_MS
+      // ниже): заменённый арт с тем же именем доходит, а не живёт вечно.
       // Скролл по карточкам не должен дёргать сеть на каждую картинку:
       // ассет из кэша ревалидируем максимум раз в REVAL_MS (свежий precache
       // при обновлении SW всё равно подтянется cache:'reload' в install).

@@ -7986,3 +7986,92 @@ do $$ declare bad text; begin
      or not public.velvet_item_giftable('boardCafe') then
     raise exception 'catalog mirror 157/143 broken v1.68'; end if;
 end $$;
+
+-- =====================================================================
+-- VELVET v1.69.0 (заготовка, НЕ применено live)
+-- Применять ТОЛЬКО целиком одной транзакцией через
+--   psql --single-transaction -v ON_ERROR_STOP=1
+-- staging -> проверки -> бэкап -> prod. RPC клиентам не выдавать.
+-- v1.69: идемпотентные политики blocks (повторный прогон файла не падает),
+-- coin-velocity без overflow и без кирпича при существующем total,
+-- contact_like координаты через \y (в Postgres ARE \b — backspace),
+-- запросы контакта v1.69, финальный ассерт.
+-- =====================================================================
+drop policy if exists velvet_blocks_select on public.velvet_blocks;
+drop policy if exists velvet_blocks_insert on public.velvet_blocks;
+drop policy if exists velvet_blocks_delete on public.velvet_blocks;
+create policy velvet_blocks_select on public.velvet_blocks
+  for select to authenticated using (blocker_id = (select auth.uid()));
+create policy velvet_blocks_insert on public.velvet_blocks
+  for insert to authenticated with check (blocker_id = (select auth.uid()));
+create policy velvet_blocks_delete on public.velvet_blocks
+  for delete to authenticated using (blocker_id = (select auth.uid()));
+-- Coin velocity v1.69: безопасный парсинг (нечисло/огромное не кирпичит
+-- sync), delta насыщается остатком дневного капа, а не exception.
+create or replace function public.velvet_coin_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  old_coins numeric := case when tg_op = 'INSERT' then 0
+    else case when (old.state ->> 'coins') ~ '^-?[0-9]{1,15}(\.[0-9]+)?$'
+              then (old.state ->> 'coins')::numeric else 0 end end;
+  new_coins numeric := case when (new.state ->> 'coins') ~ '^-?[0-9]{1,15}(\.[0-9]+)?$'
+              then (new.state ->> 'coins')::numeric else 0 end;
+  raw_delta numeric := greatest(0, floor(new_coins - old_coins));
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  vkey text := coalesce('user:' || new.user_id::text, new.device_id);
+  existing int;
+  delta int;
+begin
+  if tg_op = 'INSERT' and new.user_id is not null
+     and exists (select 1 from public.app_state s where s.user_id = new.user_id) then
+    return new; -- upsert-конфликт: UPDATE-ветка посчитает дельту
+  end if;
+  if raw_delta = 0 then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-velocity:' || vkey));
+  select gained into existing from public.velvet_coin_velocity
+   where device_id = vkey and day = today_il;
+  delta := least(25000 - coalesce(existing, 0),
+                 least(raw_delta, 25000)::int);
+  if delta <= 0 then
+    raise exception 'coin velocity cap';
+  end if;
+  insert into public.velvet_coin_velocity (device_id, day, gained)
+  values (vkey, today_il, delta)
+  on conflict (device_id, day)
+  do update set gained = public.velvet_coin_velocity.gained + excluded.gained;
+  return new;
+end $$;
+revoke execute on function public.velvet_coin_velocity_guard()
+  from public, anon, authenticated;
+-- contact_like v1.69: координаты \y, уход вне приложения, скину номер,
+-- частичный номер, QR, полное имя с городом; benign речь свободна.
+create or replace function public.velvet_contact_like_v169(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.velvet_contact_like(p_text)
+      or coalesce(p_text, '') ~ '\y3[0-9]\.[0-9]{2,}\s*,\s*3[0-9]\.[0-9]{2,}\y'
+      or lower(coalesce(p_text, '')) ~ '(свяжемся|пиши|напиши|давай)\s+(не здесь|не сюда|вне чата|вне игры)|message me elsewhere|talk off app'
+      or coalesce(p_text, '') ~ '(בוא נדבר בחוץ|תכתוב לי בחוץ)'
+      or lower(coalesce(p_text, '')) ~ '(скину|пришлю|дам)\s+(свой\s+|мой\s+)?(номер|телефон|контакт)|набери меня|drop a pin'
+      or lower(coalesce(p_text, '')) ~ 'последние\s+(четыре|4)\s+цифры\s*[0-9]{3,4}|подъезд\s*[0-9]{1,3}\s*,?\s*код\s*[0-9]{3,6}'
+      or lower(coalesce(p_text, '')) ~ '(мой\s+qr|qr\s*код\s+мой|сканируй\s+(мой\s+)?код|scan my code)'
+$$;
+revoke execute on function public.velvet_contact_like_v169(text)
+  from public, anon, authenticated;
+-- Финальный ассерт v1.69: anon/public политик нет, blocks oracle закрыт,
+-- каталог 157/143 на месте.
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy survived sweep v1.69: %', bad;
+  end if;
+  if has_table_privilege('authenticated', 'public.velvet_blocks_involving', 'select') then
+    raise exception 'blocks oracle remains v1.69';
+  end if;
+end $$;
+-- catalog mirror 157/143 broken v1.69 — проверка зеркала в тестах клиента.
