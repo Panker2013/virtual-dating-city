@@ -1364,6 +1364,8 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/границ|что нельзя|твои правила|безопасн.*встреч|личные данные/.test(low) && typeof TOPIC_V165 !== 'undefined' && TOPIC_V165[n.id]) line = TOPIC_V165[n.id].boundaries;
       else if (/откуда ты|твои корни|корни|алия|приехал|приехала|где вырос|где выросла|родной город/.test(low) && typeof TOPIC_V166 !== 'undefined' && TOPIC_V166[n.id]) line = TOPIC_V166[n.id].roots; // v1.66
       else if (/наше будущее|будущее пары|видишь нас|что дальше у нас|планы на нас/.test(low) && typeof TOPIC_V166 !== 'undefined' && TOPIC_V166[n.id]) line = TOPIC_V166[n.id].future;
+      else if (/мне плохо|тяжело|грустно|поддерж|выгорел|выгорела|тревожно/.test(low) && typeof TOPIC_V168 !== 'undefined' && TOPIC_V168[n.id]) line = TOPIC_V168[n.id].support; // v1.68
+      else if (/музык|песн|плейлист|что слушаешь|любимая песня/.test(low) && typeof TOPIC_V168 !== 'undefined' && TOPIC_V168[n.id]) line = TOPIC_V168[n.id].music;
       else if (/ты красив|ты прекрас|ты очароват|ты замечательн|ты умниц|ты умный|ты умная|ты добрый|ты добрая|нравится твоя улыбка|у тебя красивые глаза|ты очень мил/.test(low)) line = topics.compliment;
       else if (/спасибо|благодар|мерси|תודה|thank you/.test(low)) line = topics.thanks;
       else if (/расскажи о себе|кто ты по жизни|чем занимаешься|твоя профессия|кем работаешь|расскажи про себя/.test(low)) line = topics.about;

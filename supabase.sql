@@ -1551,8 +1551,7 @@ begin
   if new.state ? 'bag'
      and (jsonb_typeof(new.state->'bag') <> 'object'
           or exists (select 1 from jsonb_each(new.state->'bag') as b(k, v)
-                     where b.k not in ('coffee','roses','chocolate','knafeh',
-                                       'perfume','jewelry')
+                     where not public.velvet_item_giftable(b.k) -- v1.68 bag parity 143
                         or jsonb_typeof(b.v) <> 'number'
                         or (b.v #>> '{}')::numeric <> trunc((b.v #>> '{}')::numeric)
                         or (b.v #>> '{}')::numeric not between 0 and 999)) then
@@ -2452,11 +2451,11 @@ begin
     end if;
     if (prof ? 'gender' and prof->>'gender' not in ('Мужчина','Женщина'))
        or (prof ? 'body' and prof->>'body' not in
-             ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое'))
+             ('Стройное','Миниатюрное','Обычное','Спортивное','Атлетичное','Мускулистое','Мягкое','Плотное','Худощавое','Крепкое','Спортивно-мягкое')) -- v1.68 profile parity
        or (prof ? 'hair' and prof->>'hair' not in
-             ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый'))
+             ('Короткие','Длинные','Волны','Хвост','Каре','Боб','Пикси','Пучок','Кудри','Афро','Косы','Дреды','Андеркат','Полубокс','Каскад','С чёлкой','Ирокез','Лысый','Маллет','Гарсон','Шегги','Кроп'))
        or (prof ? 'style' and prof->>'style' not in
-             ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок'))
+             ('Элегантный','Кэжуал','Спортивный','Вечерний','Уличный','Классика','Деловой','Бохо','Минимализм','Рок','Бархатный люкс'))
        or (prof ? 'pets' and prof->>'pets' not in
              ('Нет','Кот','Собака','Кот и собака','Хочу питомца'))
        or (prof ? 'goal' and prof->>'goal' not in
@@ -2584,8 +2583,7 @@ begin
   if new.state ? 'bagLedger' then
     if jsonb_typeof(new.state->'bagLedger') <> 'object'
        or exists (select 1 from jsonb_each(new.state->'bagLedger') as b(k, v)
-                  where b.k not in ('coffee','roses','chocolate','knafeh',
-                                    'perfume','jewelry')
+                  where not public.velvet_item_giftable(b.k) -- v1.68 bagLedger parity 143
                      or jsonb_typeof(b.v) <> 'object'
                      or (b.v ? 'bought' and (jsonb_typeof(b.v->'bought') <> 'number'
                           or (b.v->>'bought')::numeric <> trunc((b.v->>'bought')::numeric)
@@ -2640,8 +2638,7 @@ begin
     if rp ? 'questsDone' then
       if jsonb_typeof(rp->'questsDone') <> 'object'
          or exists (select 1 from jsonb_each(rp->'questsDone') as q(k, v)
-                    where q.k not in ('q0','q1','q2','q3','q4','q5','q6','q7',
-                                      'q8','q9','q10','q11','q12','q13')
+                    where q.k !~ '^q([0-9]|[12][0-9])$' -- v1.68 quests q0-q29 parity
                        or jsonb_typeof(q.v) <> 'boolean') then
         raise exception 'questsDone out of bounds';
       end if;
@@ -3632,7 +3629,12 @@ begin
   end if;
   if jsonb_typeof(old.state->'bagLedger') = 'object'
      and jsonb_typeof(new.state->'bag') = 'object' then
-    foreach item in array array['coffee','roses','chocolate','knafeh','perfume','jewelry'] loop
+    for item in select distinct k from (
+      select jsonb_object_keys(case when jsonb_typeof(old.state->'bag')='object' then old.state->'bag' else '{}'::jsonb end) as k
+      union select jsonb_object_keys(case when jsonb_typeof(new.state->'bag')='object' then new.state->'bag' else '{}'::jsonb end)
+      union select jsonb_object_keys(case when jsonb_typeof(old.state->'bagLedger')='object' then old.state->'bagLedger' else '{}'::jsonb end)
+      union select jsonb_object_keys(case when jsonb_typeof(new.state->'bagLedger')='object' then new.state->'bagLedger' else '{}'::jsonb end)
+    ) as bag_keys where public.velvet_item_giftable(k) loop -- v1.68 bag purchase parity 143
       old_q := coalesce(case when jsonb_typeof(old.state->'bag'->item) = 'number'
                              then (old.state->'bag'->>item)::numeric end, 0);
       new_q := coalesce(case when jsonb_typeof(new.state->'bag'->item) = 'number'
@@ -3947,7 +3949,12 @@ begin
   end if;
   -- a) bag не растёт без роста bought, даже если old журнала не было.
   if jsonb_typeof(new.state->'bag') = 'object' then
-    foreach item in array array['coffee','roses','chocolate','knafeh','perfume','jewelry'] loop
+    for item in select distinct k from (
+      select jsonb_object_keys(case when jsonb_typeof(old.state->'bag')='object' then old.state->'bag' else '{}'::jsonb end) as k
+      union select jsonb_object_keys(case when jsonb_typeof(new.state->'bag')='object' then new.state->'bag' else '{}'::jsonb end)
+      union select jsonb_object_keys(case when jsonb_typeof(old.state->'bagLedger')='object' then old.state->'bagLedger' else '{}'::jsonb end)
+      union select jsonb_object_keys(case when jsonb_typeof(new.state->'bagLedger')='object' then new.state->'bagLedger' else '{}'::jsonb end)
+    ) as bag_keys where public.velvet_item_giftable(k) loop -- v1.68 bag purchase parity 143
       old_q := coalesce(case when jsonb_typeof(old.state->'bag'->item) = 'number'
                              then (old.state->'bag'->>item)::numeric end, 0);
       new_q := coalesce(case when jsonb_typeof(new.state->'bag'->item) = 'number'
@@ -7827,4 +7834,155 @@ do $$ declare bad text; begin
   if public.velvet_catalog_price('coffee') is distinct from 25
      or not public.velvet_item_giftable('boardCafe') then
     raise exception 'catalog mirror 157/143 broken v1.67'; end if;
+end $$;
+-- =====================================================================
+-- VELVET v1.68.0 (заготовка, НЕ применено live)
+-- Применять ТОЛЬКО целиком одной транзакцией через
+--   psql --single-transaction -v ON_ERROR_STOP=1
+-- staging -> проверки -> бэкап -> prod. RPC клиентам не выдавать.
+-- P0 аудита: velocity upsert, bag/whitelist parity, blocks oracle,
+-- contact_like v2. Bag/quests/profile parity правлены в финальных
+-- определениях guard-функций выше (velvet_item_giftable, q0-q29).
+-- =====================================================================
+-- 1. Coin velocity: BEFORE INSERT стреляет и при ON CONFLICT upsert —
+-- существующая строка не должна начислять весь баланс в дневной бюджет.
+-- Первый sync прокачанного аккаунта насыщается капом, а не кирпичом.
+create or replace function public.velvet_coin_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  old_coins numeric := case when tg_op = 'INSERT' then 0
+    else coalesce((old.state ->> 'coins')::numeric, 0) end;
+  new_coins numeric := coalesce((new.state ->> 'coins')::numeric, 0);
+  delta int := least(25000, greatest(0, floor(new_coins - old_coins))::int);
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  vkey text := coalesce('user:' || new.user_id::text, new.device_id);
+  total int;
+begin
+  if tg_op = 'INSERT' and new.user_id is not null
+     and exists (select 1 from public.app_state s where s.user_id = new.user_id) then
+    return new; -- v1.68 upsert-конфликт: UPDATE-ветка посчитает дельту
+  end if;
+  if delta = 0 then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-velocity:' || vkey));
+  insert into public.velvet_coin_velocity (device_id, day, gained)
+  values (vkey, today_il, delta)
+  on conflict (device_id, day)
+  do update set gained = public.velvet_coin_velocity.gained + excluded.gained
+  returning gained into total;
+  if total > 25000 then
+    raise exception 'coin velocity cap';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_coin_velocity_guard()
+  from public, anon, authenticated;
+create or replace function public.velvet_profile_coin_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  delta int := least(25000, case when tg_op = 'INSERT' then greatest(0, new.coins)
+                    else greatest(0, new.coins - old.coins) end);
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  vkey text := coalesce('profile:' || new.user_id::text,
+                        'profile-device:' || new.device_id);
+  total int;
+begin
+  if tg_op = 'INSERT' and new.user_id is not null
+     and exists (select 1 from public.profiles s where s.user_id = new.user_id) then
+    return new; -- v1.68 upsert-конфликт profiles
+  end if;
+  if delta = 0 then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-velocity:' || vkey));
+  insert into public.velvet_coin_velocity (device_id, day, gained)
+  values (vkey, today_il, delta)
+  on conflict (device_id, day)
+  do update set gained = public.velvet_coin_velocity.gained + excluded.gained
+  returning gained into total;
+  if total > 25000 then
+    raise exception 'coin velocity cap';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_profile_coin_velocity_guard()
+  from public, anon, authenticated;
+-- 2. Blocks: клиент не перечисляет, кто его заблокировал; update закрыт.
+revoke select on public.velvet_blocks_involving from authenticated;
+drop policy if exists velvet_blocks_own on public.velvet_blocks;
+create policy velvet_blocks_select on public.velvet_blocks
+  for select to authenticated using (blocker_id = (select auth.uid()));
+create policy velvet_blocks_insert on public.velvet_blocks
+  for insert to authenticated with check (blocker_id = (select auth.uid()));
+create policy velvet_blocks_delete on public.velvet_blocks
+  for delete to authenticated using (blocker_id = (select auth.uid()));
+-- 3. contact_like v2: запросы контакта, новые платформы, координаты
+-- с запятой, адрес словами, benign-упоминания платформы свободны.
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when lower(coalesce(p_text,'')) ~ '^(я )?(читаю|смотрю|люблю|обожаю|листаю|слушаю) (телеграм|инстаграм|ватсап|вотсап|тикток|фейсбук|telegram|instagram|whatsapp|tiktok|facebook)( каналы| канал| стикеры| ленту| видео| ролики| фото| посты| новости)?[.!]?$' then false
+    when lower(coalesce(p_text,'')) ~ '^(есть|у меня есть|у меня) (телеграм|инстаграм|ватсап|вотсап|тикток|фейсбук|telegram|instagram|whatsapp|tiktok|facebook)[.!]?$' then false
+    else
+      coalesce(p_text, '') like '%@%'
+      or length(regexp_replace(
+             regexp_replace(lower(coalesce(p_text,'')),
+               '(сегодня|завтра)? ?[0-9]{1,2} (января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)( (19|20)[0-9]{2})?|(время|температура) ?:? ?[0-9]{1,3}|[0-9]{1,2}[:.][0-9]{2}|[0-9]{1,2}[./-][0-9]{1,2}([./-][0-9]{2,4})?',
+               ' ', 'g'),
+             '[^0-9٠-٩۰-۹０-９]', '', 'g')) >= 7
+      or btrim(lower(coalesce(p_text, ''))) ~ '^[a-z][a-z0-9]*_[a-z0-9_]+$'
+      or btrim(lower(coalesce(p_text, ''))) ~ '^[a-z][a-z0-9]{2,}\.[a-z][a-z0-9]{2,}$'
+      or regexp_replace(lower(coalesce(p_text, '')), '[^a-zа-яё0-9]', '', 'g')
+         ~ '(tme|wame|instagram|telegram|whatsapp|facebook|tiktok|discord|gmail|signal|snapchat|viber|bluesky|mastodon|twitch|youtube|skype|onlyfans|threema|steam|playstation|patreon|reddit|linktree|taplink|beacons|roblox|minecraft|fortnite|valorant|github|teams|slack|matrix|simplex|keybase|bereal|телеграм|инстаграм|ватсап|вотсап|блюскай|мастодон|снапчат|вайбер|одноклассники|вконтакте)'
+      or coalesce(p_text, '') ~ '(טלגרם|ווטסאפ|וואטסאפ|אינסטגרם|פייסבוק|טיקטוק|דיסקורד|שם משתמש|מחוץ למשחק|איך למצוא אותך|שלח מיקום)'
+      or lower(coalesce(p_text, '')) ~ '(скинь|дай|пришли|напиши|пиши|ищи|найди|добавь)[^.!?]{0,24}(номер|телефон|ник|контакт|andrey|[a-z][a-z0-9_.]{2,})'
+      or lower(coalesce(p_text, '')) ~ '(tg|тг|insta|инст)\s*:?\s*@?[a-z][a-z0-9_.]{2,}'
+      or lower(coalesce(p_text, '')) ~ '(герцль|ротшильд|алленби|дизенгоф|соколов|бен гурион|herzl|rothschild|allenby|dizengoff|sokolov)\s*,?\s*(дом\s+)?([0-9]{1,4}|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто|сто)'
+      or coalesce(p_text, '') ~ '(הרצל|רוטשילד|אלנבי|דיזנגוף|סוקולוב|בן גוריון)\s*,?\s*([0-9]{1,4}|עשרים|שלושים|ארבעים|חמישים|שישים|שבעים|שמונים|תשעים|מאה|שתים עשרה|שלוש עשרה|ארבע עשרה|חמש עשרה|שש עשרה|שבע עשרה|שמונה עשרה|תשע עשרה)'
+      or lower(coalesce(p_text, '')) ~ '(мой ник|ник в игре|ищи меня|собачк[ау]|зел[её]н[а-яё]* (мессенджер|приложение)|там,? где (фото|видео))[^.!?]{0,30}[a-z][a-z0-9_.]{2,}'
+      or lower(coalesce(p_text, '')) ~ '(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять)(\s+(ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять)){4,}'
+      or lower(coalesce(p_text, '')) ~ '(zero|oh|one|two|three|four|five|six|seven|eight|nine)(\s+(zero|oh|one|two|three|four|five|six|seven|eight|nine)){4,}'
+      or coalesce(p_text, '') ~ '(אפס|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)(\s+(אפס|אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)){4,}'
+      or coalesce(p_text, '') ~ '\b3[0-9]\.[0-9]{2,}\s*,\s*3[0-9]\.[0-9]{2,}\b'
+      or coalesce(p_text, '') ~ '[a-z][a-z0-9_.]{2,}#[0-9]{4}'
+  end
+$$;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+-- Presence policy через definer-функцию пары, а не view-оракул.
+create or replace function public.velvet_blocked_pair(p_a uuid, p_b uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select case when p_a is distinct from auth.uid() and p_b is distinct from auth.uid() then false
+    else exists (select 1 from public.velvet_blocks b
+      where (b.blocker_id = p_a and b.blocked_id = p_b)
+         or (b.blocker_id = p_b and b.blocked_id = p_a)) end
+$$;
+revoke execute on function public.velvet_blocked_pair(uuid, uuid) from public, anon;
+grant execute on function public.velvet_blocked_pair(uuid, uuid) to authenticated;
+drop policy if exists velvet_presence_read_fresh on public.velvet_presence;
+create policy velvet_presence_read_fresh on public.velvet_presence
+  for select to authenticated
+  using (updated_at > now() - interval '3 minutes'
+         and exists (select 1 from public.velvet_presence_own own
+                      where own.place_id = velvet_presence.place_id
+                        and own.updated_at > now() - interval '3 minutes'
+                        and own.place_since < now() - interval '5 seconds')
+         and not public.velvet_blocked_pair((select auth.uid()), velvet_presence.user_id));
+-- 4. Финальный ассерт v1.68.
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy remains v1.68: %', bad; end if;
+  if has_table_privilege('authenticated', 'public.velvet_blocks_involving', 'select') then
+    raise exception 'blocks oracle remains v1.68'; end if;
+  if public.velvet_catalog_price('coffee') is distinct from 25
+     or not public.velvet_item_giftable('boardCafe') then
+    raise exception 'catalog mirror 157/143 broken v1.68'; end if;
 end $$;
