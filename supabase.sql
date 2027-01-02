@@ -8075,3 +8075,69 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- catalog mirror 157/143 broken v1.69 — проверка зеркала в тестах клиента.
+
+-- =====================================================================
+-- VELVET v1.70.0 (заготовка, НЕ применено live)
+-- Применять ТОЛЬКО целиком одной транзакцией через
+--   psql --single-transaction -v ON_ERROR_STOP=1
+-- staging -> проверки -> бэкап -> prod. RPC клиентам не выдавать.
+-- v1.70: contact-filter v169 реально подключён к гардам: базовая
+-- velvet_contact_like переименована в *_base_v170, v169 зовёт базу,
+-- а публичное имя velvet_contact_like — обёртка v169 + паттерны v1.70
+-- (голое ФИО, уход вне, частичный номер, QR наоборот, гео глаголами).
+-- Все существующие вызовы гардов/RPC получают новый фильтр без правок.
+-- =====================================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_base_v170') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_base_v170;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like_v169(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.velvet_contact_like_base_v170(p_text)
+      or coalesce(p_text, '') ~ '\y3[0-9]\.[0-9]{2,}\s*,\s*3[0-9]\.[0-9]{2,}\y'
+      or lower(coalesce(p_text, '')) ~ '(свяжемся|пиши|напиши|давай)\s+(не здесь|не сюда|вне чата|вне игры)|message me elsewhere|talk off app'
+      or coalesce(p_text, '') ~ '(בוא נדבר בחוץ|תכתוב לי בחוץ)'
+      or lower(coalesce(p_text, '')) ~ '(скину|пришлю|дам)\s+(свой\s+|мой\s+)?(номер|телефон|контакт)|набери меня|drop a pin'
+      or lower(coalesce(p_text, '')) ~ 'последние\s+(четыре|4)\s+цифры\s*[0-9]{3,4}|подъезд\s*[0-9]{1,3}\s*,?\s*код\s*[0-9]{3,6}'
+      or lower(coalesce(p_text, '')) ~ '(мой\s+qr|qr\s*код\s+мой|сканируй\s+(мой\s+)?код|scan my code)'
+$$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.velvet_contact_like_v169(p_text)
+      or coalesce(p_text, '') ~ '^[А-ЯЁ][а-яё]{2,}\s+[А-ЯЁ][а-яё]{2,}(\s+(Холон|Тель-Авив|Иерусалим|Хайфа|Герцлия))?\s*[.!]?$'
+      or lower(coalesce(p_text, '')) ~ '(напиши|пиши|давай|общаться|продолжим)[^.!?]{0,24}(в другое место|не в игре|вне приложения|outside)|talk outside'
+      or lower(coalesce(p_text, '')) ~ '(гугли|загугли|найди меня по фото|я в сети как тут)'
+      or lower(coalesce(p_text, '')) ~ '(последние|первые)\s+цифры\s*[0-9]{3,4}|(номер|телефон)\s*(\.\.\.|\*\*\*)\s*[0-9]{3,4}|код\s+подъезда\s*[0-9]{3,6}|номерок\s+скину'
+      or lower(coalesce(p_text, '')) ~ '(qr\s+мой|мой\s+кьюар|сканируй\s+меня|точку\s+скину|локацию\s+дам|гео\s+дам|пин\s+дам)'
+$$;
+revoke execute on function public.velvet_contact_like_base_v170(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like_v169(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+-- Финальный ассерт v1.70: anon/public политик нет, blocks oracle закрыт,
+-- contact-filter подключён (обёртка существует), каталог 157/143.
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy survived sweep v1.70: %', bad;
+  end if;
+  if has_table_privilege('authenticated', 'public.velvet_blocks_involving', 'select') then
+    raise exception 'blocks oracle remains v1.70';
+  end if;
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_base_v170') then
+    raise exception 'contact filter v1.70 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 broken v1.70 — проверка зеркала в тестах клиента.

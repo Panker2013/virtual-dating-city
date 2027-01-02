@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.69.0 / velvet-v73-max). Бамп чистит старые shell-кэши (v72 и раньше); картинки в стабильном assets-кэше при активации;
+// (1.70.0 / velvet-v74-max). Бамп чистит старые shell-кэши (v73 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v73-max';
+const VERSION = 'velvet-v74-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -15,6 +15,7 @@ const PRECACHE = [
   '/assets/velvet-emblem-v2.webp', '/assets/velvet-splash-bg.webp', // v1.66 первый экран офлайн целостный (+9КБ)
   '/icons/icon-192.png', '/icons/favicon-32.png', '/icons/favicon-16.png' // favicon: офлайн-страница и push-badge без сети
 ];
+const CORE_PRECACHE = ['/index.html','/offline.html','/manifest.webmanifest','/pwa.js','/rp-pass-b.js']; // v1.70 core обязателен: неполная оболочка не активируется
 const RUNTIME_MAX = 80; // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
 const lastReval = new Map(); // pathname -> время последней SWR-ревалидации (дедуп скролла)
@@ -109,7 +110,8 @@ self.addEventListener('install', (event) => {
           // Один повтор: одиночный сетевой блип на pwa.js/rp-pass-b.js иначе
           // оставлял офлайн-оболочку без PWA/RP до следующего обновления версии.
           .map((u) => precacheOne(cache, u).catch(() =>
-            new Promise((r) => setTimeout(r, 600)).then(() => precacheOne(cache, u)).catch(() => {}))))))
+            new Promise((r) => setTimeout(r, 600)).then(() => precacheOne(cache, u))
+              .catch((e) => { if (CORE_PRECACHE.includes(u)) throw e; })))))) // v1.70 core-precache обязателен, картинки best-effort
       // БЕЗ skipWaiting на install: обновление ждёт в waiting, пока игрок
       // сам не нажмёт «Обновить сейчас» (SKIP_WAITING ниже) или не закроет
       // все вкладки. Иначе новый SW активировался и чистил кэши прямо
@@ -168,7 +170,40 @@ self.addEventListener('fetch', (event) => {
   if (request.headers.has('range')) return;
 
   if (request.mode === 'navigate') {
-    // Network-first pages, offline fallback to cached shell.
+    // v1.70 навигация cache-first одной версии: живой собственный shell
+    // отдаётся без сети, новая версия приходит только через новый SW.
+    if (url.pathname === '/' || url.pathname === '/index.html' || !/\.[a-z0-9]+$/i.test(url.pathname)) {
+      event.respondWith((async () => {
+        const cached = await matchOwn('/index.html');
+        if (cached) return cached;
+        try {
+          const res = unredirect(await fetch(request));
+          if (res && res.ok && typeOkFor('/index.html', res) && shellBodyOk(res)) {
+            const copy = res.clone();
+            event.waitUntil(caches.open(SHELL).then((c) => c.put('/index.html', copy)).catch(() => {}));
+            return res;
+          }
+          const shell = await matchOwn('/index.html');
+          return shell || res;
+        } catch (e) {
+          // Первый визит без кэша и медленная сеть: один повтор без
+          // таймаута, офлайн — только если и повтор упал.
+          try {
+            const res2 = unredirect(await fetch(request));
+            if (res2 && res2.ok && typeOkFor('/index.html', res2) && shellBodyOk(res2)) {
+              const copy = res2.clone();
+              event.waitUntil(caches.open(SHELL).then((c) => c.put('/index.html', copy)).catch(() => {}));
+            }
+            return res2;
+          } catch (e2) {
+            return (await matchOwn('/offline.html')) ||
+              (typeof Response !== 'undefined' ? new Response('VELVET: нет сети', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }) : null);
+          }
+        }
+      })());
+      return;
+    }
+    // Остальные страницы (offline.html): network-first, offline fallback.
     // По таймауту запрос обрываем: иначе медленная сеть качает 500КБ оболочки
     // в фоне второй раз поверх уже показанного кэша (трафик+батарея).
     const ctl = new AbortController();
