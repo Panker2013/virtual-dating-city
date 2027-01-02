@@ -1706,7 +1706,7 @@ function renderWeeklyAndAchievements() {
     if (typeof latchAchievements === 'function') latchAchievements(extra.filter(a => a[1]).map(a => a[0])); // v1.66 extra защёлкиваются
     const _latchedExtra = new Set((state.rp && state.rp.ach) || []);
     appendOnce(aBox, 'achieve-extra', extra.filter(a => a[1] || _latchedExtra.has(a[0])).map(a =>
-      '<span class="chip on" style="display:inline-block;margin:4px">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join(''));
+      '<span class="achieveChip">' + ICON('trophy', 'icSm') + ' ' + esc(a[0]) + '</span>').join(''));
   }
   const evBox = el('events');
   if (evBox && evBox.children) {

@@ -9159,3 +9159,41 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
+
+-- VELVET v1.88.0 (заготовка, НЕ применено live): элитный UI/UX глубже,
+-- layout/кнопки/эффекты/переходы/механика. Фильтр контактов клиента в
+-- этом пакете не менялся; обёртка contact_like v1.88 зеркалит v1.87
+-- (призыв уйти в мессенджер закрыт, meet me tomorrow свободен) и
+-- сохраняет идемпотентность повторного прогона файла.
+do $$ begin
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v188%'
+       and not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                        where n.nspname = 'public' and p.proname = 'velvet_contact_like_v187wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v187wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  -- velvet_contact_like_v188
+  select public.velvet_contact_like_v187wrap(p_text)
+$$;
+revoke execute on function public.velvet_contact_like_v187wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.88: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v188%' then
+    raise exception 'contact filter v1.88 not wired';
+  end if;
+end $$;
+-- Применять только целиком одной транзакцией: staging -> проверки -> бэкап -> prod, RPC клиентам не выдавать.
