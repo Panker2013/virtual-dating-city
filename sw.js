@@ -1,16 +1,16 @@
-// v6.1.0 / velvet-v142-max VERSION синхронна с APP_VERSION/APP_BUILD; network-first навигация исключают зависание на старом кэше
+// v6.2.0 / velvet-v143-max VERSION синхронна с APP_VERSION/APP_BUILD; network-first навигация исключают зависание на старом кэше
 
-const VERSION = 'velvet-v142-max';
+const VERSION = 'velvet-v143-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1';
 const MUSIC_CACHE = 'velvet-music-v1'; // v5.1 стабильный кэш настоящих Suno MP3, не чистится с shell // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 const PRECACHE = [
-  '/index.html', '/styles.css?v=6.1.0', '/offline.html', '/manifest.webmanifest', '/pwa.js?v=6.1.0', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
+  '/index.html', '/styles.css?v=6.2.0', '/offline.html', '/manifest.webmanifest', '/pwa.js?v=6.2.0', // v1.95 city-data/rp-pass-b не precache: гость город не скачивает
   '/assets/velvet-emblem-v2.webp', '/assets/velvet-splash-bg.webp', // v1.66 первый экран офлайн целостный (+9КБ)
-  '/icons/icon-192.png?v=6.1.0', '/icons/favicon-32.png?v=6.1.0', '/icons/favicon-16.png?v=6.1.0', '/assets/fonts/manrope-cyrillic.woff2', '/assets/fonts/manrope-latin.woff2', '/assets/fonts/playfair-cyrillic.woff2', '/assets/fonts/playfair-latin.woff2' // favicon: офлайн-страница и push-badge без сети
+  '/icons/icon-192.png?v=6.2.0', '/icons/favicon-32.png?v=6.2.0', '/icons/favicon-16.png?v=6.2.0', '/assets/fonts/manrope-cyrillic.woff2', '/assets/fonts/manrope-latin.woff2', '/assets/fonts/playfair-cyrillic.woff2', '/assets/fonts/playfair-latin.woff2' // favicon: офлайн-страница и push-badge без сети
 ];
-const CORE_PRECACHE = ['/index.html','/styles.css?v=6.1.0','/offline.html','/manifest.webmanifest','/pwa.js?v=6.1.0']; // v3.5 styles.css core: оболочка без стилей не активируется // v1.70 core обязателен: неполная оболочка не активируется
-const RUNTIME_KEEP = new Set(["/assets/fonts/manrope-cyrillic.woff2","/assets/fonts/manrope-latin.woff2","/assets/fonts/playfair-cyrillic.woff2","/assets/fonts/playfair-latin.woff2","/assets/velvet-accessories.webp", "/assets/velvet-boutique.webp", "/assets/velvet-emblem-v2.webp", "/assets/velvet-gifts.webp", "/assets/velvet-gt-night.webp", "/assets/velvet-hero.webp", "/assets/velvet-salon.webp", "/assets/velvet-splash-bg.webp", "/assets/velvet-texture.webp", "/assets/locations/cafe.webp", "/assets/locations/cinema.webp", "/assets/locations/jaffa.webp", "/assets/locations/market.webp", "/assets/locations/park.webp", "/assets/locations/promenade.webp", "/assets/locations/restaurant.webp", "/assets/locations/rooftop.webp", "/assets/models/man-bald.webp", "/assets/models/man-bob.webp", "/assets/models/man-curly.webp", "/assets/models/man-long.webp", "/assets/models/man-mohawk.webp", "/assets/models/man-short.webp", "/assets/models/woman-bald.webp", "/assets/models/woman-bob.webp", "/assets/models/woman-curly.webp", "/assets/models/woman-long.webp", "/assets/models/woman-mohawk.webp", "/assets/models/woman-short.webp", "/assets/wardrobe/man-evening.webp", "/assets/wardrobe/woman-evening.webp", "/assets/wardrobe/man-suit.webp", "/assets/wardrobe/woman-velvet.webp", "/assets/wardrobe/man-promenade.webp", "/assets/wardrobe/woman-emerald.webp", "/assets/boutique/bags.webp", "/assets/boutique/beauty.webp", "/assets/boutique/beauty2.webp", "/assets/boutique/books.webp", "/assets/boutique/cars.webp", "/assets/boutique/dates.webp", "/assets/boutique/flowers.webp", "/assets/boutique/gadgets.webp", "/assets/boutique/gifts.webp", "/assets/boutique/glasses.webp", "/assets/boutique/home.webp", "/assets/boutique/jewelry.webp", "/assets/boutique/music.webp", "/assets/boutique/sport.webp", "/assets/boutique/sweets.webp", "/assets/boutique/travel.webp", "/assets/boutique/watches.webp", "/assets/boutique/wine.webp", "/icons/apple-touch-icon.png?v=6.1.0", "/icons/favicon-16.png?v=6.1.0", "/icons/favicon-32.png?v=6.1.0", "/icons/icon-120.png?v=6.1.0", "/icons/icon-144.png?v=6.1.0", "/icons/icon-152.png?v=6.1.0", "/icons/icon-167.png?v=6.1.0", "/icons/icon-192.png?v=6.1.0", "/icons/icon-512.png?v=6.1.0", "/icons/icon-maskable-192.png?v=6.1.0", "/icons/icon-maskable-512.png?v=6.1.0", "/icons/screenshot-mobile.jpg", "/icons/screenshot-wide.jpg"]); // v4.2.0 манифест текущих ассетов
+const CORE_PRECACHE = ['/index.html','/styles.css?v=6.2.0','/offline.html','/manifest.webmanifest','/pwa.js?v=6.2.0']; // v3.5 styles.css core: оболочка без стилей не активируется // v1.70 core обязателен: неполная оболочка не активируется
+const RUNTIME_KEEP = new Set(["/assets/fonts/manrope-cyrillic.woff2","/assets/fonts/manrope-latin.woff2","/assets/fonts/playfair-cyrillic.woff2","/assets/fonts/playfair-latin.woff2","/assets/velvet-accessories.webp", "/assets/velvet-boutique.webp", "/assets/velvet-emblem-v2.webp", "/assets/velvet-gifts.webp", "/assets/velvet-gt-night.webp", "/assets/velvet-hero.webp", "/assets/velvet-salon.webp", "/assets/velvet-splash-bg.webp", "/assets/velvet-texture.webp", "/assets/locations/cafe.webp", "/assets/locations/cinema.webp", "/assets/locations/jaffa.webp", "/assets/locations/market.webp", "/assets/locations/park.webp", "/assets/locations/promenade.webp", "/assets/locations/restaurant.webp", "/assets/locations/rooftop.webp", "/assets/models/man-bald.webp", "/assets/models/man-bob.webp", "/assets/models/man-curly.webp", "/assets/models/man-long.webp", "/assets/models/man-mohawk.webp", "/assets/models/man-short.webp", "/assets/models/woman-bald.webp", "/assets/models/woman-bob.webp", "/assets/models/woman-curly.webp", "/assets/models/woman-long.webp", "/assets/models/woman-mohawk.webp", "/assets/models/woman-short.webp", "/assets/wardrobe/man-evening.webp", "/assets/wardrobe/woman-evening.webp", "/assets/wardrobe/man-suit.webp", "/assets/wardrobe/woman-velvet.webp", "/assets/wardrobe/man-promenade.webp", "/assets/wardrobe/woman-emerald.webp", "/assets/boutique/bags.webp", "/assets/boutique/beauty.webp", "/assets/boutique/beauty2.webp", "/assets/boutique/books.webp", "/assets/boutique/cars.webp", "/assets/boutique/dates.webp", "/assets/boutique/flowers.webp", "/assets/boutique/gadgets.webp", "/assets/boutique/gifts.webp", "/assets/boutique/glasses.webp", "/assets/boutique/home.webp", "/assets/boutique/jewelry.webp", "/assets/boutique/music.webp", "/assets/boutique/sport.webp", "/assets/boutique/sweets.webp", "/assets/boutique/travel.webp", "/assets/boutique/watches.webp", "/assets/boutique/wine.webp", "/icons/apple-touch-icon.png?v=6.2.0", "/icons/favicon-16.png?v=6.2.0", "/icons/favicon-32.png?v=6.2.0", "/icons/icon-120.png?v=6.2.0", "/icons/icon-144.png?v=6.2.0", "/icons/icon-152.png?v=6.2.0", "/icons/icon-167.png?v=6.2.0", "/icons/icon-192.png?v=6.2.0", "/icons/icon-512.png?v=6.2.0", "/icons/icon-maskable-192.png?v=6.2.0", "/icons/icon-maskable-512.png?v=6.2.0", "/icons/screenshot-mobile.jpg", "/icons/screenshot-wide.jpg"]); // v4.2.0 манифест текущих ассетов
 const RUNTIME_MAX = 128; // v1.77 KEEP-набор влезает целиком // потолок runtime-кэша: старые записи вытесняются первыми
 const REVAL_MS = 30 * 60 * 1000; // ассеты ревалидируем не чаще раза в 30 мин на жизнь SW
 const lastReval = new Map();
@@ -56,11 +56,15 @@ const shellBodyOk = (res) => {
   return len === null || len === undefined || len === '' || +len >= 4096;
 };
 
-const precacheOne = (cache, u) => fetch(u, { cache: 'reload' }).then((res) => {
+const precacheOne = async (cache, u) => { /* v6.2 стабильные ассеты в runtime, не перекачиваются с обновлением */
+  const stable = RUNTIME_KEEP.has(u.split('?')[0]);
+  const target = stable ? await caches.open(RUNTIME).catch(() => cache) : cache;
+  if (stable) { const hit = await target.match(u, { ignoreSearch: true }).catch(() => null); if (hit) return; }
+  const res = await fetch(u, { cache: stable ? 'default' : 'reload' });
   if (!res || !res.ok || !typeOkFor(u, res) || (u === '/index.html' && !shellBodyOk(res)))
     throw new Error('precache ' + u);
-  return cache.put(u, unredirect(res));
-});
+  return target.put(u, unredirect(res));
+};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -252,7 +256,7 @@ self.addEventListener('fetch', (event) => {
         /* v1.81 время ревалидации — только при успехе ниже */
       }
       revalInFlight.set(url.pathname, 1);
-      const network = fetch(request,{cache:'no-cache'}).then((res) => { revalInFlight.delete(url.pathname); if (!res || !res.ok) revalFailAt.set(url.pathname, Date.now());
+      const network = fetch(request) /* v6.2 HTTP-кэш ассетов без шторма после рестарта SW */.then((res) => { revalInFlight.delete(url.pathname); if (!res || !res.ok) revalFailAt.set(url.pathname, Date.now());
         res = unredirect(res);
         const typeOk = typeOkFor(url.pathname, res) &&
           (request.destination !== 'image' || !ctOf(res) || ctOf(res).startsWith('image/'));
@@ -319,8 +323,8 @@ self.addEventListener('push', (event) => {
   const title = contactLike(rawTitle) ? 'VELVET' : rawTitle;
   event.waitUntil(self.registration.showNotification(title, {
     body: contactLike(rawBody) ? 'В городе VELVET что-то происходит. Загляните ✦' : rawBody,
-    icon: '/icons/icon-192.png?v=6.1.0',
-    badge: '/icons/favicon-32.png?v=6.1.0',
+    icon: '/icons/icon-192.png?v=6.2.0',
+    badge: '/icons/favicon-32.png?v=6.2.0',
     tag: (typeof data.tag === 'string' && /^[a-z0-9-]{1,32}$/.test(data.tag)) ? data.tag : 'velvet',
     renotify: true,
     timestamp: Date.now(),

@@ -1033,7 +1033,7 @@ root.renderStory = function () {
   if (r.chapter >= 3) {
     const end = rpEnding(r);
     const st = ceremonyState(r, Date.now());
-    const status = r.exchanged ? 'Контакты открыты по взаимному согласию — навсегда.'
+    const status = r.exchanged ? 'Контакты открыты по взаимному согласию — пока соблюдаются границы.'
       : st.stage === 'ready' ? 'Церемония готова: нужны только два свободных подтверждения.'
       : st.stage === 'you' ? 'Вы подтвердили. Слово за партнёром — без давления и спешки.'
       : st.stage === 'partner' ? current.name + ' подтвердил(а). Ваше слово — свободно и без спешки.'

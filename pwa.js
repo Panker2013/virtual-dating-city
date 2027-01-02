@@ -103,7 +103,7 @@
   banner.setAttribute('role', 'dialog');
   banner.setAttribute('aria-label', 'Установить приложение VELVET');banner.setAttribute('aria-hidden','true');banner.inert=true;
   banner.innerHTML =
-    '<div class="row"><img src="/icons/icon-192.png?v=6.1.0" alt="" width="192" height="192" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src=\'/assets/velvet-emblem-v2.webp\'">' +
+    '<div class="row"><img src="/icons/icon-192.png?v=6.2.0" alt="" width="192" height="192" decoding="async" fetchpriority="low" onerror="this.onerror=null;this.src=\'/assets/velvet-emblem-v2.webp\'">' +
     '<div><b>VELVET</b><p>Установите приложение: город, история и уведомления — прямо с домашнего экрана, работает и офлайн.</p></div></div>' +
     '<div class="btns"><button class="primary" id="velvetInstallBtn">Установить приложение</button>' +
     '<button id="velvetNotifyBtn">Включить уведомления</button>' +
@@ -284,7 +284,7 @@
     if (contactLike(title)) title = 'VELVET';
     if (contactLike(body)) body = 'В городе VELVET что-то происходит. Загляните ✦';
     tag = (typeof tag === 'string' && /^[a-z0-9-]{1,32}$/.test(tag)) ? 'velvet-' + tag : 'velvet';
-    var opts = { body: body, icon: '/icons/icon-192.png?v=6.1.0', badge: '/icons/favicon-32.png?v=6.1.0', tag: tag, renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
+    var opts = { body: body, icon: '/icons/icon-192.png?v=6.2.0', badge: '/icons/favicon-32.png?v=6.2.0', tag: tag, renotify: true, vibrate: [80, 40, 80], lang: 'ru', dir: 'ltr' };
     if (registration && registration.showNotification) { var _np = registration.showNotification(title, opts); if (_np && _np.catch) _np.catch(function () {}); }
     else if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
       var shown = false;
