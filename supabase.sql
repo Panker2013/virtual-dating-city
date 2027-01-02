@@ -8141,3 +8141,94 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- catalog mirror 157/143 broken v1.70 — проверка зеркала в тестах клиента.
+
+-- =====================================================================
+-- VELVET v1.71.0 (заготовка, НЕ применено live)
+-- Применять ТОЛЬКО целиком одной транзакцией через
+--   psql --single-transaction -v ON_ERROR_STOP=1
+-- staging -> проверки -> бэкап -> prod. RPC клиентам не выдавать.
+-- v1.71: ФИО латиница/иврит, уход вне/обмен/гео/визитка в contact_like;
+-- coin-velocity клампит state.coins к разрешённой дельте вместо
+-- принятия прыжка целиком и exception-кирпича.
+-- =====================================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v170') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v170;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select public.velvet_contact_like_v170(p_text)
+      or coalesce(p_text, '') ~ '^[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\s*[.!]?$'
+      or coalesce(p_text, '') ~ '(אני|שמי|קוראים לי)\s+[\u0590-\u05FF]{2,}\s+[\u0590-\u05FF]{2,}'
+      or lower(coalesce(p_text, '')) ~ '(my surname|last name|family name|surname)\s+(is\s+)?:?\s*[A-Z][a-z]{2,}'
+      or lower(coalesce(p_text, '')) ~ 'let''s move elsewhere|talk somewhere else|exchange (numbers|contacts)|swap numbers|share (my|your) location'
+      or lower(coalesce(p_text, '')) ~ 'перейд[её]м куда-нибудь ещё|продолжим вне этого места|визитку скину|пришлю визитку|метку скину|точку на карте (скину|пришлю)|qr-?код мой сканируй|звони на мобильный'
+      or coalesce(p_text, '') ~ '(נעבור למקום אחר|באפליקציה אחרת|סרקי את הקוד שלי)'
+      or lower(coalesce(p_text, '')) ~ '(gmail|почта|мейл|email)\s*[:\-]\s*[a-z][a-z0-9_.]{2,}'
+$$;
+revoke execute on function public.velvet_contact_like_v170(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+create or replace function public.velvet_coin_velocity_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  old_coins numeric := case when tg_op = 'INSERT' then 0
+    else case when (old.state ->> 'coins') ~ '^-?[0-9]{1,15}(\.[0-9]+)?$'
+              then (old.state ->> 'coins')::numeric else 0 end end;
+  new_coins numeric := case when (new.state ->> 'coins') ~ '^-?[0-9]{1,15}(\.[0-9]+)?$'
+              then (new.state ->> 'coins')::numeric else 0 end;
+  raw_delta numeric := greatest(0, floor(new_coins - old_coins));
+  today_il date := (now() at time zone 'Asia/Jerusalem')::date;
+  vkey text := coalesce('user:' || new.user_id::text, new.device_id);
+  existing int;
+  delta int;
+begin
+  if tg_op = 'INSERT' and new.user_id is not null
+     and exists (select 1 from public.app_state s where s.user_id = new.user_id) then
+    return new;
+  end if;
+  if raw_delta = 0 then return new; end if;
+  perform pg_advisory_xact_lock(hashtext('velvet-velocity:' || vkey));
+  select gained into existing from public.velvet_coin_velocity
+   where device_id = vkey and day = today_il;
+  delta := greatest(0, least(25000 - coalesce(existing, 0),
+                 least(raw_delta, 25000)::int));
+  -- v1.71: прыжок монет клампится к разрешённой дельте, sync не кирпичится
+  if raw_delta > delta then
+    new.state := jsonb_set(coalesce(new.state, '{}'::jsonb), '{coins}',
+      to_jsonb(greatest(0, floor(old_coins) + delta)));
+  end if;
+  if delta > 0 then
+    insert into public.velvet_coin_velocity (device_id, day, gained)
+    values (vkey, today_il, delta)
+    on conflict (device_id, day)
+    do update set gained = public.velvet_coin_velocity.gained + excluded.gained;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.velvet_coin_velocity_guard()
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(tablename, ', ') into bad
+    from pg_policies
+   where schemaname = 'public'
+     and ('anon' = any(roles) or 'public' = any(roles))
+     and (tablename like 'velvet\_%'
+          or tablename in ('profiles','app_state','relationships',
+                           'messages','inventory','transactions'));
+  if bad is not null then
+    raise exception 'anon/public policy survived sweep v1.71: %', bad;
+  end if;
+  if has_table_privilege('authenticated', 'public.velvet_blocks_involving', 'select') then
+    raise exception 'blocks oracle remains v1.71';
+  end if;
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v170') then
+    raise exception 'contact filter v1.71 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 broken v1.71 — проверка зеркала в тестах клиента.

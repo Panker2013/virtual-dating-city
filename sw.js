@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.70.0 / velvet-v74-max). Бамп чистит старые shell-кэши (v73 и раньше); картинки в стабильном assets-кэше при активации;
+// (1.71.0 / velvet-v75-max). Бамп чистит старые shell-кэши (v73 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v74-max';
+const VERSION = 'velvet-v75-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого
@@ -128,7 +128,7 @@ self.addEventListener('activate', (event) => {
       // Navigation preload: браузер тянет оболочку параллельно со стартом
       // SW, а не после него — холодный запуск города не ждёт пробуждения SW.
       .then(() => (self.registration && self.registration.navigationPreload
-        ? self.registration.navigationPreload.enable().catch(() => {}) : null))
+        ? self.registration.navigationPreload.disable().catch(() => {}) /* v1.71 preload не потреблялся cache-first навигацией */ : null))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({type:'window',includeUncontrolled:true}))
       .then((cs) => cs.forEach((c) => c.postMessage({type:'VELVET_SW_ACTIVATED',version:VERSION})))

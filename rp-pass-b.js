@@ -1351,6 +1351,10 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
           : contactAsk ? topics.contact : topics.home;
+      else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id]) line = TOPIC_HE_EN[n.id].he;
+      else if (/^(hi|hello|hey|how are you|good evening|tell me|what do you|do you like|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id]) line = TOPIC_HE_EN[n.id].en;
+      else if (/деньг|бюджет|финанс|зарплат|богат|щедр/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].money;
+      else if (/дом мечты|какой дом|где хочешь жить|твой дом|дом для тебя/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].home;
       else if (/(хочешь|планируешь|мечтаешь|думаешь).{0,18}(дет|реб[её]н|семь)|дети в планах|стать (мамой|папой|родител)/.test(low) && typeof TOPIC_V170 !== 'undefined' && TOPIC_V170[n.id]) line = TOPIC_V170[n.id].children; // v1.70 выше family
       else if (/сова|жаворонок|во сколько (вста[её]шь|ложишься)|режим сна|ритм жизни/.test(low) && typeof TOPIC_V170 !== 'undefined' && TOPIC_V170[n.id]) line = TOPIC_V170[n.id].rhythm;
       else if (/ревн|бывш|контрол|проверяешь телефон|следишь за мной/.test(low) && typeof TOPIC_V169 !== 'undefined' && TOPIC_V169[n.id]) line = TOPIC_V169[n.id].jealousy; // v1.69 выше старых широких regex

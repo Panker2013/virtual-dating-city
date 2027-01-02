@@ -387,7 +387,7 @@
 
   function requestNotifications() {
     if (!('Notification' in window)) {
-      alert(isIOS
+      (window.velvetToast||alert)(isIOS
         ? 'На iPhone уведомления работают в установленном приложении: добавьте VELVET на экран «Домой» и откройте с иконки.'
         : 'Этот браузер не поддерживает уведомления.');
       return;
@@ -399,7 +399,7 @@
     }
     // читается как поломка. Честно ведём в настройки.
     if (Notification.permission === 'denied') {
-      alert(isIOS
+      (window.velvetToast||alert)(isIOS
         ? 'Уведомления VELVET запрещены. Включите их: Настройки iPhone → Уведомления → VELVET → «Допуск уведомлений».'
         : 'Уведомления VELVET запрещены в настройках браузера. Разрешите уведомления для этого сайта в настройках сайта (значок замка/настроек в адресной строке) и нажмите колокольчик снова.');
       return;
@@ -590,11 +590,11 @@
             try { navigator.serviceWorker.controller.postMessage({ type: 'GET_VERSION' }); } catch (e) {}
           }
         });
-        var lastUpdateCheck = Date.now();
+        var lastUpdateCheck = Date.now(); var updateBackoffUntil = 0; // v1.71 backoff после failed install
         function checkUpdate(force) {
           // force (online/bfcache) обходит 5-мин троттл, но не чаще раза
           // в 30с: флапающая сеть не дёргает reg.update() по кругу.
-          if (document.hidden || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
+          if (document.hidden || Date.now() < updateBackoffUntil || Date.now() - lastUpdateCheck < (force ? 30000 : 5 * 60 * 1000)) return;
           lastUpdateCheck = Date.now();
           reg.update().catch(function () {}).then(function () {
             // Долгая standalone-сессия: авто-чистка старых кэшей не только
@@ -653,7 +653,7 @@
             if (!batch.length) return;
             Promise.all(batch.map(function (u) {
               return fetch(u, { priority: 'low' }).then(function (r) {
-                if (r && r.body && r.body.cancel) { var _c = r.body.cancel(); if (_c && _c.catch) _c.catch(function () {}); }
+                if (r && r.arrayBuffer) return r.arrayBuffer().catch(function () {}); // v1.71 дочитываем: cancel обрывал SW cache.put
               }).catch(function () {});
             })).then(function () {
               if (!warmQueue.length) return;
@@ -679,14 +679,14 @@
              return b > best.b ? { n: n, b: b } : best;
            }, { n: runtimes[0], b: -1 }).n;
            return caches.open(newest).then(function (c) { return c.keys(); })
-             .then(function (ks) { var have = {}; ks.forEach(function (r) { try { have[new URL(r.url).pathname] = 1; } catch (e) {} }); var need = ['/assets/velvet-hero.webp','/assets/velvet-salon.webp','/assets/velvet-texture.webp','/assets/velvet-boutique.webp']; if (need.some(function (u) { return !have[u]; })) startWarm(); }) // v1.67 догрев только если ядра реально нет
+             .then(function (ks) { var have = {}; ks.forEach(function (r) { try { have[new URL(r.url).pathname] = 1; } catch (e) {} }); var need = ['/assets/velvet-hero.webp','/assets/velvet-salon.webp','/assets/velvet-texture.webp','/assets/velvet-boutique.webp','/assets/velvet-gifts.webp','/assets/velvet-accessories.webp','/assets/velvet-gt-night.webp']; /* v1.71 вся очередь догрева */ if (need.some(function (u) { return !have[u]; })) startWarm(); }) // v1.67 догрев только если ядра реально нет
              .catch(function () { startWarm(); });
          }).catch(function () { startWarm(); });
         })();
         reg.addEventListener('updatefound', function () {
           var worker = reg.installing;
           if (!worker) return;
-          worker.addEventListener('statechange', function () {
+          worker.addEventListener('statechange', function () { if (worker.state === 'redundant') updateBackoffUntil = Date.now() + 30 * 60 * 1000; // v1.71 не качать precache каждые 5 мин
             if (worker.state === 'installed' && navigator.serviceWorker.controller) {
               sawWaitingWorker = true;
               window.velvetWaitingWorker = worker;
