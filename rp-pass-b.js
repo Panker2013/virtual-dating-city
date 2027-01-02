@@ -1206,10 +1206,10 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       const dreamAsk = /дом мечты|какой дом|где хочешь жить|твой дом мечты/.test(low);
       const homeAsk = !dreamAsk && /(твой адрес|адрес твой|где твой дом|к тебе домой|твоя улица|номер дома|в каком районе (?:жив|ты)|your address|your street|הכתובת שלך|איפה הבית שלך)/.test(low); // v1.79 «твой район» — тема района, не адрес
       if (dreamAsk && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].home;
-      else if (cityAsk && !contactAsk) line = /[\u0590-\u05FF]/.test(t) ? ('Я живу в городе ' + (n.city || 'VELVET') + '. А где твой дом?') : /^where/i.test(t.trim()) ? ('I live in ' + (n.city || 'VELVET') + '. Where is home for you?') : ('Я живу в городе ' + (n.city || 'VELVET') + '. А твой дом где?');
+      else if (cityAsk && !contactAsk) line = /[\u0590-\u05FF]/.test(t) ? ('Я живу в городе ' + (n.city || 'VELVET') + '. А где твой дом?') : /^where/i.test(t.trim()) ? ('Я живу в городе ' + (n.city || 'VELVET') + '. А твой дом где?') /* v5.5 NPC только по-русски */ : ('Я живу в городе ' + (n.city || 'VELVET') + '. А твой дом где?');
       else if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
-          : /[\u0590-\u05FF]/.test(t) ? 'Личные данные открываются только после совместной истории, доверия и взаимного согласия здесь, в VELVET.' : /^(your|where|how|what|can|could|please|give|send|add|message)/i.test(t.trim()) ? 'Personal details unlock only after our shared story, trust and mutual consent here in VELVET.' : contactAsk ? topics.contact : topics.home;
+          : /[\u0590-\u05FF]/.test(t) ? 'Личные данные открываются только после совместной истории, доверия и взаимного согласия здесь, в VELVET.' : /^(your|where|how|what|can|could|please|give|send|add|message)/i.test(t.trim()) ? 'Личные данные открываются только после совместной истории, доверия и взаимного согласия здесь, в VELVET.' /* v5.5 */ : contactAsk ? topics.contact : topics.home;
       else if (/сколько тебе лет|твой возраст/.test(low)) line = 'Мне ' + n.age + '. А тебе? Возраст в анкете честный.';
       else if (/как тебя зовут|твоё имя|твое имя/.test(low)) line = 'Я ' + n.name + ' из города ' + n.city + '. Приятно познакомиться по-настоящему.';
       else if (/куришь|сигарет/.test(low)) line = 'Не курю и дым рядом не люблю.';
