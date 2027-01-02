@@ -1206,19 +1206,19 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       const dreamAsk = /дом мечты|какой дом|где хочешь жить|твой дом мечты/.test(low);
       const homeAsk = !dreamAsk && /(твой адрес|адрес твой|где твой дом|к тебе домой|твоя улица|номер дома|в каком районе (?:жив|ты)|your address|your street|הכתובת שלך|איפה הבית שלך)/.test(low); // v1.79 «твой район» — тема района, не адрес
       if (dreamAsk && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].home;
-      else if (cityAsk && !contactAsk) line = /[\u0590-\u05FF]/.test(t) ? ('אני גר' + (n.gender === 'Женщина' ? 'ה' : '') + ' ב' + (n.city || 'VELVET') + '. ואצלך איפה הבית?') : /^where/i.test(t.trim()) ? ('I live in ' + (n.city || 'VELVET') + '. Where is home for you?') : ('Я живу в городе ' + (n.city || 'VELVET') + '. А твой дом где?');
+      else if (cityAsk && !contactAsk) line = /[\u0590-\u05FF]/.test(t) ? ('Я живу в городе ' + (n.city || 'VELVET') + '. А где твой дом?') : /^where/i.test(t.trim()) ? ('I live in ' + (n.city || 'VELVET') + '. Where is home for you?') : ('Я живу в городе ' + (n.city || 'VELVET') + '. А твой дом где?');
       else if (contactAsk || homeAsk)
         line = r.exchanged ? (EXCHANGED_LINES[n.id] || null)
-          : /[\u0590-\u05FF]/.test(t) ? 'הפרטים האישיים נפתחים רק אחרי סיפור משותף, אמון והסכמה הדדית כאן ב-VELVET.' : /^(your|where|how|what|can|could|please|give|send|add|message)/i.test(t.trim()) ? 'Personal details unlock only after our shared story, trust and mutual consent here in VELVET.' : contactAsk ? topics.contact : topics.home;
+          : /[\u0590-\u05FF]/.test(t) ? 'Личные данные открываются только после совместной истории, доверия и взаимного согласия здесь, в VELVET.' : /^(your|where|how|what|can|could|please|give|send|add|message)/i.test(t.trim()) ? 'Personal details unlock only after our shared story, trust and mutual consent here in VELVET.' : contactAsk ? topics.contact : topics.home;
       else if (/сколько тебе лет|твой возраст/.test(low)) line = 'Мне ' + n.age + '. А тебе? Возраст в анкете честный.';
       else if (/как тебя зовут|твоё имя|твое имя/.test(low)) line = 'Я ' + n.name + ' из города ' + n.city + '. Приятно познакомиться по-настоящему.';
       else if (/куришь|сигарет/.test(low)) line = 'Не курю и дым рядом не люблю.';
       else if (/сколько зарабатываешь|твой доход/.test(low)) line = 'Точную цифру не называю — это личное. Работаю честно, бюджет спокойный.';
       else if (/у тебя есть дети|есть ли дети/.test(low)) line = 'Детей у меня пока нет. О семье думаю тепло и без спешки.';
-      else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = (n.languages||[]).includes('Русский') ? 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : 'אני מדבר' + (n.gender==='Женщина'?'ת':'') + ' עברית — בוא נדבר בעברית, ככה אגיד מדויק.';
+      else if (/[\u0590-\u05FF]/.test(t) && !(n.languages || []).includes('Иврит')) line = (n.languages||[]).includes('Русский') ? 'Иврит у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : 'Давай по-русски — в этой версии города так точнее.';
       else if (/[\u0590-\u05FF]/.test(t) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
-        line = /בוקר טוב/.test(t) ? 'בוקר טוב! איך הבוקר שלך?' : /לילה טוב/.test(t) ? 'לילה טוב, נדבר מחר.' : /תודה/.test(t) ? 'בשמחה, כיף לדבר איתך.' : /מה שלומך|מה נשמע/.test(t) ? 'שלומי טוב, תודה. ואצלך?' : TOPIC_HE_EN[n.id].he;
-      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = (n.languages||[]).includes('Русский') ? 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : (n.languages||[]).includes('Иврит') ? 'אנגלית אצלי חלשה, בכנות. בוא נדבר בעברית — ככה אגיד מדויק.' : 'English is weak for me, honestly.';
+        line = /בוקר טוב/.test(t) ? 'Доброе утро! Как твоё утро?' : /לילה טוב/.test(t) ? 'Спокойной ночи, поговорим завтра.' : /תודה/.test(t) ? 'Пожалуйста, мне приятно говорить с тобой.' : /מה שלומך|מה נשמע/.test(t) ? 'У меня всё хорошо, спасибо. А у тебя?' : 'Понял тебя. Давай продолжим по-русски — так теплее и точнее.'; /* v3.4 RU без ивритских реплик */
+      else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && !(n.languages || []).includes('Английский')) line = (n.languages||[]).includes('Русский') ? 'Английский у меня пока слабый, честно. Давай по-русски — так я скажу точнее.' : (n.languages||[]).includes('Иврит') ? 'Давай по-русски — в этой версии города так точнее.' : 'English is weak for me, honestly.';
       else if (/^(hi|hello|hey|how are you|good evening|good morning|good night|thank|what|where|how|when|why|do you|are you|tell me|i love|i like)\b/i.test(t.trim()) && typeof TOPIC_HE_EN !== 'undefined' && TOPIC_HE_EN[n.id])
         line = /good morning/i.test(t) ? 'Good morning! How is yours?' : /good night/i.test(t) ? 'Good night, talk tomorrow.' : /thank/i.test(t) ? 'You are welcome, truly.' : /how are you/i.test(t) ? 'I am good, thank you. How is your evening?' : /where are you from/i.test(t) ? 'I live in ' + n.city + '. Where is home for you?' : /how old/i.test(t) ? 'I am ' + n.age + '.' : TOPIC_HE_EN[n.id].en;
       else if (/деньг|бюджет|финанс|зарплат|богат|щедр/.test(low) && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].money;
@@ -1306,7 +1306,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       line = 'Я рядом и слушаю. Расскажи ещё — здесь можно по-настоящему.';
     if (lastPartner && lastPartner.slice(n.name.length + 2) === line) {
       const lines = (typeof PERSONA !== 'undefined' && PERSONA[n.id] && PERSONA[n.id].lines) || [];
-      const alt = /[\u0590-\u05FF]/.test(t) ? 'ספר לי עוד, אני כאן ומקשיב' + (n.gender === 'Женщина' ? 'ה.' : '.')
+      const alt = /[\u0590-\u05FF]/.test(t) ? 'Расскажи ещё, я здесь и слушаю.'
         : /^(hi|hello|hey|what|where|how|thank|good)/i.test(t.trim()) ? 'Tell me more, I am here and listening.'
         : lines.find(x => x !== line);
       if (alt) line = alt; // v1.72 анти-повтор не ломает язык

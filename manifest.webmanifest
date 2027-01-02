@@ -1,7 +1,7 @@
 {
-  "name": "VELVET — виртуальный город знакомств",
-  "short_name": "VELVET",
-  "description": "Виртуальный город знакомств: сначала совместная история в игре, только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.",
+  "name": "Velvet Love Role Play",
+  "short_name": "Velvet Love Role Play",
+  "description": "Velvet Love Role Play — виртуальный город знакомств: сначала совместная история в игре, только после неё и взаимного согласия открываются контакты и встреча в настоящей жизни.",
   "id": "/",
   "start_url": "/?source=pwa",
   "scope": "/",
@@ -80,14 +80,14 @@
   "screenshots": [
     {
       "form_factor": "narrow",
-      "label": "VELVET — виртуальный город знакомств (телефон)",
+      "label": "Velvet Love Role Play — виртуальный город знакомств (телефон)",
       "sizes": "540x960",
       "src": "/icons/screenshot-mobile.jpg",
       "type": "image/jpeg"
     },
     {
       "form_factor": "wide",
-      "label": "VELVET — виртуальный город знакомств (широкий экран)",
+      "label": "Velvet Love Role Play — виртуальный город знакомств (широкий экран)",
       "sizes": "1280x720",
       "src": "/icons/screenshot-wide.jpg",
       "type": "image/jpeg"
@@ -97,7 +97,7 @@
     {
       "name": "Войти в город",
       "short_name": "Город",
-      "description": "Открыть город VELVET",
+      "description": "Открыть город Velvet Love Role Play",
       "url": "/?source=shortcut-city#/city",
       "icons": [
         {
@@ -111,7 +111,7 @@
     {
       "name": "Создать персонажа",
       "short_name": "Персонаж",
-      "description": "Создать персонажа для города VELVET",
+      "description": "Создать персонажа для города Velvet Love Role Play",
       "url": "/?source=shortcut-create#/character",
       "icons": [
         {
