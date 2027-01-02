@@ -8784,3 +8784,64 @@ do $$ declare bad text; begin
   end if;
 end $$;
 -- catalog mirror 157/143 — проверка зеркала в тестах клиента.
+
+
+-- ============================================================
+-- VELVET v1.79.0 (заготовка, НЕ применено live)
+-- contact_like v1.79: строчные ФИО, мой/запомни+ник, встреча у меня,
+-- билет/заказ/цена длинными цифрами, даты сериями, транслит цифр;
+-- benign: добрый вечер/топонимы, закрытый аккаунт, квартира на фото,
+-- двухсловный иврит обычной речи.
+-- ВАЖНО перед применением guard-ов (аудит v1.79): возврат эскроу
+-- увеличивает bag через ret, а не bought — guard сумки обязан
+-- учитывать рост ret; quest-weekly-* нельзя держать permanent
+-- (клиент эвиктит датированные claimIds); отрицательный баланс
+-- «долг городу» guard coins 0..999999 отклонит навсегда.
+-- Применять только целиком одной транзакцией:
+-- staging -> проверки -> бэкап -> prod.
+-- ============================================================
+do $$ begin
+  if not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                  where n.nspname = 'public' and p.proname = 'velvet_contact_like_v178wrap') then
+    alter function public.velvet_contact_like(text)
+      rename to velvet_contact_like_v178wrap;
+  end if;
+end $$;
+create or replace function public.velvet_contact_like(p_text text)
+returns boolean language sql immutable set search_path = '' as $$
+  select case
+    when btrim(coalesce(p_text,'')) in ('יום יפה','איך הולך','בוא נדבר','נדבר מחר','חינוך מיני','בריאות מינית')
+      or btrim(coalesce(p_text,'')) ~* '^(добрый вечер|красная площадь|ч[её]рное море|good evening|merry christmas|see you|best regards)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^(instagram|telegram|whatsapp) (account|page|profile) is private[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^(у меня )?(инстаграм|телеграм|ватсап) закрыт[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^квартира [0-9]+ на фото[.!]?$'
+    then false
+    else public.velvet_contact_like_v178wrap(p_text)
+      or coalesce(p_text,'') ~* '\m(i am|my name( is)?)\s+[a-z]{3,}\s+[a-z]{3,}\M'
+      or btrim(coalesce(p_text,'')) ~* '^[a-z]{3,}\s+[a-z]{3,}(ov|ev|ova|eva|sky|skaya|son|sen|berg)[.!]?$'
+      or btrim(coalesce(p_text,'')) ~* '^(мой|запомни|это)\s+[a-z]{5,12}[.!]?$'
+      or coalesce(p_text,'') ~* 'найди меня в зел[её]ном'
+      or coalesce(p_text,'') ~* '(встретимся|приходи|заходи)[^.!?]{0,24}у меня( дома)?'
+      or coalesce(p_text,'') ~* '(билет|заказ|бронь)\s*(номер\s*)?[0-9]{9,}'
+      or coalesce(p_text,'') ~* 'цена\s*[:\-]?\s*[0-9]{7,}'
+      or coalesce(p_text,'') ~ '([0-9]{2}\.[0-9]{2}\s+){2,}[0-9]{2}\.[0-9]{2}'
+  end
+$$;
+revoke execute on function public.velvet_contact_like_v178wrap(text)
+  from public, anon, authenticated;
+revoke execute on function public.velvet_contact_like(text)
+  from public, anon, authenticated;
+do $$ declare bad text; begin
+  select string_agg(p.proname, ', ') into bad
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname like 'velvet\_%'
+     and has_function_privilege('authenticated', p.oid, 'execute');
+  if bad is not null then
+    raise exception 'authenticated execute on public velvet functions v1.79: %', bad;
+  end if;
+  if pg_get_functiondef('public.velvet_contact_like(text)'::regprocedure)
+       not like '%velvet_contact_like_v178wrap%' then
+    raise exception 'contact filter v1.79 not wired';
+  end if;
+end $$;
+-- catalog mirror 157/143 — проверка зеркала в тестах клиента.

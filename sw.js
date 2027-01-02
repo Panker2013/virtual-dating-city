@@ -1,8 +1,8 @@
 /* VELVET PWA service worker: offline shell, updates, local + web-push notifications. */
 // v1.61: VERSION синхронна с APP_VERSION/APP_BUILD в index.html
-// (1.78.0 / velvet-v82-max). Бамп чистит старые shell-кэши (v74 и раньше); картинки в стабильном assets-кэше при активации;
+// (1.79.0 / velvet-v83-max). Бамп чистит старые shell-кэши (v74 и раньше); картинки в стабильном assets-кэше при активации;
 // обновление ждёт согласия игрока (без skipWaiting на install, ниже).
-const VERSION = 'velvet-v82-max';
+const VERSION = 'velvet-v83-max';
 const SHELL = VERSION + '-shell';
 const RUNTIME = 'velvet-assets-v1'; // стабильный: shell версионный и чистится, неизменные картинки не перекачиваются
 // Лёгкий precache: только оболочка + офлайн + иконки + эмблема первого

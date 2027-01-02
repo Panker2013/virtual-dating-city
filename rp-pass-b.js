@@ -1351,7 +1351,7 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       // только в контексте адреса/приглашения домой.
       const cityAsk = /(где ты жив|где живёшь|где живешь|живёшь где|живешь где|where do you live|איפה אתה גר|איפה את גרה)/.test(low) && !/(адрес|улиц|номер дома|район|address|street|כתובת|רחוב)/.test(low);
       const dreamAsk = /дом мечты|какой дом|где хочешь жить|твой дом мечты/.test(low);
-      const homeAsk = !dreamAsk && /(твой адрес|адрес твой|где твой дом|к тебе домой|твоя улица|номер дома|в каком районе|твой район|your address|your street|הכתובת שלך|איפה הבית שלך)/.test(low); // v1.77 город публичен, адрес закрыт
+      const homeAsk = !dreamAsk && /(твой адрес|адрес твой|где твой дом|к тебе домой|твоя улица|номер дома|в каком районе (?:жив|ты)|your address|your street|הכתובת שלך|איפה הבית שלך)/.test(low); // v1.79 «твой район» — тема района, не адрес
       if (dreamAsk && typeof TOPIC_V171 !== 'undefined' && TOPIC_V171[n.id]) line = TOPIC_V171[n.id].home;
       else if (cityAsk && !contactAsk) line = /[\u0590-\u05FF]/.test(t) ? ('אני גר' + (n.gender === 'Женщина' ? 'ה' : '') + ' ב' + (n.city || 'VELVET') + '. ואצלך איפה הבית?') : /^where/i.test(t.trim()) ? ('I live in ' + (n.city || 'VELVET') + '. Where is home for you?') : ('Я живу в городе ' + (n.city || 'VELVET') + '. А твой дом где?');
       else if (contactAsk || homeAsk)
@@ -1403,7 +1403,9 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/путешеств|отпуск|куда поехать|куда мечтаешь|поездк/.test(low)) line = topics.travel;
       else if (/книг|читаешь|любимый автор/.test(low)) line = topics.books;
       else if (/кино|фильм|театр|сериал|спектакл/.test(low)) line = topics.cinema;
-      else if (/любимое место|твоё место|твое место|покажи.*город|любимый район|куда сходим|куда пойдём|куда пойдем/.test(low)) line = topics.place;
+      else if (/что тебя вдохновляет|что вдохновляет|твоё вдохновение|твое вдохновение|чем вдохновляешься/.test(low) && typeof TOPIC_V179 !== 'undefined' && TOPIC_V179[n.id]) line = TOPIC_V179[n.id].inspire; // v1.79
+      else if (/любимый район|какой район|твой район|где любишь гулять/.test(low) && typeof TOPIC_V178 !== 'undefined' && TOPIC_V178[n.id]) line = TOPIC_V178[n.id].district; // v1.79 район достижим, не затенён place
+      else if (/любимое место|твоё место|твое место|покажи.*город|куда сходим|куда пойдём|куда пойдем/.test(low)) line = topics.place;
       else if (/танц|сальс|бачат|танго|дискотек/.test(low) && typeof TOPIC_V163 !== 'undefined' && TOPIC_V163[n.id]) line = TOPIC_V163[n.id].dance;
       else if (/готов|рецепт|кухн|печь|выпечк|варить|жарить/.test(low) && typeof TOPIC_V163 !== 'undefined' && TOPIC_V163[n.id]) line = TOPIC_V163[n.id].cook;
       else if (/кофе|кафе|поесть|покушать|голод|вкусн|хумус|шакшук|кнафе/.test(low)) line = topics.coffee;
@@ -1416,7 +1418,6 @@ if (typeof npcReplyOrig === 'function' && !npcReplyOrig._rpB) {
       else if (/твой вечер|как проходит твой вечер|вечерн(?:ий|яя) (?:ритуал|привычк)|что делаешь вечером/.test(low) && typeof TOPIC_V175 !== 'undefined' && TOPIC_V175[n.id]) line = TOPIC_V175[n.id].evening; // v1.75
       else if (/первое впечатление|что ты подумал|что ты подумала|каким ты меня увидел|какой ты меня увидел/.test(low) && typeof TOPIC_V176 !== 'undefined' && TOPIC_V176[n.id]) line = TOPIC_V176[n.id].first; // v1.76
       else if (/идеальн(?:ый|ые) выходн|твой выходной|как любишь отдыхать|лучший выходной/.test(low) && typeof TOPIC_V177 !== 'undefined' && TOPIC_V177[n.id]) line = TOPIC_V177[n.id].weekend; // v1.77
-      else if (/любимый район|какой район|твой район|где любишь гулять/.test(low) && typeof TOPIC_V178 !== 'undefined' && TOPIC_V178[n.id]) line = TOPIC_V178[n.id].district; // v1.78
       else if (/семь(?:я|и|ю|е|ёй)|семейн|родител|мам[аеуы]|пап[аеуы]|брат(?:а|у|ом|е|ья|ьев|ьям)?(?![а-яё])|сестр/.test(low)) line = topics.family;
       else if (/мечта|мечты|цель в жизни|планы на будущее|кем хочешь стать/.test(low)) line = topics.dream;
       else if (/шутк|анекдот|рассмеши|пошути|смешн/.test(low)) line = topics.humor;
@@ -1666,8 +1667,16 @@ if (typeof mergeOrig === 'function' && !mergeOrig._rpB) {
             base[k] = Math.max(clamp((wA.base || {})[k], 0, 999999, 0),
               clamp((wB.base || {})[k], 0, 999999, 0));
           });
-          out.rp.weekly = Object.assign({}, wA, { done, base,
-            totalDone: numMax(wA.totalDone, wB.totalDone, 99999) });
+          const _pvA = (wA.prevWeek && validWeekStr(wA.prevWeek.week)) ? wA.prevWeek : null;
+          const _pvB = (wB.prevWeek && validWeekStr(wB.prevWeek.week)) ? wB.prevWeek : null;
+          let prevWeek = _pvA || _pvB;
+          if (_pvA && _pvB && _pvA.week === _pvB.week) {
+            const pd = {}; [_pvA.done, _pvB.done].forEach(d => Object.entries(d || {}).forEach(([k, v]) => { if (v) pd[k] = true; }));
+            const pp = {}; [...Object.keys(_pvA.prog || {}), ...Object.keys(_pvB.prog || {})].forEach(k => { pp[k] = Math.max(clamp((_pvA.prog || {})[k], 0, 999999, 0), clamp((_pvB.prog || {})[k], 0, 999999, 0)); });
+            prevWeek = { week: _pvA.week, prog: pp, done: pd };
+          } else if (_pvA && _pvB) prevWeek = _pvB.week > _pvA.week ? _pvB : _pvA;
+          out.rp.weekly = Object.assign({}, wA, { done, base, prevWeek,
+            totalDone: numMax(wA.totalDone, wB.totalDone, 99999) }); // v1.79 grace не теряется merge
         } else out.rp.weekly = ((wB && wB.week) || '') > ((wA && wA.week) || '') ? wB : wA;
       }
     } catch (e) { /* merge ядра уже состоялся */ }
@@ -1700,7 +1709,17 @@ function ensureWeekly() {
   if (!state.rp.weekly || state.rp.weekly.week !== wk) {
     if (!(state.rp.weekly && state.rp.weekly.week > wk && state.rp.weekly.week <= nextWk)) {
       const prevTotal = clamp(state.rp.weekly && state.rp.weekly.totalDone, 0, 99999, 0);
-      state.rp.weekly = { week: wk, base: cleanBase(stats), done: {}, totalDone: prevTotal };
+      const _old = state.rp.weekly;
+      // v1.79 grace: выполненное, но не забранное в воскресенье, не сгорает
+      // в понедельник — замороженный прогресс прошлой недели доступен всю
+      // следующую неделю, claimId не даёт двойной награды.
+      let prevWeek = (_old && _old.prevWeek && typeof _old.prevWeek === 'object') ? _old.prevWeek : null;
+      if (_old && validWeekStr(_old.week) && _old.week < wk) {
+        const prog = {};
+        try { weeklyQuests(_old.week).forEach(q => { prog[q[0]] = Math.max(0, weeklyProg(q, { base: cleanBase(_old.base || {}) })); }); } catch (e) { /* пул изменился */ }
+        prevWeek = { week: _old.week, prog, done: (_old.done && typeof _old.done === 'object') ? _old.done : {} };
+      }
+      state.rp.weekly = { week: wk, base: cleanBase(stats), done: {}, totalDone: prevTotal, prevWeek };
     }
   }
   // Враждебный/битый снимок той же недели: done=null ронял claim и рендер,
@@ -1732,6 +1751,26 @@ root.velvetClaimWeekly = function (id) {
   rpNote(got ? 'Недельное задание выполнено: +' + q[5] + '◆' : 'Награда недельного задания уже получена ранее.');
   save(); renderRP();
 };
+root.velvetClaimWeeklyPrev = function (id) {
+  if (!ownProfile()) return;
+  const w = ensureWeekly();
+  const prev = w.prevWeek;
+  if (!prev || !validWeekStr(prev.week)) return;
+  const q = weeklyQuests(prev.week).find(x => x[0] === id);
+  const seen = cid => typeof claimSeen === 'function' && claimSeen(cid);
+  if (!q || (prev.done && prev.done[id] && seen('quest-weekly-' + prev.week + '-' + id))) return;
+  const prog = clamp(prev.prog && prev.prog[id], 0, 999999, 0);
+  if (!(prog >= q[4])) return rpNote('Задание прошлой недели не было выполнено: ' + prog + '/' + q[4] + '.');
+  const cid = 'quest-weekly-' + prev.week + '-' + id;
+  const got = grantCoins(q[5], 'Недельное задание (grace): ' + q[1], cid);
+  if (!got && !seen(cid)) return rpNote('Кошелёк полон (999999◆): награда не сгорела, заберёте после траты.');
+  prev.done = prev.done || {};
+  if (!prev.done[id]) w.totalDone = clamp(w.totalDone, 0, 99999, 0) + 1;
+  prev.done[id] = true;
+  if (got) { try { xp(30); } catch (e) { /* монеты и done уже записаны */ } }
+  rpNote(got ? 'Награда прошлой недели забрана: +' + q[5] + '◆' : 'Награда уже получена ранее.');
+  save(); renderRP();
+};
 function weeklyProg(q, w) { // v1.66 эндгейм: все истории пройдены — недельные главы засчитаны, как daily
   if (q[3] === 'chapters' && typeof NPCS !== 'undefined' && NPCS.length &&
       NPCS.every(n => { const r = (state.rel || {})[n.id]; return r && clamp(r.chapter, 0, 3, 0) >= 3; })) return q[4];
@@ -1758,6 +1797,14 @@ function renderWeeklyAndAchievements() {
           '<button class="act" ' + (done || prog < q[4] ? 'disabled' : '') +
           ' onclick="velvetClaimWeekly(\'' + q[0] + '\')">' + (done ? 'Получено' : 'Забрать') + '</button></div>';
       }).join(''));
+  }
+  const _prev = w.prevWeek;
+  if (qBox && _prev && validWeekStr(_prev.week)) {
+    const _pq = weeklyQuests(_prev.week).filter(q => clamp(_prev.prog && _prev.prog[q[0]], 0, 999999, 0) >= q[4]
+      && !(_prev.done && _prev.done[q[0]] && typeof claimSeen === 'function' && claimSeen('quest-weekly-' + _prev.week + '-' + q[0])));
+    if (_pq.length) appendOnce(qBox, 'weeklyPrev', '<p><small>✦ <b>Прошлая неделя ' + esc(_prev.week) + '</b> · выполненные награды не сгорели, заберите в grace-окне.</small></p>' +
+      _pq.map(q => '<div class="quest"><span><b>' + esc(q[1]) + '</b><br><small>' + esc(q[2]) + ' · награда ' + q[5] + '◆</small></span>' +
+        '<button class="act" onclick="velvetClaimWeeklyPrev(\'' + q[0] + '\')">Забрать</button></div>').join(''));
   }
   const aBox = el('achieve');
   if (aBox) {
